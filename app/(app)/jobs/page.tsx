@@ -1,0 +1,118 @@
+import { cancelReportJobAction, upsertJobScheduleAction } from "@/lib/actions/admin";
+import { listJobSchedules, listReportJobs } from "@/lib/api/admin";
+import { Field } from "@/components/ui/Bilingual";
+import { ConfirmForm } from "@/components/ui/ConfirmForm";
+import { DataGrid } from "@/components/ui/DataGrid";
+import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { requireAdminPage } from "@/lib/dal";
+import { formatDate } from "@/lib/format";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n/server";
+import { query } from "@/lib/query";
+
+const CANCELABLE = new Set(["QUEUED", "RUNNING", "FAILED"]);
+
+export default async function JobsPage() {
+  const locale = await getLocale();
+  const { allowed } = await requireAdminPage();
+  if (!allowed) return <ForbiddenState locale={locale} />;
+
+  const [schedules, reportJobs] = await Promise.all([
+    query((token) => listJobSchedules(token)),
+    query((token) => listReportJobs(token)),
+  ]);
+  if (!schedules.ok) {
+    return <PageFailure locale={locale} error={schedules.error} />;
+  }
+
+  return (
+    <div className="space-y-8">
+      <PageHeader
+        title={t(locale, "admin.jobsTitle")}
+        description={t(locale, "admin.jobsBody")}
+      />
+      <DataGrid
+        locale={locale}
+        features={{ filters: true }}
+        rowIds={schedules.data.map((item) => item.id ?? item.jobCode)}
+        columns={[
+          t(locale, "admin.jobCode"),
+          t(locale, "admin.cron"),
+          t(locale, "admin.timezone"),
+          t(locale, "admin.enabled"),
+        ]}
+        empty={t(locale, "admin.emptyJobs")}
+        rows={schedules.data.map((item) => [
+          <span key={`${item.jobCode}-c`} className="font-mono">
+            {item.jobCode}
+          </span>,
+          <span key={`${item.jobCode}-r`} className="font-mono text-xs">
+            {item.cron}
+          </span>,
+          item.timezone ?? "Africa/Addis_Ababa",
+          item.enabled ? t(locale, "admin.enabled") : "—",
+        ])}
+      />
+      <MutationForm
+        action={upsertJobScheduleAction}
+        locale={locale}
+        className="card grid gap-4 p-5 sm:grid-cols-2"
+      >
+        <Field label={t(locale, "admin.jobCode")}>
+          <input className="field font-mono" name="jobCode" required />
+        </Field>
+        <Field label={t(locale, "admin.cron")}>
+          <input className="field font-mono" name="cron" required />
+        </Field>
+        <Field label={t(locale, "admin.timezone")}>
+          <input className="field" name="timezone" defaultValue="Africa/Addis_Ababa" />
+        </Field>
+        <label className="flex min-h-[var(--touch)] items-center gap-3">
+          <input type="checkbox" name="enabled" defaultChecked />
+          <span>{t(locale, "admin.enabled")}</span>
+        </label>
+        <SubmitButton locale={locale}>{t(locale, "common.save")}</SubmitButton>
+      </MutationForm>
+      <section className="space-y-4">
+        <h2 className="font-semibold">{t(locale, "admin.reportJobs")}</h2>
+        {reportJobs.ok ? (
+          <DataGrid
+            locale={locale}
+            features={{ filters: true }}
+            rowIds={reportJobs.data.map((item) => item.id)}
+            columns={[
+              t(locale, "admin.jobCode"),
+              t(locale, "common.status"),
+              t(locale, "common.created"),
+              t(locale, "grid.actions"),
+            ]}
+            empty={t(locale, "admin.emptyReportJobs")}
+            rows={reportJobs.data.map((item) => [
+              item.jobCode ?? item.id,
+              <StatusBadge key={`${item.id}-s`} status={item.status} locale={locale} />,
+              formatDate(item.createdAt, locale),
+              CANCELABLE.has((item.status ?? "").toUpperCase()) ? (
+                <ConfirmForm
+                  key={`${item.id}-c`}
+                  locale={locale}
+                  action={cancelReportJobAction.bind(null, item.id)}
+                >
+                  <button type="submit" className="btn btn-ghost">
+                    {t(locale, "admin.cancelJob")}
+                  </button>
+                </ConfirmForm>
+              ) : (
+                "—"
+              ),
+            ])}
+          />
+        ) : (
+          <SectionFailure locale={locale} error={reportJobs.error} />
+        )}
+      </section>
+    </div>
+  );
+}

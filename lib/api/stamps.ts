@@ -1,0 +1,239 @@
+import "server-only";
+import { cache } from "react";
+import { apiList, apiRequest, asReasonBody } from "@/lib/api/client";
+import type {
+  Stamp,
+  StampBatch,
+  StampOrder,
+  StampReturn,
+} from "@/lib/api/types";
+import { collectIssuableBatches } from "@/lib/uid-policy";
+
+export type CreateStampOrderInput = {
+  organizationId: string;
+  facilityId: string;
+  requestedDeliveryDate?: string;
+  notes?: string;
+  items: { productId: string; markingTypeId: string; requestedQty: number }[];
+};
+
+const NO_ORDER_FILTERS: { status?: string } = {};
+
+export function listStampOrders(
+  token: string,
+  organizationId: string,
+  filters: { status?: string } = NO_ORDER_FILTERS,
+) {
+  return listStampOrdersCached(
+    token,
+    organizationId,
+    filters.status ?? "",
+  );
+}
+
+const listStampOrdersCached = cache(
+  async (token: string, organizationId: string, status: string) =>
+    apiList<StampOrder>(`/organizations/${organizationId}/stamp-orders`, {
+      token,
+      query: { status: status || undefined },
+    }),
+);
+
+export async function listIssuableStampBatches(
+  token: string,
+  organizationId: string,
+) {
+  const orders = await listStampOrders(token, organizationId, {
+    status: "APPROVED",
+  });
+  const detailed = await Promise.all(
+    orders.slice(0, 12).map(async (order) => {
+      if (
+        order.batches?.length ||
+        order.items?.some((item) => item.batches?.length)
+      ) {
+        return order;
+      }
+      return getStampOrder(token, order.id);
+    }),
+  );
+  return collectIssuableBatches(detailed);
+}
+
+export const getStampOrder = cache(async function getStampOrder(
+  token: string,
+  id: string,
+) {
+  return apiRequest<StampOrder>(`/stamp-orders/${id}`, { token });
+});
+
+export function createStampOrder(token: string, input: CreateStampOrderInput) {
+  return apiRequest<StampOrder>("/stamp-orders", {
+    method: "POST",
+    token,
+    body: input,
+  });
+}
+
+export function submitStampOrder(token: string, id: string) {
+  return apiRequest<StampOrder>(`/stamp-orders/${id}/submit`, {
+    method: "POST",
+    token,
+  });
+}
+
+export function cancelStampOrder(token: string, id: string, reason?: string) {
+  return apiRequest<StampOrder>(`/stamp-orders/${id}/cancel`, {
+    method: "POST",
+    token,
+    body: asReasonBody(reason),
+  });
+}
+
+export function reviewStampOrder(token: string, id: string, reason?: string) {
+  return apiRequest<StampOrder>(`/stamp-orders/${id}/review`, {
+    method: "POST",
+    token,
+    body: asReasonBody(reason),
+  });
+}
+
+export function approveStampOrder(token: string, id: string, reason?: string) {
+  return apiRequest<StampOrder>(`/stamp-orders/${id}/approve`, {
+    method: "POST",
+    token,
+    body: asReasonBody(reason),
+  });
+}
+
+export function rejectStampOrder(token: string, id: string, reason?: string) {
+  return apiRequest<StampOrder>(`/stamp-orders/${id}/reject`, {
+    method: "POST",
+    token,
+    body: asReasonBody(reason),
+  });
+}
+
+export function listStamps(
+  token: string,
+  organizationId: string,
+  filters: { status?: string } = {},
+) {
+  return apiList<Stamp>(`/organizations/${organizationId}/stamps`, {
+    token,
+    query: filters,
+  });
+}
+
+export function getStampBatch(token: string, id: string) {
+  return apiRequest<StampBatch>(`/stamp-batches/${id}`, { token });
+}
+
+export function getStampByUid(token: string, uid: string) {
+  return apiRequest<Stamp>(`/stamps/uid/${encodeURIComponent(uid)}`, { token });
+}
+
+export function affixStamps(token: string, stampIds: string[], reason?: string) {
+  return transitionStamps("/stamps/affix", token, stampIds, reason);
+}
+
+export function activateStamps(
+  token: string,
+  stampIds: string[],
+  reason?: string,
+) {
+  return transitionStamps("/stamps/activate", token, stampIds, reason);
+}
+
+function transitionStamps(
+  path: string,
+  token: string,
+  stampIds: string[],
+  reason?: string,
+) {
+  return apiRequest<unknown>(path, {
+    method: "POST",
+    token,
+    body: { stampIds, ...(reason ? { reason } : {}) },
+  });
+}
+
+export function allocateStamps(
+  token: string,
+  stampIds: string[],
+  reason?: string,
+) {
+  return transitionStamps("/stamps/allocate", token, stampIds, reason);
+}
+
+export function deliverStamps(
+  token: string,
+  stampIds: string[],
+  reason?: string,
+) {
+  return transitionStamps("/stamps/deliver", token, stampIds, reason);
+}
+
+export function markStampsInMarket(
+  token: string,
+  stampIds: string[],
+  reason?: string,
+) {
+  return transitionStamps("/stamps/in-market", token, stampIds, reason);
+}
+
+export function destroyStamps(
+  token: string,
+  stampIds: string[],
+  reason?: string,
+) {
+  return transitionStamps("/stamps/destroy", token, stampIds, reason);
+}
+
+export function revokeStamps(
+  token: string,
+  stampIds: string[],
+  reason?: string,
+) {
+  return transitionStamps("/stamps/revoke", token, stampIds, reason);
+}
+
+export function getStamp(token: string, id: string) {
+  return apiRequest<Stamp>(`/stamps/${id}`, { token });
+}
+
+export function listStampReturns(
+  token: string,
+  organizationId: string,
+  filters: { status?: string } = {},
+) {
+  return apiList<StampReturn>(
+    `/organizations/${organizationId}/stamp-returns`,
+    { token, query: filters },
+  );
+}
+
+export function createStampReturn(
+  token: string,
+  input: {
+    stampIds: string[];
+    organizationId: string;
+    facilityId?: string;
+    reasonCode: string;
+    reason: string;
+  },
+) {
+  return apiRequest<StampReturn>("/stamp-returns", {
+    method: "POST",
+    token,
+    body: input,
+  });
+}
+
+export function approveStampReturn(token: string, id: string, reason?: string) {
+  return apiRequest<StampReturn>(`/stamp-returns/${id}/approve`, {
+    method: "POST",
+    token,
+    body: asReasonBody(reason),
+  });
+}

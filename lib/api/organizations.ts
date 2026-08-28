@@ -1,0 +1,208 @@
+import "server-only";
+import { cache } from "react";
+import { apiList, apiRequest } from "@/lib/api/client";
+import type {
+  Organization,
+  OrganizationMember,
+  OrganizationType,
+} from "@/lib/api/types";
+
+export type CreateOrganizationInput = {
+  organizationType: OrganizationType;
+  legalNameEn: string;
+  legalNameAm: string;
+  tin: string;
+  tradeNameEn?: string;
+  tradeNameAm?: string;
+  registrationNumber?: string;
+  regionId?: string;
+  zoneId?: string;
+  woredaId?: string;
+  kebeleId?: string;
+  website?: string;
+  contactEmail?: string;
+  contactPhone?: string;
+};
+
+export function createOrganization(
+  token: string,
+  input: CreateOrganizationInput,
+) {
+  return apiRequest<Organization>("/organizations", {
+    method: "POST",
+    token,
+    body: input,
+  });
+}
+
+const NO_ORG_FILTERS: {
+  search?: string;
+  status?: string;
+  page?: number;
+  pageSize?: number;
+} = {};
+
+export const listOrganizations = cache(async function listOrganizations(
+  token: string,
+  filters: {
+    search?: string;
+    status?: string;
+    page?: number;
+    pageSize?: number;
+  } = NO_ORG_FILTERS,
+) {
+  return apiList<Organization>("/organizations", {
+    token,
+    query: filters,
+  });
+});
+
+export const getOrganization = cache(async function getOrganization(
+  token: string,
+  id: string,
+) {
+  return apiRequest<Organization>(`/organizations/${id}`, { token });
+});
+
+export function updateOrganization(
+  token: string,
+  id: string,
+  input: Partial<CreateOrganizationInput>,
+) {
+  return apiRequest<Organization>(`/organizations/${id}`, {
+    method: "PUT",
+    token,
+    body: input,
+  });
+}
+
+export function submitOrganization(token: string, id: string) {
+  return apiRequest<Organization>(`/organizations/${id}/submit`, {
+    method: "POST",
+    token,
+  });
+}
+
+export function submitOrganizationKyc(token: string, id: string) {
+  return apiRequest<Organization>(`/organizations/${id}/kyc/submit`, {
+    method: "POST",
+    token,
+  });
+}
+
+export function verifyOrganizationKyc(
+  token: string,
+  id: string,
+  input: { notes?: string; provider?: string } = {},
+) {
+  return apiRequest<Organization>(`/organizations/${id}/kyc/verify`, {
+    method: "POST",
+    token,
+    body: input,
+  });
+}
+
+export function rejectOrganizationKyc(
+  token: string,
+  id: string,
+  input: { notes?: string; provider?: string } = {},
+) {
+  return apiRequest<Organization>(`/organizations/${id}/kyc/reject`, {
+    method: "POST",
+    token,
+    body: input,
+  });
+}
+
+export function approveOrganization(token: string, id: string) {
+  return apiRequest<Organization>(`/organizations/${id}/approve`, {
+    method: "POST",
+    token,
+  });
+}
+
+export function suspendOrganization(
+  token: string,
+  id: string,
+  reason?: string,
+) {
+  return apiRequest<Organization>(`/organizations/${id}/suspend`, {
+    method: "POST",
+    token,
+    body: reason ? { reason } : undefined,
+  });
+}
+
+export function reactivateOrganization(token: string, id: string) {
+  return apiRequest<Organization>(`/organizations/${id}/reactivate`, {
+    method: "POST",
+    token,
+  });
+}
+
+export function closeOrganization(token: string, id: string, reason?: string) {
+  return apiRequest<Organization>(`/organizations/${id}/close`, {
+    method: "POST",
+    token,
+    body: reason ? { reason } : undefined,
+  });
+}
+
+export function getOrganizationByTin(token: string, tin: string) {
+  return apiRequest<Organization>(
+    `/organizations/tin/${encodeURIComponent(tin)}`,
+    { token },
+  );
+}
+
+export function listOrganizationMembers(token: string, organizationId: string) {
+  return apiList<OrganizationMember>(
+    `/organizations/${organizationId}/members`,
+    { token },
+  );
+}
+
+export function inviteOrganizationMember(
+  token: string,
+  organizationId: string,
+  input: { userId: string; roleCode: string },
+) {
+  return apiRequest<OrganizationMember>(
+    `/organizations/${organizationId}/members`,
+    { method: "POST", token, body: input },
+  );
+}
+
+export function activateOrganizationMember(
+  token: string,
+  organizationId: string,
+  membershipId: string,
+) {
+  return apiRequest<OrganizationMember>(
+    `/organizations/${organizationId}/members/${membershipId}/activate`,
+    { method: "POST", token },
+  );
+}
+
+export function updateOrganizationMember(
+  token: string,
+  organizationId: string,
+  membershipId: string,
+  input: { status?: string; roleCode?: string },
+) {
+  return apiRequest<OrganizationMember>(
+    `/organizations/${organizationId}/members/${membershipId}`,
+    { method: "PUT", token, body: input },
+  );
+}
+
+export function removeOrganizationMember(
+  token: string,
+  organizationId: string,
+  membershipId: string,
+) {
+  return apiRequest<unknown>(
+    `/organizations/${organizationId}/members/${membershipId}`,
+    { method: "DELETE", token },
+  );
+}

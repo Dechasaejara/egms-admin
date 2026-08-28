@@ -1,0 +1,297 @@
+import "server-only";
+import { apiList, apiRequest } from "@/lib/api/client";
+import type {
+  AdminPermission,
+  AdminReferenceResource,
+  AdminReferenceRow,
+  AdminRole,
+  ConfigRevision,
+  ExternalSystem,
+  FeatureFlag,
+  JobSchedule,
+  NotificationTemplate,
+  ReportJob,
+  SystemConfig,
+  WorkflowDefinition,
+  WorkflowInstance,
+} from "@/lib/api/types";
+
+export function listAdminRoles(token: string) {
+  return apiList<AdminRole>("/admin/roles", { token });
+}
+
+export function getAdminRole(token: string, id: string) {
+  return apiRequest<AdminRole>(`/admin/roles/${id}`, { token });
+}
+
+export function createAdminRole(
+  token: string,
+  input: {
+    code: string;
+    name: string;
+    description?: string;
+    permissionIds?: string[];
+  },
+) {
+  return apiRequest<AdminRole>("/admin/roles", {
+    method: "POST",
+    token,
+    body: input,
+  });
+}
+
+export function updateAdminRole(
+  token: string,
+  id: string,
+  input: { name?: string; description?: string; permissionIds?: string[] },
+) {
+  return apiRequest<AdminRole>(`/admin/roles/${id}`, {
+    method: "PUT",
+    token,
+    body: input,
+  });
+}
+
+export function deleteAdminRole(token: string, id: string) {
+  return apiRequest<unknown>(`/admin/roles/${id}`, { method: "DELETE", token });
+}
+
+export function listAdminPermissions(token: string) {
+  return apiList<AdminPermission>("/admin/permissions", { token });
+}
+
+export function createAdminPermission(
+  token: string,
+  input: {
+    code: string;
+    name: string;
+    resource: string;
+    action: string;
+    description?: string;
+    isSensitive?: boolean;
+  },
+) {
+  return apiRequest<AdminPermission>("/admin/permissions", {
+    method: "POST",
+    token,
+    body: input,
+  });
+}
+
+export function listAdminReference(
+  token: string,
+  resource: AdminReferenceResource,
+) {
+  return apiList<AdminReferenceRow>(`/admin/reference/${resource}`, { token });
+}
+
+export function createAdminReference(
+  token: string,
+  resource:
+    | "regions"
+    | "zones"
+    | "woredas"
+    | "kebeles"
+    | "goods-categories"
+    | "units-of-measure"
+    | "languages",
+  input: Record<string, unknown>,
+) {
+  return apiRequest<AdminReferenceRow>(`/admin/reference/${resource}`, {
+    method: "POST",
+    token,
+    body: input,
+  });
+}
+
+export function updateAdminReference(
+  token: string,
+  resource:
+    | "regions"
+    | "zones"
+    | "woredas"
+    | "kebeles"
+    | "goods-categories"
+    | "marking-types"
+    | "units-of-measure"
+    | "languages",
+  id: string,
+  input: Record<string, unknown>,
+) {
+  return apiRequest<AdminReferenceRow>(`/admin/reference/${resource}/${id}`, {
+    method: "PUT",
+    token,
+    body: input,
+  });
+}
+
+export function setRegionStatus(
+  token: string,
+  id: string,
+  status: string,
+) {
+  return apiRequest<AdminReferenceRow>(`/admin/reference/regions/${id}/status`, {
+    method: "POST",
+    token,
+    body: { status },
+  });
+}
+
+export function importAdminReference(
+  token: string,
+  input: { resource: string; rows: unknown[] },
+) {
+  return apiRequest<unknown>("/admin/reference/import", {
+    method: "POST",
+    token,
+    body: input,
+  });
+}
+
+export function listFeatureFlags(token: string) {
+  return apiList<FeatureFlag>("/admin/feature-flags", { token });
+}
+
+export function upsertFeatureFlag(token: string, input: FeatureFlag) {
+  return apiRequest<FeatureFlag>("/admin/feature-flags", {
+    method: "PUT",
+    token,
+    body: input,
+  });
+}
+
+export function listSystemConfig(token: string) {
+  return apiList<SystemConfig>("/admin/system-config", { token });
+}
+
+export function upsertSystemConfig(
+  token: string,
+  input: {
+    key: string;
+    value: unknown;
+    environment?: string;
+    description?: string;
+    isSensitive?: boolean;
+  },
+) {
+  return apiRequest<SystemConfig>("/admin/system-config", {
+    method: "PUT",
+    token,
+    body: input,
+  });
+}
+
+export function listConfigRevisions(token: string, key: string) {
+  return apiList<ConfigRevision>(
+    `/admin/system-config/${encodeURIComponent(key)}/revisions`,
+    { token },
+  );
+}
+
+export function rollbackSystemConfig(
+  token: string,
+  key: string,
+  version: number,
+) {
+  return apiRequest<SystemConfig>(
+    `/admin/system-config/${encodeURIComponent(key)}/rollback/${version}`,
+    { method: "POST", token },
+  );
+}
+
+export function listWorkflows(token: string) {
+  return apiList<WorkflowDefinition>("/admin/workflows", { token });
+}
+
+export function upsertWorkflow(token: string, input: WorkflowDefinition) {
+  return apiRequest<WorkflowDefinition>("/admin/workflows", {
+    method: "PUT",
+    token,
+    body: input,
+  });
+}
+
+export function listWorkflowInstances(token: string) {
+  return apiList<WorkflowInstance>("/admin/workflow-instances", { token });
+}
+
+export function listJobSchedules(token: string) {
+  return apiList<JobSchedule>("/admin/job-schedules", { token });
+}
+
+export function upsertJobSchedule(token: string, input: JobSchedule) {
+  return apiRequest<JobSchedule>("/admin/job-schedules", {
+    method: "PUT",
+    token,
+    body: input,
+  });
+}
+
+export function listReportJobs(token: string) {
+  return apiList<ReportJob>("/admin/report-jobs", { token });
+}
+
+export function cancelReportJob(token: string, id: string) {
+  return apiRequest<ReportJob>(`/admin/report-jobs/${id}/cancel`, {
+    method: "POST",
+    token,
+  });
+}
+
+export function listExternalSystems(token: string) {
+  return apiList<ExternalSystem>("/admin/external-systems", { token });
+}
+
+export function upsertExternalSystem(
+  token: string,
+  input: {
+    code: string;
+    name: string;
+    type: string;
+    baseUrl?: string;
+    enabled?: boolean;
+    timeoutMs?: number;
+    maxRetries?: number;
+  },
+) {
+  return apiRequest<ExternalSystem>("/admin/external-systems", {
+    method: "PUT",
+    token,
+    body: input,
+  });
+}
+
+export function upsertExternalCredentials(
+  token: string,
+  id: string,
+  input: {
+    credentialType: string;
+    secretRef: string;
+    active?: boolean;
+    validFrom?: string;
+    validTo?: string;
+  },
+) {
+  return apiRequest<unknown>(`/admin/external-systems/${id}/credentials`, {
+    method: "PUT",
+    token,
+    body: input,
+  });
+}
+
+export function listNotificationTemplates(token: string) {
+  return apiList<NotificationTemplate>("/admin/notification-templates", {
+    token,
+  });
+}
+
+export function upsertNotificationTemplate(
+  token: string,
+  input: NotificationTemplate,
+) {
+  return apiRequest<NotificationTemplate>("/admin/notification-templates", {
+    method: "PUT",
+    token,
+    body: input,
+  });
+}

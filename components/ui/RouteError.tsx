@@ -1,0 +1,31 @@
+"use client";
+
+import { t, type Locale } from "@/lib/i18n";
+import { isLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
+
+function cookieLocale(): Locale {
+  if (typeof document === "undefined") return "en";
+  const match = document.cookie.match(new RegExp(`${LOCALE_COOKIE}=([^;]+)`));
+  return isLocale(match?.[1]) ? match[1] : "en";
+}
+
+export function RouteError({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
+  const locale = cookieLocale();
+  return (
+    <div className="card p-6 sm:p-8" role="alert">
+      <h1 className="text-lg font-semibold text-ink">{t(locale, "error.title")}</h1>
+      <p className="mt-2 text-sm text-ink-soft">
+        {error.message || t(locale, "error.body")}
+      </p>
+      <button className="btn btn-primary mt-4" onClick={reset} type="button">
+        {t(locale, "error.retry")}
+      </button>
+    </div>
+  );
+}

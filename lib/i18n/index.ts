@@ -1,0 +1,59 @@
+import { statusKey, titleCase } from "@/lib/format";
+import { am } from "@/lib/i18n/am";
+import { en, type Messages } from "@/lib/i18n/en";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
+
+const dictionaries: Record<Locale, Messages> = { en, am };
+
+type NestedKey<T, Prefix extends string = ""> = T extends object
+  ? {
+      [K in keyof T & string]: T[K] extends string
+        ? `${Prefix}${K}`
+        : NestedKey<T[K], `${Prefix}${K}.`>;
+    }[keyof T & string]
+  : never;
+
+export type MessageKey = NestedKey<Messages>;
+
+function lookup(messages: Messages, key: string): string | undefined {
+  let current: unknown = messages;
+  for (const part of key.split(".")) {
+    if (!current || typeof current !== "object") return undefined;
+    current = (current as Record<string, unknown>)[part];
+  }
+  return typeof current === "string" ? current : undefined;
+}
+
+export function t(
+  locale: Locale,
+  key: MessageKey | string,
+  vars?: Record<string, string | number>,
+) {
+  const raw =
+    lookup(dictionaries[locale], key) ??
+    lookup(dictionaries[DEFAULT_LOCALE], key) ??
+    key;
+  if (!vars) return raw;
+  return Object.entries(vars).reduce(
+    (text, [name, value]) => text.replaceAll(`{${name}}`, String(value)),
+    raw,
+  );
+}
+
+export function statusLabel(locale: Locale, status?: string | null) {
+  if (!status) return "—";
+  const key = `status.${statusKey(status)}`;
+  const translated =
+    lookup(dictionaries[locale], key) ?? lookup(dictionaries[DEFAULT_LOCALE], key);
+  return translated ?? titleCase(status);
+}
+
+export function actionError(
+  locale: Locale,
+  state: { error?: string; errorKey?: string },
+) {
+  if (state.error) return state.error;
+  if (state.errorKey) return t(locale, state.errorKey);
+}
+
+export { type Locale } from "@/lib/i18n/config";

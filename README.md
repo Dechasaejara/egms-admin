@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# EGMS Admin
 
-## Getting Started
+Administration console for the Ethiopian Goods Marking System. It talks to the live gateway at `EGMS_API_BASE_URL` (default `https://egms1.onrender.com/api/v1`).
 
-First, run the development server:
+## Setup
 
 ```bash
+npm install
+cp .env.example .env.local   # if present; otherwise create .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Environment:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `EGMS_API_BASE_URL` — API origin including `/api/v1`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Sign in with a gateway user. Access and refresh tokens are stored in httpOnly cookies (`egms_at`, `egms_rt`). Organization context is stored in `egms_org` and switched from the header. UI language (English / አማርኛ) is stored in `egms_locale`.
 
-## Learn More
+## UI checklist
 
-To learn more about Next.js, take a look at the following resources:
+Before merging UI work, follow [docs/DEV_CHECKLIST.md](docs/DEV_CHECKLIST.md):
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run check:ui
+npm run build
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Theme tokens live in `app/globals.css`. Chrome copy lives in `lib/i18n`. Bilingual data fields use `BilingualField` / `BilingualName`.
 
-## Deploy on Vercel
+## Roles
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The UI exposes all live workflows. The gateway still enforces permissions. Typical types from the API: `PLATFORM_ADMIN`, `TAX_AUTHORITY`, `FIELD_OFFICER`, `ORGANIZATION_USER`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## What you can do
+
+- Register and review organizations (submit, KYC, approve, suspend, close) and members
+- Facilities and products (including approve/reject and variants)
+- License applications and issued licenses
+- Stamp orders, inventory transitions, UID lookup, returns
+- UID serialization policies (validate, preview, activate)
+- Users, roles, sessions
+- Audit events and reference data browsers
+
+Production-run and dedicated reporting APIs are not on the gateway yet; those pages use stamp transitions and list counts.

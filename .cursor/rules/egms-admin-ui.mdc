@@ -1,0 +1,29 @@
+---
+description: EGMS Admin UI checklist — theme, i18n, responsive, API, a11y
+alwaysApply: true
+---
+
+# EGMS Admin development checklist
+
+Follow [docs/DEV_CHECKLIST.md](docs/DEV_CHECKLIST.md). Do not skip items because a screen is “admin-only”.
+
+## Must
+
+- **Theme:** colors, radius, and type come from [app/globals.css](app/globals.css) tokens (`bg-surface`, `text-ink`, `.btn`, `.field`, `.card`). No raw hex in TSX. No `zinc`/`slate` palettes.
+- **i18n chrome:** user-visible UI strings go through `t(locale, key)` in [lib/i18n](lib/i18n). Do not hardcode English in pages or client components.
+- **Bilingual data:** EN and AM fields are a pair via `BilingualField`. Lists show both names with `BilingualName`. Geography options show both names.
+- **Responsive:** layouts work at 375px. Sidebar is not the only nav. Tables scroll. Controls are at least 44px on small screens. No horizontal page overflow.
+- **API:** mutations only in `lib/api/*`. Tokens stay in httpOnly cookies. Reads use `query`/`queryRecord`; mutations use `runMutation`/`MutationForm` with pending and error state.
+- **Destructive actions** need a confirm step and a reason when the DTO has `reason`/`notes`.
+
+```tsx
+// BAD
+<h1>Organizations</h1>
+<input name="nameEn" />
+<button className="bg-[#0b5cab] text-white">Save</button>
+
+// GOOD
+<h1>{t(locale, "orgs.title")}</h1>
+<BilingualField nameEn="nameEn" nameAm="nameAm" />
+<button className="btn btn-primary">{t(locale, "common.save")}</button>
+```

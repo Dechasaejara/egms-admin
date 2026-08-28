@@ -1,0 +1,121 @@
+import type { ReactNode } from "react";
+
+const ICONS: Record<string, ReactNode> = {
+  overview: (
+    <>
+      <path d="M4 11.5 12 4l8 7.5" />
+      <path d="M6 10.5V20h4v-6h4v6h4v-9.5" />
+    </>
+  ),
+  org: (
+    <>
+      <path d="M4 21V7h10v14H4z" />
+      <path d="M14 11h6v10h-6" />
+      <path d="M7 11h2M7 15h2M7 19h2M11 11h2M11 15h2M11 19h2" />
+    </>
+  ),
+  facility: (
+    <>
+      <path d="M3 21h18" />
+      <path d="M5 21V9l7-5 7 5v12" />
+      <path d="M10 21v-6h4v6" />
+      <path d="M9 12h.01M15 12h.01" />
+    </>
+  ),
+  product: (
+    <>
+      <path d="M12 3 4.5 7.5v9L12 21l7.5-4.5v-9L12 3z" />
+      <path d="M12 3v18M4.5 7.5 12 12l7.5-4.5" />
+    </>
+  ),
+  license: (
+    <>
+      <path d="M7 3h8l4 4v14H7V3z" />
+      <path d="M15 3v4h4M9 13h6M9 17h4" />
+    </>
+  ),
+  stamp: (
+    <>
+      <path d="M12 3a5 5 0 0 1 3 9.1V14H9v-1.9A5 5 0 0 1 12 3z" />
+      <path d="M8 17h8v4H8z" />
+    </>
+  ),
+  inventory: (
+    <>
+      <path d="M4 7h16M4 12h16M4 17h16" />
+      <path d="M8 7v10" />
+    </>
+  ),
+  line: <path d="M4 16l5-5 4 3 7-8" />,
+  uid: (
+    <>
+      <path d="M5 7V5h2M17 5h2v2M19 17v2h-2M7 19H5v-2" />
+      <path d="M8 12h8M12 8v8" />
+    </>
+  ),
+  users: (
+    <>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+      <path d="M10 7a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />
+      <path d="M20 21v-2a3.5 3.5 0 0 0-2.5-3.35" />
+      <path d="M16 3.13a3 3 0 0 1 0 5.74" />
+    </>
+  ),
+  audit: (
+    <>
+      <path d="M8 4h8v3H8z" />
+      <path d="M6 7h12v13H6z" />
+      <path d="M9 12h6M9 16h4" />
+    </>
+  ),
+  ref: <path d="M5 4h11a2 2 0 0 1 2 2v15l-7-3-7 3V6a2 2 0 0 1 2-2z" />,
+  report: (
+    <>
+      <path d="M5 19V10M10 19V5M15 19v-6" />
+      <path d="M4 19h16" />
+    </>
+  ),
+  chevron: <path d="M9 6l6 6-6 6" />,
+  collapse: (
+    <>
+      <path d="M15 6l-6 6 6 6" />
+      <path d="M5 5v14" />
+    </>
+  ),
+  expand: (
+    <>
+      <path d="M9 6l6 6-6 6" />
+      <path d="M19 5v14" />
+    </>
+  ),
+  signout: (
+    <>
+      <path d="M10 7V5a2 2 0 0 1 2-2h7v18h-7a2 2 0 0 1-2-2v-2" />
+      <path d="M4 12h11" />
+      <path d="M8 8l-4 4 4 4" />
+    </>
+  ),
+};
+
+export function NavIcon({
+  name,
+  className = "h-5 w-5 shrink-0",
+}: {
+  name: string;
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden
+    >
+      {ICONS[name] ?? ICONS.overview}
+    </svg>
+  );
+}
