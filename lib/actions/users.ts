@@ -11,12 +11,7 @@ import {
   updateUser,
   type CreateUserInput,
 } from "@/lib/api/users";
-import {
-  runMutation,
-  runRedirect,
-  type ActionState,
-} from "@/lib/actions/state";
-import { resolveOrganization } from "@/lib/dal";
+import { runMutation, runRedirect, type ActionState } from "@/lib/actions/state";
 
 export async function createUserAction(
   _prev: ActionState,
@@ -32,6 +27,9 @@ export async function createUserAction(
     middleName: String(formData.get("middleName") ?? "") || undefined,
     organizationId: String(formData.get("organizationId") ?? "") || undefined,
   };
+  if (formData.get("_modal") === "1") {
+    return runMutation("/users", (token) => createUser(token, input));
+  }
   return runRedirect(async (token) => {
     const user = await createUser(token, input);
     return `/users/${user.id}`;
@@ -90,13 +88,10 @@ export async function assignRolesAction(
     .getAll("roleIds")
     .flatMap((item) => String(item).split(/[\s,]+/))
     .filter(Boolean);
-  const { organization } = await resolveOrganization();
   return runMutation(`/users/${id}`, (token) =>
     assignUserRoles(token, id, {
       roleIds,
-      organizationId:
-        String(formData.get("organizationId") ?? "").trim() ||
-        organization?.id,
+      organizationId: String(formData.get("organizationId") ?? "").trim() || undefined,
     }),
   );
 }

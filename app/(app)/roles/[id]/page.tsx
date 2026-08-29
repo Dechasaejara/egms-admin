@@ -4,6 +4,7 @@ import { Field } from "@/components/ui/Bilingual";
 import { ConfirmForm } from "@/components/ui/ConfirmForm";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageSection } from "@/components/ui/PageSection";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { requireAdminPage } from "@/lib/dal";
 import { t } from "@/lib/i18n";
@@ -34,8 +35,9 @@ export default async function RoleDetailPage({
   ]);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
+    <>
       <PageHeader
+        locale={locale}
         title={role.data.name}
         description={role.data.description}
         status={role.data.status}
@@ -44,56 +46,62 @@ export default async function RoleDetailPage({
       {role.data.isSystem ? (
         <p className="text-sm text-ink-soft">{t(locale, "admin.systemRole")}</p>
       ) : null}
-      <MutationForm
-        action={updateRoleAction.bind(null, id)}
-        locale={locale}
-        className="card space-y-4 p-5 sm:p-6"
-      >
-        <Field label={t(locale, "common.name")}>
-          <input className="field" name="name" defaultValue={role.data.name} required />
-        </Field>
-        <Field label={t(locale, "common.notes")}>
-          <textarea className="field" name="description" rows={3} defaultValue={role.data.description} />
-        </Field>
-        <fieldset className="space-y-2">
-          <legend className="label">{t(locale, "admin.permissions")}</legend>
-          {permissions.ok ? (
-            permissions.data.map((permission) => (
-              <label
-                key={permission.id}
-                className="flex min-h-[var(--touch)] items-start gap-3 border-b border-hairline py-2 last:border-0"
-              >
-                <input
-                  type="checkbox"
-                  name="permissionIds"
-                  value={permission.id}
-                  defaultChecked={selected.has(permission.id)}
-                  className="mt-3"
-                />
-                <span>
-                  <span className="font-mono text-sm">{permission.code}</span>
-                  <span className="block text-xs text-muted">{permission.name}</span>
-                </span>
-              </label>
-            ))
-          ) : (
-            <SectionFailure locale={locale} error={permissions.error} />
-          )}
-        </fieldset>
-        <SubmitButton locale={locale}>{t(locale, "common.save")}</SubmitButton>
-      </MutationForm>
+      <PageSection>
+        <MutationForm
+          action={updateRoleAction.bind(null, id)}
+          locale={locale}
+          className="page-form-grid"
+        >
+          <Field label={t(locale, "common.name")}>
+            <input className="field" name="name" defaultValue={role.data.name} required />
+          </Field>
+          <div className="page-form-grid-span-2">
+            <Field label={t(locale, "common.notes")}>
+              <textarea className="field" name="description" rows={3} defaultValue={role.data.description} />
+            </Field>
+          </div>
+          <fieldset className="page-form-grid-span-2 space-y-2">
+            <legend className="label">{t(locale, "admin.permissions")}</legend>
+            {permissions.ok ? (
+              permissions.data.map((permission) => (
+                <label
+                  key={permission.id}
+                  className="flex min-h-[var(--touch)] items-start gap-3 py-2"
+                >
+                  <input
+                    type="checkbox"
+                    name="permissionIds"
+                    value={permission.id}
+                    defaultChecked={selected.has(permission.id)}
+                    className="mt-3"
+                  />
+                  <span>
+                    <span className="font-mono text-sm">{permission.code}</span>
+                    <span className="block text-xs text-muted">{permission.name}</span>
+                  </span>
+                </label>
+              ))
+            ) : (
+              <SectionFailure locale={locale} error={permissions.error} />
+            )}
+          </fieldset>
+          <SubmitButton locale={locale} className="page-form-grid-span-2 w-full sm:w-fit">
+            {t(locale, "common.save")}
+          </SubmitButton>
+        </MutationForm>
+      </PageSection>
       {role.data.isSystem ? (
         <p className="text-sm text-ink-soft">{t(locale, "admin.assignedHint")}</p>
       ) : (
-        <section className="card space-y-3 p-5">
+        <PageSection>
           <p className="text-sm text-ink-soft">{t(locale, "admin.assignedHint")}</p>
           <ConfirmForm locale={locale} action={deleteRoleAction.bind(null, id)}>
             <button type="submit" className="btn btn-danger">
               {t(locale, "admin.inactivate")}
             </button>
           </ConfirmForm>
-        </section>
+        </PageSection>
       )}
-    </div>
+    </>
   );
 }

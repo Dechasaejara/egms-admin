@@ -1,21 +1,12 @@
-import type { Organization, StampBatch, StampOrder, UidPolicy } from "@/lib/api/types";
+import type { StampBatch, StampOrder, UidPolicy } from "@/lib/api/types";
 import { normalizeStatus, remainingIssueQty } from "@/lib/workflow";
 
-export function matchUidPolicies(
-  policies: UidPolicy[],
-  organizationId?: string | null,
-) {
-  if (organizationId) {
-    return policies.filter((policy) => policy.organizationId === organizationId);
-  }
+export function matchUidPolicies(policies: UidPolicy[]) {
   return policies.filter((policy) => !policy.organizationId);
 }
 
-export function pickUidPolicy(
-  policies: UidPolicy[],
-  organizationId?: string | null,
-) {
-  return [...matchUidPolicies(policies, organizationId)].sort((left, right) => {
+export function pickUidPolicy(policies: UidPolicy[]) {
+  return [...matchUidPolicies(policies)].sort((left, right) => {
     const leftWide = !left.productId && !left.markingTypeId ? 0 : 1;
     const rightWide = !right.productId && !right.markingTypeId ? 0 : 1;
     if (leftWide !== rightWide) return leftWide - rightWide;
@@ -23,27 +14,16 @@ export function pickUidPolicy(
   })[0];
 }
 
-export function defaultUidPolicyValues(
-  organization?: Organization | null,
-  source?: UidPolicy,
-) {
+export function defaultUidPolicyValues(source?: UidPolicy) {
   return {
-    code: source?.code ?? (organization ? `ORG-${organization.tin}` : "DEFAULT"),
-    nameEn:
-      source?.nameEn ??
-      (organization ? `${organization.legalNameEn} UID` : "Default UID policy"),
-    nameAm:
-      source?.nameAm ??
-      (organization?.legalNameAm
-        ? `${organization.legalNameAm} ዩአይዲ`
-        : "ነባሪ የዩአይዲ ደንብ"),
+    code: source?.code ?? "DEFAULT",
+    nameEn: source?.nameEn ?? "Default UID policy",
+    nameAm: source?.nameAm ?? "ነባሪ የዩአይዲ ደንብ",
     template: source?.template ?? "{ORG}{PRODUCT}{SEQ}",
     priority: source?.priority ?? 100,
     validationRegex: source?.validationRegex ?? "",
     minLength: source?.minLength,
     maxLength: source?.maxLength,
-    organizationId: organization?.id ?? source?.organizationId ?? "",
-    productId: source?.productId ?? "",
     markingTypeId: source?.markingTypeId ?? "",
     components: source?.components,
   };
@@ -59,18 +39,48 @@ export const UID_WORKFLOW_STEPS = [
   "generate",
 ] as const;
 
-export function pickWorkingUidPolicy(
-  groups: {
-    draft: UidPolicy[];
-    pending: UidPolicy[];
-    active: UidPolicy[];
-  },
-  organizationId?: string | null,
-) {
+export const UID_PHASES = ["configure", "review", "activate", "operate"] as const;
+
+export const UID_PHASE_LABEL: Record<(typeof UID_PHASES)[number], string> = {
+  configure: "uid.phaseConfigure",
+  review: "uid.phaseReview",
+  activate: "uid.phaseActivate",
+  operate: "uid.phaseOperate",
+};
+
+export const UID_PHASE_BODY: Record<(typeof UID_PHASES)[number], string> = {
+  configure: "uid.phaseConfigureBody",
+  review: "uid.phaseReviewBody",
+  activate: "uid.phaseActivateBody",
+  operate: "uid.phaseOperateBody",
+};
+
+export function uidPhaseIndex(policy?: UidPolicy | null) {
+  if (!policy) return 0;
+  const status = normalizeStatus(policy.status);
+  if (status === "DRAFT" || status === "") return 0;
+  if (status === "VALIDATED") return 1;
+  if (status === "PENDING_APPROVAL") return policy.approvedAt ? 2 : 1;
+  if (status === "APPROVED") return 2;
+  if (status === "ACTIVE" || status === "RETIRED") return 3;
+  return 0;
+}
+
+export function uidCurrentPhase(
+  policy?: UidPolicy | null,
+): (typeof UID_PHASES)[number] {
+  return UID_PHASES[uidPhaseIndex(policy)] ?? "configure";
+}
+
+export function pickWorkingUidPolicy(groups: {
+  draft: UidPolicy[];
+  pending: UidPolicy[];
+  active: UidPolicy[];
+}) {
   return (
-    pickUidPolicy(groups.draft, organizationId) ??
-    pickUidPolicy(groups.pending, organizationId) ??
-    pickUidPolicy(groups.active, organizationId)
+    pickUidPolicy(groups.draft) ??
+    pickUidPolicy(groups.pending) ??
+    pickUidPolicy(groups.active)
   );
 }
 
@@ -84,6 +94,29 @@ export function uidWorkflowIndex(policy?: UidPolicy | null) {
   if (status === "ACTIVE" || status === "RETIRED") return 6;
   return 1;
 }
+
+export function uidCurrentStep(
+  policy?: UidPolicy | null,
+): (typeof UID_WORKFLOW_STEPS)[number] {
+  if (!policy) return "create";
+  const status = normalizeStatus(policy.status);
+  if (status === "DRAFT" || status === "") return "validate";
+  if (status === "VALIDATED") return "preview";
+  if (status === "PENDING_APPROVAL") return policy.approvedAt ? "activate" : "approve";
+  if (status === "APPROVED") return "activate";
+  if (status === "ACTIVE") return "generate";
+  return "validate";
+}
+
+export const UID_STEP_BODY: Record<(typeof UID_WORKFLOW_STEPS)[number], string> = {
+  create: "uid.stepCreateBody",
+  validate: "uid.stepValidateBody",
+  preview: "uid.stepPreviewBody",
+  submit: "uid.stepSubmitBody",
+  approve: "uid.stepApproveBody",
+  activate: "uid.stepActivateBody",
+  generate: "uid.stepGenerateBody",
+};
 
 export function collectIssuableBatches(orders: StampOrder[]) {
   const seen = new Set<string>();

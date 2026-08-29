@@ -146,6 +146,7 @@ export function StampOpsPanel({
           <StampReturnFields
             locale={locale}
             stampId={selectedStamps[0].id}
+            organizationId={selectedStamps[0].organizationId}
             facilities={facilities}
           />
           <SubmitButton locale={locale} className="btn btn-ghost w-full sm:w-fit">

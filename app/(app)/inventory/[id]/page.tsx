@@ -5,14 +5,14 @@ import {
 import { getStamp } from "@/lib/api/stamps";
 import { listFacilities } from "@/lib/api/facilities";
 import { StampReturnFields } from "@/components/forms/StampReturnFields";
+import { StampOpsPanel } from "@/components/forms/StampOpsPanel";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageSection } from "@/components/ui/PageSection";
 import { PageFailure } from "@/components/ui/QueryState";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
-import { StampOpsPanel } from "@/components/forms/StampOpsPanel";
 import { canApproveStamps, canManageStamps } from "@/lib/auth/permissions";
-import { SelectWorkingOrg } from "@/components/ui/SelectWorkingOrg";
-import { requireOrganizationPage } from "@/lib/dal";
+import { requireSession } from "@/lib/dal";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
@@ -26,25 +26,28 @@ export default async function StampDetailPage({
 }) {
   const locale = await getLocale();
   const { id } = await params;
-  const scoped = await requireOrganizationPage();
-  if (!scoped.ok) return <SelectWorkingOrg locale={locale} />;
-  const { organization, session } = scoped;
+  const { user } = await requireSession();
   const stamp = await queryRecord((token) => getStamp(token, id));
   if (!stamp.ok) {
     return <PageFailure locale={locale} error={stamp.error} />;
   }
-  const facilities = await query((token) => listFacilities(token, organization.id));
+  const orgId = stamp.data.organizationId;
+  const facilities = orgId
+    ? await query((token) => listFacilities(token, orgId))
+    : { ok: true as const, data: [] };
 
   return (
-    <div className="space-y-8">
+    <>
       <PageHeader
+        locale={locale}
         title={stamp.data.uid ?? t(locale, "inventory.stampUid")}
         status={stamp.data.status}
-        locale={locale}
         meta={
           <>
             <span className="font-mono">{stamp.data.id}</span>
-            <span>{t(locale, "common.created")} {formatDate(stamp.data.createdAt, locale)}</span>
+            <span>
+              {t(locale, "common.created")} {formatDate(stamp.data.createdAt, locale)}
+            </span>
           </>
         }
       />
@@ -52,30 +55,35 @@ export default async function StampDetailPage({
         locale={locale}
         stamps={[stamp.data]}
         facilities={facilities.ok ? facilities.data : []}
-        canManage={canManageStamps(session.user)}
+        canManage={canManageStamps(user)}
       />
-      {canRequestReturn(stamp.data.status) ? (
-        <MutationForm action={createStampReturnAction} locale={locale} className="card max-w-xl space-y-3 p-5">
-          <h2 className="font-semibold">{t(locale, "inventory.returnTitle")}</h2>
-          <StampReturnFields
-            locale={locale}
-            stampId={stamp.data.id}
-            facilities={facilities.ok ? facilities.data : []}
-          />
-          <SubmitButton locale={locale}>{t(locale, "common.create")}</SubmitButton>
-        </MutationForm>
+      {canRequestReturn(stamp.data.status) && orgId ? (
+        <PageSection title={t(locale, "inventory.returnTitle")}>
+          <MutationForm action={createStampReturnAction} locale={locale} className="page-form-grid">
+            <div className="page-form-grid-span-2">
+              <StampReturnFields
+                locale={locale}
+                stampId={stamp.data.id}
+                organizationId={orgId}
+                facilities={facilities.ok ? facilities.data : []}
+              />
+            </div>
+            <SubmitButton locale={locale} className="page-form-grid-span-2 w-full sm:w-fit">
+              {t(locale, "common.create")}
+            </SubmitButton>
+          </MutationForm>
+        </PageSection>
       ) : null}
-      {stamp.data.status === "RETURN_REQUESTED" && canApproveStamps(session.user) && stamp.data.returnId ? (
-        <section className="card max-w-xl p-5">
-          <h2 className="mb-3 font-semibold">{t(locale, "common.approveReturn")}</h2>
+      {stamp.data.status === "RETURN_REQUESTED" && canApproveStamps(user) && stamp.data.returnId ? (
+        <PageSection title={t(locale, "common.approveReturn")}>
           <WorkflowForm
             locale={locale}
             action={approveStampReturnAction.bind(null, stamp.data.returnId)}
             label={t(locale, "common.approveReturn")}
             needsReason
           />
-        </section>
+        </PageSection>
       ) : null}
-    </div>
+    </>
   );
 }

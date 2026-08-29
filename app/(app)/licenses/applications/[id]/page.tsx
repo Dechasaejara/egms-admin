@@ -29,7 +29,7 @@ export default async function LicenseApplicationPage({
   }
 
   return (
-    <div className="space-y-6">
+    <>
       <PageHeader title={t(locale, "licenses.application")} description={application.data.licenseType} status={application.data.status} locale={locale} />
       <section className="card flex flex-wrap gap-4 p-5">
         {licenseApplicationActions(application.data.status).submit ? (
@@ -48,6 +48,6 @@ export default async function LicenseApplicationPage({
           <WorkflowForm locale={locale} action={withdrawLicenseAction.bind(null, id)} label={t(locale, "actions.withdraw")} variant="ghost" needsReason />
         ) : null}
       </section>
-    </div>
+    </>
   );
 }

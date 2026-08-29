@@ -13,7 +13,7 @@ import {
 } from "@/lib/api/products";
 import {
   runMutation,
-  runOrgRedirect,
+  runRedirect,
   type ActionState,
 } from "@/lib/actions/state";
 
@@ -40,10 +40,14 @@ export async function createProductAction(
       ? Number(formData.get("exciseRate"))
       : undefined,
   };
-  return runOrgRedirect(async (token, organization) => {
+  return runRedirect(async (token) => {
+    const organizationId = String(formData.get("organizationId") ?? "").trim();
+    if (!organizationId) {
+      throw new Error("Organization is required");
+    }
     const product = await createProduct(token, {
       ...input,
-      organizationId: organization.id,
+      organizationId,
     });
     return `/catalog/${product.id}`;
   });

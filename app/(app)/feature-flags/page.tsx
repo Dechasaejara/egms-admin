@@ -1,9 +1,6 @@
-import { upsertFeatureFlagAction } from "@/lib/actions/admin";
 import { listFeatureFlags } from "@/lib/api/admin";
-import { FEATURE_FLAG_STATUSES } from "@/lib/api/types";
-import { Field } from "@/components/ui/Bilingual";
+import { CreateFeatureFlagForm } from "@/components/forms/CreateFeatureFlagForm";
 import { DataGrid } from "@/components/ui/DataGrid";
-import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -23,14 +20,21 @@ export default async function FeatureFlagsPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <>
       <PageHeader
         title={t(locale, "admin.flagsTitle")}
         description={t(locale, "admin.flagsBody")}
+        locale={locale}
       />
       <DataGrid
         locale={locale}
         features={{ filters: true }}
+        create={{
+          label: t(locale, "admin.newFlag"),
+          title: t(locale, "admin.newFlag"),
+          description: t(locale, "admin.flagsBody"),
+          form: <CreateFeatureFlagForm locale={locale} />,
+        }}
         rowIds={flags.data.map((flag) => flag.id ?? flag.key)}
         columns={[
           t(locale, "admin.flagKey"),
@@ -48,36 +52,7 @@ export default async function FeatureFlagsPage() {
           flag.environment ?? "default",
         ])}
       />
-      <MutationForm
-        action={upsertFeatureFlagAction}
-        locale={locale}
-        className="card grid gap-4 p-5 sm:grid-cols-2"
-      >
-        <Field label={t(locale, "admin.flagKey")}>
-          <input className="field font-mono" name="key" required />
-        </Field>
-        <Field label={t(locale, "common.status")}>
-          <select className="field" name="status" defaultValue="DISABLED">
-            {FEATURE_FLAG_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {status}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label={t(locale, "admin.rollout")}>
-          <input className="field" name="rolloutPercent" type="number" min={0} max={100} defaultValue={0} />
-        </Field>
-        <Field label={t(locale, "admin.environment")}>
-          <input className="field" name="environment" defaultValue="default" />
-        </Field>
-        <div className="sm:col-span-2">
-          <Field label={t(locale, "admin.targeting")}>
-            <textarea className="field font-mono" name="targetingRules" rows={4} />
-          </Field>
-        </div>
-        <SubmitButton locale={locale}>{t(locale, "common.save")}</SubmitButton>
-      </MutationForm>
-    </div>
+    </>
   );
+
 }

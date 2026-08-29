@@ -1,7 +1,7 @@
 import { listUsers } from "@/lib/api/users";
 import { displayName } from "@/lib/auth/permissions";
+import { CreateUserForm } from "@/components/forms/CreateUserForm";
 import { DataGrid } from "@/components/ui/DataGrid";
-import { FilterForm } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -10,29 +10,28 @@ import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { query } from "@/lib/query";
 
-export default async function UsersPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ q?: string }>;
-}) {
+export default async function UsersPage() {
   const locale = await getLocale();
-  const { q } = await searchParams;
-  const users = await query((token) => listUsers(token, { search: q }));
+  const users = await query((token) => listUsers(token));
   if (!users.ok) {
     return <PageFailure locale={locale} error={users.error} />;
   }
 
   return (
-    <div className="space-y-6">
+    <>
       <PageHeader
         title={t(locale, "users.title")}
         description={t(locale, "users.description")}
-        newButton={{ href: "/users/new", label: t(locale, "users.create") }}
+        locale={locale}
       />
-    
       <DataGrid
         locale={locale}
         features={{ filters: true, selection: true }}
+        create={{
+          label: t(locale, "users.create"),
+          title: t(locale, "users.create"),
+          form: <CreateUserForm locale={locale} />,
+        }}
         rowIds={users.data.map((user) => user.id)}
         viewHref="/users/{id}"
         editHref="/users/{id}"
@@ -47,6 +46,7 @@ export default async function UsersPage({
           <StatusBadge key={`${user.id}-s`} status={user.status} />,
         ])}
       />
-    </div>
+    </>
   );
+
 }

@@ -1,3 +1,6 @@
+import type { ReactNode } from "react";
+import { t, type Locale } from "@/lib/i18n";
+
 export function EmptyState({
   title,
   body,
@@ -13,16 +16,45 @@ export function EmptyState({
   );
 }
 
-export function ErrorText({ message }: { message?: string }) {
-  if (!message) return null;
-  return (
-    <p className="rounded-lg bg-bad-soft px-3 py-2 text-sm text-bad">{message}</p>
-  );
+export function Spinner({ className = "spinner" }: { className?: string }) {
+  return <span className={className} aria-hidden />;
 }
 
-export function OkText({ message }: { message?: string }) {
-  if (!message) return null;
+export function ActionButton({
+  locale,
+  pending,
+  children,
+  className = "btn btn-primary w-full sm:w-auto",
+  label,
+  pendingLabel,
+  type = "submit",
+  disabled,
+}: {
+  locale: Locale;
+  pending: boolean;
+  children: ReactNode;
+  className?: string;
+  label?: string;
+  pendingLabel?: string;
+  type?: "submit" | "button";
+  disabled?: boolean;
+}) {
   return (
-    <p className="rounded-lg bg-ok-soft px-3 py-2 text-sm text-ok">{message}</p>
+    <button
+      className={className}
+      disabled={pending || disabled}
+      type={type}
+      aria-label={label}
+      aria-busy={pending}
+    >
+      {pending ? (
+        <>
+          <Spinner className="spinner spinner-inline" />
+          <span>{pendingLabel ?? t(locale, "common.working")}</span>
+        </>
+      ) : (
+        children
+      )}
+    </button>
   );
 }

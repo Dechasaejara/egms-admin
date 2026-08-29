@@ -90,15 +90,11 @@ type RouteHint = {
 };
 
 const ROUTES: RouteHint[] = [
-  { test: /kyc|organization|orgs?\b/i, href: "/organizations", icon: "org" },
-  { test: /facilit/i, href: "/facilities", icon: "facility" },
-  { test: /product|catalog|sku/i, href: "/catalog", icon: "product" },
   { test: /stamp.?order|order/i, href: "/stamps", icon: "stamp" },
-  { test: /license/i, href: "/licenses", icon: "license" },
   { test: /stamp|inventory|uid|exception|return/i, href: "/inventory", icon: "inventory" },
   { test: /user|member|account/i, href: "/users", icon: "users" },
-  { test: /verif|scan|suspicious/i, href: "/verification", icon: "report" },
-  { test: /alert|case|compliance/i, href: "/compliance", icon: "audit" },
+  { test: /verif|scan|suspicious/i, href: "/audit", icon: "audit" },
+  { test: /audit|event/i, href: "/audit", icon: "audit" },
   { test: /job|schedule/i, href: "/jobs", icon: "report" },
   { test: /role|permission/i, href: "/roles", icon: "users" },
   { test: /audit/i, href: "/audit", icon: "audit" },

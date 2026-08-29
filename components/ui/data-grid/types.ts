@@ -32,6 +32,13 @@ export type DataGridFeatures = {
 
 export type DataGridDensity = "comfortable" | "compact";
 
+export type DataGridCreate = {
+  label: string;
+  title: string;
+  description?: string;
+  form: ReactNode;
+};
+
 export type DataGridProps = {
   columns: Array<string | DataGridColumn>;
   rows: ReactNode[][];
@@ -56,6 +63,7 @@ export type DataGridProps = {
   rowHref?: string;
   viewHref?: string;
   editHref?: string;
+  create?: DataGridCreate;
 };
 
 export type SortState = {

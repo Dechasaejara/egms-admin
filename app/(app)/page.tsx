@@ -8,14 +8,16 @@ import { getLocale } from "@/lib/i18n/server";
 export default async function OverviewPage() {
   const locale = await getLocale();
   return (
-    <div className="space-y-8">
+    <>
       <PageHeader
+        locale={locale}
         title={t(locale, "overview.title")}
         description={t(locale, "overview.description")}
       />
       <Suspense fallback={<DashboardSkeleton />}>
         <OverviewDashboard locale={locale} />
       </Suspense>
-    </div>
+    </>
   );
+
 }

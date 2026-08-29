@@ -5,10 +5,17 @@ import type { AuditEvent } from "@/lib/api/types";
 export function listAuditEvents(
   token: string,
   filters: {
-    organizationId: string;
+    organizationId?: string;
     resourceType: string;
     action: string;
   },
 ) {
-  return apiList<AuditEvent>("/admin/audit-events", { token, query: filters });
+  return apiList<AuditEvent>("/admin/audit-events", {
+    token,
+    query: {
+      resourceType: filters.resourceType,
+      action: filters.action,
+      organizationId: filters.organizationId || undefined,
+    },
+  });
 }

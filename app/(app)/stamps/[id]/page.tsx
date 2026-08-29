@@ -11,6 +11,7 @@ import { listUidPolicies } from "@/lib/api/uid";
 import { BilingualName, Field } from "@/components/ui/Bilingual";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader, StatusRail } from "@/components/ui/PageHeader";
+import { PageSection } from "@/components/ui/PageSection";
 import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
@@ -62,7 +63,7 @@ export default async function StampOrderDetailPage({
   const generator = canCreateUid(user);
 
   return (
-    <div className="space-y-8">
+    <>
       <PageHeader
         title={order.data.orderNumber ?? t(locale, "stamps.order")}
         description={order.data.notes}
@@ -75,8 +76,7 @@ export default async function StampOrderDetailPage({
         }
       />
       <StatusRail steps={[...STAMP_ORDER_RAIL]} current={order.data.status} locale={locale} />
-      <section className="card p-5">
-        <h2 className="mb-3 font-semibold">{t(locale, "stamps.items")}</h2>
+      <PageSection title={t(locale, "stamps.items")}>
         <ul className="text-sm">
           {(order.data.items ?? []).map((item, index) => (
             <li key={item.id ?? index} className="flex flex-col gap-1 border-b border-hairline py-2 sm:flex-row sm:justify-between">
@@ -91,9 +91,8 @@ export default async function StampOrderDetailPage({
             </li>
           ))}
         </ul>
-      </section>
-      <section className="card p-5">
-        <h2 className="mb-3 font-semibold">{t(locale, "stamps.batches")}</h2>
+      </PageSection>
+      <PageSection title={t(locale, "stamps.batches")}>
         <ul className="space-y-4 text-sm">
           {batches.map((batch) => {
             const remaining = remainingIssueQty(batch);
@@ -112,7 +111,7 @@ export default async function StampOrderDetailPage({
                   <MutationForm
                     action={generateUidBatchAction}
                     locale={locale}
-                    className="mt-3 grid max-w-xl gap-3 sm:grid-cols-2"
+                    className="page-form-grid mt-3"
                   >
                     <input type="hidden" name="stampBatchId" value={batch.id} />
                     <Field label={t(locale, "common.quantityCap")}>
@@ -135,7 +134,7 @@ export default async function StampOrderDetailPage({
                         ))}
                       </select>
                     </Field>
-                    <SubmitButton locale={locale} className="btn btn-primary sm:col-span-2 sm:w-fit">
+                    <SubmitButton locale={locale} className="btn btn-primary page-form-grid-span-2 w-full sm:w-fit">
                       {t(locale, "common.generate")}
                     </SubmitButton>
                   </MutationForm>
@@ -145,9 +144,10 @@ export default async function StampOrderDetailPage({
           })}
         </ul>
         {policies.ok ? null : <SectionFailure locale={locale} error={policies.error} />}
-        <p className="mt-3 text-xs text-ink-soft">{t(locale, "stamps.generateHint")}</p>
-      </section>
-      <section className="card flex flex-wrap gap-4 p-5">
+        <p className="text-xs text-ink-soft">{t(locale, "stamps.generateHint")}</p>
+      </PageSection>
+      <PageSection>
+        <div className="flex flex-wrap gap-4">
         {orderer && actions.submit ? (
           <WorkflowForm locale={locale} action={submitStampOrderAction.bind(null, id)} label={t(locale, "actions.submit")} variant="ghost" />
         ) : null}
@@ -163,7 +163,8 @@ export default async function StampOrderDetailPage({
         {orderer && actions.cancel ? (
           <WorkflowForm locale={locale} action={cancelStampOrderAction.bind(null, id)} label={t(locale, "actions.cancel")} variant="danger" needsReason />
         ) : null}
-      </section>
-    </div>
+        </div>
+      </PageSection>
+    </>
   );
 }

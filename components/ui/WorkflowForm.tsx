@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import type { ActionState } from "@/lib/actions/state";
-import { ErrorText, OkText } from "@/components/ui/Feedback";
-import { t, actionError, type Locale } from "@/lib/i18n";
+import { ActionFeedback } from "@/components/ui/ActionFeedback";
+import { Spinner } from "@/components/ui/Feedback";
+import { t, type Locale } from "@/lib/i18n";
 
 export function WorkflowForm({
   action,
@@ -11,12 +12,16 @@ export function WorkflowForm({
   locale,
   variant = "primary",
   needsReason = false,
+  successMessage,
+  pendingMessage,
 }: {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
   label: string;
   locale: Locale;
   variant?: "primary" | "ghost" | "danger";
   needsReason?: boolean;
+  successMessage?: string;
+  pendingMessage?: string;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const [confirming, setConfirming] = useState(false);
@@ -27,10 +32,15 @@ export function WorkflowForm({
         ? "btn btn-ghost"
         : "btn btn-primary";
 
+  useEffect(() => {
+    if (state.ok) setConfirming(false);
+  }, [state.ok]);
+
   return (
     <form
       action={formAction}
-      className="flex w-full flex-col gap-2 sm:max-w-xs"
+      className="workflow-form flex w-full flex-col gap-2 sm:max-w-xs"
+      aria-busy={pending}
       onSubmit={(event) => {
         if (variant === "danger" && !confirming) {
           event.preventDefault();
@@ -38,28 +48,40 @@ export function WorkflowForm({
         }
       }}
     >
-      {needsReason || confirming ? (
-        <label>
-          <span className="label">{t(locale, "common.reason")}</span>
-          <input
-            className="field"
-            name="reason"
-            required={variant === "danger" || needsReason}
-          />
-        </label>
-      ) : null}
-      {confirming ? (
-        <p className="text-xs text-ink-soft">{t(locale, "common.confirmDestructive")}</p>
-      ) : null}
-      <button className={className} disabled={pending} type="submit">
-        {pending
-          ? t(locale, "common.working")
-          : confirming
-            ? t(locale, "common.confirm")
-            : label}
-      </button>
-      <ErrorText message={actionError(locale, state)} />
-      {state.ok ? <OkText message={t(locale, "common.saved")} /> : null}
+      <fieldset disabled={pending} className="contents">
+        {needsReason || confirming ? (
+          <label>
+            <span className="label">{t(locale, "common.reason")}</span>
+            <input
+              className="field"
+              name="reason"
+              required={variant === "danger" || needsReason}
+            />
+          </label>
+        ) : null}
+        {confirming ? (
+          <p className="text-xs text-ink-soft">{t(locale, "common.confirmDestructive")}</p>
+        ) : null}
+        <button className={className} disabled={pending} type="submit" aria-busy={pending}>
+          {pending ? (
+            <>
+              <Spinner className="spinner spinner-inline" />
+              <span>{t(locale, "common.working")}</span>
+            </>
+          ) : confirming ? (
+            t(locale, "common.confirm")
+          ) : (
+            label
+          )}
+        </button>
+      </fieldset>
+      <ActionFeedback
+        locale={locale}
+        pending={pending}
+        state={state}
+        successMessage={successMessage}
+        pendingMessage={pendingMessage}
+      />
     </form>
   );
 }

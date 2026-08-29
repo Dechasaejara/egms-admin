@@ -27,7 +27,7 @@ export default async function LicenseDetailPage({
   }
 
   return (
-    <div className="space-y-6">
+    <>
       <PageHeader
         title={license.data.licenseNumber ?? t(locale, "common.license")}
         description={license.data.licenseType}
@@ -59,6 +59,6 @@ export default async function LicenseDetailPage({
           <WorkflowForm locale={locale} action={revokeLicenseAction.bind(null, id)} label={t(locale, "actions.revoke")} variant="danger" needsReason />
         ) : null}
       </section>
-    </div>
+    </>
   );
 }

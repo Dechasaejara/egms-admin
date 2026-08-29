@@ -17,16 +17,25 @@ import {
 } from "@/lib/nav";
 import { t, type Locale } from "@/lib/i18n";
 
-function itemClass(state: "idle" | "current" | "section", collapsed: boolean) {
+function itemClass(
+  state: "idle" | "current" | "current-sub" | "section",
+  collapsed: boolean,
+  nested = false,
+) {
   return [
     "nav-item",
+    nested ? "nav-item-child" : null,
     collapsed ? "justify-center px-2" : "gap-2.5 px-3",
     state === "current"
       ? "nav-item-current"
-      : state === "section"
-        ? "nav-item-section"
-        : "nav-item-idle",
-  ].join(" ");
+      : state === "current-sub"
+        ? "nav-item-current-sub"
+        : state === "section"
+          ? "nav-item-section"
+          : "nav-item-idle",
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 function NavLink({
@@ -34,25 +43,31 @@ function NavLink({
   pathname,
   locale,
   collapsed,
+  nested = false,
   onNavigate,
 }: {
   node: NavNode;
   pathname: string;
   locale: Locale;
   collapsed: boolean;
+  nested?: boolean;
   onNavigate?: () => void;
 }) {
   const label = t(locale, node.labelKey);
   const current = isCurrentNavItem(node.href, pathname);
+  const state = current ? (nested ? "current-sub" : "current") : "idle";
+
   return (
     <Link
       href={node.href ?? "/"}
       onClick={onNavigate}
       title={collapsed ? label : undefined}
       aria-current={current ? "page" : undefined}
-      className={itemClass(current ? "current" : "idle", collapsed)}
+      className={itemClass(state, collapsed, nested)}
     >
-      <NavIcon name={node.icon} />
+      <span className="nav-item-icon">
+        <NavIcon name={node.icon} className="h-[1.125rem] w-[1.125rem]" />
+      </span>
       {collapsed ? <span className="sr-only">{label}</span> : label}
     </Link>
   );
@@ -63,6 +78,7 @@ function NavBranch({
   pathname,
   locale,
   collapsed,
+  nested = false,
   openIds,
   onToggle,
   onNavigate,
@@ -72,6 +88,7 @@ function NavBranch({
   pathname: string;
   locale: Locale;
   collapsed: boolean;
+  nested?: boolean;
   openIds: Set<string>;
   onToggle: (id: string, next?: boolean) => void;
   onNavigate?: () => void;
@@ -86,6 +103,7 @@ function NavBranch({
           pathname={pathname}
           locale={locale}
           collapsed={collapsed}
+          nested={nested}
           onNavigate={onNavigate}
         />
       </li>
@@ -109,7 +127,7 @@ function NavBranch({
         aria-current={inSection ? "true" : undefined}
         aria-label={collapsed ? toggleLabel : undefined}
         title={collapsed ? label : undefined}
-        className={itemClass(inSection ? "section" : "idle", collapsed)}
+        className={itemClass(inSection ? "section" : "idle", collapsed, nested)}
         onClick={() => {
           if (collapsed) {
             onRequestExpand?.();
@@ -119,33 +137,38 @@ function NavBranch({
           onToggle(node.id);
         }}
       >
-        <NavIcon name={node.icon} />
+        <span className="nav-item-icon">
+          <NavIcon name={node.icon} className="h-[1.125rem] w-[1.125rem]" />
+        </span>
         {collapsed ? null : (
           <>
             <span className="min-w-0 flex-1 truncate text-left">{label}</span>
             <NavIcon
               name="chevron"
-              className={`h-4 w-4 shrink-0 transition-transform ${open ? "rotate-90" : ""}`}
+              className={`h-4 w-4 shrink-0 opacity-70 transition-transform duration-200 ${open ? "rotate-90" : ""}`}
             />
           </>
         )}
       </button>
       {open && !collapsed ? (
-        <ul className="mt-0.5 ml-4 space-y-0.5 border-l border-hairline pl-2">
-          {children.map((child) => (
-            <NavBranch
-              key={child.id}
-              node={child}
-              pathname={pathname}
-              locale={locale}
-              collapsed={false}
-              openIds={openIds}
-              onToggle={onToggle}
-              onNavigate={onNavigate}
-              onRequestExpand={onRequestExpand}
-            />
-          ))}
-        </ul>
+        <div className="nav-subtree">
+          <ul className="nav-subtree-list">
+            {children.map((child) => (
+              <NavBranch
+                key={child.id}
+                node={child}
+                pathname={pathname}
+                locale={locale}
+                collapsed={false}
+                nested
+                openIds={openIds}
+                onToggle={onToggle}
+                onNavigate={onNavigate}
+                onRequestExpand={onRequestExpand}
+              />
+            ))}
+          </ul>
+        </div>
       ) : null}
     </li>
   );
@@ -193,7 +216,7 @@ export function NavMenu({
 
   return (
     <nav aria-label={t(locale, "app.name")}>
-      <ul className="space-y-0.5">
+      <ul className="sidebar-nav-list">
         {items.map((node) => (
           <NavBranch
             key={node.id}

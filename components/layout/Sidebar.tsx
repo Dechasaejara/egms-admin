@@ -25,32 +25,24 @@ export function Sidebar({
 
   return (
     <aside
-      className={`hidden h-full shrink-0 border-r border-hairline bg-surface md:flex md:flex-col ${collapsed ? "w-[4.75rem]" : "w-64"
-        }`}
+      className={`sidebar ${collapsed ? "sidebar-collapsed" : ""}`}
     >
-
       <div className="gov-stripe" />
-      <div
-        className={`flex items-center gap-2 ${collapsed ? "px-2 py-5" : "px-4 py-5"}`}
-      >
+      <div className="sidebar-brand">
         <span className="brand-mark shrink-0" aria-hidden>
           {product.slice(0, 1)}
         </span>
         {collapsed ? (
           <span className="sr-only">{product}</span>
         ) : (
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand">
-              {product}
-            </p>
-            <p className="truncate text-sm font-semibold text-ink">
-              {t(locale, "app.name")}
-            </p>
+          <div className="sidebar-brand-copy">
+            <p className="sidebar-brand-product">{product}</p>
+            <p className="sidebar-brand-title">{t(locale, "app.name")}</p>
           </div>
         )}
         <button
           type="button"
-          className="btn btn-ghost shrink-0 px-2"
+          className="btn btn-ghost sidebar-collapse-btn shrink-0"
           aria-label={toggleLabel}
           aria-expanded={!collapsed}
           onClick={() => setCollapsed((current) => !current)}
@@ -58,8 +50,8 @@ export function Sidebar({
           <NavIcon name={collapsed ? "expand" : "collapse"} />
         </button>
       </div>
-      
-      <div className="flex-1 overflow-y-auto px-2 pb-4">
+
+      <div className="sidebar-nav">
         <NavMenu
           pathname={pathname}
           locale={locale}

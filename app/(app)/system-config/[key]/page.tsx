@@ -27,8 +27,9 @@ export default async function ConfigRevisionPage({
   }
 
   return (
-    <div className="space-y-8">
+    <>
       <PageHeader
+        locale={locale}
         title={key}
         description={t(locale, "admin.revisions")}
       />
@@ -69,6 +70,6 @@ export default async function ConfigRevisionPage({
           ])}
         />
       )}
-    </div>
+    </>
   );
 }

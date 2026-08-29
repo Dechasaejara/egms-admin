@@ -56,4 +56,14 @@ export function actionError(
   if (state.errorKey) return t(locale, state.errorKey);
 }
 
+export function actionSuccess(
+  locale: Locale,
+  state: { ok?: boolean; okKey?: string },
+  fallbackKey: MessageKey | string = "common.saved",
+) {
+  if (!state.ok) return undefined;
+  if (state.okKey) return t(locale, state.okKey);
+  return t(locale, fallbackKey);
+}
+
 export { type Locale } from "@/lib/i18n/config";

@@ -1,5 +1,5 @@
 import { generateUidBatchAction } from "@/lib/actions/uid";
-import { listIssuableStampBatches } from "@/lib/api/stamps";
+import { listAllIssuableStampBatches } from "@/lib/platform-lists";
 import { Field } from "@/components/ui/Bilingual";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { SectionFailure } from "@/components/ui/QueryState";
@@ -11,35 +11,32 @@ import { t, type Locale } from "@/lib/i18n";
 
 export async function UidGeneratePanel({
   locale,
-  organizationId,
   policyId,
+  embedded = false,
 }: {
   locale: Locale;
-  organizationId?: string | null;
   policyId: string;
+  embedded?: boolean;
 }) {
-  if (!organizationId) {
-    return (
-      <section className="card p-5 sm:p-6">
-        <h2 className="font-semibold text-ink">{t(locale, "uid.generateTitle")}</h2>
-        <p className="mt-2 text-sm text-ink-soft">{t(locale, "uid.generateNeedOrg")}</p>
-      </section>
-    );
-  }
-
-  const batches = await query((token) =>
-    listIssuableStampBatches(token, organizationId),
-  );
+  const batches = await query((token) => listAllIssuableStampBatches(token));
 
   if (!batches.ok) {
     return <SectionFailure locale={locale} error={batches.error} />;
   }
 
+  const shellClass = embedded
+    ? "uid-generate-panel space-y-4"
+    : "card space-y-4 p-5 sm:p-6";
+
   return (
-    <section className="card space-y-4 p-5 sm:p-6">
+    <section className={shellClass}>
       <div>
-        <h2 className="font-semibold text-ink">{t(locale, "uid.generateTitle")}</h2>
-        <p className="mt-1 text-sm text-ink-soft">{t(locale, "stamps.generateHint")}</p>
+        {!embedded ? (
+          <h2 className="font-semibold text-ink">{t(locale, "uid.generateTitle")}</h2>
+        ) : null}
+        <p className={`text-sm text-ink-soft ${embedded ? "" : "mt-1"}`}>
+          {t(locale, "stamps.generateHint")}
+        </p>
       </div>
       {batches.data.length === 0 ? (
         <p className="text-sm text-ink-soft">{t(locale, "uid.generateEmpty")}</p>
@@ -61,7 +58,7 @@ export async function UidGeneratePanel({
                 <MutationForm
                   action={generateUidBatchAction}
                   locale={locale}
-                  className="mt-3 grid max-w-xl gap-3 sm:grid-cols-2"
+                  className="mt-3 page-form-grid"
                 >
                   <input type="hidden" name="stampBatchId" value={batch.id} />
                   <input type="hidden" name="serializationRuleId" value={policyId} />

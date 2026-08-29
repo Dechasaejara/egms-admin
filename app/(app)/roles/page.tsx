@@ -1,10 +1,9 @@
-import { createPermissionAction } from "@/lib/actions/admin";
 import { listAdminPermissions, listAdminRoles } from "@/lib/api/admin";
-import { Field } from "@/components/ui/Bilingual";
+import { CreatePermissionForm } from "@/components/forms/CreatePermissionForm";
+import { CreateRoleForm } from "@/components/forms/CreateRoleForm";
 import { DataGrid } from "@/components/ui/DataGrid";
-import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
+import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { requireAdminPage } from "@/lib/dal";
 import { t } from "@/lib/i18n";
@@ -23,17 +22,32 @@ export default async function RolesPage() {
   if (!roles.ok) {
     return <PageFailure locale={locale} error={roles.error} />;
   }
+  if (!permissions.ok) {
+    return <PageFailure locale={locale} error={permissions.error} />;
+  }
 
   return (
-    <div className="space-y-8">
+    <>
       <PageHeader
         title={t(locale, "admin.rolesTitle")}
         description={t(locale, "admin.rolesBody")}
-        newButton={{ href: "/roles/new", label: t(locale, "admin.newRole") }}
+        locale={locale}
       />
       <DataGrid
         locale={locale}
         features={{ filters: true }}
+        caption={t(locale, "admin.rolesTitle")}
+        create={{
+          label: t(locale, "admin.newRole"),
+          title: t(locale, "admin.newRole"),
+          description: t(locale, "admin.rolesBody"),
+          form: (
+            <CreateRoleForm
+              locale={locale}
+              permissions={permissions.data}
+            />
+          ),
+        }}
         rowIds={roles.data.map((role) => role.id)}
         viewHref="/roles/{id}"
         editHref="/roles/{id}"
@@ -53,42 +67,36 @@ export default async function RolesPage() {
           role.isSystem ? t(locale, "admin.systemRole") : "—",
         ])}
       />
-      <section className="card space-y-4 p-5 sm:p-6">
-        <h2 className="font-semibold">{t(locale, "admin.newPermission")}</h2>
-        {permissions.ok ? (
-          <p className="text-sm text-ink-soft">
-            {t(locale, "admin.permissions")} · {permissions.data.length}
-          </p>
-        ) : (
-          <SectionFailure locale={locale} error={permissions.error} />
-        )}
-        <MutationForm
-          action={createPermissionAction}
-          locale={locale}
-          className="grid gap-4 sm:grid-cols-2"
-        >
-          <Field label={t(locale, "common.code")}>
-            <input className="field font-mono" name="code" required />
-          </Field>
-          <Field label={t(locale, "common.name")}>
-            <input className="field" name="name" required />
-          </Field>
-          <Field label={t(locale, "admin.resource")}>
-            <input className="field" name="resource" required />
-          </Field>
-          <Field label={t(locale, "admin.actionName")}>
-            <input className="field" name="action" required />
-          </Field>
-          <Field label={t(locale, "common.notes")}>
-            <input className="field" name="description" />
-          </Field>
-          <label className="flex min-h-[var(--touch)] items-center gap-3">
-            <input type="checkbox" name="isSensitive" />
-            <span>{t(locale, "admin.sensitive")}</span>
-          </label>
-          <SubmitButton locale={locale}>{t(locale, "common.create")}</SubmitButton>
-        </MutationForm>
-      </section>
-    </div>
+      <DataGrid
+        locale={locale}
+        features={{ filters: true }}
+        caption={t(locale, "admin.permissions")}
+        create={{
+          label: t(locale, "admin.newPermission"),
+          title: t(locale, "admin.newPermission"),
+          description: t(locale, "admin.rolesBody"),
+          form: <CreatePermissionForm locale={locale} />,
+        }}
+        rowIds={permissions.data.map((permission) => permission.id)}
+        columns={[
+          t(locale, "common.code"),
+          t(locale, "common.name"),
+          t(locale, "admin.resource"),
+          t(locale, "admin.actionName"),
+          t(locale, "admin.sensitive"),
+        ]}
+        empty={t(locale, "admin.emptyPermissions")}
+        rows={permissions.data.map((permission) => [
+          <span key={permission.id} className="font-mono font-medium">
+            {permission.code}
+          </span>,
+          permission.name,
+          permission.resource ?? "—",
+          permission.action ?? "—",
+          permission.isSensitive ? t(locale, "common.confirm") : "—",
+        ])}
+      />
+    </>
   );
+
 }

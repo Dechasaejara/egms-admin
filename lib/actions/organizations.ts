@@ -1,10 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import {
   activateOrganizationMember,
   approveOrganization,
   closeOrganization,
+  createOrganization,
   inviteOrganizationMember,
   reactivateOrganization,
   rejectOrganizationKyc,
@@ -14,7 +16,9 @@ import {
   suspendOrganization,
   verifyOrganizationKyc,
 } from "@/lib/api/organizations";
-import { runMutation, type ActionState } from "@/lib/actions/state";
+import type { OrganizationType } from "@/lib/api/types";
+import { runMutation, mutationError, type ActionState } from "@/lib/actions/state";
+import { withAccessToken } from "@/lib/dal";
 import { ALL_ORGS_VALUE, setSelectedOrganizationId } from "@/lib/session";
 
 export type { ActionState };
@@ -135,6 +139,38 @@ export async function removeMemberAction(
   return runMutation(`/organizations/${organizationId}`, (token) =>
     removeOrganizationMember(token, organizationId, membershipId),
   );
+}
+
+export async function createOrganizationAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  try {
+    await withAccessToken(async (token) => {
+      await createOrganization(token, {
+        organizationType: String(
+          formData.get("organizationType"),
+        ) as OrganizationType,
+        legalNameEn: String(formData.get("legalNameEn") ?? "").trim(),
+        legalNameAm: String(formData.get("legalNameAm") ?? "").trim(),
+        tin: String(formData.get("tin") ?? "").trim(),
+        tradeNameEn: String(formData.get("tradeNameEn") ?? "") || undefined,
+        tradeNameAm: String(formData.get("tradeNameAm") ?? "") || undefined,
+        registrationNumber:
+          String(formData.get("registrationNumber") ?? "") || undefined,
+        website: String(formData.get("website") ?? "") || undefined,
+        contactEmail: String(formData.get("contactEmail") ?? "") || undefined,
+        contactPhone: String(formData.get("contactPhone") ?? "") || undefined,
+        regionId: String(formData.get("regionId") ?? "") || undefined,
+        zoneId: String(formData.get("zoneId") ?? "") || undefined,
+        woredaId: String(formData.get("woredaId") ?? "") || undefined,
+        kebeleId: String(formData.get("kebeleId") ?? "") || undefined,
+      });
+    }, { persist: true });
+  } catch (error) {
+    return mutationError(error);
+  }
+  redirect("/organizations");
 }
 
 export async function setOrganizationAction(formData: FormData) {

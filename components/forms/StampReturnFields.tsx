@@ -5,15 +5,20 @@ import { t, type Locale } from "@/lib/i18n";
 export function StampReturnFields({
   locale,
   stampId,
+  organizationId,
   facilities,
 }: {
   locale: Locale;
   stampId?: string;
+  organizationId?: string;
   facilities: Facility[];
 }) {
   return (
     <>
       {stampId ? <input type="hidden" name="stampId" value={stampId} /> : null}
+      {organizationId ? (
+        <input type="hidden" name="organizationId" value={organizationId} />
+      ) : null}
       <Field label={t(locale, "common.facilityOptional")}>
         <select className="field" name="facilityId" defaultValue="">
           <option value=""></option>

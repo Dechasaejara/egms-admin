@@ -73,100 +73,106 @@ export function UidComponentsEditor({
   }
 
   return (
-    <div className="space-y-3">
+    <div className="uid-components-editor space-y-3">
       <input type="hidden" name="componentsJson" value={json} />
+      <p className="text-sm text-ink-soft">{t(locale, "uid.componentsHint")}</p>
       {components.map((component, index) => (
-        <div key={index} className="card card-ledger grid gap-3 p-4 sm:grid-cols-2">
-          <Field label={t(locale, "common.type")}>
-            <select
-              className="field"
-              value={component.type}
-              onChange={(event) => update(index, { type: event.target.value })}
+        <div key={index} className="uid-component-row page-panel">
+          <div className="uid-component-row-head">
+            <span className="uid-component-index">{index + 1}</span>
+            <button
+              type="button"
+              className="btn btn-ghost text-sm"
+              onClick={() =>
+                setComponents((current) =>
+                  current.filter((_, itemIndex) => itemIndex !== index),
+                )
+              }
             >
-              {TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {t(locale, TYPE_KEYS[type])}
-                </option>
-              ))}
-            </select>
-          </Field>
-          {component.type === "FIXED_TEXT" ? (
-            <Field label={t(locale, "uid.literalValue")}>
-              <input
+              {t(locale, "common.remove")}
+            </button>
+          </div>
+          <div className="page-form-grid">
+            <Field label={t(locale, "common.type")}>
+              <select
                 className="field"
-                value={component.literalValue ?? ""}
-                onChange={(event) =>
-                  update(index, { literalValue: event.target.value })
-                }
-              />
+                value={component.type}
+                onChange={(event) => update(index, { type: event.target.value })}
+              >
+                {TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {t(locale, TYPE_KEYS[type])}
+                  </option>
+                ))}
+              </select>
             </Field>
-          ) : null}
-          {component.type === "SEQUENCE" ? (
-            <>
-              <Field label={t(locale, "uid.sequenceKey")}>
+            {component.type === "FIXED_TEXT" ? (
+              <Field label={t(locale, "uid.literalValue")}>
                 <input
                   className="field"
-                  value={component.sequenceKey ?? "default"}
+                  value={component.literalValue ?? ""}
                   onChange={(event) =>
-                    update(index, { sequenceKey: event.target.value })
+                    update(index, { literalValue: event.target.value })
                   }
                 />
               </Field>
-              <Field label={t(locale, "uid.width")}>
+            ) : null}
+            {component.type === "SEQUENCE" ? (
+              <>
+                <Field label={t(locale, "uid.sequenceKey")}>
+                  <input
+                    className="field"
+                    value={component.sequenceKey ?? "default"}
+                    onChange={(event) =>
+                      update(index, { sequenceKey: event.target.value })
+                    }
+                  />
+                </Field>
+                <Field label={t(locale, "uid.width")}>
+                  <input
+                    className="field"
+                    type="number"
+                    min={1}
+                    value={component.width ?? 8}
+                    onChange={(event) =>
+                      update(index, { width: Number(event.target.value) })
+                    }
+                  />
+                </Field>
+                <Field label={t(locale, "uid.padding")}>
+                  <input
+                    className="field"
+                    value={component.paddingCharacter ?? "0"}
+                    onChange={(event) =>
+                      update(index, { paddingCharacter: event.target.value })
+                    }
+                  />
+                </Field>
+              </>
+            ) : null}
+            {component.type === "DATE" ? (
+              <Field label={t(locale, "uid.dateFormat")}>
                 <input
                   className="field"
-                  type="number"
-                  min={1}
-                  value={component.width ?? 8}
+                  value={component.dateFormat ?? "YYMMDD"}
                   onChange={(event) =>
-                    update(index, { width: Number(event.target.value) })
+                    update(index, { dateFormat: event.target.value })
                   }
                 />
               </Field>
-              <Field label={t(locale, "uid.padding")}>
+            ) : null}
+            {component.type === "CHECK_DIGIT" ? (
+              <Field label={t(locale, "uid.checksum")}>
                 <input
                   className="field"
-                  value={component.paddingCharacter ?? "0"}
+                  value={component.checksumAlgorithm ?? "MOD10"}
                   onChange={(event) =>
-                    update(index, { paddingCharacter: event.target.value })
+                    update(index, { checksumAlgorithm: event.target.value })
                   }
                 />
               </Field>
-            </>
-          ) : null}
-          {component.type === "DATE" ? (
-            <Field label={t(locale, "uid.dateFormat")}>
-              <input
-                className="field"
-                value={component.dateFormat ?? "YYMMDD"}
-                onChange={(event) =>
-                  update(index, { dateFormat: event.target.value })
-                }
-              />
-            </Field>
-          ) : null}
-          {component.type === "CHECK_DIGIT" ? (
-            <Field label={t(locale, "uid.checksum")}>
-              <input
-                className="field"
-                value={component.checksumAlgorithm ?? "MOD10"}
-                onChange={(event) =>
-                  update(index, { checksumAlgorithm: event.target.value })
-                }
-              />
-            </Field>
-          ) : null}
-          <button
-            type="button"
-            className="btn btn-ghost sm:col-span-2 sm:w-fit"
-            onClick={() =>
-              setComponents((current) =>
-                current.filter((_, itemIndex) => itemIndex !== index),
-              )
-            }
-          >
-            {t(locale, "common.remove")}
-          </button>
+            ) : null}
+          </div>
         </div>
       ))}
       <button
@@ -176,7 +182,7 @@ export function UidComponentsEditor({
           setComponents((current) => [...current, emptyComponent(current.length)])
         }
       >
-        {t(locale, "common.add")}
+        {t(locale, "uid.addComponent")}
       </button>
     </div>
   );

@@ -26,7 +26,7 @@ export default async function WorkflowsPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <>
       <PageHeader
         title={t(locale, "admin.workflowsTitle")}
         description={t(locale, "admin.workflowsBody")}
@@ -35,6 +35,36 @@ export default async function WorkflowsPage() {
         locale={locale}
         features={{ filters: true }}
         rowIds={workflows.data.map((item) => item.id ?? item.code)}
+        create={{
+          label: t(locale, "common.add"),
+          title: t(locale, "admin.workflowsTitle"),
+          description: t(locale, "admin.workflowsBody"),
+          form: (
+            <MutationForm action={upsertWorkflowAction} locale={locale} className="grid gap-4 sm:grid-cols-2">
+              <Field label={t(locale, "common.code")}>
+                <input className="field font-mono" name="code" required autoComplete="off" />
+              </Field>
+              <Field label={t(locale, "common.name")}>
+                <input className="field" name="name" required autoComplete="off" />
+              </Field>
+              <Field label={t(locale, "admin.entityType")}>
+                <input className="field" name="entityType" required autoComplete="off" />
+              </Field>
+              <label className="flex min-h-[var(--touch)] items-center gap-3 sm:col-span-2">
+                <input type="checkbox" name="isActive" defaultChecked />
+                <span>{t(locale, "admin.active")}</span>
+              </label>
+              <div className="sm:col-span-2">
+                <Field label={t(locale, "admin.definition")}>
+                  <textarea className="field font-mono" name="definitionJson" rows={6} defaultValue="{}" required />
+                </Field>
+              </div>
+              <div className="col-span-full flex justify-end">
+                <SubmitButton locale={locale}>{t(locale, "common.save")}</SubmitButton>
+              </div>
+            </MutationForm>
+          ),
+        }}
         columns={[
           t(locale, "common.code"),
           t(locale, "common.name"),
@@ -51,31 +81,6 @@ export default async function WorkflowsPage() {
           item.isActive ? t(locale, "admin.active") : "—",
         ])}
       />
-      <MutationForm
-        action={upsertWorkflowAction}
-        locale={locale}
-        className="card grid gap-4 p-5 sm:grid-cols-2"
-      >
-        <Field label={t(locale, "common.code")}>
-          <input className="field font-mono" name="code" required />
-        </Field>
-        <Field label={t(locale, "common.name")}>
-          <input className="field" name="name" required />
-        </Field>
-        <Field label={t(locale, "admin.entityType")}>
-          <input className="field" name="entityType" required />
-        </Field>
-        <label className="flex min-h-[var(--touch)] items-center gap-3">
-          <input type="checkbox" name="isActive" defaultChecked />
-          <span>{t(locale, "admin.active")}</span>
-        </label>
-        <div className="sm:col-span-2">
-          <Field label={t(locale, "admin.definition")}>
-            <textarea className="field font-mono" name="definitionJson" rows={6} defaultValue="{}" required />
-          </Field>
-        </div>
-        <SubmitButton locale={locale}>{t(locale, "common.save")}</SubmitButton>
-      </MutationForm>
       <section className="space-y-4">
         <h2 className="font-semibold">{t(locale, "admin.instances")}</h2>
         {instances.ok ? (
@@ -101,6 +106,7 @@ export default async function WorkflowsPage() {
           <SectionFailure locale={locale} error={instances.error} />
         )}
       </section>
-    </div>
+    </>
   );
+
 }

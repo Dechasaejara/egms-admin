@@ -11,6 +11,7 @@ import { getProduct } from "@/lib/api/products";
 import { BilingualField, BilingualName, Field } from "@/components/ui/Bilingual";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageSection } from "@/components/ui/PageSection";
 import { PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
@@ -32,7 +33,7 @@ export default async function ProductDetailPage({
   }
 
   return (
-    <div className="space-y-8">
+    <>
       <PageHeader
         locale={locale}
         titleEn={product.data.nameEn}
@@ -40,7 +41,8 @@ export default async function ProductDetailPage({
         status={product.data.status}
       />
 
-      <section className="card flex flex-wrap gap-4 p-5">
+      <PageSection>
+        <div className="flex flex-wrap gap-4">
         {productActions(product.data.status).submit ? (
           <WorkflowForm locale={locale} action={submitProductAction.bind(null, id)} label={t(locale, "actions.submit")} variant="ghost" />
         ) : null}
@@ -56,10 +58,10 @@ export default async function ProductDetailPage({
         {productActions(product.data.status).discontinue ? (
           <WorkflowForm locale={locale} action={discontinueProductAction.bind(null, id)} label={t(locale, "actions.discontinue")} variant="danger" needsReason />
         ) : null}
-      </section>
+        </div>
+      </PageSection>
 
-      <section className="card p-5">
-        <h2 className="mb-3 font-semibold">{t(locale, "catalog.variants")}</h2>
+      <PageSection title={t(locale, "catalog.variants")}>
         <ul className="mb-4 text-sm">
           {(product.data.variants ?? []).map((variant) => (
             <li key={variant.id} className="flex justify-between border-b border-hairline py-2">
@@ -77,10 +79,9 @@ export default async function ProductDetailPage({
             {t(locale, "catalog.addVariant")}
           </SubmitButton>
         </MutationForm>
-      </section>
+      </PageSection>
 
-      <section className="card p-5">
-        <h2 className="mb-3 font-semibold">{t(locale, "catalog.packaging")}</h2>
+      <PageSection title={t(locale, "catalog.packaging")}>
         <ul className="mb-4 text-sm">
           {(product.data.packaging ?? []).map((pack) => (
             <li key={pack.id} className="border-b border-hairline py-2">
@@ -106,7 +107,7 @@ export default async function ProductDetailPage({
             {t(locale, "catalog.addPackaging")}
           </SubmitButton>
         </MutationForm>
-      </section>
-    </div>
+      </PageSection>
+    </>
   );
 }

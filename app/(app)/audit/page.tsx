@@ -5,8 +5,6 @@ import { FilterForm } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { SelectWorkingOrg } from "@/components/ui/SelectWorkingOrg";
-import { requireOrganizationPage } from "@/lib/dal";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
@@ -19,14 +17,10 @@ export default async function AuditPage({
 }) {
   const locale = await getLocale();
   const { resourceType, action } = await searchParams;
-  const scoped = await requireOrganizationPage();
-  if (!scoped.ok) return <SelectWorkingOrg locale={locale} />;
-  const { organization } = scoped;
   const ready = Boolean(resourceType && action);
   const events = resourceType && action
     ? await query((token) =>
         listAuditEvents(token, {
-          organizationId: organization.id,
           resourceType,
           action,
         }),
@@ -37,10 +31,11 @@ export default async function AuditPage({
   }
 
   return (
-    <div className="space-y-6">
+    <>
       <PageHeader
         title={t(locale, "audit.title")}
         description={t(locale, "audit.description")}
+        locale={locale}
       />
       <FilterForm
         locale={locale}
@@ -88,6 +83,7 @@ export default async function AuditPage({
           {t(locale, "audit.filtersRequired")}
         </p>
       )}
-    </div>
+    </>
   );
+
 }

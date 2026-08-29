@@ -1,23 +1,20 @@
 import { createProductAction } from "@/lib/actions/products";
 import { getGoodsCategories, getUnitsOfMeasure } from "@/lib/api/reference";
+import { listOrganizations } from "@/lib/api/organizations";
 import { BilingualField, Field, geoLabel } from "@/components/ui/Bilingual";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
-import { SelectWorkingOrg } from "@/components/ui/SelectWorkingOrg";
-import { requireOrganizationPage } from "@/lib/dal";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { query } from "@/lib/query";
 
 export default async function NewProductPage() {
   const locale = await getLocale();
-  const scoped = await requireOrganizationPage();
-  if (!scoped.ok) return <SelectWorkingOrg locale={locale} />;
-  const { organization } = scoped;
-  const [categories, units] = await Promise.all([
+  const [categories, units, organizations] = await Promise.all([
     query((token) => getGoodsCategories(token)),
     query((token) => getUnitsOfMeasure(token)),
+    query((token) => listOrganizations(token)),
   ]);
   if (!categories.ok) {
     return <PageFailure locale={locale} error={categories.error} />;
@@ -27,11 +24,34 @@ export default async function NewProductPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <PageHeader title={t(locale, "catalog.register")} description={organization.legalNameEn} />
-      <MutationForm action={createProductAction} locale={locale} className="card space-y-4 p-5 sm:p-6">
-        <BilingualField locale={locale} enName="nameEn" amName="nameAm" required />
-        <BilingualField locale={locale} enName="brandNameEn" amName="brandNameAm" kind="brand" />
+    <>
+      <PageHeader
+        locale={locale}
+        title={t(locale, "catalog.register")}
+        description={t(locale, "catalog.platformDescription")}
+      />
+      <MutationForm action={createProductAction} locale={locale} className="page-panel page-form-grid">
+        <Field label={t(locale, "common.organization")}>
+          <select className="field" name="organizationId" required>
+            <option value="">{t(locale, "common.selectOrganization")}</option>
+            {organizations.ok
+              ? organizations.data.map((org) => (
+                  <option key={org.id} value={org.id}>
+                    {geoLabel(
+                      { nameEn: org.legalNameEn, nameAm: org.legalNameAm },
+                      locale,
+                    )}
+                  </option>
+                ))
+              : null}
+          </select>
+        </Field>
+        <div className="page-form-grid-span-2">
+          <BilingualField locale={locale} enName="nameEn" amName="nameAm" required />
+        </div>
+        <div className="page-form-grid-span-2">
+          <BilingualField locale={locale} enName="brandNameEn" amName="brandNameAm" kind="brand" />
+        </div>
         <Field label={t(locale, "catalog.goodsCategory")}>
           <select className="field" name="goodsCategoryId" required>
             <option value="">{t(locale, "common.selectCategory")}</option>
@@ -52,8 +72,10 @@ export default async function NewProductPage() {
             ))}
           </select>
         </Field>
-        <SubmitButton locale={locale}>{t(locale, "catalog.register")}</SubmitButton>
+        <SubmitButton locale={locale} className="page-form-grid-span-2 w-full sm:w-fit">
+          {t(locale, "catalog.register")}
+        </SubmitButton>
       </MutationForm>
-    </div>
+    </>
   );
 }

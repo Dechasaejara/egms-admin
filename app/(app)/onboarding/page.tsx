@@ -1,5 +1,5 @@
 import { ORGANIZATION_TYPES } from "@/lib/api/types";
-import { createOrganizationAction } from "@/lib/actions/auth";
+import { createOrganizationAction } from "@/lib/actions/organizations";
 import { getRegions } from "@/lib/api/reference";
 import { GeoCascade } from "@/components/forms/GeoCascade";
 import { BilingualField, Field } from "@/components/ui/Bilingual";
@@ -20,12 +20,14 @@ export default async function OnboardingPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <>
       <PageHeader
+        locale={locale}
+        icon="org"
         title={t(locale, "orgs.onboardTitle")}
         description={t(locale, "orgs.onboardBody")}
       />
-      <MutationForm action={createOrganizationAction} locale={locale} className="card space-y-5 p-5 sm:p-6">
+      <MutationForm action={createOrganizationAction} locale={locale} className="page-panel space-y-5">
         <Field label={t(locale, "common.organizationType")}>
           <select className="field" name="organizationType" required>
             {ORGANIZATION_TYPES.map((type) => (
@@ -48,6 +50,6 @@ export default async function OnboardingPage() {
         <GeoCascade regions={regions.data} locale={locale} />
         <SubmitButton locale={locale}>{t(locale, "orgs.create")}</SubmitButton>
       </MutationForm>
-    </div>
+    </>
   );
 }

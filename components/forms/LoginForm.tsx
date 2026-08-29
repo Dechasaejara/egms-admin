@@ -2,8 +2,8 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { loginAction, mfaAction } from "@/lib/actions/auth";
-import { ErrorText } from "@/components/ui/Feedback";
-import { t, actionError, type Locale } from "@/lib/i18n";
+import { useActionToast } from "@/components/ui/useActionToast";
+import { t, type Locale } from "@/lib/i18n";
 
 export function LoginForm({ locale }: { locale: Locale }) {
   const [loginState, loginFormAction, loginPending] = useActionState(
@@ -20,6 +20,9 @@ export function LoginForm({ locale }: { locale: Locale }) {
 
   const token = loginState.mfaToken || mfaState.mfaToken || mfaToken;
   const mfaRequired = loginState.mfaRequired || mfaState.mfaRequired;
+
+  useActionToast({ locale, pending: loginPending, state: loginState });
+  useActionToast({ locale, pending: mfaPending, state: mfaState });
 
   if (mfaRequired && token) {
     return (
@@ -46,8 +49,6 @@ export function LoginForm({ locale }: { locale: Locale }) {
             autoFocus
           />
         </div>
-
-        <ErrorText message={actionError(locale, mfaState)} />
 
         <button
           type="submit"
@@ -158,8 +159,6 @@ export function LoginForm({ locale }: { locale: Locale }) {
           </button>
         </div>
       </div>
-
-      <ErrorText message={actionError(locale, loginState)} />
 
       <button
         type="submit"

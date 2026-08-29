@@ -1,6 +1,5 @@
-import { listFacilities } from "@/lib/api/facilities";
-import { SelectWorkingOrg } from "@/components/ui/SelectWorkingOrg";
-import { requireOrganizationPage } from "@/lib/dal";
+import { listOrganizations } from "@/lib/api/organizations";
+import { listAllFacilities } from "@/lib/platform-lists";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
@@ -13,21 +12,23 @@ import { query } from "@/lib/query";
 
 export default async function FacilitiesPage() {
   const locale = await getLocale();
-  const scoped = await requireOrganizationPage();
-  if (!scoped.ok) return <SelectWorkingOrg locale={locale} />;
-  const { organization } = scoped;
-  const facilities = await query((token) =>
-    listFacilities(token, organization.id),
-  );
+  const [facilities, organizations] = await Promise.all([
+    query((token) => listAllFacilities(token)),
+    query((token) => listOrganizations(token)),
+  ]);
   if (!facilities.ok) {
     return <PageFailure locale={locale} error={facilities.error} />;
   }
+  const orgById = new Map(
+    (organizations.ok ? organizations.data : []).map((org) => [org.id, org]),
+  );
 
   return (
-    <div className="space-y-6">
+    <>
       <PageHeader
+        locale={locale}
         title={t(locale, "facilities.title")}
-        description={t(locale, "facilities.description", { name: organization.legalNameEn })}
+        description={t(locale, "facilities.platformDescription")}
         newButton={{ href: "/facilities/new", label: t(locale, "facilities.add") }}
       />
       <DataGrid
@@ -36,14 +37,33 @@ export default async function FacilitiesPage() {
         rowIds={facilities.data.map((facility) => facility.id)}
         viewHref="/facilities/{id}"
         editHref="/facilities/{id}"
-        columns={[t(locale, "common.name"), t(locale, "common.type"), t(locale, "common.status")]}
+        columns={[
+          t(locale, "common.name"),
+          t(locale, "common.organization"),
+          t(locale, "common.type"),
+          t(locale, "common.status"),
+        ]}
         empty={t(locale, "facilities.empty")}
-        rows={facilities.data.map((facility) => [
-          <BilingualName key={facility.id} en={facility.nameEn} am={facility.nameAm} locale={locale} />,
-          titleCase(facility.type),
-          <StatusBadge key={`${facility.id}-s`} status={facility.status} />,
-        ])}
+        rows={facilities.data.map((facility) => {
+          const org = orgById.get(facility.organizationId);
+          return [
+            <BilingualName
+              key={facility.id}
+              en={facility.nameEn}
+              am={facility.nameAm}
+              locale={locale}
+            />,
+            <BilingualName
+              key={`${facility.id}-o`}
+              en={org?.legalNameEn ?? facility.organizationId}
+              am={org?.legalNameAm}
+              locale={locale}
+            />,
+            titleCase(facility.type),
+            <StatusBadge key={`${facility.id}-s`} status={facility.status} locale={locale} />,
+          ];
+        })}
       />
-    </div>
+    </>
   );
 }

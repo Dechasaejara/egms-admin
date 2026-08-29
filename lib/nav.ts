@@ -85,6 +85,21 @@ export function collectOpenIds(
 
 export const NAV_ITEMS = flattenNav(NAV_TREE);
 
+export function navIconForPath(pathname: string) {
+  let match: NavNode | undefined;
+  let best = -1;
+  for (const item of NAV_ITEMS) {
+    if (!item.href) continue;
+    if (isNavActive(item.href, pathname) && item.href.length > best) {
+      match = item;
+      best = item.href.length;
+    }
+  }
+  if (match?.icon) return match.icon;
+  if (pathname.startsWith("/onboarding")) return "org";
+  return undefined;
+}
+
 export function navLabelKeyForPath(pathname: string) {
   let match: NavNode | undefined;
   let best = -1;
@@ -108,26 +123,15 @@ type BreadcrumbSection = {
   labelKey: string;
 };
 
-const EXTRA_SECTIONS: BreadcrumbSection[] = [
-  { href: "/organizations", labelKey: "nav.organizations" },
-  { href: "/facilities", labelKey: "nav.facilities" },
-  { href: "/catalog", labelKey: "nav.products" },
-  { href: "/licenses", labelKey: "nav.licenses" },
-];
-
 const SEGMENT_LABELS: Record<string, string> = {
   new: "common.create",
   applications: "licenses.applications",
-  cases: "nav.cases",
 };
 
 function sectionParents(): BreadcrumbSection[] {
-  return [
-    ...NAV_ITEMS.filter((item): item is NavNode & { href: string } =>
-      Boolean(item.href && item.href !== "/"),
-    ).map((item) => ({ href: item.href, labelKey: item.labelKey })),
-    ...EXTRA_SECTIONS,
-  ];
+  return NAV_ITEMS.filter((item): item is NavNode & { href: string } =>
+    Boolean(item.href && item.href !== "/"),
+  ).map((item) => ({ href: item.href, labelKey: item.labelKey }));
 }
 
 function normalizePath(pathname: string) {
@@ -135,26 +139,43 @@ function normalizePath(pathname: string) {
   return path || "/";
 }
 
-export function parentBreadcrumbs(pathname: string): BreadcrumbParent[] {
+export function pageBreadcrumbTrail(pathname: string): BreadcrumbParent[] {
   const path = normalizePath(pathname);
   if (path === "/") return [];
 
-  const sections = sectionParents().sort((a, b) => b.href.length - a.href.length);
-  const parent = sections.find(
-    (section) => path === section.href || path.startsWith(`${section.href}/`),
-  );
-  if (!parent || path === parent.href) return [];
+  if (path.startsWith("/onboarding")) {
+    return [{ href: "/organizations", labelKey: "nav.organizations" }];
+  }
 
-  const known = new Set(sections.map((section) => section.href));
-  const crumbs: BreadcrumbParent[] = [parent];
-  const rest = path.slice(parent.href.length).split("/").filter(Boolean);
-  let href = parent.href;
+  const sections = sectionParents().sort((a, b) => b.href.length - a.href.length);
+  const section = sections.find(
+    (item) => path === item.href || path.startsWith(`${item.href}/`),
+  );
+  if (!section) return [];
+
+  if (path === section.href) {
+    return [{ labelKey: section.labelKey }];
+  }
+
+  const trail: BreadcrumbParent[] = [
+    { href: section.href, labelKey: section.labelKey },
+  ];
+  const known = new Set(sections.map((item) => item.href));
+  const rest = path.slice(section.href.length).split("/").filter(Boolean);
+  let href = section.href;
   for (const segment of rest.slice(0, -1)) {
     href = `${href}/${segment}`;
-    crumbs.push({
+    trail.push({
       href: known.has(href) ? href : undefined,
       labelKey: SEGMENT_LABELS[segment] ?? segment,
     });
   }
-  return crumbs;
+  return trail;
+}
+
+/** @deprecated Use pageBreadcrumbTrail */
+export function parentBreadcrumbs(pathname: string): BreadcrumbParent[] {
+  const trail = pageBreadcrumbTrail(pathname);
+  if (trail.length === 1 && !trail[0].href) return [];
+  return trail;
 }

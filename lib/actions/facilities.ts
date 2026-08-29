@@ -10,7 +10,7 @@ import {
 import type { FacilityType } from "@/lib/api/types";
 import {
   runMutation,
-  runOrgRedirect,
+  runRedirect,
   type ActionState,
 } from "@/lib/actions/state";
 
@@ -32,10 +32,14 @@ export async function createFacilityAction(
     kebeleId: String(formData.get("kebeleId") ?? ""),
     addressLine1: String(formData.get("addressLine1") ?? "") || undefined,
   };
-  return runOrgRedirect(async (token, organization) => {
+  return runRedirect(async (token) => {
+    const organizationId = String(formData.get("organizationId") ?? "").trim();
+    if (!organizationId) {
+      throw new Error("Organization is required");
+    }
     const facility = await createFacility(token, {
       ...input,
-      organizationId: organization.id,
+      organizationId,
     });
     return `/facilities/${facility.id}`;
   });

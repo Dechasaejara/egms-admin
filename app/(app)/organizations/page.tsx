@@ -25,7 +25,7 @@ export default async function OrganizationsPage({
   }
 
   return (
-    <div className="space-y-6">
+    <>
       <PageHeader
         title={t(locale, "orgs.title")}
         description={t(locale, "orgs.description")}
@@ -63,6 +63,6 @@ export default async function OrganizationsPage({
           <StatusBadge key={`${org.id}-s`} status={org.status} />,
         ])}
       />
-    </div>
+    </>
   );
 }

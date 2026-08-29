@@ -16,6 +16,7 @@ import {
   listOrganizationMembers,
 } from "@/lib/api/organizations";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageSection, PageStat, PageStatGrid } from "@/components/ui/PageSection";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { Field } from "@/components/ui/Bilingual";
@@ -42,7 +43,7 @@ export default async function OrganizationDetailPage({
   );
 
   return (
-    <div className="space-y-8">
+    <>
       <PageHeader
         locale={locale}
         titleEn={organization.data.legalNameEn}
@@ -54,13 +55,12 @@ export default async function OrganizationDetailPage({
           </span>
         }
       />
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Info label={t(locale, "common.type")} value={titleCase(organization.data.organizationType)} />
-        <Info label={t(locale, "common.contact")} value={organization.data.contactEmail ?? "—"} />
-      </div>
+      <PageStatGrid>
+        <PageStat label={t(locale, "common.type")} value={titleCase(organization.data.organizationType)} />
+        <PageStat label={t(locale, "common.contact")} value={organization.data.contactEmail ?? "—"} />
+      </PageStatGrid>
 
-      <section className="card space-y-4 p-5">
-        <h2 className="font-semibold">{t(locale, "orgs.lifecycle")}</h2>
+      <PageSection title={t(locale, "orgs.lifecycle")}>
         <div className="flex flex-wrap gap-4">
           {orgActions(organization.data.status).submit ? (
             <WorkflowForm locale={locale} action={submitOrgAction.bind(null, id)} label={t(locale, "orgs.submit")} variant="ghost" />
@@ -87,10 +87,9 @@ export default async function OrganizationDetailPage({
             <WorkflowForm locale={locale} action={closeOrgAction.bind(null, id)} label={t(locale, "orgs.close")} variant="danger" needsReason />
           ) : null}
         </div>
-      </section>
+      </PageSection>
 
-      <section className="card space-y-4 p-5">
-        <h2 className="font-semibold">{t(locale, "orgs.members")}</h2>
+      <PageSection title={t(locale, "orgs.members")}>
         {members.ok ? (
           <ul className="divide-y divide-hairline text-sm">
             {members.data.map((member) => (
@@ -138,16 +137,7 @@ export default async function OrganizationDetailPage({
           </Field>
           <SubmitButton locale={locale}>{t(locale, "orgs.invite")}</SubmitButton>
         </MutationForm>
-      </section>
-    </div>
-  );
-}
-
-function Info({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="card p-4">
-      <p className="label">{label}</p>
-      <p className="font-medium text-ink">{value}</p>
-    </div>
+      </PageSection>
+    </>
   );
 }

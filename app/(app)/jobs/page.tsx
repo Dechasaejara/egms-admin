@@ -29,7 +29,7 @@ export default async function JobsPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <>
       <PageHeader
         title={t(locale, "admin.jobsTitle")}
         description={t(locale, "admin.jobsBody")}
@@ -38,6 +38,31 @@ export default async function JobsPage() {
         locale={locale}
         features={{ filters: true }}
         rowIds={schedules.data.map((item) => item.id ?? item.jobCode)}
+        create={{
+          label: t(locale, "common.add"),
+          title: t(locale, "admin.jobsTitle"),
+          description: t(locale, "admin.jobsBody"),
+          form: (
+            <MutationForm action={upsertJobScheduleAction} locale={locale} className="grid gap-4 sm:grid-cols-2">
+              <Field label={t(locale, "admin.jobCode")}>
+                <input className="field font-mono" name="jobCode" required autoComplete="off" />
+              </Field>
+              <Field label={t(locale, "admin.cron")}>
+                <input className="field font-mono" name="cron" required autoComplete="off" />
+              </Field>
+              <Field label={t(locale, "admin.timezone")}>
+                <input className="field" name="timezone" defaultValue="Africa/Addis_Ababa" autoComplete="off" />
+              </Field>
+              <label className="flex min-h-[var(--touch)] items-center gap-3 sm:col-span-2">
+                <input type="checkbox" name="enabled" defaultChecked />
+                <span>{t(locale, "admin.enabled")}</span>
+              </label>
+              <div className="col-span-full flex justify-end">
+                <SubmitButton locale={locale}>{t(locale, "common.save")}</SubmitButton>
+              </div>
+            </MutationForm>
+          ),
+        }}
         columns={[
           t(locale, "admin.jobCode"),
           t(locale, "admin.cron"),
@@ -56,26 +81,6 @@ export default async function JobsPage() {
           item.enabled ? t(locale, "admin.enabled") : "—",
         ])}
       />
-      <MutationForm
-        action={upsertJobScheduleAction}
-        locale={locale}
-        className="card grid gap-4 p-5 sm:grid-cols-2"
-      >
-        <Field label={t(locale, "admin.jobCode")}>
-          <input className="field font-mono" name="jobCode" required />
-        </Field>
-        <Field label={t(locale, "admin.cron")}>
-          <input className="field font-mono" name="cron" required />
-        </Field>
-        <Field label={t(locale, "admin.timezone")}>
-          <input className="field" name="timezone" defaultValue="Africa/Addis_Ababa" />
-        </Field>
-        <label className="flex min-h-[var(--touch)] items-center gap-3">
-          <input type="checkbox" name="enabled" defaultChecked />
-          <span>{t(locale, "admin.enabled")}</span>
-        </label>
-        <SubmitButton locale={locale}>{t(locale, "common.save")}</SubmitButton>
-      </MutationForm>
       <section className="space-y-4">
         <h2 className="font-semibold">{t(locale, "admin.reportJobs")}</h2>
         {reportJobs.ok ? (
@@ -113,6 +118,7 @@ export default async function JobsPage() {
           <SectionFailure locale={locale} error={reportJobs.error} />
         )}
       </section>
-    </div>
+    </>
   );
+
 }

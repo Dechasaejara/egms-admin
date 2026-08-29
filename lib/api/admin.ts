@@ -85,6 +85,16 @@ export function listAdminReference(
   return apiList<AdminReferenceRow>(`/admin/reference/${resource}`, { token });
 }
 
+export function getAdminReference(
+  token: string,
+  resource: AdminReferenceResource,
+  id: string,
+) {
+  return apiRequest<AdminReferenceRow>(`/admin/reference/${resource}/${id}`, {
+    token,
+  });
+}
+
 export function createAdminReference(
   token: string,
   resource:

@@ -7,6 +7,45 @@
       "icon": "overview"
     },
     {
+      "id": "registry",
+      "labelKey": "nav.registry",
+      "icon": "org",
+      "defaultOpen": true,
+      "children": [
+        {
+          "id": "organizations",
+          "href": "/organizations",
+          "labelKey": "nav.organizations",
+          "icon": "org"
+        },
+        {
+          "id": "facilities",
+          "href": "/facilities",
+          "labelKey": "nav.facilities",
+          "icon": "facility"
+        },
+        {
+          "id": "products",
+          "href": "/catalog",
+          "labelKey": "nav.products",
+          "icon": "product"
+        }
+      ]
+    },
+    {
+      "id": "licensing",
+      "labelKey": "nav.licensing",
+      "icon": "license",
+      "children": [
+        {
+          "id": "licenses",
+          "href": "/licenses",
+          "labelKey": "nav.licenses",
+          "icon": "license"
+        }
+      ]
+    },
+    {
       "id": "stamps",
       "labelKey": "nav.stamps",
       "icon": "stamp",
@@ -29,55 +68,44 @@
           "href": "/production",
           "labelKey": "nav.production",
           "icon": "line"
-        }
-      ]
-    },
-    {
-      "id": "platform",
-      "labelKey": "nav.platform",
-      "icon": "uid",
-      "children": [
+        },
         {
           "id": "uidPolicies",
           "href": "/uid-policies",
           "labelKey": "nav.uidPolicies",
           "icon": "uid"
+        }
+      ]
+    },
+    {
+      "id": "reference",
+      "labelKey": "nav.referenceData",
+      "icon": "ref",
+      "children": [
+        {
+          "id": "referenceMaster",
+          "href": "/reference",
+          "labelKey": "nav.reference",
+          "icon": "ref"
         },
         {
-          "id": "verification",
-          "href": "/verification",
-          "labelKey": "nav.verification",
-          "icon": "audit"
-        },
-        {
-          "id": "alerts",
-          "href": "/compliance",
-          "labelKey": "nav.alerts",
-          "icon": "report"
-        },
-        {
-          "id": "cases",
-          "href": "/compliance/cases",
-          "labelKey": "nav.cases",
-          "icon": "license"
-        },
+          "id": "categories",
+          "href": "/categories",
+          "labelKey": "nav.categories",
+          "icon": "product"
+        }
+      ]
+    },
+    {
+      "id": "identity",
+      "labelKey": "nav.identity",
+      "icon": "users",
+      "children": [
         {
           "id": "users",
           "href": "/users",
           "labelKey": "nav.users",
           "icon": "users"
-        },
-        {
-          "id": "audit",
-          "href": "/audit",
-          "labelKey": "nav.audit",
-          "icon": "audit"
-        },
-        {
-          "id": "reference",
-          "href": "/reference",
-          "labelKey": "nav.reference",
-          "icon": "ref"
         },
         {
           "id": "roles",
@@ -86,6 +114,20 @@
           "icon": "users",
           "adminOnly": true
         },
+        {
+          "id": "audit",
+          "href": "/audit",
+          "labelKey": "nav.audit",
+          "icon": "audit"
+        }
+      ]
+    },
+    {
+      "id": "system",
+      "labelKey": "nav.system",
+      "icon": "audit",
+      "adminOnly": true,
+      "children": [
         {
           "id": "featureFlags",
           "href": "/feature-flags",
@@ -127,19 +169,6 @@
           "labelKey": "nav.templates",
           "icon": "ref",
           "adminOnly": true
-        }
-      ]
-    },
-    {
-      "id": "insights",
-      "labelKey": "nav.insights",
-      "icon": "report",
-      "children": [
-        {
-          "id": "reports",
-          "href": "/reports",
-          "labelKey": "nav.reports",
-          "icon": "report"
         }
       ]
     }

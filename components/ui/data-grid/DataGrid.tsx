@@ -12,6 +12,7 @@ import {
 } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { CreateModal } from "@/components/ui/CreateModal";
 import { t } from "@/lib/i18n";
 import { GridIcon } from "./icons";
 import {
@@ -35,7 +36,7 @@ import {
   type SortState,
 } from "./types";
 
-export type { DataGridColumn, DataGridFeatures, DataGridProps } from "./types";
+export type { DataGridColumn, DataGridCreate, DataGridFeatures, DataGridProps } from "./types";
 
 function useClickOutside(
   refs: Array<React.RefObject<HTMLElement | null>>,
@@ -255,6 +256,7 @@ export function DataGrid({
   rowHref,
   viewHref,
   editHref,
+  create,
 }: DataGridProps) {
   const router = useRouter();
   const gridId = useId();
@@ -401,7 +403,8 @@ export function DataGrid({
     enabled.copy ||
     enabled.print ||
     enabled.refresh ||
-    Boolean(toolbar);
+    Boolean(toolbar) ||
+    Boolean(create);
   const emptyMessage =
     isFiltered && sorted.length === 0
       ? (noResults ?? t(locale, "grid.noResults"))
@@ -606,6 +609,17 @@ export function DataGrid({
             </div>
 
             <div className="data-grid-toolbar-end">
+              {create ? (
+                <CreateModal
+                  locale={locale}
+                  label={create.label}
+                  title={create.title}
+                  description={create.description}
+                  compact
+                >
+                  {create.form}
+                </CreateModal>
+              ) : null}
               <p className="data-grid-meta" aria-live="polite">
                 {loading
                   ? t(locale, "common.loading")

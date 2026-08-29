@@ -19,10 +19,8 @@ export function SidebarAccount({
   const signOut = t(locale, "common.signOut");
 
   return (
-    <div className="mt-auto shrink-0 border-t border-hairline p-2">
-      <div
-        className={`flex items-center gap-2 ${collapsed ? "justify-center py-2" : "px-2 py-2"}`}
-      >
+    <div className="sidebar-footer">
+      <div className="sidebar-account">
         <span className="avatar shrink-0" aria-hidden>
           {initials(user)}
         </span>
@@ -30,22 +28,18 @@ export function SidebarAccount({
           <span className="sr-only">{displayName(user)}</span>
         ) : (
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-ink">
-              {displayName(user)}
-            </p>
-            <p className="truncate font-mono text-xs text-muted">
-              {user.email || user.username}
-            </p>
+            <p className="sidebar-account-name">{displayName(user)}</p>
+            <p className="sidebar-account-meta">{user.email || user.username}</p>
           </div>
         )}
       </div>
       <form action={logoutAction} className="no-print">
         <SubmitButton
           locale={locale}
-          className={`btn btn-ghost ${collapsed ? "w-full justify-center px-2" : "w-full justify-start gap-2 px-3"}`}
+          className="btn btn-ghost sidebar-signout"
           label={signOut}
         >
-          <NavIcon name="signout" />
+          <NavIcon name="signout" className="h-[1.125rem] w-[1.125rem]" />
           {collapsed ? <span className="sr-only">{signOut}</span> : signOut}
         </SubmitButton>
       </form>

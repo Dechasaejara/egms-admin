@@ -62,13 +62,17 @@ export async function createRoleAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const input = {
+    code: text(formData, "code"),
+    name: text(formData, "name"),
+    description: optionalText(formData, "description"),
+    permissionIds: ids(formData, "permissionIds"),
+  };
+  if (formData.get("_modal") === "1") {
+    return runMutation("/roles", (token) => createAdminRole(token, input));
+  }
   return runRedirect(async (token) => {
-    const role = await createAdminRole(token, {
-      code: text(formData, "code"),
-      name: text(formData, "name"),
-      description: optionalText(formData, "description"),
-      permissionIds: ids(formData, "permissionIds"),
-    });
+    const role = await createAdminRole(token, input);
     return `/roles/${role.id}`;
   });
 }
@@ -150,7 +154,7 @@ export async function createReferenceAction(
     body.symbol = optionalText(formData, "symbol");
     body.decimalScale = optionalNumber(formData, "decimalScale");
   }
-  return runMutation("/reference", (token) =>
+  return runMutation(["/reference", "/categories"], (token) =>
     createAdminReference(token, resource, body),
   );
 }
@@ -189,7 +193,7 @@ export async function updateReferenceAction(
     body.descriptionEn = optionalText(formData, "descriptionEn");
     body.descriptionAm = optionalText(formData, "descriptionAm");
   }
-  return runMutation("/reference", (token) =>
+  return runMutation(["/reference", "/categories", `/categories/${id}`], (token) =>
     updateAdminReference(token, resource, id, body),
   );
 }

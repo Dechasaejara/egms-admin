@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/layout/AppShell";
-import { getWorkspace } from "@/lib/dal";
+import { requireSession } from "@/lib/dal";
 import { getLocale } from "@/lib/i18n/server";
 
 export default async function AppLayout({
@@ -9,21 +9,11 @@ export default async function AppLayout({
 }: {
   children: ReactNode;
 }) {
-  const [workspace, locale] = await Promise.all([
-    getWorkspace(),
-    getLocale(),
-  ]);
+  const [{ user }, locale] = await Promise.all([requireSession(), getLocale()]);
   const pathname = (await headers()).get("x-pathname") ?? "/";
 
   return (
-    <AppShell
-      user={workspace.session.user}
-      pathname={pathname}
-      locale={locale}
-      organization={workspace.organization}
-      organizations={workspace.organizations}
-      allSelected={workspace.allSelected}
-    >
+    <AppShell user={user} pathname={pathname} locale={locale}>
       {children}
     </AppShell>
   );

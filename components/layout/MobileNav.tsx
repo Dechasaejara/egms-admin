@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { SidebarAccount } from "@/components/layout/SidebarAccount";
+import { NavIcon } from "@/components/layout/NavIcon";
 import { NavMenu } from "@/components/layout/NavMenu";
 import type { AuthUser } from "@/lib/api/types";
 import { t, type Locale } from "@/lib/i18n";
@@ -39,26 +40,26 @@ export function MobileNav({
             aria-label={t(locale, "app.closeMenu")}
             onClick={() => setOpen(false)}
           />
-          <div className="absolute inset-y-0 left-0 flex w-[min(20rem,88vw)] flex-col bg-surface shadow-lg">
+          <div className="absolute inset-y-0 left-0 flex w-[min(20rem,88vw)] flex-col border-r border-hairline bg-surface shadow-lg">
             <div className="gov-stripe" />
-            <div className="flex items-center justify-between gap-3 px-4 py-3">
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="brand-mark" aria-hidden>
-                  {t(locale, "app.product").slice(0, 1)}
-                </span>
-                <p className="truncate font-semibold text-ink">
-                  {t(locale, "app.name")}
-                </p>
+            <div className="sidebar-brand">
+              <span className="brand-mark shrink-0" aria-hidden>
+                {t(locale, "app.product").slice(0, 1)}
+              </span>
+              <div className="sidebar-brand-copy min-w-0">
+                <p className="sidebar-brand-product">{t(locale, "app.product")}</p>
+                <p className="sidebar-brand-title">{t(locale, "app.name")}</p>
               </div>
               <button
                 type="button"
-                className="btn btn-ghost h-11"
+                className="btn btn-ghost sidebar-collapse-btn shrink-0"
                 onClick={() => setOpen(false)}
+                aria-label={t(locale, "app.closeMenu")}
               >
-                {t(locale, "app.closeMenu")}
+                <NavIcon name="collapse" className="h-5 w-5" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto px-3 pb-4">
+            <div className="sidebar-nav px-3">
               <NavMenu
                 pathname={pathname}
                 locale={locale}

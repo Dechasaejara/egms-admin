@@ -1,21 +1,14 @@
-import { upsertTemplateAction } from "@/lib/actions/admin";
 import { listAdminReference, listNotificationTemplates } from "@/lib/api/admin";
 import { getLanguages } from "@/lib/api/reference";
-import { NOTIFICATION_CHANNELS, type AdminReferenceRow, type ReferenceItem } from "@/lib/api/types";
-import { Field } from "@/components/ui/Bilingual";
+import { CreateTemplateForm } from "@/components/forms/CreateTemplateForm";
 import { DataGrid } from "@/components/ui/DataGrid";
-import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
+import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { requireAdminPage } from "@/lib/dal";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { query } from "@/lib/query";
-
-function languageLabel(item: AdminReferenceRow | ReferenceItem) {
-  return item.nameEn || ("name" in item ? item.name : undefined) || item.code;
-}
 
 export default async function TemplatesPage() {
   const locale = await getLocale();
@@ -35,14 +28,21 @@ export default async function TemplatesPage() {
     : await query((token) => getLanguages(token));
 
   return (
-    <div className="space-y-8">
+    <>
       <PageHeader
         title={t(locale, "admin.templatesTitle")}
         description={t(locale, "admin.templatesBody")}
+        locale={locale}
       />
       <DataGrid
         locale={locale}
         features={{ filters: true }}
+        create={{
+          label: t(locale, "admin.newTemplate"),
+          title: t(locale, "admin.newTemplate"),
+          description: t(locale, "admin.templatesBody"),
+          form: <CreateTemplateForm locale={locale} languages={languages} />,
+        }}
         rowIds={templates.data.map((item) => item.id ?? `${item.code}-${item.languageId}`)}
         columns={[
           t(locale, "common.code"),
@@ -62,58 +62,7 @@ export default async function TemplatesPage() {
           <StatusBadge key={`${item.code}-s`} status={item.status} locale={locale} />,
         ])}
       />
-      <MutationForm
-        action={upsertTemplateAction}
-        locale={locale}
-        className="card grid gap-4 p-5 sm:grid-cols-2"
-      >
-        <Field label={t(locale, "common.code")}>
-          <input className="field font-mono" name="code" required />
-        </Field>
-        <Field label={t(locale, "common.name")}>
-          <input className="field" name="name" required />
-        </Field>
-        <Field label={t(locale, "admin.channel")}>
-          <select className="field" name="channel" required>
-            {NOTIFICATION_CHANNELS.map((channel) => (
-              <option key={channel} value={channel}>
-                {channel}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label={t(locale, "admin.languageId")}>
-          <select className="field" name="languageId" required>
-            {languages.ok
-              ? languages.data.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {languageLabel(item)}
-                  </option>
-                ))
-              : null}
-          </select>
-        </Field>
-        {!languages.ok ? (
-          <div className="sm:col-span-2">
-            <SectionFailure locale={locale} error={languages.error} />
-          </div>
-        ) : null}
-        <Field label={t(locale, "admin.subject")}>
-          <input className="field" name="subject" />
-        </Field>
-        <Field label={t(locale, "common.status")}>
-          <select className="field" name="status" defaultValue="ACTIVE">
-            <option value="ACTIVE">ACTIVE</option>
-            <option value="INACTIVE">INACTIVE</option>
-          </select>
-        </Field>
-        <div className="sm:col-span-2">
-          <Field label={t(locale, "admin.body")}>
-            <textarea className="field" name="body" rows={6} required />
-          </Field>
-        </div>
-        <SubmitButton locale={locale}>{t(locale, "common.save")}</SubmitButton>
-      </MutationForm>
-    </div>
+    </>
   );
+
 }

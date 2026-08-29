@@ -52,9 +52,9 @@ export async function createUidPolicyAction(
       : undefined,
   };
   return runRedirect(async (token) => {
-    await createUidPolicy(token, input);
+    const policy = await createUidPolicy(token, input);
     revalidatePath("/uid-policies");
-    return "/uid-policies";
+    return `/uid-policies/${policy.id}`;
   });
 }
 
@@ -79,7 +79,7 @@ export async function validateUidAction(
         : "";
       return { error: errors || undefined, errorKey: "uid.validationFailed" };
     }
-    return { ok: true };
+    return { ok: true, okKey: "uid.validationPassed" };
   } catch (error) {
     return mutationError(error);
   }

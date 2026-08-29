@@ -5,9 +5,41 @@ import {
   submitUidAction,
   validateUidAction,
 } from "@/lib/actions/uid";
+import type { ActionState } from "@/lib/actions/state";
+import type { UidPolicy } from "@/lib/api/types";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import { t, type Locale } from "@/lib/i18n";
+import { uidCurrentStep } from "@/lib/uid-policy";
 import { uidPolicyActions } from "@/lib/workflow";
+
+type PrimaryAction = {
+  action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
+  labelKey: "actions.validate" | "actions.submit" | "actions.approve" | "actions.activate";
+};
+
+function primaryAction(
+  policyId: string,
+  status: string | undefined,
+  canCreate: boolean,
+  canApprove: boolean,
+): PrimaryAction | null {
+  const step = uidCurrentStep({ id: policyId, status } as UidPolicy);
+  const actions = uidPolicyActions(status);
+
+  if (canCreate && actions.validate && step === "validate") {
+    return { action: validateUidAction.bind(null, policyId), labelKey: "actions.validate" };
+  }
+  if (canCreate && actions.submit && (step === "preview" || step === "submit")) {
+    return { action: submitUidAction.bind(null, policyId), labelKey: "actions.submit" };
+  }
+  if (canApprove && actions.approve && step === "approve") {
+    return { action: approveUidAction.bind(null, policyId), labelKey: "actions.approve" };
+  }
+  if (canApprove && actions.activate && step === "activate") {
+    return { action: activateUidAction.bind(null, policyId), labelKey: "actions.activate" };
+  }
+  return null;
+}
 
 export function UidPolicyActions({
   locale,
@@ -23,43 +55,30 @@ export function UidPolicyActions({
   canApprove: boolean;
 }) {
   const actions = uidPolicyActions(status);
+  const primary = primaryAction(policyId, status, canCreate, canApprove);
+
   return (
-    <div className="flex flex-wrap gap-3">
-      {canCreate && actions.validate ? (
+    <div className="uid-policy-actions">
+      {primary ? (
         <WorkflowForm
           locale={locale}
-          action={validateUidAction.bind(null, policyId)}
-          label={t(locale, "actions.validate")}
-          variant="ghost"
+          action={primary.action}
+          label={t(locale, primary.labelKey)}
+          variant="primary"
+          pendingMessage={
+            primary.labelKey === "actions.validate"
+              ? t(locale, "uid.validating")
+              : t(locale, "common.pleaseWait")
+          }
+          successMessage={
+            primary.labelKey === "actions.validate"
+              ? t(locale, "uid.validationPassed")
+              : undefined
+          }
         />
-      ) : null}
-      {canCreate && actions.submit ? (
-        <WorkflowForm
-          locale={locale}
-          action={submitUidAction.bind(null, policyId)}
-          label={t(locale, "actions.submit")}
-          variant="ghost"
-        />
-      ) : null}
-      {canApprove && actions.approve ? (
-        <WorkflowForm
-          locale={locale}
-          action={approveUidAction.bind(null, policyId)}
-          label={t(locale, "actions.approve")}
-        />
-      ) : null}
-      {canApprove && actions.activate ? (
-        <div className="space-y-2">
-          <p className="max-w-sm text-xs text-ink-soft">
-            {t(locale, "stamps.activateWarning")}
-          </p>
-          <WorkflowForm
-            locale={locale}
-            action={activateUidAction.bind(null, policyId)}
-            label={t(locale, "actions.activate")}
-          />
-        </div>
-      ) : null}
+      ) : (
+        <p className="text-sm text-ink-soft">{t(locale, "uid.noActionNeeded")}</p>
+      )}
       {canApprove && actions.retire ? (
         <WorkflowForm
           locale={locale}

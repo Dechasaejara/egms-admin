@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, IBM_Plex_Mono, Noto_Sans_Ethiopic } from "next/font/google";
 import type { ReactNode } from "react";
+import { AppProviders } from "@/components/ui/AppProviders";
 import { getLocale } from "@/lib/i18n/server";
 import "./globals.css";
 
@@ -36,7 +37,9 @@ export default async function RootLayout({
       lang={locale}
       className={`${sans.variable} ${ethiopic.variable} ${mono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <AppProviders>{children}</AppProviders>
+      </body>
     </html>
   );
 }

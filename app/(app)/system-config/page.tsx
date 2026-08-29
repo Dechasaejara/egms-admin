@@ -44,7 +44,7 @@ export default async function SystemConfigPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <>
       <PageHeader
         title={t(locale, "admin.configTitle")}
         description={t(locale, "admin.configBody")}
@@ -54,6 +54,36 @@ export default async function SystemConfigPage() {
         features={{ filters: true }}
         rowIds={configs.data.map((item) => item.key)}
         viewHref="/system-config/{id}"
+        create={{
+          label: t(locale, "common.save"),
+          title: t(locale, "admin.configTitle"),
+          description: t(locale, "admin.configBody"),
+          form: (
+            <MutationForm action={upsertConfigAction} locale={locale} className="grid gap-4 sm:grid-cols-2">
+              <Field label={t(locale, "admin.configKey")}>
+                <input className="field font-mono" name="key" required autoComplete="off" />
+              </Field>
+              <Field label={t(locale, "admin.environment")}>
+                <input className="field" name="environment" defaultValue="default" autoComplete="off" />
+              </Field>
+              <div className="sm:col-span-2">
+                <Field label={t(locale, "admin.configValue")}>
+                  <textarea className="field font-mono" name="valueJson" rows={5} defaultValue="{}" required />
+                </Field>
+              </div>
+              <Field label={t(locale, "common.notes")}>
+                <input className="field" name="description" autoComplete="off" />
+              </Field>
+              <label className="flex min-h-[var(--touch)] items-center gap-3 sm:col-span-2">
+                <input type="checkbox" name="isSensitive" />
+                <span>{t(locale, "admin.sensitive")}</span>
+              </label>
+              <div className="col-span-full flex justify-end">
+                <SubmitButton locale={locale}>{t(locale, "common.save")}</SubmitButton>
+              </div>
+            </MutationForm>
+          ),
+        }}
         columns={[
           t(locale, "admin.configKey"),
           t(locale, "admin.configValue"),
@@ -74,31 +104,7 @@ export default async function SystemConfigPage() {
           </Link>,
         ])}
       />
-      <MutationForm
-        action={upsertConfigAction}
-        locale={locale}
-        className="card grid gap-4 p-5 sm:grid-cols-2"
-      >
-        <Field label={t(locale, "admin.configKey")}>
-          <input className="field font-mono" name="key" required />
-        </Field>
-        <Field label={t(locale, "admin.environment")}>
-          <input className="field" name="environment" defaultValue="default" />
-        </Field>
-        <div className="sm:col-span-2">
-          <Field label={t(locale, "admin.configValue")}>
-            <textarea className="field font-mono" name="valueJson" rows={5} defaultValue="{}" required />
-          </Field>
-        </div>
-        <Field label={t(locale, "common.notes")}>
-          <input className="field" name="description" />
-        </Field>
-        <label className="flex min-h-[var(--touch)] items-center gap-3">
-          <input type="checkbox" name="isSensitive" />
-          <span>{t(locale, "admin.sensitive")}</span>
-        </label>
-        <SubmitButton locale={locale}>{t(locale, "common.save")}</SubmitButton>
-      </MutationForm>
-    </div>
+    </>
   );
+
 }

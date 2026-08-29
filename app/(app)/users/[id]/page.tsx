@@ -15,8 +15,8 @@ import { Field } from "@/components/ui/Bilingual";
 import { ConfirmForm } from "@/components/ui/ConfirmForm";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageSection } from "@/components/ui/PageSection";
 import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
-import { StatusBadge } from "@/components/ui/StatusBadge";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import { requireSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
@@ -45,50 +45,57 @@ export default async function UserDetailPage({
   const assignedCodes = new Set(roles);
 
   return (
-    <div className="space-y-8">
-      <PageHeader title={displayName(user.data)} description={user.data.email} />
-      <StatusBadge status={user.data.status} />
-      <MutationForm
-        action={updateUserAction.bind(null, id)}
+    <>
+      <PageHeader
         locale={locale}
-        className="card grid gap-4 p-5 sm:grid-cols-2"
-      >
-        <Field label={t(locale, "common.firstName")}>
-          <input className="field" name="firstName" defaultValue={user.data.firstName} />
-        </Field>
-        <Field label={t(locale, "common.lastName")}>
-          <input className="field" name="lastName" defaultValue={user.data.lastName} />
-        </Field>
-        <Field label={t(locale, "common.email")}>
-          <input className="field" name="email" defaultValue={user.data.email} />
-        </Field>
-        <Field label={t(locale, "common.userType")}>
-          <select className="field" name="userType" defaultValue={user.data.userType}>
-            {USER_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {type}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <SubmitButton locale={locale} className="btn btn-ghost w-full sm:w-fit">
-          {t(locale, "common.save")}
-        </SubmitButton>
-      </MutationForm>
-      <section className="card flex flex-wrap gap-4 p-5">
-        <WorkflowForm locale={locale} action={activateUserAction.bind(null, id)} label={t(locale, "common.activate")} />
-        <WorkflowForm locale={locale} action={suspendUserAction.bind(null, id)} label={t(locale, "actions.suspend")} variant="danger" />
-        <MutationForm locale={locale} action={revokeSessionsAction.bind(null, id)}>
-          <SubmitButton locale={locale} className="btn btn-ghost">
-            {t(locale, "users.revokeSessions")}
+        title={displayName(user.data)}
+        description={user.data.email}
+        status={user.data.status}
+      />
+      <PageSection>
+        <MutationForm
+          action={updateUserAction.bind(null, id)}
+          locale={locale}
+          className="page-form-grid"
+        >
+          <Field label={t(locale, "common.firstName")}>
+            <input className="field" name="firstName" defaultValue={user.data.firstName} />
+          </Field>
+          <Field label={t(locale, "common.lastName")}>
+            <input className="field" name="lastName" defaultValue={user.data.lastName} />
+          </Field>
+          <Field label={t(locale, "common.email")}>
+            <input className="field" name="email" defaultValue={user.data.email} />
+          </Field>
+          <Field label={t(locale, "common.userType")}>
+            <select className="field" name="userType" defaultValue={user.data.userType}>
+              {USER_TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {type}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <SubmitButton locale={locale} className="btn btn-ghost page-form-grid-span-2 w-full sm:w-fit">
+            {t(locale, "common.save")}
           </SubmitButton>
         </MutationForm>
-        <ConfirmForm locale={locale} action={deleteUserAction.bind(null, id)}>
-          <button className="btn btn-danger">{t(locale, "users.delete")}</button>
-        </ConfirmForm>
-      </section>
-      <section className="card space-y-3 p-5">
-        <h2 className="font-semibold">{t(locale, "users.roles")}</h2>
+      </PageSection>
+      <PageSection>
+        <div className="flex flex-wrap gap-4">
+          <WorkflowForm locale={locale} action={activateUserAction.bind(null, id)} label={t(locale, "common.activate")} />
+          <WorkflowForm locale={locale} action={suspendUserAction.bind(null, id)} label={t(locale, "actions.suspend")} variant="danger" />
+          <MutationForm locale={locale} action={revokeSessionsAction.bind(null, id)}>
+            <SubmitButton locale={locale} className="btn btn-ghost">
+              {t(locale, "users.revokeSessions")}
+            </SubmitButton>
+          </MutationForm>
+          <ConfirmForm locale={locale} action={deleteUserAction.bind(null, id)}>
+            <button className="btn btn-danger">{t(locale, "users.delete")}</button>
+          </ConfirmForm>
+        </div>
+      </PageSection>
+      <PageSection title={t(locale, "users.roles")}>
         <ul className="text-sm">
           {roles.map((role) => (
             <li key={role} className="flex items-center justify-between border-b border-hairline py-2">
@@ -143,9 +150,8 @@ export default async function UserDetailPage({
             {t(locale, "common.assign")}
           </SubmitButton>
         </MutationForm>
-      </section>
-      <section className="card p-5">
-        <h2 className="mb-3 font-semibold">{t(locale, "users.sessions")}</h2>
+      </PageSection>
+      <PageSection title={t(locale, "users.sessions")}>
         {sessions.ok ? (
           <ul className="text-sm text-ink-soft">
             {sessions.data.map((item) => (
@@ -158,7 +164,7 @@ export default async function UserDetailPage({
         ) : (
           <SectionFailure locale={locale} error={sessions.error} />
         )}
-      </section>
-    </div>
+      </PageSection>
+    </>
   );
 }

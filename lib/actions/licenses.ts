@@ -13,7 +13,6 @@ import {
 } from "@/lib/api/licenses";
 import {
   runMutation,
-  runOrgRedirect,
   runRedirect,
   type ActionState,
 } from "@/lib/actions/state";
@@ -32,9 +31,13 @@ export async function createLicenseApplicationAction(
   const productIds = String(formData.get("productIds") ?? "")
     .split(/[\s,]+/)
     .filter(Boolean);
-  return runOrgRedirect(async (token, organization) => {
+  return runRedirect(async (token) => {
+    const organizationId = String(formData.get("organizationId") ?? "").trim();
+    if (!organizationId) {
+      throw new Error("Organization is required");
+    }
     const application = await createLicenseApplication(token, {
-      organizationId: organization.id,
+      organizationId,
       licenseType: String(formData.get("licenseType") ?? ""),
       facilityIds: facilityIds.length ? facilityIds : undefined,
       productIds: productIds.length ? productIds : undefined,

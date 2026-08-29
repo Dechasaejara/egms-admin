@@ -7,7 +7,6 @@ import {
   approveStampOrder,
   approveStampReturn,
   cancelStampOrder,
-  createStampOrder,
   createStampReturn,
   deliverStamps,
   destroyStamps,
@@ -17,12 +16,7 @@ import {
   revokeStamps,
   submitStampOrder,
 } from "@/lib/api/stamps";
-import {
-  runMutation,
-  runOrgMutation,
-  runOrgRedirect,
-  type ActionState,
-} from "@/lib/actions/state";
+import { runMutation, type ActionState } from "@/lib/actions/state";
 
 function reason(formData: FormData) {
   return String(formData.get("reason") ?? "").trim();
@@ -34,36 +28,6 @@ function stampIds(formData: FormData) {
     .split(/[\s,]+/)
     .map((id) => id.trim());
   return [...new Set([...selected, ...typed].filter(Boolean))];
-}
-
-export async function createStampOrderAction(
-  _prev: ActionState,
-  formData: FormData,
-): Promise<ActionState> {
-  const items: { productId: string; markingTypeId: string; requestedQty: number }[] = [];
-  for (const [key, value] of formData.entries()) {
-    const match = /^items\[(\d+)\]\.(productId|markingTypeId|requestedQty)$/.exec(key);
-    if (!match) continue;
-    const index = Number(match[1]);
-    const field = match[2] as "productId" | "markingTypeId" | "requestedQty";
-    items[index] ??= { productId: "", markingTypeId: "", requestedQty: 0 };
-    if (field === "requestedQty") items[index].requestedQty = Number(value);
-    else items[index][field] = String(value);
-  }
-  const cleaned = items.filter(
-    (item) => item?.productId && item.markingTypeId && item.requestedQty > 0,
-  );
-  return runOrgRedirect(async (token, organization) => {
-    const order = await createStampOrder(token, {
-      organizationId: organization.id,
-      facilityId: String(formData.get("facilityId") ?? ""),
-      requestedDeliveryDate:
-        String(formData.get("requestedDeliveryDate") ?? "") || undefined,
-      notes: String(formData.get("notes") ?? "") || undefined,
-      items: cleaned,
-    });
-    return `/stamps/${order.id}`;
-  });
 }
 
 export async function submitStampOrderAction(
@@ -148,11 +112,15 @@ export async function createStampReturnAction(
   const typed = String(formData.get("stampIds") ?? "")
     .split(/[\s,]+/)
     .map((id) => id.trim());
-  const stampIds = [...new Set([...selected, ...typed].filter(Boolean))];
-  return runOrgMutation("/inventory", (token, organization) =>
+  const ids = [...new Set([...selected, ...typed].filter(Boolean))];
+  const organizationId = String(formData.get("organizationId") ?? "").trim();
+  if (!organizationId) {
+    return { errorKey: "inventory.returnNeedOrg" };
+  }
+  return runMutation("/inventory", (token) =>
     createStampReturn(token, {
-      stampIds,
-      organizationId: organization.id,
+      stampIds: ids,
+      organizationId,
       facilityId: String(formData.get("facilityId") ?? "") || undefined,
       reasonCode: String(formData.get("reasonCode") ?? "").trim(),
       reason: reason(formData),
