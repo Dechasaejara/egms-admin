@@ -38,7 +38,7 @@ export default async function RootLayout({
       className={`${sans.variable} ${ethiopic.variable} ${mono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <AppProviders>{children}</AppProviders>
+        <AppProviders locale={locale}>{children}</AppProviders>
       </body>
     </html>
   );

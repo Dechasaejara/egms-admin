@@ -11,17 +11,102 @@ import {
   type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
+import { Button, CreateButton } from "@/components/ui/Button";
 import { t, type Locale } from "@/lib/i18n";
-import { PlusIcon } from "@/components/ui/PlusIcon";
 
-type CreateModalContextValue = {
+type FormModalContextValue = {
   onSuccess: () => void;
 };
 
-const CreateModalContext = createContext<CreateModalContextValue | null>(null);
+const FormModalContext = createContext<FormModalContextValue | null>(null);
+
+export function useFormModalSuccess() {
+  return useContext(FormModalContext)?.onSuccess;
+}
 
 export function useCreateModalSuccess() {
-  return useContext(CreateModalContext)?.onSuccess;
+  return useFormModalSuccess();
+}
+
+export function FormModal({
+  locale,
+  open,
+  onClose,
+  title,
+  description,
+  children,
+}: {
+  locale: Locale;
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  description?: string;
+  children: ReactNode;
+}) {
+  const router = useRouter();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const descriptionId = useId();
+
+  const onSuccess = useCallback(() => {
+    onClose();
+    router.refresh();
+  }, [onClose, router]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (open && !dialog.open) {
+      dialog.showModal();
+      return;
+    }
+    if (!open && dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
+
+  if (!open) return null;
+
+  return (
+    <FormModalContext.Provider value={{ onSuccess }}>
+      <dialog
+        ref={dialogRef}
+        className="modal"
+        aria-labelledby={titleId}
+        aria-describedby={description ? descriptionId : undefined}
+        onCancel={(event) => {
+          event.preventDefault();
+          onClose();
+        }}
+        onClose={onClose}
+      >
+        <div className="modal-panel">
+          <header className="modal-header">
+            <div className="min-w-0 flex-1">
+              <h2 id={titleId} className="text-lg font-semibold text-ink">
+                {title}
+              </h2>
+              {description ? (
+                <p id={descriptionId} className="mt-1 text-sm text-ink-soft">
+                  {description}
+                </p>
+              ) : null}
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              className="modal-close"
+              onClick={onClose}
+              aria-label={t(locale, "common.close")}
+            >
+              <span aria-hidden>×</span>
+            </Button>
+          </header>
+          <div className="modal-body">{children}</div>
+        </div>
+      </dialog>
+    </FormModalContext.Provider>
+  );
 }
 
 export function CreateModal({
@@ -39,82 +124,26 @@ export function CreateModal({
   compact?: boolean;
   children: ReactNode;
 }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-  const descriptionId = useId();
-
-  const close = useCallback(() => {
-    setOpen(false);
-  }, []);
-
-  const onSuccess = useCallback(() => {
-    setOpen(false);
-    router.refresh();
-  }, [router]);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !dialog.open) {
-      dialog.showModal();
-      return;
-    }
-    if (!open && dialog.open) {
-      dialog.close();
-    }
-  }, [open]);
 
   return (
-    <CreateModalContext.Provider value={{ onSuccess }}>
-      <button
-        type="button"
-        className={
-          compact
-            ? "btn btn-primary data-grid-create-btn"
-            : "btn btn-primary w-full sm:w-auto"
-        }
+    <>
+      <CreateButton
+        compact={compact}
+        layout={compact ? "inline" : "full"}
         onClick={() => setOpen(true)}
       >
-        <PlusIcon />
         {label}
-      </button>
-      <dialog
-        ref={dialogRef}
-        className="modal"
-        aria-labelledby={titleId}
-        aria-describedby={description ? descriptionId : undefined}
-        onCancel={(event) => {
-          event.preventDefault();
-          close();
-        }}
-        onClose={close}
+      </CreateButton>
+      <FormModal
+        locale={locale}
+        open={open}
+        onClose={() => setOpen(false)}
+        title={title}
+        description={description}
       >
-        <div className="modal-panel">
-          <header className="modal-header">
-            <div className="min-w-0 flex-1">
-              <h2 id={titleId} className="text-lg font-semibold text-ink">
-                {title}
-              </h2>
-              {description ? (
-                <p id={descriptionId} className="mt-1 text-sm text-ink-soft">
-                  {description}
-                </p>
-              ) : null}
-            </div>
-            <button
-              type="button"
-              className="btn btn-ghost modal-close"
-              onClick={close}
-              aria-label={t(locale, "common.close")}
-            >
-              <span aria-hidden>×</span>
-            </button>
-          </header>
-          <div className="modal-body">{children}</div>
-        </div>
-      </dialog>
-    </CreateModalContext.Provider>
+        {children}
+      </FormModal>
+    </>
   );
 }

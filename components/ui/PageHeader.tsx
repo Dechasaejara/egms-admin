@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 import { headers } from "next/headers";
-import Link from "next/link";
 import { NavIcon } from "@/components/layout/NavIcon";
 import { BilingualName } from "@/components/ui/Bilingual";
-import { PlusIcon } from "@/components/ui/PlusIcon";
+import { CreateLink } from "@/components/ui/Button";
 import { PageBreadcrumb } from "@/components/ui/PageBreadcrumb";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { navIconForPath } from "@/lib/nav";
@@ -54,7 +53,7 @@ export async function PageHeader({
       : title;
 
   return (
-    <header className="page-title flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+    <header className="page-header page-title flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
       <div className="min-w-0 flex-1">
         {breadcrumb ? (
           <PageBreadcrumb locale={locale} current={currentCrumb} />
@@ -92,10 +91,9 @@ export async function PageHeader({
           {actions}
           {createAction}
           {createLink ? (
-            <Link href={createLink.href} className="btn btn-primary w-full sm:w-auto">
-              <PlusIcon />
+            <CreateLink href={createLink.href} layout="full">
               {createLink.label}
-            </Link>
+            </CreateLink>
           ) : null}
         </div>
       ) : null}

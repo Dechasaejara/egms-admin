@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import type { ActionState } from "@/lib/actions/state";
 import { ActionFeedback } from "@/components/ui/ActionFeedback";
-import { Spinner } from "@/components/ui/Feedback";
+import { Button, type ButtonVariant } from "@/components/ui/Button";
 import { t, type Locale } from "@/lib/i18n";
 
 export function WorkflowForm({
@@ -18,19 +18,13 @@ export function WorkflowForm({
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
   label: string;
   locale: Locale;
-  variant?: "primary" | "ghost" | "danger";
+  variant?: ButtonVariant;
   needsReason?: boolean;
   successMessage?: string;
   pendingMessage?: string;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const [confirming, setConfirming] = useState(false);
-  const className =
-    variant === "danger"
-      ? "btn btn-danger"
-      : variant === "ghost"
-        ? "btn btn-ghost"
-        : "btn btn-primary";
 
   useEffect(() => {
     if (state.ok) setConfirming(false);
@@ -62,18 +56,14 @@ export function WorkflowForm({
         {confirming ? (
           <p className="text-xs text-ink-soft">{t(locale, "common.confirmDestructive")}</p>
         ) : null}
-        <button className={className} disabled={pending} type="submit" aria-busy={pending}>
-          {pending ? (
-            <>
-              <Spinner className="spinner spinner-inline" />
-              <span>{t(locale, "common.working")}</span>
-            </>
-          ) : confirming ? (
-            t(locale, "common.confirm")
-          ) : (
-            label
-          )}
-        </button>
+        <Button
+          type="submit"
+          variant={variant}
+          loading={pending}
+          loadingLabel={t(locale, "common.working")}
+        >
+          {confirming ? t(locale, "common.confirm") : label}
+        </Button>
       </fieldset>
       <ActionFeedback
         locale={locale}

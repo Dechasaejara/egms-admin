@@ -25,11 +25,13 @@ export function UidPolicyOverview({
   live,
   draft,
   pending,
+  approvedPending,
 }: {
   locale: Locale;
   live?: UidPolicy;
   draft?: UidPolicy;
   pending?: UidPolicy;
+  approvedPending?: UidPolicy;
 }) {
   return (
     <PageSection title={t(locale, "uid.overviewTitle")}>
@@ -46,6 +48,10 @@ export function UidPolicyOverview({
         <PageStat
           label={t(locale, "uid.pendingTitle")}
           value={<PolicyLink locale={locale} policy={pending} />}
+        />
+        <PageStat
+          label={t(locale, "uid.approvedPendingTitle")}
+          value={<PolicyLink locale={locale} policy={approvedPending} />}
         />
       </PageStatGrid>
     </PageSection>

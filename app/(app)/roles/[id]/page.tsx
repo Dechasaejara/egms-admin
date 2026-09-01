@@ -1,10 +1,16 @@
-import { deleteRoleAction, updateRoleAction } from "@/lib/actions/admin";
+import { deleteRoleAction } from "@/lib/actions/admin";
 import { getAdminRole, listAdminPermissions } from "@/lib/api/admin";
-import { Field } from "@/components/ui/Bilingual";
+import {
+  DetailField,
+  DetailFieldGrid,
+  DetailLayout,
+  DetailPanel,
+  RecordList,
+  RecordRow,
+} from "@/components/ui/DetailLayout";
 import { ConfirmForm } from "@/components/ui/ConfirmForm";
-import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
+import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { PageSection } from "@/components/ui/PageSection";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { requireAdminPage } from "@/lib/dal";
 import { t } from "@/lib/i18n";
@@ -33,6 +39,10 @@ export default async function RoleDetailPage({
     ...(role.data.permissionIds ?? []),
     ...(role.data.permissions ?? []).map((permission) => permission.id),
   ]);
+  const assigned =
+    permissions.ok
+      ? permissions.data.filter((permission) => selected.has(permission.id))
+      : [];
 
   return (
     <>
@@ -43,65 +53,51 @@ export default async function RoleDetailPage({
         status={role.data.status}
         meta={<span className="font-mono">{role.data.code}</span>}
       />
-      {role.data.isSystem ? (
-        <p className="text-sm text-ink-soft">{t(locale, "admin.systemRole")}</p>
-      ) : null}
-      <PageSection>
-        <MutationForm
-          action={updateRoleAction.bind(null, id)}
-          locale={locale}
-          className="page-form-grid"
-        >
-          <Field label={t(locale, "common.name")}>
-            <input className="field" name="name" defaultValue={role.data.name} required />
-          </Field>
-          <div className="page-form-grid-span-2">
-            <Field label={t(locale, "common.notes")}>
-              <textarea className="field" name="description" rows={3} defaultValue={role.data.description} />
-            </Field>
-          </div>
-          <fieldset className="page-form-grid-span-2 space-y-2">
-            <legend className="label">{t(locale, "admin.permissions")}</legend>
+
+      <DetailLayout
+        main={
+          <DetailPanel
+            title={t(locale, "admin.permissions")}
+            description={t(locale, "admin.assignedHint")}
+          >
             {permissions.ok ? (
-              permissions.data.map((permission) => (
-                <label
-                  key={permission.id}
-                  className="flex min-h-[var(--touch)] items-start gap-3 py-2"
-                >
-                  <input
-                    type="checkbox"
-                    name="permissionIds"
-                    value={permission.id}
-                    defaultChecked={selected.has(permission.id)}
-                    className="mt-3"
-                  />
-                  <span>
-                    <span className="font-mono text-sm">{permission.code}</span>
-                    <span className="block text-xs text-muted">{permission.name}</span>
-                  </span>
-                </label>
-              ))
+              assigned.length ? (
+                <RecordList>
+                  {assigned.map((permission) => (
+                    <RecordRow
+                      key={permission.id}
+                      title={permission.name}
+                      subtitle={permission.code}
+                    />
+                  ))}
+                </RecordList>
+              ) : (
+                <p className="detail-empty">{t(locale, "admin.emptyPermissions")}</p>
+              )
             ) : (
               <SectionFailure locale={locale} error={permissions.error} />
             )}
-          </fieldset>
-          <SubmitButton locale={locale} className="page-form-grid-span-2 w-full sm:w-fit">
-            {t(locale, "common.save")}
-          </SubmitButton>
-        </MutationForm>
-      </PageSection>
-      {role.data.isSystem ? (
-        <p className="text-sm text-ink-soft">{t(locale, "admin.assignedHint")}</p>
-      ) : (
-        <PageSection>
-          <p className="text-sm text-ink-soft">{t(locale, "admin.assignedHint")}</p>
-          <ConfirmForm locale={locale} action={deleteRoleAction.bind(null, id)}>
-            <button type="submit" className="btn btn-danger">
-              {t(locale, "admin.inactivate")}
-            </button>
-          </ConfirmForm>
-        </PageSection>
-      )}
+          </DetailPanel>
+        }
+        aside={
+          <DetailPanel title={t(locale, "detail.registration")} className="detail-panel-aside">
+            <DetailFieldGrid>
+              <DetailField label={t(locale, "common.code")} value={role.data.code} mono />
+              <DetailField
+                label={t(locale, "admin.systemRole")}
+                value={role.data.isSystem ? t(locale, "admin.systemRole") : "—"}
+              />
+            </DetailFieldGrid>
+            {!role.data.isSystem ? (
+              <ConfirmForm locale={locale} action={deleteRoleAction.bind(null, id)} className="mt-4">
+                <Button type="submit" variant="danger" layout="full">
+                  {t(locale, "admin.inactivate")}
+                </Button>
+              </ConfirmForm>
+            ) : null}
+          </DetailPanel>
+        }
+      />
     </>
   );
 }

@@ -1,8 +1,12 @@
+import { getMarkingTypes } from "@/lib/api/reference";
+import { listOrganizations } from "@/lib/api/organizations";
 import {
   listAllFacilities,
+  listAllProducts,
   listAllStampReturns,
   listAllStamps,
 } from "@/lib/platform-lists";
+import { stampOrderCreateGrid } from "@/components/forms/stampOrderCreateGrid";
 import { StampOpsPanel } from "@/components/forms/StampOpsPanel";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
@@ -16,14 +20,26 @@ import { query } from "@/lib/query";
 export default async function InventoryPage() {
   const locale = await getLocale();
   const { user } = await requireSession();
-  const [stamps, returns, facilities] = await Promise.all([
-    query((token) => listAllStamps(token)),
-    query((token) => listAllStampReturns(token)),
-    query((token) => listAllFacilities(token)),
-  ]);
+  const [stamps, returns, facilities, organizations, products, markingTypes] =
+    await Promise.all([
+      query((token) => listAllStamps(token)),
+      query((token) => listAllStampReturns(token)),
+      query((token) => listAllFacilities(token)),
+      query((token) => listOrganizations(token)),
+      query((token) => listAllProducts(token)),
+      query((token) => getMarkingTypes(token)),
+    ]);
   if (!stamps.ok) {
     return <PageFailure locale={locale} error={stamps.error} />;
   }
+  const stampOrderCreate = stampOrderCreateGrid({
+    locale,
+    user,
+    organizations,
+    facilities: facilities.ok ? facilities.data : [],
+    products: products.ok ? products.data : [],
+    markingTypes,
+  });
 
   return (
     <>
@@ -38,6 +54,7 @@ export default async function InventoryPage() {
         facilities={facilities.ok ? facilities.data : []}
         showReturn
         canManage={canManageStamps(user)}
+        create={stampOrderCreate}
       />
       <section className="space-y-3">
         <h2 className="font-semibold">{t(locale, "inventory.returns")}</h2>
@@ -64,5 +81,4 @@ export default async function InventoryPage() {
       </section>
     </>
   );
-
 }

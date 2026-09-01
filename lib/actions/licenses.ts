@@ -31,17 +31,23 @@ export async function createLicenseApplicationAction(
   const productIds = String(formData.get("productIds") ?? "")
     .split(/[\s,]+/)
     .filter(Boolean);
+  const organizationId = String(formData.get("organizationId") ?? "").trim();
+  if (!organizationId) {
+    return { errorKey: "common.selectOrganization" };
+  }
+  const payload = {
+    organizationId,
+    licenseType: String(formData.get("licenseType") ?? ""),
+    facilityIds: facilityIds.length ? facilityIds : undefined,
+    productIds: productIds.length ? productIds : undefined,
+  };
+  if (formData.get("_modal") === "1") {
+    return runMutation("/licenses", (token) =>
+      createLicenseApplication(token, payload),
+    );
+  }
   return runRedirect(async (token) => {
-    const organizationId = String(formData.get("organizationId") ?? "").trim();
-    if (!organizationId) {
-      throw new Error("Organization is required");
-    }
-    const application = await createLicenseApplication(token, {
-      organizationId,
-      licenseType: String(formData.get("licenseType") ?? ""),
-      facilityIds: facilityIds.length ? facilityIds : undefined,
-      productIds: productIds.length ? productIds : undefined,
-    });
+    const application = await createLicenseApplication(token, payload);
     return `/licenses/applications/${application.id}`;
   });
 }

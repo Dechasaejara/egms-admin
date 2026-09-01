@@ -47,7 +47,7 @@ export default async function LicenseDetailPage({
       <section className="card flex flex-wrap gap-4 p-5">
         {issuedLicenseActions(license.data.status).renew ? (
           <MutationForm locale={locale} action={renewLicenseAction.bind(null, id)}>
-            <SubmitButton locale={locale} className="btn btn-ghost">
+            <SubmitButton locale={locale} variant="ghost">
               {t(locale, "licenses.startRenewal")}
             </SubmitButton>
           </MutationForm>

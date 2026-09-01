@@ -1,4 +1,5 @@
 import { Field, geoLabel } from "@/components/ui/Bilingual";
+import { DropdownField } from "@/components/ui/Dropdown";
 import { STAMP_RETURN_REASON_CODES, type Facility } from "@/lib/api/types";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -19,26 +20,29 @@ export function StampReturnFields({
       {organizationId ? (
         <input type="hidden" name="organizationId" value={organizationId} />
       ) : null}
-      <Field label={t(locale, "common.facilityOptional")}>
-        <select className="field" name="facilityId" defaultValue="">
-          <option value=""></option>
-          {facilities.map((facility) => (
-            <option key={facility.id} value={facility.id}>
-              {geoLabel(facility, locale)}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <Field label={t(locale, "common.reasonCode")}>
-        <select className="field" name="reasonCode" required defaultValue="">
-          <option value="">{t(locale, "common.select")}</option>
-          {STAMP_RETURN_REASON_CODES.map((code) => (
-            <option key={code} value={code}>
-              {code}
-            </option>
-          ))}
-        </select>
-      </Field>
+      <DropdownField
+        label={t(locale, "common.facilityOptional")}
+        locale={locale}
+        name="facilityId"
+        placeholder={t(locale, "common.optional")}
+        options={facilities.map((facility) => ({
+          value: facility.id,
+          label: geoLabel(facility, locale),
+        }))}
+      />
+      <DropdownField
+        label={t(locale, "common.reasonCode")}
+        locale={locale}
+        name="reasonCode"
+        required
+        searchable={false}
+        clearable={false}
+        placeholder={t(locale, "common.select")}
+        options={STAMP_RETURN_REASON_CODES.map((code) => ({
+          value: code,
+          label: code,
+        }))}
+      />
       <Field label={t(locale, "common.reason")}>
         <input className="field" name="reason" required />
       </Field>

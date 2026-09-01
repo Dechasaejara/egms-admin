@@ -1,9 +1,17 @@
-import { listAllStampOrders } from "@/lib/platform-lists";
+import { getMarkingTypes } from "@/lib/api/reference";
+import { listOrganizations } from "@/lib/api/organizations";
+import {
+  listAllFacilities,
+  listAllProducts,
+  listAllStampOrders,
+} from "@/lib/platform-lists";
+import { stampOrderCreateGrid } from "@/components/forms/stampOrderCreateGrid";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { BilingualName } from "@/components/ui/Bilingual";
+import { requireSession } from "@/lib/dal";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
@@ -11,10 +19,26 @@ import { query } from "@/lib/query";
 
 export default async function StampOrdersPage() {
   const locale = await getLocale();
-  const orders = await query((token) => listAllStampOrders(token));
+  const { user } = await requireSession();
+  const [orders, organizations, facilities, products, markingTypes] =
+    await Promise.all([
+      query((token) => listAllStampOrders(token)),
+      query((token) => listOrganizations(token)),
+      query((token) => listAllFacilities(token)),
+      query((token) => listAllProducts(token)),
+      query((token) => getMarkingTypes(token)),
+    ]);
   if (!orders.ok) {
     return <PageFailure locale={locale} error={orders.error} />;
   }
+  const stampOrderCreate = stampOrderCreateGrid({
+    locale,
+    user,
+    organizations,
+    facilities: facilities.ok ? facilities.data : [],
+    products: products.ok ? products.data : [],
+    markingTypes,
+  });
 
   return (
     <>
@@ -23,12 +47,14 @@ export default async function StampOrdersPage() {
         description={t(locale, "stamps.platformDescription")}
         locale={locale}
       />
+      <div className="detail-list-shell">
       <DataGrid
         locale={locale}
-        features={{ filters: true, selection: true }}
+        features={{ filters: true, selection: true, edit: false }}
+        exportFilename="egms-stamp-orders"
+        create={stampOrderCreate}
         rowIds={orders.data.map((order) => order.id)}
         viewHref="/stamps/{id}"
-        editHref="/stamps/{id}"
         columns={[
           t(locale, "common.order"),
           t(locale, "common.organization"),
@@ -57,7 +83,7 @@ export default async function StampOrdersPage() {
           <StatusBadge key={`${order.id}-s`} status={order.status} locale={locale} />,
         ])}
       />
+      </div>
     </>
   );
-
 }

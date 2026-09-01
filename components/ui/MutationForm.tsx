@@ -5,7 +5,7 @@ import { useFormStatus } from "react-dom";
 import type { ActionState } from "@/lib/actions/state";
 import { useCreateModalSuccess } from "@/components/ui/CreateModal";
 import { ActionFeedback } from "@/components/ui/ActionFeedback";
-import { Spinner } from "@/components/ui/Feedback";
+import { Button, type ButtonLayout, type ButtonVariant } from "@/components/ui/Button";
 import { t, type Locale } from "@/lib/i18n";
 
 export function MutationForm({
@@ -51,34 +51,33 @@ export function MutationForm({
 export function SubmitButton({
   locale,
   children,
-  className = "btn btn-primary w-full sm:w-auto",
+  variant = "primary",
+  layout = "full",
+  className,
   label,
   pendingLabel,
 }: {
   locale: Locale;
   children: ReactNode;
+  variant?: ButtonVariant;
+  layout?: ButtonLayout;
   className?: string;
   label?: string;
   pendingLabel?: string;
 }) {
   const { pending } = useFormStatus();
   return (
-    <button
-      className={className}
-      disabled={pending}
+    <Button
       type="submit"
+      variant={variant}
+      layout={layout}
+      className={className}
+      loading={pending}
+      loadingLabel={pendingLabel ?? t(locale, "common.working")}
       aria-label={label}
-      aria-busy={pending}
     >
-      {pending ? (
-        <>
-          <Spinner className="spinner spinner-inline" />
-          <span>{pendingLabel ?? t(locale, "common.working")}</span>
-        </>
-      ) : (
-        children
-      )}
-    </button>
+      {children}
+    </Button>
   );
 }
 
@@ -87,16 +86,18 @@ export function FilterForm({
   children,
   className = "flex flex-col gap-2 sm:flex-row",
   submitLabel,
+  method = "get",
 }: {
   locale: Locale;
   children: ReactNode;
   className?: string;
   submitLabel?: string;
+  method?: "get" | "post";
 }) {
   return (
-    <form className={className}>
+    <form method={method} className={className}>
       {children}
-      <SubmitButton locale={locale} className="btn btn-ghost w-full sm:w-auto">
+      <SubmitButton locale={locale} variant="ghost" layout="full">
         {submitLabel ?? t(locale, "common.search")}
       </SubmitButton>
     </form>

@@ -32,11 +32,22 @@ export async function createFacilityAction(
     kebeleId: String(formData.get("kebeleId") ?? ""),
     addressLine1: String(formData.get("addressLine1") ?? "") || undefined,
   };
+  const organizationId = String(formData.get("organizationId") ?? "").trim();
+  if (!organizationId) {
+    return { errorKey: "common.selectOrganization" };
+  }
+  if (formData.get("_modal") === "1") {
+    return runMutation(
+      "/facilities",
+      (token) =>
+        createFacility(token, {
+          ...input,
+          organizationId,
+        }),
+      { layout: true },
+    );
+  }
   return runRedirect(async (token) => {
-    const organizationId = String(formData.get("organizationId") ?? "").trim();
-    if (!organizationId) {
-      throw new Error("Organization is required");
-    }
     const facility = await createFacility(token, {
       ...input,
       organizationId,
@@ -50,12 +61,15 @@ export async function updateFacilityAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  return runMutation(`/facilities/${id}`, (token) =>
-    updateFacility(token, id, {
-      nameEn: String(formData.get("nameEn") ?? "") || undefined,
-      nameAm: String(formData.get("nameAm") ?? "") || undefined,
-      addressLine1: String(formData.get("addressLine1") ?? "") || undefined,
-    }),
+  return runMutation(
+    `/facilities/${id}`,
+    (token) =>
+      updateFacility(token, id, {
+        nameEn: String(formData.get("nameEn") ?? "") || undefined,
+        nameAm: String(formData.get("nameAm") ?? "") || undefined,
+        addressLine1: String(formData.get("addressLine1") ?? "") || undefined,
+      }),
+    formData.get("_modal") === "1" ? { layout: true } : undefined,
   );
 }
 

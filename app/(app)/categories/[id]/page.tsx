@@ -1,9 +1,14 @@
-import { updateReferenceAction } from "@/lib/actions/admin";
 import { getAdminReference, listAdminReference } from "@/lib/api/admin";
-import { BilingualField, Field, geoLabel } from "@/components/ui/Bilingual";
-import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
+import { BilingualName, geoLabel } from "@/components/ui/Bilingual";
+import {
+  DetailField,
+  DetailFieldGrid,
+  DetailLayout,
+  DetailPanel,
+  DetailSummary,
+} from "@/components/ui/DetailLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { PageSection, PageStat, PageStatGrid } from "@/components/ui/PageSection";
+import { PageStat } from "@/components/ui/PageSection";
 import { PageFailure } from "@/components/ui/QueryState";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
@@ -25,112 +30,72 @@ export default async function CategoryDetailPage({
     return <PageFailure locale={locale} error={category.error} />;
   }
 
+  const item = category.data;
   const parent =
-    category.data.parentId && categories.ok
-      ? categories.data.find((item) => item.id === category.data.parentId)
+    item.parentId && categories.ok
+      ? categories.data.find((row) => row.id === item.parentId)
       : undefined;
 
   return (
     <>
       <PageHeader
         locale={locale}
-        titleEn={category.data.nameEn || category.data.name}
-        titleAm={category.data.nameAm || category.data.nativeName}
-        status={category.data.status}
-        meta={<span className="font-mono">{category.data.code}</span>}
+        titleEn={item.nameEn || item.name}
+        titleAm={item.nameAm || item.nativeName}
+        status={item.status}
+        meta={<span className="font-mono">{item.code}</span>}
       />
-      <PageSection>
-        <PageStatGrid>
-          <PageStat
-            label={t(locale, "reference.parent")}
-            value={
-              parent
-                ? geoLabel(
-                    {
-                      nameEn: parent.nameEn || parent.name || parent.code,
-                      nameAm: parent.nameAm || parent.nativeName,
-                    },
-                    locale,
-                  )
-                : "—"
-            }
-          />
-          <PageStat
-            label={t(locale, "reference.exciseable")}
-            value={category.data.isExciseable ? t(locale, "reference.exciseable") : "—"}
-          />
-          <PageStat
-            label={t(locale, "reference.effectiveFrom")}
-            value={formatDate(category.data.effectiveFrom)}
-          />
-          <PageStat
-            label={t(locale, "reference.effectiveTo")}
-            value={formatDate(category.data.effectiveTo)}
-          />
-        </PageStatGrid>
-      </PageSection>
-      <PageSection>
-        <MutationForm
-          action={updateReferenceAction.bind(null, "goods-categories", id)}
-          locale={locale}
-          className="page-form-grid"
-        >
-          <div className="page-form-grid-span-2">
-            <BilingualField
-              locale={locale}
-              enName="nameEn"
-              amName="nameAm"
-              enDefault={category.data.nameEn || category.data.name}
-              amDefault={category.data.nameAm || category.data.nativeName}
-            />
-          </div>
-          <Field label={t(locale, "common.descriptionEn")}>
-            <input
-              className="field"
-              name="descriptionEn"
-              defaultValue={category.data.descriptionEn ?? ""}
-            />
-          </Field>
-          <Field label={t(locale, "common.descriptionAm")}>
-            <input
-              className="field"
-              name="descriptionAm"
-              defaultValue={category.data.descriptionAm ?? ""}
-            />
-          </Field>
-          <Field label={t(locale, "common.status")}>
-            <select className="field" name="status" defaultValue={category.data.status ?? "ACTIVE"}>
-              <option value="ACTIVE">ACTIVE</option>
-              <option value="INACTIVE">INACTIVE</option>
-            </select>
-          </Field>
-          <Field label={t(locale, "reference.effectiveFrom")}>
-            <input
-              className="field"
-              type="datetime-local"
-              name="effectiveFrom"
-              defaultValue={
-                category.data.effectiveFrom
-                  ? category.data.effectiveFrom.slice(0, 16)
-                  : undefined
-              }
-            />
-          </Field>
-          <Field label={t(locale, "reference.effectiveTo")}>
-            <input
-              className="field"
-              type="datetime-local"
-              name="effectiveTo"
-              defaultValue={
-                category.data.effectiveTo ? category.data.effectiveTo.slice(0, 16) : undefined
-              }
-            />
-          </Field>
-          <SubmitButton locale={locale} className="btn btn-primary page-form-grid-span-2 w-full sm:w-fit">
-            {t(locale, "common.save")}
-          </SubmitButton>
-        </MutationForm>
-      </PageSection>
+
+      <DetailSummary>
+        <PageStat
+          label={t(locale, "reference.parent")}
+          value={
+            parent
+              ? geoLabel(
+                  {
+                    nameEn: parent.nameEn || parent.name || parent.code,
+                    nameAm: parent.nameAm || parent.nativeName,
+                  },
+                  locale,
+                )
+              : "—"
+          }
+        />
+        <PageStat
+          label={t(locale, "reference.exciseable")}
+          value={item.isExciseable ? t(locale, "reference.exciseable") : "—"}
+        />
+        <PageStat
+          label={t(locale, "reference.effectiveFrom")}
+          value={formatDate(item.effectiveFrom)}
+        />
+        <PageStat
+          label={t(locale, "reference.effectiveTo")}
+          value={formatDate(item.effectiveTo)}
+        />
+      </DetailSummary>
+
+      <DetailLayout
+        main={
+          <DetailPanel title={t(locale, "detail.profile")}>
+            <DetailFieldGrid>
+              <DetailField
+                label={t(locale, "common.name")}
+                value={
+                  <BilingualName
+                    en={item.nameEn || item.name}
+                    am={item.nameAm || item.nativeName}
+                    locale={locale}
+                  />
+                }
+              />
+              <DetailField label={t(locale, "common.descriptionEn")} value={item.descriptionEn} />
+              <DetailField label={t(locale, "common.descriptionAm")} value={item.descriptionAm} />
+              <DetailField label={t(locale, "common.code")} value={item.code} mono />
+            </DetailFieldGrid>
+          </DetailPanel>
+        }
+      />
     </>
   );
 }

@@ -1,4 +1,5 @@
-import { statusKey, titleCase } from "@/lib/format";
+import { statusKey, titleCase, licenseTypeValue } from "@/lib/format";
+import type { LicenseType } from "@/lib/api/types";
 import { am } from "@/lib/i18n/am";
 import { en, type Messages } from "@/lib/i18n/en";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
@@ -38,6 +39,22 @@ export function t(
     (text, [name, value]) => text.replaceAll(`{${name}}`, String(value)),
     raw,
   );
+}
+
+export function licenseTypeLabel(locale: Locale, type: LicenseType | string) {
+  const code = licenseTypeValue(type);
+  if (!code) return "—";
+  const key = `licenses.types.${code}`;
+  const translated =
+    lookup(dictionaries[locale], key) ?? lookup(dictionaries[DEFAULT_LOCALE], key);
+  if (translated) return translated;
+  if (typeof type === "object") {
+    const nameEn = type.nameEn ?? type.labelEn ?? type.name ?? "";
+    const nameAm = type.nameAm ?? type.labelAm;
+    const primary = locale === "am" ? nameAm || nameEn : nameEn || nameAm;
+    if (primary) return primary;
+  }
+  return titleCase(code);
 }
 
 export function statusLabel(locale: Locale, status?: string | null) {

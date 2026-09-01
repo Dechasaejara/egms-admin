@@ -12,7 +12,7 @@ import {
 } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CreateModal } from "@/components/ui/CreateModal";
+import { CreateModal, FormModal } from "@/components/ui/CreateModal";
 import { t } from "@/lib/i18n";
 import { GridIcon } from "./icons";
 import {
@@ -256,14 +256,16 @@ export function DataGrid({
   rowHref,
   viewHref,
   editHref,
+  edit,
   create,
 }: DataGridProps) {
   const router = useRouter();
   const gridId = useId();
+  const [editId, setEditId] = useState<string | null>(null);
   const enabled = { ...DEFAULT_FEATURES, ...features };
   const resolvedViewHref = viewHref ?? rowHref;
   const showView = Boolean(resolvedViewHref) && enabled.view;
-  const showEdit = Boolean(editHref) && enabled.edit;
+  const showEdit = (Boolean(editHref) || Boolean(edit)) && enabled.edit;
   const hasActions = showView || showEdit;
   const normalizedColumns = useMemo(
     () => normalizeColumns(columns),
@@ -562,13 +564,14 @@ export function DataGrid({
     : undefined;
 
   return (
-    <div
-      className="data-grid"
-      data-density={density}
-      data-paginated={enabled.pagination || undefined}
-      data-loading={loading || undefined}
-      style={gridStyle}
-    >
+    <>
+      <div
+        className="data-grid"
+        data-density={density}
+        data-paginated={enabled.pagination || undefined}
+        data-loading={loading || undefined}
+        style={gridStyle}
+      >
       {toast ? <GridToast message={toast} /> : null}
 
       <div className="data-grid-shell card card-ledger">
@@ -1078,7 +1081,16 @@ export function DataGrid({
                                 <GridIcon name="view" />
                               </Link>
                             ) : null}
-                            {showEdit && editHref ? (
+                            {showEdit && edit ? (
+                              <button
+                                type="button"
+                                className="data-grid-action"
+                                aria-label={t(locale, "grid.edit")}
+                                onClick={() => setEditId(record.id)}
+                              >
+                                <GridIcon name="edit" />
+                              </button>
+                            ) : showEdit && editHref ? (
                               <Link
                                 href={resolveRowHref(editHref, record.id)}
                                 className="data-grid-action"
@@ -1237,6 +1249,19 @@ export function DataGrid({
         ) : null}
       </div>
     </div>
+      {edit && editId ? (
+        <FormModal
+          key={editId}
+          locale={locale}
+          open
+          onClose={() => setEditId(null)}
+          title={edit.title}
+          description={edit.description}
+        >
+          {edit.forms[editId] ?? null}
+        </FormModal>
+      ) : null}
+    </>
   );
 }
 

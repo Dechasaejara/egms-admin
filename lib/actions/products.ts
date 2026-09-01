@@ -9,6 +9,7 @@ import {
   rejectProduct,
   submitProduct,
   suspendProduct,
+  updateProduct,
   type CreateVariantInput,
 } from "@/lib/api/products";
 import {
@@ -40,17 +41,51 @@ export async function createProductAction(
       ? Number(formData.get("exciseRate"))
       : undefined,
   };
+  const organizationId = String(formData.get("organizationId") ?? "").trim();
+  if (!organizationId) {
+    return { errorKey: "common.selectOrganization" };
+  }
+  if (formData.get("_modal") === "1") {
+    return runMutation(
+      "/catalog",
+      (token) =>
+        createProduct(token, {
+          ...input,
+          organizationId,
+        }),
+      { layout: true },
+    );
+  }
   return runRedirect(async (token) => {
-    const organizationId = String(formData.get("organizationId") ?? "").trim();
-    if (!organizationId) {
-      throw new Error("Organization is required");
-    }
     const product = await createProduct(token, {
       ...input,
       organizationId,
     });
     return `/catalog/${product.id}`;
   });
+}
+
+export async function updateProductAction(
+  id: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return runMutation(
+    `/catalog/${id}`,
+    (token) =>
+      updateProduct(token, id, {
+        nameEn: String(formData.get("nameEn") ?? "") || undefined,
+        nameAm: String(formData.get("nameAm") ?? "") || undefined,
+        brandNameEn: String(formData.get("brandNameEn") ?? "") || undefined,
+        brandNameAm: String(formData.get("brandNameAm") ?? "") || undefined,
+        descriptionEn: String(formData.get("descriptionEn") ?? "") || undefined,
+        descriptionAm: String(formData.get("descriptionAm") ?? "") || undefined,
+        exciseRate: formData.get("exciseRate")
+          ? Number(formData.get("exciseRate"))
+          : undefined,
+      }),
+    formData.get("_modal") === "1" ? { layout: true } : undefined,
+  );
 }
 
 export async function submitProductAction(

@@ -47,7 +47,7 @@ export async function listIssuableStampBatches(
     status: "APPROVED",
   });
   const detailed = await Promise.all(
-    orders.slice(0, 12).map(async (order) => {
+    orders.map(async (order) => {
       if (
         order.batches?.length ||
         order.items?.some((item) => item.batches?.length)

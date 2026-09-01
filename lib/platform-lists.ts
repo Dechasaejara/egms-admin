@@ -2,7 +2,7 @@ import "server-only";
 import { listOrganizations } from "@/lib/api/organizations";
 import { listFacilities } from "@/lib/api/facilities";
 import {
-  listIssuableStampBatches,
+  getStampOrder,
   listStampOrders,
   listStampReturns,
   listStamps,
@@ -14,9 +14,57 @@ import type {
   Product,
   Stamp,
   StampBatch,
+  StampOrder,
 } from "@/lib/api/types";
 import { listLicenseApplications, listLicenses } from "@/lib/api/licenses";
 import { listProducts } from "@/lib/api/products";
+import { collectIssuableBatches } from "@/lib/uid-policy";
+
+export type IssuableStampBatch = StampBatch & {
+  organizationId?: string;
+  stampOrderId?: string;
+  orderNumber?: string;
+};
+
+function batchesFromOrder(order: StampOrder) {
+  return [
+    ...(order.batches ?? []),
+    ...(order.items ?? []).flatMap((item) => item.batches ?? []),
+  ];
+}
+
+function enrichIssuableBatches(orders: StampOrder[]): IssuableStampBatch[] {
+  const batches = collectIssuableBatches(orders);
+  const meta = new Map<string, StampOrder>();
+  for (const order of orders) {
+    for (const batch of batchesFromOrder(order)) {
+      meta.set(batch.id, order);
+    }
+  }
+  return batches.map((batch) => {
+    const order = meta.get(batch.id);
+    return {
+      ...batch,
+      organizationId: order?.organizationId,
+      stampOrderId: order?.id ?? batch.stampOrderId,
+      orderNumber: order?.orderNumber,
+    };
+  });
+}
+
+async function loadIssuableBatchesForOrders(token: string, orders: StampOrder[]) {
+  const detailed = await Promise.all(
+    orders.map(async (order) => {
+      if (batchesFromOrder(order).length) return order;
+      try {
+        return await getStampOrder(token, order.id);
+      } catch {
+        return order;
+      }
+    }),
+  );
+  return enrichIssuableBatches(detailed);
+}
 
 async function organizationIds(token: string) {
   const orgs = await listOrganizations(token);
@@ -98,9 +146,16 @@ export async function listAllLicenses(
 }
 
 export async function listAllIssuableStampBatches(token: string) {
-  const ids = await organizationIds(token);
-  const groups = await Promise.all(
-    ids.map((id) => listIssuableStampBatches(token, id).catch(() => [] as StampBatch[])),
-  );
-  return groups.flat();
+  const orders = await listAllStampOrders(token, { status: "APPROVED" });
+  return loadIssuableBatchesForOrders(token, orders);
+}
+
+export async function listIssuableStampBatchesForOrg(
+  token: string,
+  organizationId: string,
+) {
+  const orders = await listStampOrders(token, organizationId, {
+    status: "APPROVED",
+  });
+  return loadIssuableBatchesForOrders(token, orders);
 }

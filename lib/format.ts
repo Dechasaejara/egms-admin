@@ -1,3 +1,4 @@
+import type { LicenseType } from "@/lib/api/types";
 import type { Locale } from "@/lib/i18n/config";
 
 export function formatQty(value: number | undefined | null, locale: Locale = "en") {
@@ -35,6 +36,28 @@ export function titleCase(value?: string | null) {
 
 export function statusKey(status?: string | null) {
   return (status ?? "").toUpperCase().replace(/\s+/g, "_");
+}
+
+export function licenseTypeValue(type: LicenseType | string) {
+  if (typeof type === "string") return type.trim();
+  return (type.code ?? type.id ?? type.name ?? "").trim();
+}
+
+export function licenseTypeLabel(type: LicenseType | string, locale: Locale) {
+  const code = licenseTypeValue(type);
+  const nameEn =
+    typeof type === "string" ? "" : type.nameEn ?? type.labelEn ?? type.name ?? "";
+  const nameAm = typeof type === "string" ? "" : type.nameAm ?? type.labelAm;
+  const primary = locale === "am" ? nameAm || nameEn : nameEn || nameAm;
+  const secondary = locale === "am" ? nameEn : nameAm;
+  let display = primary || titleCase(code);
+  if (secondary && secondary !== primary) {
+    display = `${primary} · ${secondary}`;
+  }
+  if (code && display.toUpperCase() !== code.toUpperCase()) {
+    return `${display} (${code})`;
+  }
+  return display || "—";
 }
 
 export function shortId(value?: string | null) {

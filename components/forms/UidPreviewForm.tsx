@@ -62,7 +62,8 @@ export function UidPreviewForm({
         <ActionButton
           locale={locale}
           pending={pending}
-          className="btn btn-ghost page-form-grid-span-2 w-full sm:w-fit"
+          variant="ghost"
+          className="page-form-grid-span-2 sm:w-fit"
           pendingLabel={t(locale, "common.previewing")}
         >
           {t(locale, "uid.previewAction")}

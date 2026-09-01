@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { Field } from "@/components/ui/Bilingual";
+import { Dropdown } from "@/components/ui/Dropdown";
+import { Button } from "@/components/ui/Button";
 import { t, type Locale } from "@/lib/i18n";
 import type { UidComponent } from "@/lib/api/types";
 
@@ -80,9 +82,10 @@ export function UidComponentsEditor({
         <div key={index} className="uid-component-row page-panel">
           <div className="uid-component-row-head">
             <span className="uid-component-index">{index + 1}</span>
-            <button
+            <Button
               type="button"
-              className="btn btn-ghost text-sm"
+              variant="ghost"
+              className="text-sm"
               onClick={() =>
                 setComponents((current) =>
                   current.filter((_, itemIndex) => itemIndex !== index),
@@ -90,21 +93,21 @@ export function UidComponentsEditor({
               }
             >
               {t(locale, "common.remove")}
-            </button>
+            </Button>
           </div>
           <div className="page-form-grid">
             <Field label={t(locale, "common.type")}>
-              <select
-                className="field"
+              <Dropdown
+                locale={locale}
+                searchable={false}
+                clearable={false}
                 value={component.type}
-                onChange={(event) => update(index, { type: event.target.value })}
-              >
-                {TYPES.map((type) => (
-                  <option key={type} value={type}>
-                    {t(locale, TYPE_KEYS[type])}
-                  </option>
-                ))}
-              </select>
+                onValueChange={(type) => update(index, { type })}
+                options={TYPES.map((type) => ({
+                  value: type,
+                  label: t(locale, TYPE_KEYS[type]),
+                }))}
+              />
             </Field>
             {component.type === "FIXED_TEXT" ? (
               <Field label={t(locale, "uid.literalValue")}>
@@ -175,15 +178,16 @@ export function UidComponentsEditor({
           </div>
         </div>
       ))}
-      <button
+      <Button
         type="button"
-        className="btn btn-ghost w-full sm:w-fit"
+        variant="ghost"
+        className="w-full sm:w-fit"
         onClick={() =>
           setComponents((current) => [...current, emptyComponent(current.length)])
         }
       >
         {t(locale, "uid.addComponent")}
-      </button>
+      </Button>
     </div>
   );
 }

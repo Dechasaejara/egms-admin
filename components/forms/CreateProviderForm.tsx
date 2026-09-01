@@ -1,6 +1,7 @@
 import { upsertProviderAction } from "@/lib/actions/admin";
 import { EXTERNAL_SYSTEM_TYPES } from "@/lib/api/types";
 import { Field } from "@/components/ui/Bilingual";
+import { DropdownField } from "@/components/ui/Dropdown";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -13,15 +14,19 @@ export function CreateProviderForm({ locale }: { locale: Locale }) {
       <Field label={t(locale, "common.name")}>
         <input className="field" name="name" required autoComplete="off" />
       </Field>
-      <Field label={t(locale, "common.type")}>
-        <select className="field" name="type" required>
-          {EXTERNAL_SYSTEM_TYPES.map((type) => (
-            <option key={type} value={type}>
-              {type}
-            </option>
-          ))}
-        </select>
-      </Field>
+      <DropdownField
+        label={t(locale, "common.type")}
+        locale={locale}
+        name="type"
+        required
+        searchable={false}
+        clearable={false}
+        defaultValue={EXTERNAL_SYSTEM_TYPES[0]}
+        options={EXTERNAL_SYSTEM_TYPES.map((type) => ({
+          value: type,
+          label: type,
+        }))}
+      />
       <Field label={t(locale, "admin.baseUrl")}>
         <input className="field" name="baseUrl" autoComplete="off" />
       </Field>

@@ -1,6 +1,7 @@
 import { upsertFeatureFlagAction } from "@/lib/actions/admin";
 import { FEATURE_FLAG_STATUSES } from "@/lib/api/types";
 import { Field } from "@/components/ui/Bilingual";
+import { DropdownField } from "@/components/ui/Dropdown";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -10,15 +11,18 @@ export function CreateFeatureFlagForm({ locale }: { locale: Locale }) {
       <Field label={t(locale, "admin.flagKey")}>
         <input className="field font-mono" name="key" required autoComplete="off" />
       </Field>
-      <Field label={t(locale, "common.status")}>
-        <select className="field" name="status" defaultValue="DISABLED">
-          {FEATURE_FLAG_STATUSES.map((status) => (
-            <option key={status} value={status}>
-              {status}
-            </option>
-          ))}
-        </select>
-      </Field>
+      <DropdownField
+        label={t(locale, "common.status")}
+        locale={locale}
+        name="status"
+        searchable={false}
+        clearable={false}
+        defaultValue="DISABLED"
+        options={FEATURE_FLAG_STATUSES.map((status) => ({
+          value: status,
+          label: status,
+        }))}
+      />
       <Field label={t(locale, "admin.rollout")}>
         <input className="field" name="rolloutPercent" type="number" min={0} max={100} defaultValue={0} />
       </Field>

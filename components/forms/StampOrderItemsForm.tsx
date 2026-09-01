@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Field, geoLabel } from "@/components/ui/Bilingual";
+import { Dropdown } from "@/components/ui/Dropdown";
+import { Button } from "@/components/ui/Button";
 import { t, type Locale } from "@/lib/i18n";
 import type { Product, ReferenceItem } from "@/lib/api/types";
 
@@ -28,48 +30,43 @@ export function StampOrderItemsForm({
           <input type="hidden" name={`items[${index}].markingTypeId`} value={line.markingTypeId} />
           <input type="hidden" name={`items[${index}].requestedQty`} value={line.requestedQty} />
           <Field label={t(locale, "common.product")}>
-            <select
-              className="field"
+            <Dropdown
+              locale={locale}
               required
               value={line.productId}
-              onChange={(event) =>
+              onValueChange={(productId) =>
                 setLines((current) =>
                   current.map((item, itemIndex) =>
-                    itemIndex === index ? { ...item, productId: event.target.value } : item,
+                    itemIndex === index ? { ...item, productId } : item,
                   ),
                 )
               }
-            >
-              <option value="">{t(locale, "common.selectProduct")}</option>
-              {products.map((product) => (
-                <option key={product.id} value={product.id}>
-                  {geoLabel(product, locale)}
-                </option>
-              ))}
-            </select>
+              placeholder={t(locale, "common.selectProduct")}
+              options={products.map((product) => ({
+                value: product.id,
+                label: geoLabel(product, locale),
+              }))}
+            />
           </Field>
           <Field label={t(locale, "common.markingType")}>
-            <select
-              className="field"
+            <Dropdown
+              locale={locale}
               required
+              searchable={false}
               value={line.markingTypeId}
-              onChange={(event) =>
+              onValueChange={(markingTypeId) =>
                 setLines((current) =>
                   current.map((item, itemIndex) =>
-                    itemIndex === index
-                      ? { ...item, markingTypeId: event.target.value }
-                      : item,
+                    itemIndex === index ? { ...item, markingTypeId } : item,
                   ),
                 )
               }
-            >
-              <option value="">{t(locale, "common.selectType")}</option>
-              {markingTypes.map((type) => (
-                <option key={type.id} value={type.id}>
-                  {geoLabel(type, locale)}
-                </option>
-              ))}
-            </select>
+              placeholder={t(locale, "common.selectType")}
+              options={markingTypes.map((type) => ({
+                value: type.id,
+                label: geoLabel(type, locale),
+              }))}
+            />
           </Field>
           <Field label={t(locale, "common.quantity")}>
             <input
@@ -90,21 +87,23 @@ export function StampOrderItemsForm({
             />
           </Field>
           {lines.length > 1 ? (
-            <button
+            <Button
               type="button"
-              className="btn btn-ghost sm:col-span-3 sm:w-fit"
+              variant="ghost"
+              className="sm:col-span-3 sm:w-fit"
               onClick={() =>
                 setLines((current) => current.filter((_, itemIndex) => itemIndex !== index))
               }
             >
               {t(locale, "common.remove")}
-            </button>
+            </Button>
           ) : null}
         </div>
       ))}
-      <button
+      <Button
         type="button"
-        className="btn btn-ghost w-full sm:w-fit"
+        variant="ghost"
+        className="w-full sm:w-fit"
         onClick={() =>
           setLines((current) => [
             ...current,
@@ -113,7 +112,7 @@ export function StampOrderItemsForm({
         }
       >
         {t(locale, "common.addLine")}
-      </button>
+      </Button>
     </div>
   );
 }

@@ -26,6 +26,7 @@ export default async function FeatureFlagsPage() {
         description={t(locale, "admin.flagsBody")}
         locale={locale}
       />
+      <div className="detail-list-shell">
       <DataGrid
         locale={locale}
         features={{ filters: true }}
@@ -52,6 +53,7 @@ export default async function FeatureFlagsPage() {
           flag.environment ?? "default",
         ])}
       />
+      </div>
     </>
   );
 

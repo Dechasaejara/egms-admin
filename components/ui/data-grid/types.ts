@@ -39,6 +39,12 @@ export type DataGridCreate = {
   form: ReactNode;
 };
 
+export type DataGridEdit = {
+  title: string;
+  description?: string;
+  forms: Record<string, ReactNode>;
+};
+
 export type DataGridProps = {
   columns: Array<string | DataGridColumn>;
   rows: ReactNode[][];
@@ -63,6 +69,7 @@ export type DataGridProps = {
   rowHref?: string;
   viewHref?: string;
   editHref?: string;
+  edit?: DataGridEdit;
   create?: DataGridCreate;
 };
 

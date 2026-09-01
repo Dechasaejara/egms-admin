@@ -36,7 +36,9 @@ export function SidebarAccount({
       <form action={logoutAction} className="no-print">
         <SubmitButton
           locale={locale}
-          className="btn btn-ghost sidebar-signout"
+          variant="ghost"
+          layout="inline"
+          className="sidebar-signout"
           label={signOut}
         >
           <NavIcon name="signout" className="h-[1.125rem] w-[1.125rem]" />

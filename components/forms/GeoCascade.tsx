@@ -8,7 +8,8 @@ import {
 } from "@/lib/actions/geo";
 import type { GeoNode } from "@/lib/api/types";
 import { t, type Locale } from "@/lib/i18n";
-import { Field, geoLabel } from "@/components/ui/Bilingual";
+import { geoLabel } from "@/components/ui/Bilingual";
+import { DropdownField } from "@/components/ui/Dropdown";
 import { SectionFailure } from "@/components/ui/QueryState";
 
 export function GeoCascade({
@@ -122,6 +123,7 @@ export function GeoCascade({
         value={regionId}
         onChange={setRegionId}
         nodes={regions}
+        disabled={false}
       />
       <Select
         locale={locale}
@@ -131,6 +133,7 @@ export function GeoCascade({
         value={zoneId}
         onChange={setZoneId}
         nodes={zones}
+        disabled={!regionId || pending}
       />
       <Select
         locale={locale}
@@ -140,6 +143,7 @@ export function GeoCascade({
         value={woredaId}
         onChange={setWoredaId}
         nodes={woredas}
+        disabled={!zoneId || pending}
       />
       <Select
         locale={locale}
@@ -149,6 +153,7 @@ export function GeoCascade({
         value={kebeleId}
         onChange={setKebeleId}
         nodes={kebeles}
+        disabled={!woredaId || pending}
       />
     </div>
   );
@@ -162,6 +167,7 @@ function Select({
   value,
   onChange,
   nodes,
+  disabled = false,
 }: {
   locale: Locale;
   name: string;
@@ -170,23 +176,23 @@ function Select({
   value: string;
   onChange: (value: string) => void;
   nodes: GeoNode[];
+  disabled?: boolean;
 }) {
   return (
-    <Field label={label}>
-      <select
-        className="field"
-        name={name}
-        required
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      >
-        <option value="">{placeholder}</option>
-        {nodes.map((node) => (
-          <option key={node.id} value={node.id}>
-            {geoLabel(node, locale)}
-          </option>
-        ))}
-      </select>
-    </Field>
+    <DropdownField
+      locale={locale}
+      name={name}
+      label={label}
+      required
+      disabled={disabled}
+      value={value}
+      onValueChange={onChange}
+      placeholder={placeholder}
+      searchable={nodes.length >= 7}
+      options={nodes.map((node) => ({
+        value: node.id,
+        label: geoLabel(node, locale),
+      }))}
+    />
   );
 }

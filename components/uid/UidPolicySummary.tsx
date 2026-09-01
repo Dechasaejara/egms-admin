@@ -1,6 +1,7 @@
 import { BilingualName } from "@/components/ui/Bilingual";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { UidPolicy } from "@/lib/api/types";
+import { formatDate } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 
 const TYPE_KEYS: Record<string, string> = {
@@ -75,6 +76,24 @@ export function UidPolicySummary({
           <dt className="label">{t(locale, "common.priority")}</dt>
           <dd className="text-sm text-ink">{policy.priority ?? "—"}</dd>
         </div>
+        <div>
+          <dt className="label">{t(locale, "common.organization")}</dt>
+          <dd className="text-sm text-ink">{policy.organizationId ?? t(locale, "common.all")}</dd>
+        </div>
+        <div>
+          <dt className="label">{t(locale, "common.product")}</dt>
+          <dd className="text-sm text-ink">{policy.productId ?? t(locale, "common.all")}</dd>
+        </div>
+        <div>
+          <dt className="label">{t(locale, "common.markingType")}</dt>
+          <dd className="text-sm text-ink">{policy.markingTypeId ?? t(locale, "common.all")}</dd>
+        </div>
+        {policy.approvedAt ? (
+          <div>
+            <dt className="label">{t(locale, "uid.approvedAt")}</dt>
+            <dd className="text-sm text-ink">{formatDate(policy.approvedAt, locale)}</dd>
+          </div>
+        ) : null}
         <div>
           <dt className="label">{t(locale, "common.validationRegex")}</dt>
           <dd className="font-mono text-sm text-ink">{policy.validationRegex || "—"}</dd>

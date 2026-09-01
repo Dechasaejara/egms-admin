@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Button, type ButtonLayout, type ButtonVariant } from "@/components/ui/Button";
 import { t, type Locale } from "@/lib/i18n";
 
 export function EmptyState({
@@ -24,7 +25,9 @@ export function ActionButton({
   locale,
   pending,
   children,
-  className = "btn btn-primary w-full sm:w-auto",
+  variant = "primary",
+  layout = "full",
+  className,
   label,
   pendingLabel,
   type = "submit",
@@ -33,6 +36,8 @@ export function ActionButton({
   locale: Locale;
   pending: boolean;
   children: ReactNode;
+  variant?: ButtonVariant;
+  layout?: ButtonLayout;
   className?: string;
   label?: string;
   pendingLabel?: string;
@@ -40,21 +45,17 @@ export function ActionButton({
   disabled?: boolean;
 }) {
   return (
-    <button
-      className={className}
-      disabled={pending || disabled}
+    <Button
       type={type}
+      variant={variant}
+      layout={layout}
+      className={className}
+      disabled={disabled}
+      loading={pending}
+      loadingLabel={pendingLabel ?? t(locale, "common.working")}
       aria-label={label}
-      aria-busy={pending}
     >
-      {pending ? (
-        <>
-          <Spinner className="spinner spinner-inline" />
-          <span>{pendingLabel ?? t(locale, "common.working")}</span>
-        </>
-      ) : (
-        children
-      )}
-    </button>
+      {children}
+    </Button>
   );
 }

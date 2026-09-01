@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { SidebarAccount } from "@/components/layout/SidebarAccount";
-import { NavIcon } from "@/components/layout/NavIcon";
 import { NavMenu } from "@/components/layout/NavMenu";
+import { AppLogo } from "@/components/ui/AppLogo";
+import { Button } from "@/components/ui/Button";
 import type { AuthUser } from "@/lib/api/types";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -19,9 +20,10 @@ export function MobileNav({
   const [open, setOpen] = useState(false);
   return (
     <div className="md:hidden">
-      <button
+      <Button
         type="button"
-        className="btn btn-ghost h-11 w-11 px-0"
+        variant="ghost"
+        className="h-11 w-11 px-0"
         aria-expanded={open}
         aria-label={t(locale, "app.menu")}
         onClick={() => setOpen(true)}
@@ -31,7 +33,7 @@ export function MobileNav({
           <span className="block h-0.5 w-5 bg-ink" />
           <span className="block h-0.5 w-5 bg-ink" />
         </span>
-      </button>
+      </Button>
       {open ? (
         <div className="fixed inset-0 z-50 md:hidden">
           <button
@@ -41,23 +43,26 @@ export function MobileNav({
             onClick={() => setOpen(false)}
           />
           <div className="absolute inset-y-0 left-0 flex w-[min(20rem,88vw)] flex-col border-r border-hairline bg-surface shadow-lg">
-            <div className="gov-stripe" />
-            <div className="sidebar-brand">
-              <span className="brand-mark shrink-0" aria-hidden>
-                {t(locale, "app.product").slice(0, 1)}
+           
+            <div className="sidebar-brand shell-chrome">
+              <span className="brand-mark shrink-0">
+                <AppLogo alt={t(locale, "app.name")} size="md" />
               </span>
               <div className="sidebar-brand-copy min-w-0">
                 <p className="sidebar-brand-product">{t(locale, "app.product")}</p>
                 <p className="sidebar-brand-title">{t(locale, "app.name")}</p>
               </div>
-              <button
+              <Button
                 type="button"
-                className="btn btn-ghost sidebar-collapse-btn shrink-0"
+                variant="ghost"
+                className="mobile-nav-close shrink-0"
                 onClick={() => setOpen(false)}
                 aria-label={t(locale, "app.closeMenu")}
               >
-                <NavIcon name="collapse" className="h-5 w-5" />
-              </button>
+                <span aria-hidden className="mobile-nav-close-icon">
+                  ×
+                </span>
+              </Button>
             </div>
             <div className="sidebar-nav px-3">
               <NavMenu

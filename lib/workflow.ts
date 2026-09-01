@@ -58,13 +58,18 @@ export function issuedLicenseActions(status?: string | null) {
   };
 }
 
-export function uidPolicyActions(status?: string | null) {
+export function uidPolicyActions(
+  status?: string | null,
+  approvedAt?: string | null,
+) {
   const value = normalizeStatus(status);
+  const approved = Boolean(approvedAt);
   return {
-    validate: ["DRAFT", "VALIDATED", ""].includes(value),
-    submit: ["DRAFT", "VALIDATED"].includes(value),
-    approve: value === "PENDING_APPROVAL",
-    activate: ["PENDING_APPROVAL", "APPROVED"].includes(value),
+    validate: value === "DRAFT" || value === "",
+    preview: value === "DRAFT" || value === "",
+    submit: value === "DRAFT",
+    approve: value === "PENDING_APPROVAL" && !approved,
+    activate: value === "PENDING_APPROVAL" && approved,
     retire: value === "ACTIVE",
   };
 }

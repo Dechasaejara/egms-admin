@@ -5,7 +5,7 @@ Use this before merging UI or workflow changes. The same rules are in `.cursor/r
 ## 1. Single source of theme
 
 - [ ] Colors, fonts, radius, and focus rings come from CSS variables in `app/globals.css` (`--brand`, `--ink`, `--surface`, …) mapped in `@theme`.
-- [ ] Use token utilities (`bg-surface`, `text-ink`, `border-hairline`) or shared classes (`.btn`, `.field`, `.card`, `.badge`, `.gov-stripe`).
+- [ ] Use token utilities (`bg-surface`, `text-ink`, `border-hairline`) or shared classes (`.btn`, `.field`, `.card`, `.badge`,).
 - [ ] No hex/rgb in `.ts`/`.tsx`. No Tailwind default gray palettes (`zinc`, `slate`, `neutral`).
 - [ ] Primary button text uses `--on-brand`, not a one-off white.
 

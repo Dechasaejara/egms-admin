@@ -70,6 +70,12 @@
           "icon": "line"
         },
         {
+          "id": "uidBatches",
+          "href": "/uid-batches",
+          "labelKey": "nav.uidBatches",
+          "icon": "uid"
+        },
+        {
           "id": "uidPolicies",
           "href": "/uid-policies",
           "labelKey": "nav.uidPolicies",

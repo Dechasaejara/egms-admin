@@ -1,6 +1,7 @@
 import { rollbackConfigAction } from "@/lib/actions/admin";
 import { listConfigRevisions } from "@/lib/api/admin";
 import { ConfirmForm } from "@/components/ui/ConfirmForm";
+import { Button } from "@/components/ui/Button";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
@@ -63,9 +64,9 @@ export default async function ConfigRevisionPage({
               locale={locale}
               action={rollbackConfigAction.bind(null, key, item.version)}
             >
-              <button type="submit" className="btn btn-ghost">
+              <Button type="submit" variant="ghost">
                 {t(locale, "admin.rollback")}
-              </button>
+              </Button>
             </ConfirmForm>,
           ])}
         />

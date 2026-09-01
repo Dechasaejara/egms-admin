@@ -1,17 +1,16 @@
-import { createLicenseApplicationAction } from "@/lib/actions/licenses";
 import { listLicenseTypes } from "@/lib/api/licenses";
 import { listOrganizations } from "@/lib/api/organizations";
 import {
   listAllLicenseApplications,
   listAllLicenses,
 } from "@/lib/platform-lists";
+import { CreateLicenseApplicationForm } from "@/components/forms/CreateLicenseApplicationForm";
 import { DataGrid } from "@/components/ui/DataGrid";
-import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageSection } from "@/components/ui/PageSection";
-import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
+import { PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { BilingualName, geoLabel } from "@/components/ui/Bilingual";
+import { BilingualName } from "@/components/ui/Bilingual";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { query } from "@/lib/query";
@@ -41,63 +40,29 @@ export default async function LicensesPage() {
         title={t(locale, "licenses.title")}
         description={t(locale, "licenses.platformDescription")}
       />
-      <MutationForm
-        action={createLicenseApplicationAction}
-        locale={locale}
-        className="card flex flex-col gap-3 p-5 sm:flex-row sm:flex-wrap sm:items-end"
-      >
-        <label className="min-w-0 flex-1 sm:min-w-[16rem]">
-          <span className="label">{t(locale, "common.organization")}</span>
-          <select className="field" name="organizationId" required>
-            <option value="">{t(locale, "common.selectOrganization")}</option>
-            {organizations.ok
-              ? organizations.data.map((org) => (
-                  <option key={org.id} value={org.id}>
-                    {geoLabel(
-                      { nameEn: org.legalNameEn, nameAm: org.legalNameAm },
-                      locale,
-                    )}
-                  </option>
-                ))
-              : null}
-          </select>
-        </label>
-        <label className="min-w-0 flex-1 sm:min-w-[16rem]">
-          <span className="label">{t(locale, "licenses.licenseType")}</span>
-          <select className="field" name="licenseType" required>
-            <option value="">{t(locale, "common.selectType")}</option>
-            {types.ok
-              ? types.data.map((type) => {
-                  const value = type.code ?? type.id ?? type.nameEn ?? "";
-                  return (
-                    <option key={value} value={value}>
-                      {geoLabel(
-                        {
-                          nameEn: type.nameEn ?? type.name ?? type.code ?? value,
-                          nameAm: type.nameAm,
-                        },
-                        locale,
-                      )}
-                    </option>
-                  );
-                })
-              : null}
-          </select>
-        </label>
-        <SubmitButton locale={locale}>
-          {t(locale, "licenses.newApplication")}
-        </SubmitButton>
-        {types.ok ? null : (
-          <SectionFailure locale={locale} error={types.error} />
-        )}
-      </MutationForm>
+      <div className="detail-list-shell space-y-6">
       <PageSection title={t(locale, "licenses.applications")}>
         <DataGrid
           locale={locale}
-          features={{ filters: true }}
+          features={{ filters: true, edit: false }}
+          exportFilename="egms-license-applications"
+          create={
+            {
+              label: t(locale, "licenses.newApplication"),
+              title: t(locale, "licenses.newApplication"),
+              description: t(locale, "licenses.createApplicationBody"),
+              form: (
+                <CreateLicenseApplicationForm
+                  locale={locale}
+                  organizations={organizations}
+                  licenseTypes={types}
+                  modal
+                />
+              ),
+            }
+          }
           rowIds={applications.data.map((item) => item.id)}
           viewHref="/licenses/applications/{id}"
-          editHref="/licenses/applications/{id}"
           columns={[
             t(locale, "common.application"),
             t(locale, "common.organization"),
@@ -126,10 +91,10 @@ export default async function LicensesPage() {
       <PageSection title={t(locale, "licenses.issued")}>
         <DataGrid
           locale={locale}
-          features={{ filters: true }}
+          features={{ filters: true, edit: false }}
+          exportFilename="egms-licenses"
           rowIds={licenses.data.map((item) => item.id)}
           viewHref="/licenses/{id}"
-          editHref="/licenses/{id}"
           columns={[
             t(locale, "common.license"),
             t(locale, "common.organization"),
@@ -155,6 +120,7 @@ export default async function LicensesPage() {
           })}
         />
       </PageSection>
+      </div>
     </>
   );
 }

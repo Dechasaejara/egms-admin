@@ -34,6 +34,7 @@ export default async function TemplatesPage() {
         description={t(locale, "admin.templatesBody")}
         locale={locale}
       />
+      <div className="detail-list-shell">
       <DataGrid
         locale={locale}
         features={{ filters: true }}
@@ -62,6 +63,7 @@ export default async function TemplatesPage() {
           <StatusBadge key={`${item.code}-s`} status={item.status} locale={locale} />,
         ])}
       />
+      </div>
     </>
   );
 

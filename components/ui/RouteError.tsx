@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/Button";
 import { t, type Locale } from "@/lib/i18n";
 import { isLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
 
@@ -23,9 +24,9 @@ export function RouteError({
       <p className="mt-2 text-sm text-ink-soft">
         {error.message || t(locale, "error.body")}
       </p>
-      <button className="btn btn-primary mt-4" onClick={reset} type="button">
+      <Button type="button" className="mt-4" onClick={reset}>
         {t(locale, "error.retry")}
-      </button>
+      </Button>
     </div>
   );
 }

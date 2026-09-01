@@ -1,13 +1,14 @@
 import { getUidPolicy, listUidPolicies } from "@/lib/api/uid";
 import { UidPolicyWizard } from "@/components/uid/UidPolicyWizard";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { PageFailure } from "@/components/ui/QueryState";
-import { canApproveUid, canCreateUid } from "@/lib/auth/permissions";
+import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
+import { canApproveUid, canCreateUid, canReadUid } from "@/lib/auth/permissions";
 import { requireSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { query, queryRecord } from "@/lib/query";
-import { matchUidPolicies, pickUidPolicy } from "@/lib/uid-policy";
+import { pickUidPolicy, platformUidPolicies } from "@/lib/uid-policy";
+import { normalizeStatus } from "@/lib/workflow";
 
 export default async function UidPolicyDetailPage({
   params,
@@ -16,6 +17,10 @@ export default async function UidPolicyDetailPage({
 }) {
   const locale = await getLocale();
   const { user } = await requireSession();
+  if (!canReadUid(user)) {
+    return <ForbiddenState locale={locale} />;
+  }
+
   const { id } = await params;
   const [policy, allPolicies] = await Promise.all([
     queryRecord((token) => getUidPolicy(token, id)),
@@ -27,7 +32,11 @@ export default async function UidPolicyDetailPage({
   }
 
   const live = allPolicies.ok
-    ? pickUidPolicy(matchUidPolicies(allPolicies.data).filter((item) => item.status === "ACTIVE"))
+    ? pickUidPolicy(
+        platformUidPolicies(allPolicies.data).filter(
+          (item) => normalizeStatus(item.status) === "ACTIVE",
+        ),
+      )
     : undefined;
 
   return (
@@ -54,5 +63,4 @@ export default async function UidPolicyDetailPage({
       />
     </>
   );
-
 }

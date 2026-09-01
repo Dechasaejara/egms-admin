@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { loginAction, mfaAction } from "@/lib/actions/auth";
 import { useActionToast } from "@/components/ui/useActionToast";
+import { Button } from "@/components/ui/Button";
 import { t, type Locale } from "@/lib/i18n";
 
 export function LoginForm({ locale }: { locale: Locale }) {
@@ -50,37 +51,15 @@ export function LoginForm({ locale }: { locale: Locale }) {
           />
         </div>
 
-        <button
+        <Button
           type="submit"
-          className="btn btn-primary w-full flex items-center justify-center gap-2 py-2.5 font-medium transition-all hover:shadow-md active:scale-[0.99] disabled:opacity-70 disabled:cursor-not-allowed"
-          disabled={mfaPending}
+          layout="full"
+          className="py-2.5"
+          loading={mfaPending}
+          loadingLabel={t(locale, "common.verifying")}
         >
-          {mfaPending && (
-            <svg
-              className="h-4 w-4 animate-spin"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-            >
-              <circle
-                className="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                strokeWidth="4"
-              />
-              <path
-                className="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-              />
-            </svg>
-          )}
-          {mfaPending
-            ? t(locale, "common.verifying")
-            : t(locale, "common.verifyContinue")}
-        </button>
+          {t(locale, "common.verifyContinue")}
+        </Button>
       </form>
     );
   }
@@ -160,37 +139,15 @@ export function LoginForm({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <button
+      <Button
         type="submit"
-        className="btn btn-primary w-full flex items-center justify-center gap-2 py-2.5 font-medium transition-all hover:shadow-md active:scale-[0.99] disabled:opacity-70 disabled:cursor-not-allowed"
-        disabled={loginPending}
+        layout="full"
+        className="py-2.5"
+        loading={loginPending}
+        loadingLabel={t(locale, "common.signingIn")}
       >
-        {loginPending && (
-          <svg
-            className="h-4 w-4 animate-spin"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-          >
-            <circle
-              className="opacity-25"
-              cx="12"
-              cy="12"
-              r="10"
-              stroke="currentColor"
-              strokeWidth="4"
-            />
-            <path
-              className="opacity-75"
-              fill="currentColor"
-              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-            />
-          </svg>
-        )}
-        {loginPending
-          ? t(locale, "common.signingIn")
-          : t(locale, "common.signIn")}
-      </button>
+        {t(locale, "common.signIn")}
+      </Button>
     </form>
   );
 }

@@ -2,6 +2,7 @@ import { cancelReportJobAction, upsertJobScheduleAction } from "@/lib/actions/ad
 import { listJobSchedules, listReportJobs } from "@/lib/api/admin";
 import { Field } from "@/components/ui/Bilingual";
 import { ConfirmForm } from "@/components/ui/ConfirmForm";
+import { Button } from "@/components/ui/Button";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -105,9 +106,9 @@ export default async function JobsPage() {
                   locale={locale}
                   action={cancelReportJobAction.bind(null, item.id)}
                 >
-                  <button type="submit" className="btn btn-ghost">
+                  <Button type="submit" variant="ghost">
                     {t(locale, "admin.cancelJob")}
-                  </button>
+                  </Button>
                 </ConfirmForm>
               ) : (
                 "—"

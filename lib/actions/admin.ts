@@ -82,12 +82,15 @@ export async function updateRoleAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  return runMutation(`/roles/${id}`, (token) =>
-    updateAdminRole(token, id, {
-      name: optionalText(formData, "name"),
-      description: optionalText(formData, "description"),
-      permissionIds: ids(formData, "permissionIds"),
-    }),
+  return runMutation(
+    `/roles/${id}`,
+    (token) =>
+      updateAdminRole(token, id, {
+        name: optionalText(formData, "name"),
+        description: optionalText(formData, "description"),
+        permissionIds: ids(formData, "permissionIds"),
+      }),
+    formData.get("_modal") === "1" ? { layout: true } : undefined,
   );
 }
 
@@ -154,8 +157,10 @@ export async function createReferenceAction(
     body.symbol = optionalText(formData, "symbol");
     body.decimalScale = optionalNumber(formData, "decimalScale");
   }
-  return runMutation(["/reference", "/categories"], (token) =>
-    createAdminReference(token, resource, body),
+  return runMutation(
+    ["/reference", "/categories"],
+    (token) => createAdminReference(token, resource, body),
+    formData.get("_modal") === "1" ? { layout: true } : undefined,
   );
 }
 
@@ -193,8 +198,10 @@ export async function updateReferenceAction(
     body.descriptionEn = optionalText(formData, "descriptionEn");
     body.descriptionAm = optionalText(formData, "descriptionAm");
   }
-  return runMutation(["/reference", "/categories", `/categories/${id}`], (token) =>
-    updateAdminReference(token, resource, id, body),
+  return runMutation(
+    ["/reference", "/categories", `/categories/${id}`],
+    (token) => updateAdminReference(token, resource, id, body),
+    formData.get("_modal") === "1" ? { layout: true } : undefined,
   );
 }
 

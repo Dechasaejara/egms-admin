@@ -1,5 +1,13 @@
-import { listAllFacilities, listAllStamps } from "@/lib/platform-lists";
+import { getMarkingTypes } from "@/lib/api/reference";
+import { listOrganizations } from "@/lib/api/organizations";
+import {
+  listAllFacilities,
+  listAllProducts,
+  listAllStamps,
+} from "@/lib/platform-lists";
 import { StampOpsPanel } from "@/components/forms/StampOpsPanel";
+import { stampOrderCreateGrid } from "@/components/forms/stampOrderCreateGrid";
+import { CreateModal } from "@/components/ui/CreateModal";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
 import { canManageStamps } from "@/lib/auth/permissions";
@@ -11,11 +19,15 @@ import { query } from "@/lib/query";
 export default async function ProductionPage() {
   const locale = await getLocale();
   const { user } = await requireSession();
-  const [delivered, affixed, facilities] = await Promise.all([
-    query((token) => listAllStamps(token, { status: "DELIVERED" })),
-    query((token) => listAllStamps(token, { status: "AFFIXED" })),
-    query((token) => listAllFacilities(token)),
-  ]);
+  const [delivered, affixed, facilities, organizations, products, markingTypes] =
+    await Promise.all([
+      query((token) => listAllStamps(token, { status: "DELIVERED" })),
+      query((token) => listAllStamps(token, { status: "AFFIXED" })),
+      query((token) => listAllFacilities(token)),
+      query((token) => listOrganizations(token)),
+      query((token) => listAllProducts(token)),
+      query((token) => getMarkingTypes(token)),
+    ]);
   if (!delivered.ok) {
     return <PageFailure locale={locale} error={delivered.error} />;
   }
@@ -23,6 +35,14 @@ export default async function ProductionPage() {
     return <PageFailure locale={locale} error={affixed.error} />;
   }
   const stamps = [...delivered.data, ...affixed.data];
+  const stampOrderCreate = stampOrderCreateGrid({
+    locale,
+    user,
+    organizations,
+    facilities: facilities.ok ? facilities.data : [],
+    products: products.ok ? products.data : [],
+    markingTypes,
+  });
 
   return (
     <>
@@ -30,6 +50,18 @@ export default async function ProductionPage() {
         locale={locale}
         title={t(locale, "production.title")}
         description={t(locale, "production.platformDescription")}
+        createAction={
+          !stamps.length && stampOrderCreate ? (
+            <CreateModal
+              locale={locale}
+              label={stampOrderCreate.label}
+              title={stampOrderCreate.title}
+              description={stampOrderCreate.description}
+            >
+              {stampOrderCreate.form}
+            </CreateModal>
+          ) : undefined
+        }
       />
       {stamps.length ? (
         <StampOpsPanel
@@ -38,6 +70,7 @@ export default async function ProductionPage() {
           facilities={facilities.ok ? facilities.data : []}
           allowedKinds={["affix", "activate"]}
           canManage={canManageStamps(user)}
+          create={stampOrderCreate}
         />
       ) : (
         <p className="card card-ledger px-4 py-10 text-center text-sm text-ink-soft">

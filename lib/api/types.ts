@@ -69,7 +69,23 @@ export type LicenseType = {
   nameEn?: string;
   nameAm?: string;
   name?: string;
+  labelEn?: string;
+  labelAm?: string;
 };
+
+export const LICENSE_TYPE_CODES = [
+  "MANUFACTURING",
+  "IMPORT",
+  "EXPORT",
+  "DISTRIBUTION",
+  "WHOLESALE",
+  "RETAIL",
+  "WAREHOUSE",
+  "SPECIAL",
+  "OTHER",
+] as const;
+
+export type LicenseTypeCode = (typeof LICENSE_TYPE_CODES)[number];
 
 export type LicenseApplication = {
   id: string;

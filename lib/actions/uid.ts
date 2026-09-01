@@ -51,6 +51,9 @@ export async function createUidPolicyAction(
       ? Number(formData.get("priority"))
       : undefined,
   };
+  if (formData.get("_modal") === "1") {
+    return runMutation("/uid-policies", (token) => createUidPolicy(token, input));
+  }
   return runRedirect(async (token) => {
     const policy = await createUidPolicy(token, input);
     revalidatePath("/uid-policies");
@@ -152,17 +155,21 @@ export async function generateUidBatchAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  return runMutation(
-    ["/uid-policies", "/stamps", "/inventory", "/production"],
-    (token) =>
-      generateUidBatch(token, {
-        stampBatchId: String(formData.get("stampBatchId") ?? ""),
-        serializationRuleId:
-          String(formData.get("serializationRuleId") ?? "") || undefined,
-        quantity: formData.get("quantity")
-          ? Number(formData.get("quantity"))
-          : undefined,
-      }),
-    { layout: true },
-  );
+  return runRedirect(async (token) => {
+    const batch = await generateUidBatch(token, {
+      stampBatchId: String(formData.get("stampBatchId") ?? ""),
+      serializationRuleId:
+        String(formData.get("serializationRuleId") ?? "") || undefined,
+      quantity: formData.get("quantity")
+        ? Number(formData.get("quantity"))
+        : undefined,
+    });
+    revalidatePath("/uid-batches");
+    revalidatePath("/uid-policies");
+    revalidatePath("/stamps");
+    revalidatePath("/inventory");
+    revalidatePath("/production");
+    revalidatePath("/", "layout");
+    return `/uid-batches/${batch.id}`;
+  });
 }

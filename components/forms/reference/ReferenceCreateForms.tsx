@@ -2,19 +2,28 @@ import type { ReactNode } from "react";
 import { createReferenceAction } from "@/lib/actions/admin";
 import type { AdminReferenceRow } from "@/lib/api/types";
 import { BilingualField, Field, geoLabel } from "@/components/ui/Bilingual";
+import { DropdownField } from "@/components/ui/Dropdown";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import type { QueryResult } from "@/lib/query";
 import { t, type Locale } from "@/lib/i18n";
 
+const STATUS_OPTIONS = [
+  { value: "ACTIVE", label: "ACTIVE" },
+  { value: "INACTIVE", label: "INACTIVE" },
+];
+
 function EffectiveFields({ locale }: { locale: Locale }) {
   return (
     <>
-      <Field label={t(locale, "common.status")}>
-        <select className="field" name="status" defaultValue="ACTIVE">
-          <option value="ACTIVE">ACTIVE</option>
-          <option value="INACTIVE">INACTIVE</option>
-        </select>
-      </Field>
+      <DropdownField
+        label={t(locale, "common.status")}
+        locale={locale}
+        name="status"
+        searchable={false}
+        clearable={false}
+        defaultValue="ACTIVE"
+        options={STATUS_OPTIONS}
+      />
       <Field label={t(locale, "reference.effectiveFrom")}>
         <input className="field" type="datetime-local" name="effectiveFrom" />
       </Field>
@@ -35,31 +44,39 @@ function ParentSelect({
   options: QueryResult<AdminReferenceRow[]>;
 }) {
   return (
-    <Field label={t(locale, "reference.parent")}>
-      <select className="field" name={name} required>
-        <option value="">{t(locale, "common.select")}</option>
-        {options.ok
-          ? options.data.map((item) => (
-              <option key={item.id} value={item.id}>
-                {geoLabel(
-                  { nameEn: item.nameEn || item.name || item.code, nameAm: item.nameAm || item.nativeName },
-                  locale,
-                )}
-              </option>
-            ))
-          : null}
-      </select>
-    </Field>
+    <DropdownField
+      label={t(locale, "reference.parent")}
+      locale={locale}
+      name={name}
+      required
+      placeholder={t(locale, "common.select")}
+      options={
+        options.ok
+          ? options.data.map((item) => ({
+              value: item.id,
+              label: geoLabel(
+                {
+                  nameEn: item.nameEn || item.name || item.code,
+                  nameAm: item.nameAm || item.nativeName,
+                },
+                locale,
+              ),
+            }))
+          : []
+      }
+    />
   );
 }
 
 function CreateFormShell({
   locale,
   resource,
+  modal = false,
   children,
 }: {
   locale: Locale;
   resource: Parameters<typeof createReferenceAction>[0];
+  modal?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -68,6 +85,7 @@ function CreateFormShell({
       locale={locale}
       className="grid gap-4 sm:grid-cols-2"
     >
+      {modal ? <input type="hidden" name="_modal" value="1" /> : null}
       {children}
       <div className="col-span-full flex justify-end">
         <SubmitButton locale={locale}>{t(locale, "reference.create")}</SubmitButton>
@@ -177,30 +195,34 @@ export function CreateKebeleForm({
 export function CreateCategoryForm({
   locale,
   categories,
+  modal = false,
 }: {
   locale: Locale;
   categories: QueryResult<AdminReferenceRow[]>;
+  modal?: boolean;
 }) {
   return (
-    <CreateFormShell locale={locale} resource="goods-categories">
+    <CreateFormShell locale={locale} resource="goods-categories" modal={modal}>
       <Field label={t(locale, "common.code")}>
         <input className="field font-mono" name="code" required autoComplete="off" />
       </Field>
-      <Field label={t(locale, "reference.parent")}>
-        <select className="field" name="parentId">
-          <option value="">{t(locale, "common.optional")}</option>
-          {categories.ok
-            ? categories.data.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {geoLabel(
-                    { nameEn: item.nameEn || item.code, nameAm: item.nameAm },
-                    locale,
-                  )}
-                </option>
-              ))
-            : null}
-        </select>
-      </Field>
+      <DropdownField
+        label={t(locale, "reference.parent")}
+        locale={locale}
+        name="parentId"
+        placeholder={t(locale, "common.optional")}
+        options={
+          categories.ok
+            ? categories.data.map((item) => ({
+                value: item.id,
+                label: geoLabel(
+                  { nameEn: item.nameEn || item.code, nameAm: item.nameAm },
+                  locale,
+                ),
+              }))
+            : []
+        }
+      />
       <div className="sm:col-span-2">
         <BilingualField locale={locale} enName="nameEn" amName="nameAm" required />
       </div>

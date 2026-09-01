@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ButtonLink } from "@/components/ui/Button";
 import type { QueryFailure } from "@/lib/query";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -101,9 +101,9 @@ export function ForbiddenState({ locale }: { locale: Locale }) {
       <p className="mt-2 text-sm text-ink-soft">
         {t(locale, "error.forbiddenBody")}
       </p>
-      <Link href="/" className="btn btn-primary mt-4 w-full sm:w-auto">
+      <ButtonLink href="/" layout="full" className="mt-4">
         {t(locale, "error.home")}
-      </Link>
+      </ButtonLink>
     </div>
   );
 }
@@ -117,9 +117,9 @@ export function NotFoundState({ locale }: { locale: Locale }) {
       <p className="mt-2 text-sm text-ink-soft">
         {t(locale, "error.notFoundBody")}
       </p>
-      <Link href="/" className="btn btn-primary mt-4 w-full sm:w-auto">
+      <ButtonLink href="/" layout="full" className="mt-4">
         {t(locale, "error.home")}
-      </Link>
+      </ButtonLink>
     </div>
   );
 }

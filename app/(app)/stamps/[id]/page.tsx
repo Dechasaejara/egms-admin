@@ -5,11 +5,10 @@ import {
   reviewStampOrderAction,
   submitStampOrderAction,
 } from "@/lib/actions/stamps";
-import { generateUidBatchAction } from "@/lib/actions/uid";
 import { getStampOrder } from "@/lib/api/stamps";
 import { listUidPolicies } from "@/lib/api/uid";
-import { BilingualName, Field } from "@/components/ui/Bilingual";
-import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
+import { UidBatchGenerateForm } from "@/components/uid/UidBatchGenerateForm";
+import { BilingualName } from "@/components/ui/Bilingual";
 import { PageHeader, StatusRail } from "@/components/ui/PageHeader";
 import { PageSection } from "@/components/ui/PageSection";
 import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
@@ -24,6 +23,7 @@ import { requireSession } from "@/lib/dal";
 import { formatQty } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
+import type { IssuableStampBatch } from "@/lib/platform-lists";
 import { query, queryRecord } from "@/lib/query";
 import {
   remainingIssueQty,
@@ -47,17 +47,17 @@ export default async function StampOrderDetailPage({
   const policies = await query((token) =>
     listUidPolicies(token, { status: "ACTIVE" }),
   );
-  const matchingPolicies = policies.ok
-    ? policies.data.filter(
-        (policy) =>
-          !policy.organizationId ||
-          policy.organizationId === order.data.organizationId,
-      )
-    : [];
-  const batches =
+  const activePolicies = policies.ok ? policies.data : [];
+  const rawBatches =
     order.data.batches?.length
       ? order.data.batches
       : (order.data.items ?? []).flatMap((item) => item.batches ?? []);
+  const batches: IssuableStampBatch[] = rawBatches.map((batch) => ({
+    ...batch,
+    organizationId: order.data.organizationId,
+    stampOrderId: order.data.id,
+    orderNumber: order.data.orderNumber,
+  }));
   const orderer = canOrderStamps(user);
   const approver = canApproveStamps(user);
   const generator = canCreateUid(user);
@@ -108,36 +108,11 @@ export default async function StampOrderDetailPage({
                   {t(locale, "common.issuedQty")} {formatQty(batch.issuedQuantity, locale)} · {t(locale, "common.remaining")} {formatQty(remaining, locale)}
                 </p>
                 {generator && remaining > 0 ? (
-                  <MutationForm
-                    action={generateUidBatchAction}
+                  <UidBatchGenerateForm
                     locale={locale}
-                    className="page-form-grid mt-3"
-                  >
-                    <input type="hidden" name="stampBatchId" value={batch.id} />
-                    <Field label={t(locale, "common.quantityCap")}>
-                      <input
-                        className="field"
-                        name="quantity"
-                        type="number"
-                        min={1}
-                        max={5000}
-                        defaultValue={Math.min(remaining, 5000)}
-                      />
-                    </Field>
-                    <Field label={t(locale, "common.policy")}>
-                      <select className="field" name="serializationRuleId" defaultValue="">
-                        <option value="">{t(locale, "common.autoPolicy")}</option>
-                        {matchingPolicies.map((policy) => (
-                          <option key={policy.id} value={policy.id}>
-                            {policy.code}
-                          </option>
-                        ))}
-                      </select>
-                    </Field>
-                    <SubmitButton locale={locale} className="btn btn-primary page-form-grid-span-2 w-full sm:w-fit">
-                      {t(locale, "common.generate")}
-                    </SubmitButton>
-                  </MutationForm>
+                    batch={batch}
+                    policies={activePolicies}
+                  />
                 ) : null}
               </li>
             );

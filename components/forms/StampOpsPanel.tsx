@@ -5,6 +5,7 @@ import { transitionStampsAction, createStampReturnAction } from "@/lib/actions/s
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { StampReturnFields } from "@/components/forms/StampReturnFields";
 import { Field } from "@/components/ui/Bilingual";
+import type { DataGridCreate } from "@/components/ui/DataGrid";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { t, type Locale } from "@/lib/i18n";
@@ -32,6 +33,7 @@ export function StampOpsPanel({
   allowedKinds,
   showReturn,
   canManage,
+  create,
 }: {
   locale: Locale;
   stamps: Stamp[];
@@ -39,6 +41,7 @@ export function StampOpsPanel({
   allowedKinds?: StampTransitionKind[];
   showReturn?: boolean;
   canManage: boolean;
+  create?: DataGridCreate;
 }) {
   const [selected, setSelected] = useState<string[]>([]);
   const selectedStamps = stamps.filter((stamp) => selected.includes(stamp.id));
@@ -55,6 +58,7 @@ export function StampOpsPanel({
     <div className="space-y-6">
       <DataGrid
         locale={locale}
+        create={create}
         columns={[
           { id: "uid", label: t(locale, "common.uid") },
           { id: "status", label: t(locale, "common.status") },
@@ -71,7 +75,6 @@ export function StampOpsPanel({
         ])}
         rowIds={stamps.map((stamp) => stamp.id)}
         viewHref="/inventory/{id}"
-        editHref="/inventory/{id}"
         searchValues={stamps.map((stamp) =>
           [stamp.uid, stamp.id, stamp.status].filter(Boolean).join(" "),
         )}
@@ -84,6 +87,7 @@ export function StampOpsPanel({
           filters: true,
           selection: true,
           export: true,
+          edit: false,
           print: true,
         }}
         selectedRowIds={selected}
@@ -129,7 +133,7 @@ export function StampOpsPanel({
                       <Field label={t(locale, "common.reason")}>
                         <input className="field" name="reason" required />
                       </Field>
-                      <SubmitButton locale={locale} className="btn btn-danger w-full sm:w-fit">
+                      <SubmitButton locale={locale} variant="danger" className="w-full sm:w-fit">
                         {t(locale, LABELS[kind])}
                       </SubmitButton>
                     </MutationForm>
@@ -149,7 +153,7 @@ export function StampOpsPanel({
             organizationId={selectedStamps[0].organizationId}
             facilities={facilities}
           />
-          <SubmitButton locale={locale} className="btn btn-ghost w-full sm:w-fit">
+          <SubmitButton locale={locale} variant="ghost" className="w-full sm:w-fit">
             {t(locale, "common.create")}
           </SubmitButton>
         </MutationForm>

@@ -20,6 +20,7 @@ import {
 } from "@/components/forms/reference/ReferenceCreateForms";
 import { Accordion } from "@/components/ui/Accordion";
 import { BilingualName, Field, geoLabel } from "@/components/ui/Bilingual";
+import { DropdownField } from "@/components/ui/Dropdown";
 import { DataGrid } from "@/components/ui/DataGrid";
 import type { DataGridCreate } from "@/components/ui/data-grid/types";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
@@ -112,27 +113,36 @@ function RegionStatusForm({
       locale={locale}
       className="card grid gap-4 p-4 sm:grid-cols-2"
     >
-      <Field label={t(locale, "reference.regions")}>
-        <select className="field" name="id" required>
-          <option value="">{t(locale, "common.select")}</option>
-          {regions.ok
-            ? regions.data.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {geoLabel(
-                    { nameEn: item.nameEn || item.code, nameAm: item.nameAm },
-                    locale,
-                  )}
-                </option>
-              ))
-            : null}
-        </select>
-      </Field>
-      <Field label={t(locale, "common.status")}>
-        <select className="field" name="status" defaultValue="INACTIVE">
-          <option value="ACTIVE">ACTIVE</option>
-          <option value="INACTIVE">INACTIVE</option>
-        </select>
-      </Field>
+      <DropdownField
+        label={t(locale, "reference.regions")}
+        locale={locale}
+        name="id"
+        required
+        placeholder={t(locale, "common.select")}
+        options={
+          regions.ok
+            ? regions.data.map((item) => ({
+                value: item.id,
+                label: geoLabel(
+                  { nameEn: item.nameEn || item.code, nameAm: item.nameAm },
+                  locale,
+                ),
+              }))
+            : []
+        }
+      />
+      <DropdownField
+        label={t(locale, "common.status")}
+        locale={locale}
+        name="status"
+        searchable={false}
+        clearable={false}
+        defaultValue="INACTIVE"
+        options={[
+          { value: "ACTIVE", label: "ACTIVE" },
+          { value: "INACTIVE", label: "INACTIVE" },
+        ]}
+      />
       <SubmitButton locale={locale}>{t(locale, "reference.setStatus")}</SubmitButton>
     </MutationForm>
   );

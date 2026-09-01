@@ -28,7 +28,7 @@ export async function createUserAction(
     organizationId: String(formData.get("organizationId") ?? "") || undefined,
   };
   if (formData.get("_modal") === "1") {
-    return runMutation("/users", (token) => createUser(token, input));
+    return runMutation("/users", (token) => createUser(token, input), { layout: true });
   }
   return runRedirect(async (token) => {
     const user = await createUser(token, input);
@@ -41,14 +41,17 @@ export async function updateUserAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  return runMutation(`/users/${id}`, (token) =>
-    updateUser(token, id, {
-      email: String(formData.get("email") ?? "") || undefined,
-      firstName: String(formData.get("firstName") ?? "") || undefined,
-      lastName: String(formData.get("lastName") ?? "") || undefined,
-      phone: String(formData.get("phone") ?? "") || undefined,
-      userType: String(formData.get("userType") ?? "") || undefined,
-    }),
+  return runMutation(
+    `/users/${id}`,
+    (token) =>
+      updateUser(token, id, {
+        email: String(formData.get("email") ?? "") || undefined,
+        firstName: String(formData.get("firstName") ?? "") || undefined,
+        lastName: String(formData.get("lastName") ?? "") || undefined,
+        phone: String(formData.get("phone") ?? "") || undefined,
+        userType: String(formData.get("userType") ?? "") || undefined,
+      }),
+    formData.get("_modal") === "1" ? { layout: true } : undefined,
   );
 }
 

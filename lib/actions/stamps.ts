@@ -7,6 +7,7 @@ import {
   approveStampOrder,
   approveStampReturn,
   cancelStampOrder,
+  createStampOrder,
   createStampReturn,
   deliverStamps,
   destroyStamps,
@@ -16,7 +17,7 @@ import {
   revokeStamps,
   submitStampOrder,
 } from "@/lib/api/stamps";
-import { runMutation, type ActionState } from "@/lib/actions/state";
+import { runMutation, runRedirect, type ActionState } from "@/lib/actions/state";
 
 function reason(formData: FormData) {
   return String(formData.get("reason") ?? "").trim();
@@ -28,6 +29,49 @@ function stampIds(formData: FormData) {
     .split(/[\s,]+/)
     .map((id) => id.trim());
   return [...new Set([...selected, ...typed].filter(Boolean))];
+}
+
+export async function createStampOrderAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const organizationId = String(formData.get("organizationId") ?? "").trim();
+  const facilityId = String(formData.get("facilityId") ?? "").trim();
+  const productId = String(formData.get("productId") ?? "").trim();
+  const markingTypeId = String(formData.get("markingTypeId") ?? "").trim();
+  const requestedQty = Number(formData.get("requestedQty"));
+  if (!organizationId) {
+    return { errorKey: "common.selectOrganization" };
+  }
+  if (!facilityId) {
+    return { errorKey: "common.selectFacility" };
+  }
+  if (!productId) {
+    return { errorKey: "common.selectProduct" };
+  }
+  if (!markingTypeId) {
+    return { errorKey: "common.selectType" };
+  }
+  if (!Number.isFinite(requestedQty) || requestedQty < 1) {
+    return { errorKey: "common.quantity" };
+  }
+  const requestedDeliveryDate =
+    String(formData.get("requestedDeliveryDate") ?? "").trim() || undefined;
+  const notes = String(formData.get("notes") ?? "").trim() || undefined;
+  const payload = {
+    organizationId,
+    facilityId,
+    requestedDeliveryDate,
+    notes,
+    items: [{ productId, markingTypeId, requestedQty }],
+  };
+  if (formData.get("_modal") === "1") {
+    return runMutation("/stamps", (token) => createStampOrder(token, payload));
+  }
+  return runRedirect(async (token) => {
+    const order = await createStampOrder(token, payload);
+    return `/stamps/${order.id}`;
+  });
 }
 
 export async function submitStampOrderAction(

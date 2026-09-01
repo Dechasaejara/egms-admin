@@ -50,7 +50,7 @@ export function StampTransitionForm({
         <ActionButton
           locale={locale}
           pending={pending}
-          className={danger ? "btn btn-danger w-full sm:w-auto" : "btn btn-primary w-full sm:w-auto"}
+          variant={danger ? "danger" : "primary"}
         >
           {label}
         </ActionButton>
