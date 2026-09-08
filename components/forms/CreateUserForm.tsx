@@ -21,6 +21,7 @@ export function CreateUserForm({
       action={createUserAction}
       locale={locale}
       className={modal ? "grid gap-4 sm:grid-cols-2" : "page-panel page-form-grid"}
+      validateKey="user"
     >
       {modal ? <input type="hidden" name="_modal" value="1" /> : null}
       <div className={modal ? "sm:col-span-2" : "page-form-grid-span-2"}>

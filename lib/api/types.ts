@@ -154,6 +154,7 @@ export type UidBatch = {
   stampBatchId?: string;
   serializationRuleId?: string;
   quantity?: number;
+  generatedCount?: number;
   createdAt?: string;
 };
 
@@ -237,7 +238,11 @@ export type ComplianceAlert = {
   severity?: string;
   title?: string;
   message?: string;
+  ruleCode?: string;
+  stampId?: string;
+  caseId?: string;
   createdAt?: string;
+  updatedAt?: string;
 };
 
 export type ComplianceCase = {
@@ -245,7 +250,10 @@ export type ComplianceCase = {
   status?: string;
   assignedOfficerUserId?: string;
   resolution?: string;
+  alertId?: string;
+  title?: string;
   createdAt?: string;
+  updatedAt?: string;
 };
 
 export type AuthTokens = {
@@ -291,6 +299,7 @@ export type FacilityType = (typeof FACILITY_TYPES)[number];
 export type Organization = {
   id: string;
   organizationType: OrganizationType;
+  organizationCode?: string;
   legalNameEn: string;
   legalNameAm?: string;
   tradeNameEn?: string;
@@ -322,6 +331,41 @@ export type Facility = {
   woredaId?: string;
   kebeleId?: string;
   code?: string;
+  productionLines?: ProductionLine[];
+};
+
+export type ProductionLine = {
+  id: string;
+  facilityId: string;
+  lineCode: string;
+  name: string;
+  description?: string;
+  status?: string;
+  commissionedAt?: string;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+export type ProductionRun = {
+  id: string;
+  productionLineId: string;
+  productId: string;
+  runNumber?: string;
+  status?: string;
+  plannedQuantity?: number;
+  actualQuantity?: number;
+  startAt?: string;
+  endAt?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  product?: Pick<Product, "id" | "nameEn" | "nameAm">;
+};
+
+export type ProductionRunReconciliation = {
+  plannedQuantity?: number;
+  actualQuantity?: number;
+  markedQuantity?: number;
+  productionVariance?: number;
 };
 
 export type ProductVariant = {
@@ -336,11 +380,28 @@ export type ProductVariant = {
   status?: string;
 };
 
+export const PACKAGING_LEVELS = [
+  "UNIT",
+  "PRIMARY_PACKAGE",
+  "CASE",
+  "CARTON",
+  "PALLET",
+  "MASTER_CARTON",
+  "OTHER",
+] as const;
+
+export type PackagingLevel = (typeof PACKAGING_LEVELS)[number];
+
 export type ProductPackaging = {
   id: string;
-  level: string;
+  level: PackagingLevel | string;
   code: string;
   unitsPerParent?: number;
+  widthMm?: number;
+  heightMm?: number;
+  depthMm?: number;
+  netWeightG?: number;
+  grossWeightG?: number;
   status?: string;
 };
 
@@ -400,6 +461,7 @@ export type StampBatch = {
   productId?: string;
   markingTypeId?: string;
   serializationRuleId?: string;
+  uidGenerationBatchId?: string;
   createdAt?: string;
   expiresAt?: string;
 };
@@ -478,6 +540,30 @@ export type FeatureFlag = {
   targetingRules?: Record<string, unknown> | null;
 };
 
+export type ExciseTariff = {
+  id: string;
+  goodsCategoryId: string;
+  goodsCategory?: {
+    id?: string;
+    code?: string;
+    nameEn?: string;
+    nameAm?: string;
+  };
+  rate: number;
+  effectiveFrom?: string | null;
+  effectiveTo?: string | null;
+  status?: string;
+};
+
+export type ComplianceRule = {
+  code: string;
+  name?: string;
+  category?: string;
+  severity?: string;
+  expression?: Record<string, unknown> | null;
+  enabled?: boolean;
+};
+
 export type SystemConfig = {
   id?: string;
   key: string;
@@ -524,8 +610,91 @@ export type JobSchedule = {
 export type ReportJob = {
   id: string;
   status?: string;
+  reportCode?: string;
   jobCode?: string;
+  format?: string;
   createdAt?: string;
+  completedAt?: string;
+  expiresAt?: string;
+  downloadUrl?: string;
+  error?: string;
+};
+
+export type ReportDefinition = {
+  code: string;
+  name?: string;
+  nameEn?: string;
+  nameAm?: string;
+  description?: string;
+  descriptionEn?: string;
+  descriptionAm?: string;
+  requiredRole?: string;
+  formats?: string[];
+};
+
+export type ReportRunInput = {
+  parameters?: Record<string, string>;
+  format?: "json" | "csv";
+};
+
+export type ReportRunResult = {
+  jobId: string;
+  status?: string;
+  reportCode?: string;
+  pollUrl?: string;
+};
+
+export const ANALYTICS_METRIC_CODES = [
+  "verification.count",
+  "verification.invalid_rate",
+  "stamp.activated.count",
+  "compliance.open_alerts",
+  "compliance.open_cases",
+  "org.active.count",
+] as const;
+
+export type AnalyticsMetricCode = (typeof ANALYTICS_METRIC_CODES)[number];
+
+export type MetricSnapshotPoint = {
+  date: string;
+  value: number;
+};
+
+export type AnalyticsTrend = {
+  metricCode: string;
+  points: MetricSnapshotPoint[];
+};
+
+export type AdminUidPolicySummary = {
+  id: string;
+  code?: string;
+  version?: number;
+  nameEn?: string;
+  nameAm?: string;
+  status?: string;
+};
+
+export type AdminFailedBatch = {
+  id: string;
+  requestId?: string;
+  reason?: string;
+  quantity?: number;
+};
+
+export type AdminDashboardPayload = {
+  generatedAt?: string;
+  asOf?: string;
+  timestamp?: string;
+  users?: Record<string, unknown>;
+  organizations?: Record<string, unknown>;
+  uidPolicies?: Record<string, unknown>;
+  stampInventory?: Record<string, unknown>;
+  uidBatches?: Record<string, unknown>;
+  failedBatches?: AdminFailedBatch[];
+  recentUidPolicies?: AdminUidPolicySummary[];
+  auditEvents?: Record<string, unknown>;
+  activeSessions?: number;
+  [key: string]: unknown;
 };
 
 export type ExternalSystem = {
@@ -605,15 +774,33 @@ export const ADMIN_REFERENCE_RESOURCES = [
 
 export type AdminReferenceResource = (typeof ADMIN_REFERENCE_RESOURCES)[number];
 
-export type AdminDashboard = {
-  generatedAt?: string;
-  asOf?: string;
-  timestamp?: string;
-  status?: string;
-  health?: Record<string, unknown>;
-  systemHealth?: Record<string, unknown>;
-  counts?: Record<string, number | Record<string, number>>;
-  totals?: Record<string, number | Record<string, number>>;
-  queues?: Record<string, number | Record<string, number>>;
-  [key: string]: unknown;
+export const SEARCH_CATEGORIES = [
+  "organization",
+  "facility",
+  "license",
+  "product",
+  "stamp",
+  "batch",
+  "stamp_order",
+  "compliance_case",
+  "compliance_alert",
+  "field_officer",
+  "user",
+] as const;
+
+export type SearchCategory = (typeof SEARCH_CATEGORIES)[number];
+
+export type SearchHit = {
+  category: SearchCategory | string;
+  resourceId: string;
+  titleEn?: string | null;
+  titleAm?: string | null;
+  subtitle?: string | null;
+  matchedField?: string | null;
+  highlight?: string | null;
+  organizationId?: string | null;
+  deepLink?: string | null;
+  score?: number;
 };
+
+export type AdminDashboard = AdminDashboardPayload;

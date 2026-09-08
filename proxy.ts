@@ -9,11 +9,9 @@ import {
   accessCookieMaxAge,
   tokenCookieOptions,
 } from "@/lib/auth-cookies";
-import { normalizeTokens } from "@/lib/auth-tokens";
+import { fetchRefreshedTokens, isAccessTokenExpired } from "@/lib/auth-refresh";
 
 const PUBLIC_PATHS = ["/login"];
-const API_BASE =
-  process.env.EGMS_API_BASE_URL ?? "https://egms1.onrender.com/api/v1";
 
 function isPublicPath(pathname: string) {
   return PUBLIC_PATHS.some(
@@ -53,29 +51,6 @@ function applyTokens(
   }
 }
 
-async function refreshFromGateway(refreshToken: string) {
-  const response = await fetch(`${API_BASE}/auth/refresh`, {
-    method: "POST",
-    headers: { Accept: "application/json", "Content-Type": "application/json" },
-    body: JSON.stringify({ refreshToken }),
-    cache: "no-store",
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!response.ok) return null;
-  const payload = (await response.json()) as {
-    success?: boolean;
-    data?: unknown;
-  };
-  if (payload?.success === false) return null;
-  const body =
-    payload && typeof payload === "object" && "data" in payload
-      ? payload.data
-      : payload;
-  return normalizeTokens(
-    (body ?? {}) as Parameters<typeof normalizeTokens>[0],
-  );
-}
-
 function loginRedirect(request: NextRequest, reset = false) {
   const url = request.nextUrl.clone();
   url.pathname = "/login";
@@ -83,6 +58,12 @@ function loginRedirect(request: NextRequest, reset = false) {
   if (reset) url.searchParams.set("reset", "1");
   else url.searchParams.set("next", request.nextUrl.pathname);
   return NextResponse.redirect(url);
+}
+
+function shouldRefreshAccess(access: string | undefined, refresh: string | undefined) {
+  if (!refresh) return false;
+  if (!access) return true;
+  return isAccessTokenExpired(access);
 }
 
 export async function proxy(request: NextRequest) {
@@ -100,9 +81,9 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
-  if (!isPublic && !access && refresh) {
+  if (!isPublic && shouldRefreshAccess(access, refresh)) {
     try {
-      const tokens = await refreshFromGateway(refresh);
+      const tokens = await fetchRefreshedTokens(refresh!);
       if (tokens) {
         requestHeaders.set(ACCESS_HEADER, tokens.accessToken);
         const response = nextWithHeaders(requestHeaders);
@@ -121,7 +102,7 @@ export async function proxy(request: NextRequest) {
     return loginRedirect(request);
   }
 
-  if (isPublic && access && pathname === "/login") {
+  if (isPublic && access && pathname === "/login" && !isAccessTokenExpired(access)) {
     return NextResponse.redirect(new URL("/", request.url));
   }
 

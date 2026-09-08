@@ -150,15 +150,26 @@ function DropdownPanel({
   );
 }
 
+function rowNumberAt(
+  index: number,
+  paginated: boolean,
+  page: number,
+  pageSize: number,
+) {
+  return paginated ? (page - 1) * pageSize + index + 1 : index + 1;
+}
+
 function FillerRows({
   columns,
   selection,
+  rowNumbers,
   actions,
   density,
   count,
 }: {
   columns: number;
   selection: boolean;
+  rowNumbers: boolean;
   actions: boolean;
   density: DataGridDensity;
   count: number;
@@ -169,6 +180,7 @@ function FillerRows({
       {Array.from({ length: count }, (_, row) => (
         <tr key={`filler-${row}`} className="data-grid-row data-grid-row-filler" aria-hidden>
           {selection ? <td className="data-grid-cell data-grid-cell-check" /> : null}
+          {rowNumbers ? <td className="data-grid-cell data-grid-cell-num" /> : null}
           {Array.from({ length: columns }, (__, col) => (
             <td
               key={col}
@@ -188,12 +200,14 @@ function FillerRows({
 function SkeletonRows({
   columns,
   selection,
+  rowNumbers,
   actions,
   density,
   count,
 }: {
   columns: number;
   selection: boolean;
+  rowNumbers: boolean;
   actions: boolean;
   density: DataGridDensity;
   count: number;
@@ -205,6 +219,11 @@ function SkeletonRows({
           {selection ? (
             <td className="data-grid-cell data-grid-cell-check">
               <div className="skeleton h-4 w-4 rounded" />
+            </td>
+          ) : null}
+          {rowNumbers ? (
+            <td className="data-grid-cell data-grid-cell-num">
+              <div className="skeleton mx-auto h-4 w-4 rounded" />
             </td>
           ) : null}
           {Array.from({ length: columns }, (__, col) => (
@@ -250,6 +269,7 @@ export function DataGrid({
   bulkActions,
   onRefresh,
   loading = false,
+  resetFiltersNonce,
   noResults,
   caption,
   onRowClick,
@@ -309,6 +329,13 @@ export function DataGrid({
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [closePanel, panel]);
+
+  useEffect(() => {
+    if (resetFiltersNonce === undefined) return;
+    setQuery("");
+    setColumnFilters({});
+    setPage(1);
+  }, [resetFiltersNonce]);
 
   const records = useMemo(
     () =>
@@ -937,6 +964,13 @@ export function DataGrid({
                     />
                   </th>
                 ) : null}
+                {enabled.rowNumbers ? (
+                  <th scope="col" className="data-grid-head data-grid-head-num">
+                    <span className="data-grid-head-label">
+                      {t(locale, "grid.rowNumber")}
+                    </span>
+                  </th>
+                ) : null}
                 {visibleColumns.map((column) => {
                   const sortedColumn = sort?.columnId === column.id;
                   const sortable = enabled.sorting && column.sortable !== false;
@@ -971,7 +1005,12 @@ export function DataGrid({
                       {sortable ? (
                         <button
                           type="button"
-                          className="data-grid-sort-btn"
+                          className={[
+                            "data-grid-sort-btn",
+                            sortedColumn ? "is-sorted" : "",
+                          ]
+                            .filter(Boolean)
+                            .join(" ")}
                           onClick={() => toggleSort(column)}
                         >
                           <span>{column.label}</span>
@@ -1007,12 +1046,13 @@ export function DataGrid({
                 <SkeletonRows
                   columns={visibleColumns.length}
                   selection={enabled.selection}
+                  rowNumbers={enabled.rowNumbers}
                   actions={hasActions}
                   density={density}
                   count={enabled.pagination ? viewportRows : Math.min(pageSize, 5)}
                 />
               ) : displayed.length ? (
-                displayed.map((record) => {
+                displayed.map((record, rowIndex) => {
                   const isSelected = selected.has(record.id);
                   return (
                     <tr
@@ -1040,6 +1080,23 @@ export function DataGrid({
                             label={t(locale, "grid.selectRow")}
                             onChange={() => toggleSelection(record.id)}
                           />
+                        </td>
+                      ) : null}
+                      {enabled.rowNumbers ? (
+                        <td
+                          className={[
+                            "data-grid-cell data-grid-cell-num",
+                            density === "compact" ? "is-compact" : "",
+                          ]
+                            .filter(Boolean)
+                            .join(" ")}
+                        >
+                          {rowNumberAt(
+                            rowIndex,
+                            enabled.pagination,
+                            safePage,
+                            pageSize,
+                          )}
                         </td>
                       ) : null}
                       {visibleColumns.map((column) => {
@@ -1110,6 +1167,7 @@ export function DataGrid({
                 <FillerRows
                   columns={visibleColumns.length}
                   selection={enabled.selection}
+                  rowNumbers={enabled.rowNumbers}
                   actions={hasActions}
                   density={density}
                   count={fillerCount}
@@ -1122,6 +1180,7 @@ export function DataGrid({
                     colSpan={
                       visibleColumns.length +
                       (enabled.selection ? 1 : 0) +
+                      (enabled.rowNumbers ? 1 : 0) +
                       (hasActions ? 1 : 0)
                     }
                   >

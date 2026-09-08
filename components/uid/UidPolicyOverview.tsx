@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { UidPolicy } from "@/lib/api/types";
 import { BilingualName } from "@/components/ui/Bilingual";
-import { PageSection, PageStat, PageStatGrid } from "@/components/ui/PageSection";
+import { DetailMeta, DetailSummary } from "@/components/ui/DetailLayout";
 import { t, type Locale } from "@/lib/i18n";
 
 function PolicyLink({
@@ -34,26 +34,26 @@ export function UidPolicyOverview({
   approvedPending?: UidPolicy;
 }) {
   return (
-    <PageSection title={t(locale, "uid.overviewTitle")}>
+    <>
       <p className="text-sm text-ink-soft">{t(locale, "uid.listIntro")}</p>
-      <PageStatGrid>
-        <PageStat
+      <DetailSummary>
+        <DetailMeta
           label={t(locale, "uid.liveTitle")}
           value={<PolicyLink locale={locale} policy={live} />}
         />
-        <PageStat
+        <DetailMeta
           label={t(locale, "uid.draftTitle")}
           value={<PolicyLink locale={locale} policy={draft} />}
         />
-        <PageStat
+        <DetailMeta
           label={t(locale, "uid.pendingTitle")}
           value={<PolicyLink locale={locale} policy={pending} />}
         />
-        <PageStat
+        <DetailMeta
           label={t(locale, "uid.approvedPendingTitle")}
           value={<PolicyLink locale={locale} policy={approvedPending} />}
         />
-      </PageStatGrid>
-    </PageSection>
+      </DetailSummary>
+    </>
   );
 }

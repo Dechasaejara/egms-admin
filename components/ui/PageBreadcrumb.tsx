@@ -1,19 +1,32 @@
 import { headers } from "next/headers";
 import Link from "next/link";
-import { pageBreadcrumbTrail } from "@/lib/nav";
+import {
+  formatBreadcrumbSegment,
+  isBreadcrumbIdSegment,
+  pageBreadcrumbTrail,
+} from "@/lib/nav";
 import { t, type Locale } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 
-function crumbLabel(locale: Locale, labelKey: string) {
-  return labelKey.includes(".") ? t(locale, labelKey) : labelKey;
+function crumbLabel(
+  locale: Locale,
+  labelKey: string,
+  segmentLabels?: Record<string, string>,
+) {
+  if (segmentLabels?.[labelKey]) return segmentLabels[labelKey];
+  if (labelKey.includes(".")) return t(locale, labelKey);
+  if (isBreadcrumbIdSegment(labelKey)) return formatBreadcrumbSegment(labelKey);
+  return labelKey;
 }
 
 export async function PageBreadcrumb({
   locale,
   current,
+  segmentLabels,
 }: {
   locale?: Locale;
   current?: string;
+  segmentLabels?: Record<string, string>;
 }) {
   const resolved = locale ?? (await getLocale());
   const pathname = (await headers()).get("x-pathname") ?? "/";
@@ -24,8 +37,8 @@ export async function PageBreadcrumb({
   const parents = listPage ? [] : trail;
   const last = pathname.split("/").filter(Boolean).at(-1) ?? "";
   const currentLabel = listPage
-    ? current?.trim() || crumbLabel(resolved, trail[0].labelKey)
-    : current?.trim() || crumbLabel(resolved, last);
+    ? current?.trim() || crumbLabel(resolved, trail[0].labelKey, segmentLabels)
+    : current?.trim() || crumbLabel(resolved, last, segmentLabels);
 
   return (
     <nav className="page-crumb" aria-label={t(resolved, "common.breadcrumb")}>
@@ -34,10 +47,12 @@ export async function PageBreadcrumb({
           <li key={`${crumb.href ?? crumb.labelKey}-${index}`}>
             {crumb.href ? (
               <Link href={crumb.href} className="page-crumb-link">
-                {crumbLabel(resolved, crumb.labelKey)}
+                {crumbLabel(resolved, crumb.labelKey, segmentLabels)}
               </Link>
             ) : (
-              <span className="page-crumb-muted">{crumbLabel(resolved, crumb.labelKey)}</span>
+              <span className="page-crumb-muted">
+                {crumbLabel(resolved, crumb.labelKey, segmentLabels)}
+              </span>
             )}
             <span className="page-crumb-sep" aria-hidden>
               /

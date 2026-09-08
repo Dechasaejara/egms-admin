@@ -1,6 +1,7 @@
 import "server-only";
-import { apiRequest } from "@/lib/api/client";
-import type { AuthTokens, AuthUser, LoginResult } from "@/lib/api/types";
+import { apiRequest, ApiError } from "@/lib/api/client";
+import type { AuthUser, LoginResult } from "@/lib/api/types";
+import { fetchRefreshedTokens } from "@/lib/auth-refresh";
 
 export type LoginInput = {
   identifier: string;
@@ -38,11 +39,12 @@ export function register(input: RegisterInput) {
   });
 }
 
-export function refreshTokens(refreshToken: string) {
-  return apiRequest<{ tokens?: AuthTokens } & Partial<AuthTokens>>(
-    "/auth/refresh",
-    { method: "POST", body: { refreshToken } },
-  );
+export async function refreshTokens(refreshToken: string) {
+  const tokens = await fetchRefreshedTokens(refreshToken);
+  if (!tokens) {
+    throw new ApiError(401, "REFRESH_FAILED", "Unable to refresh session.");
+  }
+  return tokens;
 }
 
 export function getProfile(token: string) {

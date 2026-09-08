@@ -1,12 +1,14 @@
 import "server-only";
 import { notFound } from "next/navigation";
 import { ApiError } from "@/lib/api/client";
+import { flattenApiErrorDetails } from "@/lib/validation/api-errors";
 import { withAccessToken } from "@/lib/dal";
 
 export type QueryFailure = {
   message: string;
   code: string;
   status: number;
+  details?: string[];
 };
 
 export type QueryResult<T> =
@@ -30,10 +32,12 @@ export function rethrowIfNext(error: unknown): void {
 
 export function toQueryFailure(error: unknown): QueryFailure {
   if (error instanceof ApiError) {
+    const details = flattenApiErrorDetails(error.details);
     return {
       message: error.message,
       code: error.code,
       status: error.status,
+      details: details.length ? details : undefined,
     };
   }
   return {

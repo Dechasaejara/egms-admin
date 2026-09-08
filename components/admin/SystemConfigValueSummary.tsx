@@ -1,0 +1,139 @@
+import {
+  businessComplianceFromValue,
+  businessLicensingFromValue,
+  businessStampOrderFromValue,
+  formatConfigValue,
+  inferScalarValueType,
+  isConfigRedacted,
+  maintenanceFromValue,
+  retentionDaysFromValue,
+  scalarDisplayValue,
+  systemConfigValueKind,
+} from "@/lib/system-config";
+import {
+  DetailField,
+  DetailFieldGrid,
+} from "@/components/ui/DetailLayout";
+import type { SystemConfig } from "@/lib/api/types";
+import { t, type Locale } from "@/lib/i18n";
+
+export function SystemConfigValueSummary({
+  locale,
+  config,
+}: {
+  locale: Locale;
+  config: SystemConfig;
+}) {
+  if (isConfigRedacted(config)) {
+    return (
+      <DetailField
+        label={t(locale, "admin.configValue")}
+        value={t(locale, "admin.redacted")}
+      />
+    );
+  }
+
+  const kind = systemConfigValueKind(config.key);
+  const value = config.value;
+
+  if (kind === "maintenance") {
+    const maintenance = maintenanceFromValue(value);
+    return (
+      <DetailFieldGrid>
+        <DetailField
+          label={t(locale, "admin.maintenanceEnabledLabel")}
+          value={maintenance.enabled ? t(locale, "admin.enabled") : "—"}
+        />
+        <DetailField
+          label={t(locale, "common.descriptionEn")}
+          value={maintenance.messageEn || "—"}
+        />
+        <DetailField
+          label={t(locale, "common.descriptionAm")}
+          value={maintenance.messageAm || "—"}
+        />
+      </DetailFieldGrid>
+    );
+  }
+
+  if (kind === "retentionDays") {
+    return (
+      <DetailField
+        label={t(locale, "admin.retentionDaysLabel")}
+        value={t(locale, "admin.retentionDaysValue", {
+          days: String(retentionDaysFromValue(value)),
+        })}
+      />
+    );
+  }
+
+  if (kind === "businessStampOrder") {
+    const business = businessStampOrderFromValue(value);
+    return (
+      <DetailFieldGrid>
+        <DetailField
+          label={t(locale, "admin.approvalRequired")}
+          value={business.approvalRequired ? t(locale, "admin.enabled") : "—"}
+        />
+        <DetailField
+          label={t(locale, "admin.paymentRequired")}
+          value={business.paymentRequired ? t(locale, "admin.enabled") : "—"}
+        />
+        <DetailField
+          label={t(locale, "admin.paymentTimeoutHours")}
+          value={String(business.paymentTimeoutHours ?? 0)}
+        />
+        <DetailField label={t(locale, "admin.currency")} value={business.currency ?? "ETB"} />
+      </DetailFieldGrid>
+    );
+  }
+
+  if (kind === "businessLicensing") {
+    const business = businessLicensingFromValue(value);
+    return (
+      <DetailFieldGrid>
+        <DetailField
+          label={t(locale, "admin.defaultTermYears")}
+          value={String(business.defaultTermYears ?? 0)}
+        />
+        <DetailField
+          label={t(locale, "admin.expiryWarningDays")}
+          value={String(business.expiryWarningDays ?? 0)}
+        />
+        <DetailField
+          label={t(locale, "admin.autoApprovalEnabled")}
+          value={business.autoApprovalEnabled ? t(locale, "admin.enabled") : "—"}
+        />
+        <DetailField
+          label={t(locale, "admin.expireJobEnabled")}
+          value={business.expireJobEnabled ? t(locale, "admin.enabled") : "—"}
+        />
+      </DetailFieldGrid>
+    );
+  }
+
+  if (kind === "businessCompliance") {
+    const business = businessComplianceFromValue(value);
+    return (
+      <DetailFieldGrid>
+        <DetailField
+          label={t(locale, "admin.autoAlertEnabled")}
+          value={business.autoAlertEnabled ? t(locale, "admin.enabled") : "—"}
+        />
+        <DetailField
+          label={t(locale, "admin.verificationRiskEnabled")}
+          value={business.verificationRiskEnabled ? t(locale, "admin.enabled") : "—"}
+        />
+      </DetailFieldGrid>
+    );
+  }
+
+  const scalarType = inferScalarValueType(value);
+  return (
+    <DetailField
+      label={t(locale, "admin.configValue")}
+      value={scalarDisplayValue(value, scalarType) || formatConfigValue(config, locale)}
+      mono
+    />
+  );
+}

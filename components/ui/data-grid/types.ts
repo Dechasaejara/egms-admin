@@ -20,6 +20,7 @@ export type DataGridFeatures = {
   sorting?: boolean;
   pagination?: boolean;
   selection?: boolean;
+  rowNumbers?: boolean;
   columnVisibility?: boolean;
   density?: boolean;
   export?: boolean;
@@ -63,6 +64,7 @@ export type DataGridProps = {
   bulkActions?: ReactNode;
   onRefresh?: () => void;
   loading?: boolean;
+  resetFiltersNonce?: number;
   noResults?: string;
   caption?: string;
   onRowClick?: (id: string) => void;
@@ -86,6 +88,7 @@ export const DEFAULT_FEATURES: Required<DataGridFeatures> = {
   sorting: true,
   pagination: true,
   selection: false,
+  rowNumbers: true,
   columnVisibility: true,
   density: true,
   export: true,

@@ -1,13 +1,13 @@
 import { deleteRoleAction } from "@/lib/actions/admin";
 import { getAdminRole, listAdminPermissions } from "@/lib/api/admin";
+import { DataGrid } from "@/components/ui/DataGrid";
 import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
   DetailPanel,
-  RecordList,
-  RecordRow,
 } from "@/components/ui/DetailLayout";
+import { LifecycleAside, lifecycleFormClass } from "@/components/ui/LifecycleAside";
 import { ConfirmForm } from "@/components/ui/ConfirmForm";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -15,6 +15,7 @@ import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/Que
 import { requireAdminPage } from "@/lib/dal";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
+import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import { query, queryRecord } from "@/lib/query";
 
 export default async function RoleDetailPage({
@@ -56,46 +57,79 @@ export default async function RoleDetailPage({
 
       <DetailLayout
         main={
-          <DetailPanel
-            title={t(locale, "admin.permissions")}
-            description={t(locale, "admin.assignedHint")}
-          >
-            {permissions.ok ? (
-              assigned.length ? (
-                <RecordList>
-                  {assigned.map((permission) => (
-                    <RecordRow
-                      key={permission.id}
-                      title={permission.name}
-                      subtitle={permission.code}
-                    />
-                  ))}
-                </RecordList>
+          <>
+            <DetailPanel title={t(locale, "detail.profile")}>
+              <DetailFieldGrid>
+                <DetailField label={t(locale, "common.code")} value={role.data.code} mono />
+                <DetailField label={t(locale, "common.name")} value={role.data.name} />
+                <DetailField label={t(locale, "common.descriptionEn")} value={role.data.description} />
+                <DetailField
+                  label={t(locale, "admin.systemRole")}
+                  value={role.data.isSystem ? t(locale, "admin.systemRole") : undefined}
+                />
+              </DetailFieldGrid>
+            </DetailPanel>
+
+            <DetailPanel
+              title={t(locale, "admin.permissions")}
+              description={t(locale, "admin.assignedHint")}
+            >
+              {permissions.ok ? (
+                <DataGrid
+                  locale={locale}
+                  features={NESTED_GRID_FEATURES}
+                  initialPageSize={10}
+                  exportFilename="egms-role-permissions"
+                  viewHref={`/roles/${id}/permissions/{id}`}
+                  rowIds={assigned.map((permission) => permission.id)}
+                  columns={[
+                    t(locale, "common.code"),
+                    t(locale, "common.name"),
+                    t(locale, "admin.resource"),
+                  ]}
+                  rows={assigned.map((permission) => [
+                    <span key={`${permission.id}-code`} className="font-mono font-medium">
+                      {permission.code}
+                    </span>,
+                    permission.name,
+                    permission.resource ?? "—",
+                  ])}
+                  searchValues={assigned.map((permission) =>
+                    [permission.code, permission.name, permission.resource, permission.action]
+                      .filter(Boolean)
+                      .join(" "),
+                  )}
+                  sortValues={assigned.map((permission) => ({
+                    code: permission.code,
+                    name: permission.name,
+                    resource: permission.resource,
+                  }))}
+                  empty={t(locale, "admin.emptyPermissions")}
+                />
               ) : (
-                <p className="detail-empty">{t(locale, "admin.emptyPermissions")}</p>
-              )
-            ) : (
-              <SectionFailure locale={locale} error={permissions.error} />
-            )}
-          </DetailPanel>
+                <SectionFailure locale={locale} error={permissions.error} />
+              )}
+            </DetailPanel>
+          </>
         }
         aside={
-          <DetailPanel title={t(locale, "detail.registration")} className="detail-panel-aside">
-            <DetailFieldGrid>
-              <DetailField label={t(locale, "common.code")} value={role.data.code} mono />
-              <DetailField
-                label={t(locale, "admin.systemRole")}
-                value={role.data.isSystem ? t(locale, "admin.systemRole") : "—"}
-              />
-            </DetailFieldGrid>
+          <LifecycleAside
+            locale={locale}
+            title={t(locale, "admin.rolesTitle")}
+            description={t(locale, "common.lifecycleHint")}
+          >
             {!role.data.isSystem ? (
-              <ConfirmForm locale={locale} action={deleteRoleAction.bind(null, id)} className="mt-4">
+              <ConfirmForm
+                locale={locale}
+                action={deleteRoleAction.bind(null, id)}
+                className={lifecycleFormClass}
+              >
                 <Button type="submit" variant="danger" layout="full">
                   {t(locale, "admin.inactivate")}
                 </Button>
               </ConfirmForm>
             ) : null}
-          </DetailPanel>
+          </LifecycleAside>
         }
       />
     </>

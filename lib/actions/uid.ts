@@ -18,41 +18,76 @@ import {
   type ActionState,
 } from "@/lib/actions/state";
 import { withAccessToken } from "@/lib/dal";
+import {
+  collectUidPolicyValidationIssues,
+  formatUidPolicyValidationIssue,
+} from "@/lib/validation/uid-policy";
+import { resolveUidBatchId } from "@/lib/uid-batch";
+import { stampBatchPath, stampJobPath } from "@/lib/stamp-nav";
+import { revalidateStampHierarchy } from "@/lib/stamp-revalidate";
+import { getLocale } from "@/lib/i18n/server";
 import { revalidatePath } from "next/cache";
-import type { UidComponent } from "@/lib/api/types";
+import {
+  optionalNumberField,
+  optionalTextField,
+  parseUidComponentsField,
+  requireAll,
+  requirePositiveNumber,
+  requireTextValue,
+  textField,
+  validateMinMaxLength,
+  validationDetails,
+} from "@/lib/validation/form-data";
 
 export async function createUidPolicyAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  let components: UidComponent[] = [];
-  try {
-    components = JSON.parse(String(formData.get("componentsJson") ?? "[]"));
-  } catch {
-    return { errorKey: "uid.invalidJson" };
+  const required = requireAll(formData, [
+    { name: "code", errorKey: "validation.requiredCode" },
+    { name: "nameEn", errorKey: "validation.requiredNameEn" },
+    { name: "nameAm", errorKey: "validation.requiredNameAm" },
+    { name: "template", errorKey: "validation.requiredTemplate" },
+  ]);
+  if (required) return required;
+
+  const lengthError = validateMinMaxLength(formData);
+  if (lengthError) return lengthError;
+
+  const componentsResult = parseUidComponentsField(formData);
+  if (!("success" in componentsResult)) {
+    return componentsResult;
   }
+
   const input: CreateUidPolicyInput = {
-    code: String(formData.get("code") ?? "").trim(),
-    nameEn: String(formData.get("nameEn") ?? "").trim(),
-    nameAm: String(formData.get("nameAm") ?? "").trim(),
-    template: String(formData.get("template") ?? "").trim(),
-    components,
-    organizationId: String(formData.get("organizationId") ?? "") || undefined,
-    productId: String(formData.get("productId") ?? "") || undefined,
-    markingTypeId: String(formData.get("markingTypeId") ?? "") || undefined,
-    validationRegex: String(formData.get("validationRegex") ?? "") || undefined,
-    minLength: formData.get("minLength")
-      ? Number(formData.get("minLength"))
-      : undefined,
-    maxLength: formData.get("maxLength")
-      ? Number(formData.get("maxLength"))
-      : undefined,
-    priority: formData.get("priority")
-      ? Number(formData.get("priority"))
-      : undefined,
+    code: textField(formData, "code"),
+    nameEn: textField(formData, "nameEn"),
+    nameAm: textField(formData, "nameAm"),
+    template: textField(formData, "template"),
+    components: componentsResult.value,
+    organizationId: optionalTextField(formData, "organizationId"),
+    productId: optionalTextField(formData, "productId"),
+    markingTypeId: optionalTextField(formData, "markingTypeId"),
+    validationRegex: optionalTextField(formData, "validationRegex"),
+    minLength: optionalNumberField(formData, "minLength"),
+    maxLength: optionalNumberField(formData, "maxLength"),
+    priority: optionalNumberField(formData, "priority"),
   };
+
+  const locale = await getLocale();
+  const ruleIssues = collectUidPolicyValidationIssues(input);
+  if (ruleIssues.length) {
+    return validationDetails(
+      ruleIssues.map((issue) => formatUidPolicyValidationIssue(issue, locale)),
+    );
+  }
+
   if (formData.get("_modal") === "1") {
-    return runMutation("/uid-policies", (token) => createUidPolicy(token, input));
+    return runMutation(
+      "/uid-policies",
+      (token) => createUidPolicy(token, input),
+      { layout: true, okKey: "toast.uidPolicyCreated" },
+    );
   }
   return runRedirect(async (token) => {
     const policy = await createUidPolicy(token, input);
@@ -74,13 +109,15 @@ export async function validateUidAction(
     revalidatePath(`/uid-policies/${id}`);
     revalidatePath("/uid-policies");
     if (result.valid === false) {
-      const errors = Array.isArray(result.errors)
+      const errorDetails = Array.isArray(result.errors)
         ? result.errors
             .map((item) => (typeof item === "string" ? item : item.message ?? ""))
             .filter(Boolean)
-            .join("; ")
-        : "";
-      return { error: errors || undefined, errorKey: "uid.validationFailed" };
+        : [];
+      return {
+        errorKey: "uid.validationFailed",
+        errorDetails: errorDetails.length ? errorDetails : undefined,
+      };
     }
     return { ok: true, okKey: "uid.validationPassed" };
   } catch (error) {
@@ -95,7 +132,7 @@ export async function submitUidAction(
 ) {
   return runMutation([`/uid-policies/${id}`, "/uid-policies"], (token) =>
     submitUidPolicy(token, id),
-  );
+  { okKey: "toast.uidPolicyUpdated" });
 }
 
 export async function approveUidAction(
@@ -105,7 +142,7 @@ export async function approveUidAction(
 ) {
   return runMutation([`/uid-policies/${id}`, "/uid-policies"], (token) =>
     approveUidPolicy(token, id),
-  );
+  { okKey: "toast.uidPolicyApproved" });
 }
 
 export async function activateUidAction(
@@ -115,7 +152,7 @@ export async function activateUidAction(
 ) {
   return runMutation([`/uid-policies/${id}`, "/uid-policies"], (token) =>
     activateUidPolicy(token, id),
-  );
+  { okKey: "toast.uidPolicyUpdated" });
 }
 
 export async function retireUidAction(
@@ -125,7 +162,7 @@ export async function retireUidAction(
 ) {
   return runMutation([`/uid-policies/${id}`, "/uid-policies"], (token) =>
     retireUidPolicy(token, id),
-  );
+  { okKey: "toast.uidPolicyArchived" });
 }
 
 export async function previewUidAction(
@@ -133,14 +170,22 @@ export async function previewUidAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState & { preview?: unknown }> {
+  const required = requireAll(formData, [
+    { name: "organizationCode", errorKey: "uid.orgCode" },
+    { name: "productCode", errorKey: "uid.productCode" },
+    { name: "facilityCode", errorKey: "uid.facilityCode" },
+    { name: "markingTypeCode", errorKey: "uid.markingCode" },
+  ]);
+  if (required) return required;
+
   try {
     const preview = await withAccessToken(
       (token) =>
         previewUidPolicy(token, id, {
-          organizationCode: String(formData.get("organizationCode") ?? ""),
-          productCode: String(formData.get("productCode") ?? ""),
-          facilityCode: String(formData.get("facilityCode") ?? ""),
-          markingTypeCode: String(formData.get("markingTypeCode") ?? ""),
+          organizationCode: textField(formData, "organizationCode"),
+          productCode: textField(formData, "productCode"),
+          facilityCode: textField(formData, "facilityCode"),
+          markingTypeCode: textField(formData, "markingTypeCode"),
           count: formData.get("count") ? Number(formData.get("count")) : 3,
         }),
       { persist: true },
@@ -155,21 +200,38 @@ export async function generateUidBatchAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  return runRedirect(async (token) => {
-    const batch = await generateUidBatch(token, {
-      stampBatchId: String(formData.get("stampBatchId") ?? ""),
-      serializationRuleId:
-        String(formData.get("serializationRuleId") ?? "") || undefined,
-      quantity: formData.get("quantity")
-        ? Number(formData.get("quantity"))
-        : undefined,
+  const stampBatchId = requireTextValue(formData, "stampBatchId", "validation.requiredBatch");
+  if (typeof stampBatchId !== "string") return stampBatchId;
+
+  const quantity = formData.get("quantity")
+    ? requirePositiveNumber(formData, "quantity", "common.quantity")
+    : undefined;
+  if (quantity && typeof quantity !== "number") return quantity;
+
+  const returnPath = optionalTextField(formData, "returnPath");
+
+  const run = (token: string) =>
+    generateUidBatch(token, {
+      stampBatchId,
+      serializationRuleId: optionalTextField(formData, "serializationRuleId"),
+      quantity: typeof quantity === "number" ? quantity : undefined,
     });
-    revalidatePath("/uid-batches");
-    revalidatePath("/uid-policies");
-    revalidatePath("/stamps");
-    revalidatePath("/inventory");
-    revalidatePath("/production");
-    revalidatePath("/", "layout");
-    return `/uid-batches/${batch.id}`;
+
+  if (returnPath) {
+    try {
+      await withAccessToken(run, { persist: true });
+      revalidateStampHierarchy({ batchId: stampBatchId });
+      return { ok: true, okKey: "uid.generateComplete" };
+    } catch (error) {
+      return mutationError(error);
+    }
+  }
+
+  return runRedirect(async (token) => {
+    const result = await run(token);
+    revalidateStampHierarchy({ batchId: stampBatchId });
+    const uidBatchId = resolveUidBatchId(result);
+    if (uidBatchId) return stampJobPath(uidBatchId);
+    return stampBatchPath(stampBatchId);
   });
 }

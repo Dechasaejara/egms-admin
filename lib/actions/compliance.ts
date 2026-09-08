@@ -1,0 +1,97 @@
+"use server";
+
+import {
+  acknowledgeComplianceAlert,
+  assignComplianceCase,
+  closeComplianceCase,
+  escalateComplianceAlert,
+  resolveComplianceCase,
+  updateSuspiciousReport,
+} from "@/lib/api/compliance";
+import { runMutation, type ActionState } from "@/lib/actions/state";
+import { requireAll, requireTextValue, textField } from "@/lib/validation/form-data";
+
+function reason(formData: FormData) {
+  return String(formData.get("reason") ?? "").trim();
+}
+
+function compliancePaths(extra: string[] = []) {
+  return ["/compliance/alerts", "/compliance/cases", "/compliance/reports", ...extra];
+}
+
+export async function acknowledgeComplianceAlertAction(
+  id: string,
+  _p: ActionState,
+  _f: FormData,
+) {
+  return runMutation(compliancePaths([`/compliance/alerts/${id}`]), (token) =>
+    acknowledgeComplianceAlert(token, id),
+  { okKey: "toast.complianceAlertAcknowledged" });
+}
+
+export async function escalateComplianceAlertAction(
+  id: string,
+  _p: ActionState,
+  _f: FormData,
+) {
+  return runMutation(compliancePaths([`/compliance/alerts/${id}`]), (token) =>
+    escalateComplianceAlert(token, id),
+  { okKey: "toast.complianceAlertEscalated" });
+}
+
+export async function assignComplianceCaseAction(
+  id: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const officerUserId = requireTextValue(
+    formData,
+    "officerUserId",
+    "compliance.assignOfficer",
+  );
+  if (typeof officerUserId !== "string") return officerUserId;
+
+  return runMutation(compliancePaths([`/compliance/cases/${id}`]), (token) =>
+    assignComplianceCase(token, id, { officerUserId }),
+  { okKey: "toast.complianceCaseAssigned" });
+}
+
+export async function resolveComplianceCaseAction(
+  id: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const resolution = requireTextValue(formData, "resolution", "compliance.resolution");
+  if (typeof resolution !== "string") return resolution;
+
+  return runMutation(compliancePaths([`/compliance/cases/${id}`]), (token) =>
+    resolveComplianceCase(token, id, { resolution }),
+  { okKey: "toast.complianceCaseResolved" });
+}
+
+export async function closeComplianceCaseAction(
+  id: string,
+  _p: ActionState,
+  formData: FormData,
+) {
+  return runMutation(compliancePaths([`/compliance/cases/${id}`]), (token) =>
+    closeComplianceCase(token, id, reason(formData) || undefined),
+  { okKey: "toast.complianceCaseClosed" });
+}
+
+export async function updateSuspiciousReportAction(
+  id: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const required = requireAll(formData, [
+    { name: "status", errorKey: "verification.updateStatus" },
+  ]);
+  if (required) return required;
+
+  return runMutation(
+    ["/compliance/reports", `/compliance/reports/${id}`],
+    (token) => updateSuspiciousReport(token, id, { status: textField(formData, "status") }),
+    { okKey: "toast.verificationReportComplete" },
+  );
+}

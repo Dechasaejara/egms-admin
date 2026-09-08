@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { apiList, apiRequest } from "@/lib/api/client";
 import type { UidBatch, UidComponent, UidPolicy, UidValidationResult } from "@/lib/api/types";
+import { normalizeUidBatch } from "@/lib/uid-batch";
 
 export type CreateUidPolicyInput = {
   code: string;
@@ -113,7 +114,7 @@ export function previewUidPolicy(
   });
 }
 
-export function generateUidBatch(
+export async function generateUidBatch(
   token: string,
   input: {
     stampBatchId: string;
@@ -121,11 +122,12 @@ export function generateUidBatch(
     quantity?: number;
   },
 ) {
-  return apiRequest<UidBatch>("/admin/uid-batches/generate", {
+  const raw = await apiRequest<unknown>("/admin/uid-batches/generate", {
     method: "POST",
     token,
     body: input,
   });
+  return normalizeUidBatch(raw);
 }
 
 export function getUidBatch(token: string, id: string) {

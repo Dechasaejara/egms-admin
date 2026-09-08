@@ -118,3 +118,98 @@ export function canHandleCompliance(user: AuthUser) {
     user.userType === "FIELD_OFFICER"
   );
 }
+
+export function canReadCompliance(user: AuthUser) {
+  return hasPermission(user, "compliance:read") || isTaxAuthority(user) || isPlatformAdmin(user);
+}
+
+export function canInspectCompliance(user: AuthUser) {
+  return (
+    hasPermission(user, "compliance:inspect") ||
+    isTaxAuthority(user) ||
+    isPlatformAdmin(user) ||
+    user.userType === "FIELD_OFFICER"
+  );
+}
+
+export function canEnforceCompliance(user: AuthUser) {
+  return hasPermission(user, "compliance:enforce") || isTaxAuthority(user) || isPlatformAdmin(user);
+}
+
+export function isFieldOfficer(user: AuthUser) {
+  const roles = codes(user);
+  return user.userType === "FIELD_OFFICER" || roles.some((role) => role.includes("FIELD_OFFICER"));
+}
+
+export function canConfigureVerification(user: AuthUser) {
+  return (
+    hasPermission(user, "verification:configure") ||
+    isTaxAuthority(user) ||
+    isPlatformAdmin(user)
+  );
+}
+
+export function canReadVerificationAnalytics(user: AuthUser) {
+  return (
+    hasPermission(user, "verification:analytics") ||
+    isTaxAuthority(user) ||
+    isPlatformAdmin(user)
+  );
+}
+
+export function canReadSearch(user: AuthUser) {
+  return (
+    hasPermission(user, "search:read") ||
+    isTaxAuthority(user) ||
+    isPlatformAdmin(user)
+  );
+}
+
+export function canReadReports(user: AuthUser) {
+  return hasPermission(user, "report:read") || isTaxAuthority(user) || isPlatformAdmin(user);
+}
+
+export function canCreateReports(user: AuthUser) {
+  return hasPermission(user, "report:create") || isTaxAuthority(user) || isPlatformAdmin(user);
+}
+
+export function canReadAnalytics(user: AuthUser) {
+  return canReadReports(user);
+}
+
+export function canApproveFacility(user: AuthUser) {
+  return isTaxAuthority(user) || isPlatformAdmin(user);
+}
+
+export function canCreateProductionLine(user: AuthUser) {
+  return hasPermission(user, "production-line:create") || isPlatformAdmin(user);
+}
+
+export function canUpdateProductionLine(user: AuthUser) {
+  return (
+    hasPermission(user, "production-line:update") ||
+    isTaxAuthority(user) ||
+    isPlatformAdmin(user)
+  );
+}
+
+export function canCreateProductionRun(user: AuthUser) {
+  return hasPermission(user, "production-run:create") || isPlatformAdmin(user);
+}
+
+export function canUpdateProductionRun(user: AuthUser) {
+  return (
+    hasPermission(user, "production-run:update") ||
+    isTaxAuthority(user) ||
+    isPlatformAdmin(user)
+  );
+}
+
+export function canReadProductionRun(user: AuthUser) {
+  return (
+    hasPermission(user, "production-run:read") ||
+    canUpdateProductionRun(user) ||
+    isTaxAuthority(user) ||
+    isPlatformAdmin(user)
+  );
+}

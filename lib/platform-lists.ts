@@ -18,7 +18,8 @@ import type {
 } from "@/lib/api/types";
 import { listLicenseApplications, listLicenses } from "@/lib/api/licenses";
 import { listProducts } from "@/lib/api/products";
-import { collectIssuableBatches } from "@/lib/uid-policy";
+import { collectIssuableBatches, collectStampBatches } from "@/lib/uid-policy";
+import { batchesFromStampOrder, enrichStampBatchForMatching } from "@/lib/uid-batch";
 
 export type IssuableStampBatch = StampBatch & {
   organizationId?: string;
@@ -27,10 +28,7 @@ export type IssuableStampBatch = StampBatch & {
 };
 
 function batchesFromOrder(order: StampOrder) {
-  return [
-    ...(order.batches ?? []),
-    ...(order.items ?? []).flatMap((item) => item.batches ?? []),
-  ];
+  return batchesFromStampOrder(order);
 }
 
 function enrichIssuableBatches(orders: StampOrder[]): IssuableStampBatch[] {
@@ -43,16 +41,11 @@ function enrichIssuableBatches(orders: StampOrder[]): IssuableStampBatch[] {
   }
   return batches.map((batch) => {
     const order = meta.get(batch.id);
-    return {
-      ...batch,
-      organizationId: order?.organizationId,
-      stampOrderId: order?.id ?? batch.stampOrderId,
-      orderNumber: order?.orderNumber,
-    };
+    return order ? enrichStampBatchForMatching(batch, order) : batch;
   });
 }
 
-async function loadIssuableBatchesForOrders(token: string, orders: StampOrder[]) {
+async function loadStampBatchesForOrders(token: string, orders: StampOrder[]) {
   const detailed = await Promise.all(
     orders.map(async (order) => {
       if (batchesFromOrder(order).length) return order;
@@ -63,7 +56,38 @@ async function loadIssuableBatchesForOrders(token: string, orders: StampOrder[])
       }
     }),
   );
+  return detailed;
+}
+
+function enrichStampBatches(orders: StampOrder[]): IssuableStampBatch[] {
+  const batches = collectStampBatches(orders);
+  const meta = new Map<string, StampOrder>();
+  for (const order of orders) {
+    for (const batch of batchesFromOrder(order)) {
+      meta.set(batch.id, order);
+    }
+  }
+  return batches.map((batch) => {
+    const order = meta.get(batch.id);
+    return order ? enrichStampBatchForMatching(batch, order) : batch;
+  });
+}
+
+async function loadIssuableBatchesForOrders(token: string, orders: StampOrder[]) {
+  const detailed = await loadStampBatchesForOrders(token, orders);
   return enrichIssuableBatches(detailed);
+}
+
+export async function listAllStampBatchesForUid(
+  token: string,
+  organizationId?: string,
+) {
+  const orders = await listAllStampOrders(token, {
+    organizationId,
+    status: "APPROVED",
+  });
+  const detailed = await loadStampBatchesForOrders(token, orders);
+  return byRecent(enrichStampBatches(detailed));
 }
 
 async function organizationIds(token: string) {
@@ -88,59 +112,86 @@ function byRecent<T extends { createdAt?: string }>(rows: T[]) {
   );
 }
 
+type OrgListFilters = {
+  status?: string;
+  organizationId?: string;
+};
+
+async function loadForOrganizations<T>(
+  token: string,
+  organizationId: string | undefined,
+  load: (token: string, orgId: string) => Promise<T[]>,
+) {
+  if (organizationId) {
+    return load(token, organizationId).catch(() => [] as T[]);
+  }
+  return flattenByOrg(token, load);
+}
+
 export async function listAllStampOrders(
   token: string,
-  filters: { status?: string } = {},
+  filters: OrgListFilters = {},
 ) {
-  const rows = await flattenByOrg(token, (t, orgId) =>
-    listStampOrders(t, orgId, filters),
+  const { organizationId, ...rest } = filters;
+  const rows = await loadForOrganizations(token, organizationId, (t, orgId) =>
+    listStampOrders(t, orgId, rest),
   );
   return byRecent(rows);
 }
 
 export async function listAllStamps(
   token: string,
-  filters: { status?: string } = {},
+  filters: OrgListFilters = {},
 ) {
-  const rows = await flattenByOrg(token, (t, orgId) =>
-    listStamps(t, orgId, filters),
+  const { organizationId, ...rest } = filters;
+  const rows = await loadForOrganizations(token, organizationId, (t, orgId) =>
+    listStamps(t, orgId, rest),
   );
   return byRecent(rows as Stamp[]);
 }
 
 export async function listAllStampReturns(
   token: string,
-  filters: { status?: string } = {},
+  filters: OrgListFilters = {},
 ) {
-  return flattenByOrg(token, (t, orgId) => listStampReturns(t, orgId, filters));
+  const { organizationId, ...rest } = filters;
+  return loadForOrganizations(token, organizationId, (t, orgId) =>
+    listStampReturns(t, orgId, rest),
+  );
 }
 
-export async function listAllFacilities(token: string) {
-  const rows = await flattenByOrg(token, (t, orgId) => listFacilities(t, orgId));
+export async function listAllFacilities(token: string, organizationId?: string) {
+  const rows = await loadForOrganizations(token, organizationId, (t, orgId) =>
+    listFacilities(t, orgId),
+  );
   return rows as Facility[];
 }
 
-export async function listAllProducts(token: string) {
-  const rows = await flattenByOrg(token, (t, orgId) => listProducts(t, orgId));
+export async function listAllProducts(token: string, organizationId?: string) {
+  const rows = await loadForOrganizations(token, organizationId, (t, orgId) =>
+    listProducts(t, orgId),
+  );
   return rows as Product[];
 }
 
 export async function listAllLicenseApplications(
   token: string,
-  filters: { status?: string } = {},
+  filters: OrgListFilters = {},
 ) {
-  const rows = await flattenByOrg(token, (t, orgId) =>
-    listLicenseApplications(t, orgId, filters),
+  const { organizationId, ...rest } = filters;
+  const rows = await loadForOrganizations(token, organizationId, (t, orgId) =>
+    listLicenseApplications(t, orgId, rest),
   );
   return byRecent(rows as LicenseApplication[]);
 }
 
 export async function listAllLicenses(
   token: string,
-  filters: { status?: string } = {},
+  filters: OrgListFilters = {},
 ) {
-  const rows = await flattenByOrg(token, (t, orgId) =>
-    listLicenses(t, orgId, filters),
+  const { organizationId, ...rest } = filters;
+  const rows = await loadForOrganizations(token, organizationId, (t, orgId) =>
+    listLicenses(t, orgId, rest),
   );
   return rows as IssuedLicense[];
 }

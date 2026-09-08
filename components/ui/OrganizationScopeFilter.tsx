@@ -17,11 +17,13 @@ function OrganizationScopeFilterInner({
   organizations,
   value = "",
   param = "organizationId",
+  includeAll = false,
 }: {
   locale: Locale;
   organizations: OrganizationOption[];
   value?: string;
   param?: string;
+  includeAll?: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -48,13 +50,20 @@ function OrganizationScopeFilterInner({
         locale={locale}
         value={value}
         onValueChange={onChange}
-        clearable={false}
-        required
-        placeholder={t(locale, "common.selectOrganization")}
-        options={organizations.map((org) => ({
-          value: org.id,
-          label: geoLabel({ nameEn: org.legalNameEn, nameAm: org.legalNameAm }, locale),
-        }))}
+        clearable={includeAll}
+        required={!includeAll}
+        placeholder={
+          includeAll ? t(locale, "common.allOrganizations") : t(locale, "common.selectOrganization")
+        }
+        options={[
+          ...(includeAll
+            ? [{ value: "", label: t(locale, "common.allOrganizations") }]
+            : []),
+          ...organizations.map((org) => ({
+            value: org.id,
+            label: geoLabel({ nameEn: org.legalNameEn, nameAm: org.legalNameAm }, locale),
+          })),
+        ]}
       />
     </div>
   );

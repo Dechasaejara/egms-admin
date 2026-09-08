@@ -1,0 +1,113 @@
+"use server";
+
+import {
+  commissionProductionLine,
+  createProductionLine,
+  decommissionProductionLine,
+  reactivateProductionLine,
+  suspendProductionLine,
+  updateProductionLine,
+} from "@/lib/api/production-lines";
+import { runMutation, runRedirect, type ActionState } from "@/lib/actions/state";
+import {
+  optionalTextField,
+  requireAll,
+  textField,
+} from "@/lib/validation/form-data";
+
+function reason(formData: FormData) {
+  return String(formData.get("reason") ?? "").trim();
+}
+
+function facilityPaths(facilityId: string, lineId?: string) {
+  const paths = [`/facilities/${facilityId}`];
+  if (lineId) paths.push(`/facilities/${facilityId}/production-lines/${lineId}`);
+  return paths;
+}
+
+export async function createProductionLineAction(
+  facilityId: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const required = requireAll(formData, [
+    { name: "lineCode", errorKey: "productionLines.lineCodeRequired" },
+    { name: "name", errorKey: "validation.requiredNameEn" },
+  ]);
+  if (required) return required;
+
+  const input = {
+    lineCode: textField(formData, "lineCode"),
+    name: textField(formData, "name"),
+    description: optionalTextField(formData, "description"),
+  };
+
+  if (formData.get("_modal") === "1") {
+    return runMutation(facilityPaths(facilityId), (token) =>
+      createProductionLine(token, facilityId, input),
+    { okKey: "toast.productionLineCreated" });
+  }
+
+  return runRedirect(async (token) => {
+    const line = await createProductionLine(token, facilityId, input);
+    return `/facilities/${facilityId}/production-lines/${line.id}`;
+  });
+}
+
+export async function updateProductionLineAction(
+  facilityId: string,
+  lineId: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return runMutation(facilityPaths(facilityId, lineId), (token) =>
+    updateProductionLine(token, lineId, {
+      name: optionalTextField(formData, "name"),
+      description: optionalTextField(formData, "description"),
+    }),
+  { okKey: "toast.productionLineUpdated" });
+}
+
+export async function commissionProductionLineAction(
+  facilityId: string,
+  lineId: string,
+  _p: ActionState,
+  _f: FormData,
+) {
+  return runMutation(facilityPaths(facilityId, lineId), (token) =>
+    commissionProductionLine(token, lineId),
+  { okKey: "toast.productionLineCommissioned" });
+}
+
+export async function suspendProductionLineAction(
+  facilityId: string,
+  lineId: string,
+  _p: ActionState,
+  formData: FormData,
+) {
+  return runMutation(facilityPaths(facilityId, lineId), (token) =>
+    suspendProductionLine(token, lineId, reason(formData) || undefined),
+  { okKey: "toast.productionLineSuspended" });
+}
+
+export async function reactivateProductionLineAction(
+  facilityId: string,
+  lineId: string,
+  _p: ActionState,
+  _f: FormData,
+) {
+  return runMutation(facilityPaths(facilityId, lineId), (token) =>
+    reactivateProductionLine(token, lineId),
+  { okKey: "toast.productionLineReactivated" });
+}
+
+export async function decommissionProductionLineAction(
+  facilityId: string,
+  lineId: string,
+  _p: ActionState,
+  formData: FormData,
+) {
+  return runMutation(facilityPaths(facilityId, lineId), (token) =>
+    decommissionProductionLine(token, lineId, reason(formData) || undefined),
+  { okKey: "toast.productionLineDecommissioned" });
+}

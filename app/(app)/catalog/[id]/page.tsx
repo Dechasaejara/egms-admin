@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   addPackagingAction,
   addVariantAction,
@@ -8,27 +9,41 @@ import {
   suspendProductAction,
 } from "@/lib/actions/products";
 import { getProduct } from "@/lib/api/products";
+import { getOrganization } from "@/lib/api/organizations";
 import { BilingualField, BilingualName, Field } from "@/components/ui/Bilingual";
+import { DataGrid } from "@/components/ui/DataGrid";
 import {
+  DetailField,
+  DetailFieldGrid,
   DetailLayout,
   DetailPanel,
-  DetailSubpanel,
-  DetailSummary,
-  RecordList,
-  RecordRow,
-  WorkflowStack,
 } from "@/components/ui/DetailLayout";
+import { LifecycleAside } from "@/components/ui/LifecycleAside";
 import { DropdownField } from "@/components/ui/Dropdown";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { PageStat } from "@/components/ui/PageSection";
 import { PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
+import { packLevelLabel, packagingLevelOptions } from "@/lib/product-packaging";
 import { queryRecord } from "@/lib/query";
 import { productActions } from "@/lib/workflow";
+
+const NESTED_GRID_FEATURES = {
+  filters: true,
+  sorting: true,
+  pagination: true,
+  selection: false,
+  columnVisibility: false,
+  density: false,
+  export: false,
+  copy: false,
+  print: false,
+  refresh: true,
+  edit: false,
+} as const;
 
 export default async function ProductDetailPage({
   params,
@@ -43,7 +58,12 @@ export default async function ProductDetailPage({
   }
 
   const item = product.data;
+  const organization = item.organizationId
+    ? await queryRecord((token) => getOrganization(token, item.organizationId))
+    : null;
   const actions = productActions(item.status);
+  const variants = item.variants ?? [];
+  const packaging = item.packaging ?? [];
 
   return (
     <>
@@ -52,161 +72,293 @@ export default async function ProductDetailPage({
         titleEn={item.nameEn}
         titleAm={item.nameAm}
         status={item.status}
+        meta={
+          item.brandNameEn || item.brandNameAm ? (
+            <BilingualName
+              en={item.brandNameEn}
+              am={item.brandNameAm}
+              locale={locale}
+            />
+          ) : undefined
+        }
       />
-
-      <DetailSummary>
-        <PageStat
-          label={t(locale, "common.brand")}
-          value={
-            item.brandNameEn || item.brandNameAm ? (
-              <BilingualName
-                en={item.brandNameEn}
-                am={item.brandNameAm}
-                locale={locale}
-              />
-            ) : (
-              "—"
-            )
-          }
-        />
-        <PageStat label={t(locale, "common.descriptionEn")} value={item.descriptionEn ?? "—"} />
-        <PageStat label={t(locale, "common.descriptionAm")} value={item.descriptionAm ?? "—"} />
-      </DetailSummary>
 
       <DetailLayout
         main={
           <>
-            <DetailPanel title={t(locale, "catalog.variants")}>
-              {(item.variants ?? []).length ? (
-                <RecordList>
-                  {(item.variants ?? []).map((variant) => (
-                    <RecordRow
-                      key={variant.id}
-                      title={
+            <DetailPanel title={t(locale, "detail.profile")}>
+              <DetailFieldGrid>
+                <DetailField
+                  label={t(locale, "common.brand")}
+                  value={
+                    item.brandNameEn || item.brandNameAm ? (
+                      <BilingualName
+                        en={item.brandNameEn}
+                        am={item.brandNameAm}
+                        locale={locale}
+                      />
+                    ) : undefined
+                  }
+                />
+                <DetailField
+                  label={t(locale, "common.organization")}
+                  value={
+                    organization?.ok ? (
+                      <Link href={`/organizations/${item.organizationId}`} className="text-brand">
                         <BilingualName
-                          en={`${variant.nameEn} · ${variant.code}`}
-                          am={variant.nameAm}
+                          en={organization.data.legalNameEn}
+                          am={organization.data.legalNameAm}
                           locale={locale}
                         />
-                      }
-                      meta={<StatusBadge status={variant.status} locale={locale} />}
-                    />
-                  ))}
-                </RecordList>
-              ) : (
-                <p className="detail-empty">{t(locale, "catalog.variants")}</p>
-              )}
-              <DetailSubpanel title={t(locale, "catalog.addVariant")}>
-                <MutationForm
-                  action={addVariantAction.bind(null, id)}
-                  locale={locale}
-                  className="page-form-grid"
-                >
-                  <Field label={t(locale, "common.code")}>
-                    <input className="field" name="code" required />
-                  </Field>
-                  <div className="page-form-grid-span-2">
-                    <BilingualField locale={locale} enName="nameEn" amName="nameAm" required />
-                  </div>
-                  <SubmitButton locale={locale} variant="ghost" className="page-form-grid-span-2 sm:w-fit">
-                    {t(locale, "catalog.addVariant")}
-                  </SubmitButton>
-                </MutationForm>
-              </DetailSubpanel>
+                      </Link>
+                    ) : (
+                      item.organizationId
+                    )
+                  }
+                  mono={!organization?.ok}
+                />
+                <DetailField
+                  label={t(locale, "catalog.goodsCategory")}
+                  value={
+                    item.goodsCategory ? (
+                      <BilingualName
+                        en={item.goodsCategory.nameEn}
+                        am={item.goodsCategory.nameAm}
+                        locale={locale}
+                      />
+                    ) : undefined
+                  }
+                />
+                <DetailField
+                  label={t(locale, "catalog.primaryUnit")}
+                  value={
+                    item.primaryUnit ? (
+                      <BilingualName
+                        en={item.primaryUnit.nameEn}
+                        am={item.primaryUnit.nameAm}
+                        locale={locale}
+                      />
+                    ) : undefined
+                  }
+                />
+                <DetailField
+                  label={t(locale, "common.descriptionEn")}
+                  value={item.descriptionEn}
+                />
+                <DetailField
+                  label={t(locale, "common.descriptionAm")}
+                  value={item.descriptionAm}
+                />
+                <DetailField
+                  label={t(locale, "catalog.manufacturerReference")}
+                  value={item.manufacturerReference}
+                  mono
+                />
+                <DetailField
+                  label={t(locale, "catalog.exciseRate")}
+                  value={
+                    item.exciseRate != null ? String(item.exciseRate) : undefined
+                  }
+                />
+              </DetailFieldGrid>
+            </DetailPanel>
+
+            <DetailPanel title={t(locale, "catalog.variants")}>
+              <DataGrid
+                locale={locale}
+                features={NESTED_GRID_FEATURES}
+                initialPageSize={5}
+                exportFilename="egms-product-variants"
+                viewHref={`/catalog/${id}/variants/{id}`}
+                columns={[
+                  t(locale, "common.name"),
+                  t(locale, "common.code"),
+                  t(locale, "catalog.sku"),
+                  t(locale, "common.status"),
+                ]}
+                rowIds={variants.map((variant) => variant.id)}
+                rows={variants.map((variant) => [
+                  <BilingualName
+                    key={`${variant.id}-name`}
+                    en={variant.nameEn}
+                    am={variant.nameAm}
+                    locale={locale}
+                  />,
+                  <span key={`${variant.id}-code`} className="font-mono">
+                    {variant.code}
+                  </span>,
+                  variant.sku ? (
+                    <span key={`${variant.id}-sku`} className="font-mono">
+                      {variant.sku}
+                    </span>
+                  ) : (
+                    "—"
+                  ),
+                  <StatusBadge
+                    key={`${variant.id}-status`}
+                    status={variant.status}
+                    locale={locale}
+                  />,
+                ])}
+                searchValues={variants.map((variant) =>
+                  [variant.nameEn, variant.nameAm, variant.code, variant.sku, variant.gtin, variant.status]
+                    .filter(Boolean)
+                    .join(" "),
+                )}
+                sortValues={variants.map((variant) => ({
+                  name: variant.nameEn,
+                  code: variant.code,
+                  sku: variant.sku,
+                  status: variant.status,
+                }))}
+                empty={t(locale, "catalog.emptyVariants")}
+                create={{
+                  label: t(locale, "catalog.addVariant"),
+                  title: t(locale, "catalog.addVariant"),
+                  form: (
+                    <MutationForm
+                      action={addVariantAction.bind(null, id)}
+                      locale={locale}
+                      className="page-form-grid"
+                    >
+                      <Field label={t(locale, "common.code")}>
+                        <input className="field" name="code" required />
+                      </Field>
+                      <div className="page-form-grid-span-2">
+                        <BilingualField locale={locale} enName="nameEn" amName="nameAm" required />
+                      </div>
+                      <SubmitButton locale={locale} variant="ghost" className="page-form-grid-span-2 sm:w-fit">
+                        {t(locale, "catalog.addVariant")}
+                      </SubmitButton>
+                    </MutationForm>
+                  ),
+                }}
+              />
             </DetailPanel>
 
             <DetailPanel title={t(locale, "catalog.packaging")}>
-              {(item.packaging ?? []).length ? (
-                <RecordList>
-                  {(item.packaging ?? []).map((pack) => (
-                    <RecordRow key={pack.id} title={`${pack.level} · ${pack.code}`} />
-                  ))}
-                </RecordList>
-              ) : (
-                <p className="detail-empty">{t(locale, "catalog.packaging")}</p>
-              )}
-              <DetailSubpanel title={t(locale, "catalog.addPackaging")}>
-                <MutationForm
-                  action={addPackagingAction.bind(null, id)}
-                  locale={locale}
-                  className="page-form-grid"
-                >
-                  <DropdownField
-                    label={t(locale, "catalog.packLevel")}
-                    locale={locale}
-                    name="level"
-                    required
-                    searchable={false}
-                    clearable={false}
-                    defaultValue="UNIT"
-                    options={[
-                      { value: "UNIT", label: t(locale, "catalog.levelUnit") },
-                      { value: "CARTON", label: t(locale, "catalog.levelCarton") },
-                      { value: "PALLET", label: t(locale, "catalog.levelPallet") },
-                    ]}
-                  />
-                  <Field label={t(locale, "common.code")}>
-                    <input className="field" name="code" required />
-                  </Field>
-                  <Field label={t(locale, "catalog.unitsPerParent")}>
-                    <input className="field" name="unitsPerParent" type="number" />
-                  </Field>
-                  <SubmitButton locale={locale} variant="ghost" className="page-form-grid-span-2 sm:w-fit">
-                    {t(locale, "catalog.addPackaging")}
-                  </SubmitButton>
-                </MutationForm>
-              </DetailSubpanel>
+              <DataGrid
+                locale={locale}
+                features={NESTED_GRID_FEATURES}
+                initialPageSize={5}
+                exportFilename="egms-product-packaging"
+                viewHref={`/catalog/${id}/packaging/{id}`}
+                columns={[
+                  t(locale, "catalog.packagingLevel"),
+                  t(locale, "common.code"),
+                  t(locale, "catalog.unitsPerParent"),
+                  t(locale, "common.status"),
+                ]}
+                rowIds={packaging.map((pack) => pack.id)}
+                rows={packaging.map((pack) => [
+                  packLevelLabel(locale, pack.level),
+                  <span key={`${pack.id}-code`} className="font-mono">
+                    {pack.code}
+                  </span>,
+                  pack.unitsPerParent != null ? String(pack.unitsPerParent) : "—",
+                  pack.status ? (
+                    <StatusBadge key={`${pack.id}-status`} status={pack.status} locale={locale} />
+                  ) : (
+                    "—"
+                  ),
+                ])}
+                searchValues={packaging.map((pack) =>
+                  [pack.level, pack.code, pack.unitsPerParent, pack.status]
+                    .filter((value) => value != null && value !== "")
+                    .join(" "),
+                )}
+                sortValues={packaging.map((pack) => ({
+                  level: pack.level,
+                  code: pack.code,
+                  units: pack.unitsPerParent,
+                  status: pack.status,
+                }))}
+                empty={t(locale, "catalog.emptyPackaging")}
+                create={{
+                  label: t(locale, "catalog.addPackaging"),
+                  title: t(locale, "catalog.addPackaging"),
+                  form: (
+                    <MutationForm
+                      action={addPackagingAction.bind(null, id)}
+                      locale={locale}
+                      className="page-form-grid"
+                    >
+                      <DropdownField
+                        label={t(locale, "catalog.packLevel")}
+                        locale={locale}
+                        name="level"
+                        required
+                        searchable={false}
+                        clearable={false}
+                        defaultValue="UNIT"
+                        options={packagingLevelOptions(locale)}
+                      />
+                      <Field label={t(locale, "common.code")}>
+                        <input className="field" name="code" required />
+                      </Field>
+                      <Field label={t(locale, "catalog.unitsPerParent")}>
+                        <input className="field" name="unitsPerParent" type="number" />
+                      </Field>
+                      <SubmitButton locale={locale} variant="ghost" className="page-form-grid-span-2 sm:w-fit">
+                        {t(locale, "catalog.addPackaging")}
+                      </SubmitButton>
+                    </MutationForm>
+                  ),
+                }}
+              />
             </DetailPanel>
           </>
         }
         aside={
-          <DetailPanel title={t(locale, "orgs.lifecycle")} className="detail-panel-aside">
-            <WorkflowStack>
-              {actions.submit ? (
-                <WorkflowForm
-                  locale={locale}
-                  action={submitProductAction.bind(null, id)}
-                  label={t(locale, "actions.submit")}
-                  variant="ghost"
-                />
-              ) : null}
-              {actions.approve ? (
-                <WorkflowForm
-                  locale={locale}
-                  action={approveProductAction.bind(null, id)}
-                  label={t(locale, "actions.approve")}
-                  needsReason
-                />
-              ) : null}
-              {actions.reject ? (
-                <WorkflowForm
-                  locale={locale}
-                  action={rejectProductAction.bind(null, id)}
-                  label={t(locale, "actions.reject")}
-                  variant="danger"
-                  needsReason
-                />
-              ) : null}
-              {actions.suspend ? (
-                <WorkflowForm
-                  locale={locale}
-                  action={suspendProductAction.bind(null, id)}
-                  label={t(locale, "actions.suspend")}
-                  variant="danger"
-                  needsReason
-                />
-              ) : null}
-              {actions.discontinue ? (
-                <WorkflowForm
-                  locale={locale}
-                  action={discontinueProductAction.bind(null, id)}
-                  label={t(locale, "actions.discontinue")}
-                  variant="danger"
-                  needsReason
-                />
-              ) : null}
-            </WorkflowStack>
-          </DetailPanel>
+          <LifecycleAside
+            locale={locale}
+            title={t(locale, "catalog.lifecycle")}
+            description={t(locale, "common.lifecycleHint")}
+          >
+                {actions.submit ? (
+                  <WorkflowForm
+                    locale={locale}
+                    action={submitProductAction.bind(null, id)}
+                    label={t(locale, "actions.submit")}
+                    variant="ghost"
+                  />
+                ) : null}
+                {actions.approve ? (
+                  <WorkflowForm
+                    locale={locale}
+                    action={approveProductAction.bind(null, id)}
+                    label={t(locale, "actions.approve")}
+                    needsReason
+                  />
+                ) : null}
+                {actions.reject ? (
+                  <WorkflowForm
+                    locale={locale}
+                    action={rejectProductAction.bind(null, id)}
+                    label={t(locale, "actions.reject")}
+                    variant="danger"
+                    needsReason
+                  />
+                ) : null}
+                {actions.suspend ? (
+                  <WorkflowForm
+                    locale={locale}
+                    action={suspendProductAction.bind(null, id)}
+                    label={t(locale, "actions.suspend")}
+                    variant="danger"
+                    needsReason
+                  />
+                ) : null}
+                {actions.discontinue ? (
+                  <WorkflowForm
+                    locale={locale}
+                    action={discontinueProductAction.bind(null, id)}
+                    label={t(locale, "actions.discontinue")}
+                    variant="danger"
+                    needsReason
+                  />
+                ) : null}
+          </LifecycleAside>
         }
       />
     </>

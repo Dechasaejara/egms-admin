@@ -5,6 +5,7 @@ import { EditOrganizationForm } from "@/components/forms/EditOrganizationForm";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
+import { ServerGridSearch } from "@/components/ui/ServerGridSearch";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { titleCase } from "@/lib/format";
@@ -19,8 +20,9 @@ export default async function OrganizationsPage({
 }) {
   const locale = await getLocale();
   const { q } = await searchParams;
+  const search = q?.trim() || undefined;
   const [organizations, regions] = await Promise.all([
-    query((token) => listOrganizations(token, { search: q })),
+    query((token) => listOrganizations(token, { search })),
     queryPublic(() => getRegions()),
   ]);
   if (!organizations.ok) {
@@ -37,7 +39,14 @@ export default async function OrganizationsPage({
       <div className="detail-list-shell">
         <DataGrid
           locale={locale}
-          features={{ filters: true }}
+          features={{ search: false, filters: true }}
+          toolbar={
+            <ServerGridSearch
+              locale={locale}
+              defaultValue={search ?? ""}
+              placeholder={t(locale, "orgs.search")}
+            />
+          }
           exportFilename="egms-organizations"
           create={
             regions.ok
@@ -72,26 +81,21 @@ export default async function OrganizationsPage({
           }}
           rowIds={organizations.data.map((org) => org.id)}
           viewHref="/organizations/{id}"
-          searchValues={organizations.data.map((org) =>
-            [
-              org.legalNameEn,
-              org.legalNameAm,
-              org.tin,
-              org.organizationType,
-              org.status,
-            ]
-              .filter(Boolean)
-              .join(" "),
-          )}
           columns={[
             t(locale, "orgs.title"),
+            t(locale, "uid.orgCode"),
             t(locale, "common.tin"),
             t(locale, "common.type"),
             t(locale, "common.status"),
           ]}
-          empty={t(locale, "orgs.empty")}
+          empty={
+            search
+              ? t(locale, "grid.noResults")
+              : t(locale, "orgs.empty")
+          }
           rows={organizations.data.map((org) => [
             <BilingualName key={org.id} en={org.legalNameEn} am={org.legalNameAm} locale={locale} />,
+            org.organizationCode ?? "—",
             org.tin,
             titleCase(org.organizationType),
             <StatusBadge key={`${org.id}-s`} status={org.status} locale={locale} />,

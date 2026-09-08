@@ -3,7 +3,9 @@
 import { redirect } from "next/navigation";
 import { login, loginWithMfa, logout } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
-import { getSession, normalizeTokens } from "@/lib/dal";
+import { safeRedirectPath } from "@/lib/auth-refresh";
+import { normalizeLoginTokens } from "@/lib/auth-tokens";
+import { getAccessTokenForLogout, getSession } from "@/lib/dal";
 import { rethrowIfNext } from "@/lib/query";
 import { clearSession, storeTokens } from "@/lib/session";
 
@@ -13,6 +15,10 @@ export type AuthState = {
   mfaRequired?: boolean;
   mfaToken?: string;
 };
+
+function redirectAfterLogin(formData: FormData): never {
+  redirect(safeRedirectPath(String(formData.get("next") ?? "")));
+}
 
 export async function loginAction(
   _prev: AuthState,
@@ -38,10 +44,10 @@ export async function loginAction(
   if (result.mfaRequired && result.mfaToken) {
     return { mfaRequired: true, mfaToken: result.mfaToken };
   }
-  const tokens = normalizeTokens(result.tokens ?? result);
+  const tokens = normalizeLoginTokens(result.tokens ?? result);
   if (!tokens) return { errorKey: "login.noTokens" };
   await storeTokens(tokens);
-  redirect("/");
+  redirectAfterLogin(formData);
 }
 
 export async function mfaAction(
@@ -66,17 +72,18 @@ export async function mfaAction(
       mfaToken,
     };
   }
-  const tokens = normalizeTokens(result.tokens ?? result);
+  const tokens = normalizeLoginTokens(result.tokens ?? result);
   if (!tokens) return { errorKey: "login.mfaNoTokens" };
   await storeTokens(tokens);
-  redirect("/");
+  redirectAfterLogin(formData);
 }
 
 export async function logoutAction() {
   const session = await getSession();
-  if (session) {
+  const token = session?.token ?? (await getAccessTokenForLogout());
+  if (token) {
     try {
-      await logout(session.token);
+      await logout(token);
     } catch {
       /* still clear local cookies */
     }

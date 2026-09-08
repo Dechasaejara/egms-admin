@@ -56,6 +56,7 @@ export function Dropdown({
   const controlId = id ?? generatedId;
   const listboxId = `${controlId}-listbox`;
   const rootRef = useRef<HTMLDivElement>(null);
+  const hiddenRef = useRef<HTMLInputElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -99,8 +100,17 @@ export function Dropdown({
     }
   }, [open, showSearch]);
 
+  useEffect(() => {
+    if (hiddenRef.current) {
+      hiddenRef.current.value = selected;
+    }
+  }, [selected]);
+
   function commit(next: string) {
     if (!isControlled) setInternalValue(next);
+    if (hiddenRef.current) {
+      hiddenRef.current.value = next;
+    }
     onValueChange?.(next);
     setOpen(false);
     setQuery("");
@@ -128,7 +138,9 @@ export function Dropdown({
 
   return (
     <div ref={rootRef} className={["dropdown", className].filter(Boolean).join(" ")}>
-      {name ? <input type="hidden" name={name} value={selected} /> : null}
+      {name ? (
+        <input ref={hiddenRef} type="hidden" name={name} value={selected} readOnly />
+      ) : null}
       {required ? (
         <input
           className="dropdown-validator"

@@ -5,6 +5,7 @@ import {
   submitUidAction,
   validateUidAction,
 } from "@/lib/actions/uid";
+import { lifecycleFormClass } from "@/components/ui/LifecycleAside";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import { t, type Locale } from "@/lib/i18n";
 import { uidPolicyActions } from "@/lib/workflow";
@@ -25,12 +26,9 @@ export function UidPolicyActions({
   canApprove: boolean;
 }) {
   const actions = uidPolicyActions(status, approvedAt);
-  const hasWorkflowAction =
-    (canCreate && (actions.validate || actions.submit)) ||
-    (canApprove && (actions.approve || actions.activate || actions.retire));
 
   return (
-    <div className="uid-policy-actions flex flex-wrap items-start gap-3">
+    <>
       {canCreate && actions.validate ? (
         <WorkflowForm
           locale={locale}
@@ -58,7 +56,7 @@ export function UidPolicyActions({
         />
       ) : null}
       {canApprove && actions.activate ? (
-        <div className="uid-policy-activate w-full space-y-2 sm:max-w-xs">
+        <div className={lifecycleFormClass}>
           <p className="text-sm text-ink-soft">{t(locale, "uid.activateNote")}</p>
           <WorkflowForm
             locale={locale}
@@ -76,9 +74,6 @@ export function UidPolicyActions({
           variant="danger"
         />
       ) : null}
-      {!hasWorkflowAction ? (
-        <p className="text-sm text-ink-soft">{t(locale, "uid.noActionNeeded")}</p>
-      ) : null}
-    </div>
+    </>
   );
 }

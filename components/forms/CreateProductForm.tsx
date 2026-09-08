@@ -24,6 +24,7 @@ export function CreateProductForm({
       action={createProductAction}
       locale={locale}
       className={modal ? "grid gap-4 sm:grid-cols-2" : "page-panel page-form-grid"}
+      validateKey="product"
     >
       {modal ? <input type="hidden" name="_modal" value="1" /> : null}
       <DropdownField

@@ -16,7 +16,16 @@ export function DetailLayout({
 }
 
 export function DetailSummary({ children }: { children: ReactNode }) {
-  return <div className="detail-summary">{children}</div>;
+  return <dl className="detail-summary">{children}</dl>;
+}
+
+export function DetailMeta({ label, value }: { label: string; value: ReactNode }) {
+  return (
+    <div className="detail-meta">
+      <dt className="detail-meta-label">{label}</dt>
+      <dd className="detail-meta-value">{value}</dd>
+    </div>
+  );
 }
 
 export function DetailPanel({
@@ -26,6 +35,7 @@ export function DetailPanel({
   children,
   actions,
   className = "",
+  tone = "main",
 }: {
   id?: string;
   title?: string;
@@ -33,9 +43,11 @@ export function DetailPanel({
   children: ReactNode;
   actions?: ReactNode;
   className?: string;
+  tone?: "main" | "aside";
 }) {
+  const toneClass = tone === "aside" ? "detail-panel-aside" : "";
   return (
-    <section id={id} className={`detail-panel ${className}`.trim()}>
+    <section id={id} className={`detail-panel ${toneClass} ${className}`.trim()}>
       {title || description || actions ? (
         <div className="detail-panel-head">
           <div className="min-w-0">

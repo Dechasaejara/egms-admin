@@ -16,7 +16,12 @@ export function CreateRoleForm({
   permissionsError?: QueryFailure;
 }) {
   return (
-    <MutationForm action={createRoleAction} locale={locale} className="grid gap-4">
+    <MutationForm
+      action={createRoleAction}
+      locale={locale}
+      className="grid gap-4"
+      validateKey="role"
+    >
       <input type="hidden" name="_modal" value="1" />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t(locale, "common.code")}>

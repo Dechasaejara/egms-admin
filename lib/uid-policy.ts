@@ -1,8 +1,27 @@
 import type { StampBatch, StampOrder, UidPolicy } from "@/lib/api/types";
+import { batchesFromStampOrder } from "@/lib/uid-batch";
+import { sanitizeUidComponentsForCreate } from "@/lib/validation/uid-components";
+import { buildUidTemplateFromComponents } from "@/lib/validation/uid-policy";
 import { normalizeStatus, remainingIssueQty } from "@/lib/workflow";
-
+import { t, type Locale } from "@/lib/i18n";
 export function platformUidPolicies(policies: UidPolicy[]) {
   return policies.filter((policy) => !policy.organizationId);
+}
+
+export function filterUidPoliciesByOrganization(
+  policies: UidPolicy[],
+  organizationId?: string,
+) {
+  if (!organizationId) return policies;
+  return policies.filter((policy) => policy.organizationId === organizationId);
+}
+
+export function uidPoliciesForScope(
+  policies: UidPolicy[],
+  organizationId?: string,
+) {
+  if (!organizationId) return platformUidPolicies(policies);
+  return policies.filter((policy) => policy.organizationId === organizationId);
 }
 
 export function sortUidPolicies(policies: UidPolicy[]) {
@@ -23,11 +42,16 @@ export function pickUidPolicy(policies: UidPolicy[]) {
 }
 
 export function defaultUidPolicyValues(source?: UidPolicy) {
+  const components = source?.components?.length
+    ? sanitizeUidComponentsForCreate(source.components)
+    : undefined;
   return {
     code: source?.code ?? "DEFAULT",
     nameEn: source?.nameEn ?? "Default UID policy",
     nameAm: source?.nameAm ?? "ነባሪ የዩአይዲ ደንብ",
-    template: source?.template ?? "{ORG}{PRODUCT}{SEQ}",
+    template: components?.length
+      ? buildUidTemplateFromComponents(components)
+      : source?.template ?? "{ORG}{PRODUCT}{SEQ}",
     priority: source?.priority ?? 100,
     validationRegex: source?.validationRegex ?? "",
     minLength: source?.minLength,
@@ -35,7 +59,7 @@ export function defaultUidPolicyValues(source?: UidPolicy) {
     organizationId: source?.organizationId ?? "",
     productId: source?.productId ?? "",
     markingTypeId: source?.markingTypeId ?? "",
-    components: source?.components,
+    components,
   };
 }
 
@@ -122,16 +146,69 @@ export const UID_STEP_BODY: Record<(typeof UID_WORKFLOW_STEPS)[number], string> 
   generate: "uid.stepGenerateBody",
 };
 
+export function matchingUidPolicies(
+  batch: {
+    organizationId?: string;
+    productId?: string;
+    markingTypeId?: string;
+  },
+  policies: UidPolicy[],
+) {
+  return sortUidPolicies(
+    policies.filter((policy) => {
+      if (normalizeStatus(policy.status) !== "ACTIVE") return false;
+      if (policy.organizationId && policy.organizationId !== batch.organizationId) {
+        return false;
+      }
+      if (policy.productId && policy.productId !== batch.productId) {
+        return false;
+      }
+      if (policy.markingTypeId && policy.markingTypeId !== batch.markingTypeId) {
+        return false;
+      }
+      return true;
+    }),
+  );
+}
+
+export function uidPolicyScopeLabel(locale: Locale, policy: UidPolicy) {
+  const parts: string[] = [];
+  if (policy.organizationId) {
+    parts.push(t(locale, "uid.scopeOrgShort"));
+  } else {
+    parts.push(t(locale, "uid.scopePlatformShort"));
+  }
+  if (policy.productId) parts.push(t(locale, "common.product"));
+  if (policy.markingTypeId) parts.push(t(locale, "common.markingType"));
+  return parts.join(" · ");
+}
+
+export function uidPolicyOptionLabel(locale: Locale, policy: UidPolicy) {
+  const name = policy.nameEn || policy.code;
+  const scope = uidPolicyScopeLabel(locale, policy);
+  const priority = policy.priority ?? 0;
+  return `${policy.code} — ${name} (${scope}, ${t(locale, "uid.priorityShort", { priority })})`;
+}
+
 export function collectIssuableBatches(orders: StampOrder[]) {
   const seen = new Set<string>();
   const batches: StampBatch[] = [];
   for (const order of orders) {
-    const found = [
-      ...(order.batches ?? []),
-      ...(order.items ?? []).flatMap((item) => item.batches ?? []),
-    ];
-    for (const batch of found) {
+    for (const batch of batchesFromStampOrder(order)) {
       if (seen.has(batch.id) || remainingIssueQty(batch) <= 0) continue;
+      seen.add(batch.id);
+      batches.push(batch);
+    }
+  }
+  return batches;
+}
+
+export function collectStampBatches(orders: StampOrder[]) {
+  const seen = new Set<string>();
+  const batches: StampBatch[] = [];
+  for (const order of orders) {
+    for (const batch of batchesFromStampOrder(order)) {
+      if (seen.has(batch.id)) continue;
       seen.add(batch.id);
       batches.push(batch);
     }

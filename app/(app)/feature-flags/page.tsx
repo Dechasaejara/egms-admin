@@ -1,5 +1,6 @@
 import { listFeatureFlags } from "@/lib/api/admin";
 import { CreateFeatureFlagForm } from "@/components/forms/CreateFeatureFlagForm";
+import { FeatureFlagStatusForm } from "@/components/forms/FeatureFlagStatusForm";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
@@ -42,6 +43,7 @@ export default async function FeatureFlagsPage() {
           t(locale, "common.status"),
           t(locale, "admin.rollout"),
           t(locale, "admin.environment"),
+          t(locale, "grid.actions"),
         ]}
         empty={t(locale, "admin.emptyFlags")}
         rows={flags.data.map((flag) => [
@@ -51,6 +53,11 @@ export default async function FeatureFlagsPage() {
           <StatusBadge key={`${flag.key}-s`} status={flag.status} locale={locale} />,
           String(flag.rolloutPercent ?? 0),
           flag.environment ?? "default",
+          flag.id ? (
+            <FeatureFlagStatusForm key={`${flag.key}-a`} locale={locale} flag={flag} />
+          ) : (
+            "—"
+          ),
         ])}
       />
       </div>

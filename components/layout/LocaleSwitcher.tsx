@@ -1,10 +1,12 @@
 "use client";
 
-import { useMemo, useRef } from "react";
-import { setLocaleAction } from "@/lib/actions/locale";
+import { useMemo, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Dropdown } from "@/components/ui/Dropdown";
+import { isLocale, type Locale } from "@/lib/i18n/config";
+import { writeLocaleCookie } from "@/lib/i18n/client";
 import { localeOptionsFromLanguages, type LocaleOption } from "@/lib/i18n/languages";
-import { t, type Locale } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
 import type { ReferenceItem } from "@/lib/api/types";
 
 export function LocaleSwitcher({
@@ -14,7 +16,8 @@ export function LocaleSwitcher({
   locale: Locale;
   languages: ReferenceItem[];
 }) {
-  const formRef = useRef<HTMLFormElement>(null);
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
 
   const options = useMemo(
     () =>
@@ -25,24 +28,31 @@ export function LocaleSwitcher({
     [languages, locale],
   );
 
-  return (
-    <form ref={formRef} action={setLocaleAction} className="header-switcher locale-switcher flex items-center gap-2">
-     <div className="flex items-center gap-2">
+  function onLocaleChange(next: string) {
+    if (!isLocale(next) || next === locale || pending) return;
 
+    writeLocaleCookie(next);
+    startTransition(() => {
+      router.refresh();
+    });
+  }
+
+  return (
+    <div className="header-switcher locale-switcher flex items-center gap-2">
       <label className="header-switcher-label" htmlFor="locale">
         {t(locale, "common.language")}
       </label>
       <Dropdown
         id="locale"
         locale={locale}
-        name="locale"
         value={locale}
+        disabled={pending}
         searchable={options.length >= 7}
         clearable={false}
-        onValueChange={() => formRef.current?.requestSubmit()}
+        onValueChange={onLocaleChange}
         options={options}
+        aria-label={t(locale, "common.language")}
       />
-     </div>
-    </form>
+    </div>
   );
 }

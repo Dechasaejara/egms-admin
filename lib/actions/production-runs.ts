@@ -1,0 +1,154 @@
+"use server";
+
+import {
+  cancelProductionRun,
+  completeProductionRun,
+  createProductionRun,
+  pauseProductionRun,
+  resumeProductionRun,
+  startProductionRun,
+  updateProductionRun,
+} from "@/lib/api/production-runs";
+import { runMutation, runRedirect, type ActionState } from "@/lib/actions/state";
+import {
+  optionalTextField,
+  requireAll,
+  requirePositiveNumber,
+  textField,
+} from "@/lib/validation/form-data";
+
+function reason(formData: FormData) {
+  return String(formData.get("reason") ?? "").trim();
+}
+
+function runPaths(facilityId: string, lineId: string, runId?: string) {
+  const paths = [
+    `/facilities/${facilityId}`,
+    `/facilities/${facilityId}/production-lines/${lineId}`,
+  ];
+  if (runId) {
+    paths.push(`/facilities/${facilityId}/production-lines/${lineId}/runs/${runId}`);
+  }
+  return paths;
+}
+
+export async function createProductionRunAction(
+  facilityId: string,
+  lineId: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const required = requireAll(formData, [
+    { name: "productId", errorKey: "common.selectProduct" },
+  ]);
+  if (required) return required;
+
+  const plannedQuantity = requirePositiveNumber(
+    formData,
+    "plannedQuantity",
+    "productionRuns.plannedQuantity",
+  );
+  if (typeof plannedQuantity !== "number") return plannedQuantity;
+
+  const input = {
+    productId: textField(formData, "productId"),
+    plannedQuantity,
+  };
+
+  if (formData.get("_modal") === "1") {
+    return runMutation(runPaths(facilityId, lineId), (token) =>
+      createProductionRun(token, lineId, input),
+    { okKey: "toast.productionRunCreated" });
+  }
+
+  return runRedirect(async (token) => {
+    const run = await createProductionRun(token, lineId, input);
+    return `/facilities/${facilityId}/production-lines/${lineId}/runs/${run.id}`;
+  });
+}
+
+export async function updateProductionRunAction(
+  facilityId: string,
+  lineId: string,
+  runId: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const plannedQuantity = requirePositiveNumber(
+    formData,
+    "plannedQuantity",
+    "productionRuns.plannedQuantity",
+  );
+  if (typeof plannedQuantity !== "number") return plannedQuantity;
+
+  return runMutation(runPaths(facilityId, lineId, runId), (token) =>
+    updateProductionRun(token, runId, { plannedQuantity }),
+  { okKey: "toast.productionRunUpdated" });
+}
+
+export async function startProductionRunAction(
+  facilityId: string,
+  lineId: string,
+  runId: string,
+  _p: ActionState,
+  _f: FormData,
+) {
+  return runMutation(runPaths(facilityId, lineId, runId), (token) =>
+    startProductionRun(token, runId),
+  { okKey: "toast.productionRunStarted" });
+}
+
+export async function pauseProductionRunAction(
+  facilityId: string,
+  lineId: string,
+  runId: string,
+  _p: ActionState,
+  formData: FormData,
+) {
+  return runMutation(runPaths(facilityId, lineId, runId), (token) =>
+    pauseProductionRun(token, runId, reason(formData) || undefined),
+  { okKey: "toast.productionRunPaused" });
+}
+
+export async function resumeProductionRunAction(
+  facilityId: string,
+  lineId: string,
+  runId: string,
+  _p: ActionState,
+  _f: FormData,
+) {
+  return runMutation(runPaths(facilityId, lineId, runId), (token) =>
+    resumeProductionRun(token, runId),
+  { okKey: "toast.productionRunResumed" });
+}
+
+export async function completeProductionRunAction(
+  facilityId: string,
+  lineId: string,
+  runId: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const actualQuantity = requirePositiveNumber(
+    formData,
+    "actualQuantity",
+    "productionRuns.actualQuantity",
+  );
+  if (typeof actualQuantity !== "number") return actualQuantity;
+
+  return runMutation(runPaths(facilityId, lineId, runId), (token) =>
+    completeProductionRun(token, runId, { actualQuantity }),
+  { okKey: "toast.productionRunCompleted" });
+}
+
+export async function cancelProductionRunAction(
+  facilityId: string,
+  lineId: string,
+  runId: string,
+  _p: ActionState,
+  formData: FormData,
+) {
+  return runMutation(runPaths(facilityId, lineId, runId), (token) =>
+    cancelProductionRun(token, runId, reason(formData) || optionalTextField(formData, "reason")),
+  { okKey: "toast.productionRunCancelled" });
+}

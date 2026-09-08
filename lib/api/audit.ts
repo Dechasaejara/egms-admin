@@ -6,8 +6,8 @@ export function listAuditEvents(
   token: string,
   filters: {
     organizationId: string;
-    resourceType: string;
-    action: string;
+    resourceType?: string;
+    action?: string;
   },
 ) {
   return apiList<AuditEvent>("/admin/audit-events", {

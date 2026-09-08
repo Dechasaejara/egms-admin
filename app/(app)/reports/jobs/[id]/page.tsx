@@ -1,0 +1,78 @@
+import { ReportJobPoller } from "@/components/reports/ReportJobPoller";
+import { DetailField, DetailFieldGrid, DetailPanel } from "@/components/ui/DetailLayout";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { getReportJob } from "@/lib/api/reports";
+import { canReadReports } from "@/lib/auth/permissions";
+import { requireSession } from "@/lib/dal";
+import { formatDate } from "@/lib/format";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n/server";
+import { queryRecord } from "@/lib/query";
+
+export default async function ReportJobPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const locale = await getLocale();
+  const { user } = await requireSession();
+  if (!canReadReports(user)) {
+    return <ForbiddenState locale={locale} />;
+  }
+
+  const { id } = await params;
+  const job = await queryRecord((token) => getReportJob(token, id));
+  if (!job.ok) {
+    return <PageFailure locale={locale} error={job.error} />;
+  }
+
+  const data = job.data;
+  const status = (data.status ?? "QUEUED").toUpperCase();
+  const downloadPath = `/reports/jobs/${encodeURIComponent(id)}/download`;
+
+  return (
+    <>
+      <PageHeader
+        locale={locale}
+        title={t(locale, "reports.jobTitle")}
+        description={data.reportCode ?? data.jobCode ?? id}
+      />
+      <div className="detail-list-shell space-y-6">
+        <ReportJobPoller
+          locale={locale}
+          initialStatus={status}
+          reportCode={data.reportCode ?? data.jobCode}
+          createdAt={data.createdAt}
+          expiresAt={data.expiresAt}
+          downloadPath={downloadPath}
+        />
+        <DetailPanel title={t(locale, "common.details")}>
+          <DetailFieldGrid>
+            <DetailField
+              label={t(locale, "common.status")}
+              value={<StatusBadge status={status} locale={locale} />}
+            />
+            <DetailField
+              label={t(locale, "common.created")}
+              value={data.createdAt ? formatDate(data.createdAt, locale) : "—"}
+            />
+            {data.completedAt ? (
+              <DetailField
+                label={t(locale, "reports.completedAt")}
+                value={formatDate(data.completedAt, locale)}
+              />
+            ) : null}
+            {data.format ? (
+              <DetailField label={t(locale, "reports.format")} value={data.format.toUpperCase()} />
+            ) : null}
+            {data.error ? (
+              <DetailField label={t(locale, "reports.error")} value={data.error} />
+            ) : null}
+          </DetailFieldGrid>
+        </DetailPanel>
+      </div>
+    </>
+  );
+}

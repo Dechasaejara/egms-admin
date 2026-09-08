@@ -8,43 +8,49 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { formatQty } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import type { IssuableStampBatch } from "@/lib/platform-lists";
+import { stampOrderPath } from "@/lib/stamp-nav";
+import {
+  matchingUidPolicies,
+  pickUidPolicy,
+  uidPolicyOptionLabel,
+} from "@/lib/uid-policy";
 import { remainingIssueQty } from "@/lib/workflow";
-
-function matchingPolicies(batch: IssuableStampBatch, policies: UidPolicy[]) {
-  return policies.filter(
-    (policy) =>
-      !policy.organizationId || policy.organizationId === batch.organizationId,
-  );
-}
 
 export function UidBatchGenerateForm({
   locale,
   batch,
   policies,
   defaultPolicyId = "",
+  returnPath,
 }: {
   locale: Locale;
   batch: IssuableStampBatch;
   policies: UidPolicy[];
   defaultPolicyId?: string;
+  returnPath?: string;
 }) {
   const remaining = remainingIssueQty(batch);
-  if (remaining <= 0) return null;
+  if (remaining <= 0 || !batch.id) return null;
 
-  const options = matchingPolicies(batch, policies);
+  const activePolicies = policies.filter(
+    (policy) => (policy.status ?? "").toUpperCase() === "ACTIVE",
+  );
+  const options = matchingUidPolicies(batch, activePolicies);
+  const autoPolicy = pickUidPolicy(options);
   const selectedPolicy =
     defaultPolicyId && options.some((policy) => policy.id === defaultPolicyId)
       ? defaultPolicyId
-      : "";
+      : (autoPolicy?.id ?? "");
 
   return (
     <MutationForm
       action={generateUidBatchAction}
       locale={locale}
       className="page-form-grid mt-3"
-      successMessage={t(locale, "uid.generateStarted")}
+      successMessage={t(locale, "uid.generateComplete")}
     >
       <input type="hidden" name="stampBatchId" value={batch.id} />
+      {returnPath ? <input type="hidden" name="returnPath" value={returnPath} /> : null}
       <Field label={t(locale, "common.quantityCap")}>
         <input
           className="field"
@@ -61,13 +67,37 @@ export function UidBatchGenerateForm({
         locale={locale}
         name="serializationRuleId"
         defaultValue={selectedPolicy}
-        searchable={false}
+        required={options.length > 0}
+        searchable={options.length >= 7}
         placeholder={t(locale, "common.autoPolicy")}
         options={options.map((policy) => ({
           value: policy.id,
-          label: policy.code,
+          label: uidPolicyOptionLabel(locale, policy),
+          searchText: [policy.code, policy.nameEn, policy.nameAm].filter(Boolean).join(" "),
         }))}
       />
+      {activePolicies.length > 0 ? (
+        <p className="page-form-grid-span-2 text-sm text-ink-soft">
+          {t(locale, "uid.policyMatchSummary", {
+            matched: options.length,
+            total: activePolicies.length,
+          })}
+        </p>
+      ) : (
+        <p className="page-form-grid-span-2 text-sm text-ink-soft">
+          {t(locale, "uid.noActivePolicies")}
+        </p>
+      )}
+      {options.length === 0 ? (
+        <p className="page-form-grid-span-2 text-sm text-bad">
+          {t(locale, "uid.noMatchingPolicy")}
+        </p>
+      ) : null}
+      {options.length > 0 && options.length < activePolicies.length ? (
+        <p className="page-form-grid-span-2 text-sm text-ink-soft">
+          {t(locale, "uid.policyScopeHint")}
+        </p>
+      ) : null}
       <SubmitButton locale={locale} className="page-form-grid-span-2 sm:w-fit">
         {t(locale, "common.generate")}
       </SubmitButton>
@@ -89,6 +119,7 @@ export function UidBatchCard({
   canGenerate: boolean;
 }) {
   const remaining = remainingIssueQty(batch);
+  if (!batch.id) return null;
 
   return (
     <li className="uid-batch-card border-b border-hairline pb-4 last:border-0">
@@ -99,13 +130,11 @@ export function UidBatchCard({
           </p>
           {batch.orderNumber || batch.stampOrderId ? (
             <p className="mt-1 text-xs text-ink-soft">
-              {batch.orderNumber ? (
-                <span>{batch.orderNumber}</span>
-              ) : null}
+              {batch.orderNumber ? <span>{batch.orderNumber}</span> : null}
               {batch.stampOrderId ? (
                 <>
                   {batch.orderNumber ? " · " : null}
-                  <Link href={`/stamps/${batch.stampOrderId}`} className="text-brand">
+                  <Link href={stampOrderPath(batch.stampOrderId)} className="text-brand">
                     {t(locale, "uid.viewOrder")}
                   </Link>
                 </>
@@ -132,6 +161,18 @@ export function UidBatchCard({
           <div>
             <dt className="inline">{t(locale, "common.organization")}: </dt>
             <dd className="inline font-mono">{batch.organizationId.slice(0, 8)}</dd>
+          </div>
+        ) : null}
+        {batch.productId ? (
+          <div>
+            <dt className="inline">{t(locale, "common.product")}: </dt>
+            <dd className="inline font-mono">{batch.productId.slice(0, 8)}</dd>
+          </div>
+        ) : null}
+        {batch.markingTypeId ? (
+          <div>
+            <dt className="inline">{t(locale, "common.markingType")}: </dt>
+            <dd className="inline font-mono">{batch.markingTypeId.slice(0, 8)}</dd>
           </div>
         ) : null}
       </dl>

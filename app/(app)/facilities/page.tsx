@@ -3,20 +3,26 @@ import { getRegions } from "@/lib/api/reference";
 import { listAllFacilities } from "@/lib/platform-lists";
 import { CreateFacilityForm } from "@/components/forms/CreateFacilityForm";
 import { EditFacilityForm } from "@/components/forms/EditFacilityForm";
-import { DataGrid } from "@/components/ui/DataGrid";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { PageFailure } from "@/components/ui/QueryState";
-import { StatusBadge } from "@/components/ui/StatusBadge";
 import { BilingualName } from "@/components/ui/Bilingual";
+import { DataGrid } from "@/components/ui/DataGrid";
+import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { titleCase } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { query, queryPublic } from "@/lib/query";
 
-export default async function FacilitiesPage() {
+export default async function FacilitiesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ organizationId?: string }>;
+}) {
   const locale = await getLocale();
+  const { organizationId } = await searchParams;
   const [facilities, organizations, regions] = await Promise.all([
-    query((token) => listAllFacilities(token)),
+    query((token) => listAllFacilities(token, organizationId)),
     query((token) => listOrganizations(token)),
     queryPublic(() => getRegions()),
   ]);
@@ -33,6 +39,18 @@ export default async function FacilitiesPage() {
         locale={locale}
         title={t(locale, "facilities.title")}
         description={t(locale, "facilities.platformDescription")}
+        actions={
+          organizations.ok ? (
+            <OrganizationScopeFilter
+              locale={locale}
+              organizations={organizations.data}
+              value={organizationId ?? ""}
+              includeAll
+            />
+          ) : (
+            <SectionFailure locale={locale} error={organizations.error} />
+          )
+        }
       />
       <div className="detail-list-shell">
         <DataGrid

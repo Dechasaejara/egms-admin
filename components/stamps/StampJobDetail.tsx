@@ -1,0 +1,193 @@
+import Link from "next/link";
+import { getStampBatch } from "@/lib/api/stamps";
+import { getUidPolicy } from "@/lib/api/uid";
+import type { UidBatch } from "@/lib/api/types";
+import { GeneratedStampsGrid } from "@/components/stamps/GeneratedStampsGrid";
+import { stampOrderItemTitle } from "@/components/stamps/StampOrderGrids";
+import {
+  StampBreadcrumb,
+  StampHierarchyRail,
+} from "@/components/stamps/StampHierarchyRail";
+import {
+  DetailField,
+  DetailFieldGrid,
+  DetailLayout,
+  DetailPanel,
+} from "@/components/ui/DetailLayout";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { formatDate, formatQty } from "@/lib/format";
+import { t, type Locale } from "@/lib/i18n";
+import type { StampHierarchyContext } from "@/lib/stamp-hierarchy";
+import { listAllStamps } from "@/lib/platform-lists";
+import { query, queryRecord } from "@/lib/query";
+import {
+  stampBatchPath,
+  stampBatchesListPath,
+  stampHierarchyCrumbs,
+  stampJobPath,
+  stampOrderPath,
+} from "@/lib/stamp-nav";
+
+export async function StampJobDetail({
+  locale,
+  batch,
+  stampHierarchy,
+}: {
+  locale: Locale;
+  batch: UidBatch;
+  stampHierarchy: StampHierarchyContext | null;
+}) {
+  const [stampBatch, policy, stamps] = await Promise.all([
+    batch.stampBatchId
+      ? queryRecord((token) => getStampBatch(token, batch.stampBatchId!))
+      : Promise.resolve({ ok: false as const, error: { message: "" } }),
+    batch.serializationRuleId
+      ? queryRecord((token) => getUidPolicy(token, batch.serializationRuleId!))
+      : Promise.resolve({ ok: false as const, error: { message: "" } }),
+    batch.stampBatchId
+      ? query((token) =>
+          listAllStamps(token).then((rows) =>
+            rows.filter((stamp) => stamp.batchId === batch.stampBatchId),
+          ),
+        )
+      : Promise.resolve({ ok: true as const, data: [] }),
+  ]);
+
+  const stampOrder = stampHierarchy?.order ?? null;
+  const stampLine = stampHierarchy?.line;
+  const stampBatchRecord = stampHierarchy?.batch;
+  const stampBatchHref = batch.stampBatchId ? stampBatchPath(batch.stampBatchId) : undefined;
+  const crumbs =
+    stampHierarchy?.batch
+      ? stampHierarchyCrumbs(locale, {
+          order: stampOrder ?? undefined,
+          batch: stampHierarchy.batch,
+          focus: "uidJob",
+          uidJobLabel: t(locale, "uid.generationJob"),
+        })
+      : [
+          { href: stampBatchesListPath(), label: t(locale, "nav.issueUids") },
+          { label: t(locale, "uid.generationJob") },
+        ];
+
+  return (
+    <>
+      <StampBreadcrumb locale={locale} crumbs={crumbs} />
+      <PageHeader
+        locale={locale}
+        title={t(locale, "uid.generationJob")}
+        status={batch.status}
+        breadcrumb={false}
+        meta={
+          <span className="font-mono">
+            {batch.id}
+            {batch.createdAt
+              ? ` · ${t(locale, "common.created")} ${formatDate(batch.createdAt, locale)}`
+              : ""}
+          </span>
+        }
+      />
+      <StampHierarchyRail locale={locale} crumbs={crumbs} />
+
+      <DetailLayout
+        main={
+          <>
+            <DetailPanel title={t(locale, "detail.profile")}>
+              <DetailFieldGrid>
+                <DetailField
+                  label={t(locale, "common.quantity")}
+                  value={formatQty(batch.quantity ?? batch.generatedCount, locale)}
+                />
+                <DetailField
+                  label={t(locale, "common.status")}
+                  value={<StatusBadge status={batch.status} locale={locale} />}
+                />
+                {batch.stampBatchId ? (
+                  <DetailField
+                    label={t(locale, "common.batch")}
+                    value={
+                      stampBatchHref ? (
+                        <Link href={stampBatchHref} className="page-crumb-link font-mono">
+                          {stampBatch.ok
+                            ? stampBatch.data.batchNumber ?? batch.stampBatchId
+                            : stampBatchRecord?.batchNumber ?? batch.stampBatchId}
+                        </Link>
+                      ) : (
+                        batch.stampBatchId
+                      )
+                    }
+                    mono={!stampBatchHref}
+                  />
+                ) : null}
+                {batch.serializationRuleId ? (
+                  <DetailField
+                    label={t(locale, "common.policy")}
+                    value={
+                      policy.ok ? (
+                        <Link href={`/uid-policies/${policy.data.id}`} className="text-brand">
+                          {policy.data.code}
+                        </Link>
+                      ) : (
+                        batch.serializationRuleId
+                      )
+                    }
+                    mono={!policy.ok}
+                  />
+                ) : null}
+              </DetailFieldGrid>
+            </DetailPanel>
+
+            {stampOrder ? (
+              <DetailPanel title={t(locale, "stamps.hierarchyTrail")}>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                  <Link href={stampOrderPath(stampOrder.id)} className="page-crumb-link">
+                    {stampOrder.orderNumber ?? stampOrder.id.slice(0, 8)}
+                  </Link>
+                  {stampLine ? (
+                    <span className="text-ink-soft">{stampOrderItemTitle(locale, stampLine)}</span>
+                  ) : null}
+                  {stampBatchHref ? (
+                    <Link href={stampBatchHref} className="page-crumb-link font-mono">
+                      {stampBatch.ok
+                        ? stampBatch.data.batchNumber ?? batch.stampBatchId
+                        : stampBatchRecord?.batchNumber ?? batch.stampBatchId}
+                    </Link>
+                  ) : null}
+                </div>
+              </DetailPanel>
+            ) : null}
+
+            {stamps.ok && stamps.data.length ? (
+              <DetailPanel
+                title={t(locale, "inventory.title")}
+                description={t(locale, "stamps.childGridHint")}
+              >
+                <GeneratedStampsGrid locale={locale} stamps={stamps.data} />
+              </DetailPanel>
+            ) : null}
+
+            <DetailPanel title={t(locale, "uid.nextStep")}>
+              <p className="text-sm text-ink-soft">{t(locale, "uid.batchNextStep")}</p>
+              <div className="mt-3 flex flex-wrap gap-3">
+                <Link href={stampBatchesListPath()} className="btn btn-ghost">
+                  {t(locale, "nav.issueUids")}
+                </Link>
+                {batch.stampBatchId ? (
+                  <Link href={stampBatchPath(batch.stampBatchId)} className="btn btn-ghost">
+                    {t(locale, "stamps.batch")}
+                  </Link>
+                ) : null}
+                <Link href="/inventory" className="btn btn-primary">
+                  {t(locale, "nav.inventory")}
+                </Link>
+              </div>
+            </DetailPanel>
+          </>
+        }
+      />
+    </>
+  );
+}
+
+export { stampJobPath };

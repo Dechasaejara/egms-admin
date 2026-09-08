@@ -10,30 +10,28 @@ import { listAdminRoles } from "@/lib/api/admin";
 import { getUser, listUserSessions } from "@/lib/api/users";
 import { displayName, hasAdminSystem, roleCodes } from "@/lib/auth/permissions";
 import { Field } from "@/components/ui/Bilingual";
+import { DataGrid } from "@/components/ui/DataGrid";
 import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
   DetailPanel,
   DetailSubpanel,
-  DetailSummary,
-  RecordList,
-  RecordRow,
-  WorkflowStack,
 } from "@/components/ui/DetailLayout";
+import { LifecycleAside, lifecycleFormClass } from "@/components/ui/LifecycleAside";
 import { ConfirmForm } from "@/components/ui/ConfirmForm";
 import { Button } from "@/components/ui/Button";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { PageStat } from "@/components/ui/PageSection";
 import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
-import { StatusBadge } from "@/components/ui/StatusBadge";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
-import { titleCase } from "@/lib/format";
+import { titleCase, formatDate } from "@/lib/format";
 import { requireSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
+import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import { query, queryRecord } from "@/lib/query";
+import { assignedRoles } from "@/lib/user-roles";
 
 export default async function UserDetailPage({
   params,
@@ -50,12 +48,12 @@ export default async function UserDetailPage({
   }
   const sessions = await query((token) => listUserSessions(token, id));
   const catalog = admin ? await query((token) => listAdminRoles(token)) : null;
-  const roles = roleCodes(user.data);
-  const assignedIds = new Set(
-    (user.data.roles ?? []).map((role) => (typeof role === "string" ? role : role.id)),
-  );
-  const assignedCodes = new Set(roles);
   const profile = user.data;
+  const roleRows = assignedRoles(profile, catalog?.ok ? catalog.data : []);
+  const assignedIds = new Set(
+    (profile.roles ?? []).map((role) => (typeof role === "string" ? role : role.id)),
+  );
+  const assignedCodes = new Set(roleCodes(profile));
 
   return (
     <>
@@ -66,39 +64,47 @@ export default async function UserDetailPage({
         status={profile.status}
       />
 
-      <DetailSummary>
-        <PageStat label={t(locale, "common.userType")} value={titleCase(profile.userType)} />
-        <PageStat label={t(locale, "common.firstName")} value={profile.firstName ?? "—"} />
-        <PageStat label={t(locale, "common.lastName")} value={profile.lastName ?? "—"} />
-        <PageStat label={t(locale, "common.email")} value={profile.email ?? "—"} />
-      </DetailSummary>
-
       <DetailLayout
         main={
           <>
-            <DetailPanel
-              title={t(locale, "users.roles")}
-              description={t(locale, "users.roles")}
-            >
-              {roles.length ? (
-                <RecordList>
-                  {roles.map((role) => (
-                    <RecordRow
-                      key={role}
-                      title={role}
-                      actions={
-                        <MutationForm locale={locale} action={removeRoleAction.bind(null, id, role)}>
-                          <SubmitButton locale={locale} variant="ghost">
-                            {t(locale, "common.remove")}
-                          </SubmitButton>
-                        </MutationForm>
-                      }
-                    />
-                  ))}
-                </RecordList>
-              ) : (
-                <p className="detail-empty">{t(locale, "users.roles")}</p>
-              )}
+            <DetailPanel title={t(locale, "detail.profile")}>
+              <DetailFieldGrid>
+                <DetailField label={t(locale, "common.username")} value={profile.username} mono />
+                <DetailField label={t(locale, "common.email")} value={profile.email} />
+                <DetailField
+                  label={t(locale, "common.userType")}
+                  value={titleCase(profile.userType)}
+                />
+                <DetailField label={t(locale, "common.firstName")} value={profile.firstName} />
+                <DetailField label={t(locale, "common.lastName")} value={profile.lastName} />
+              </DetailFieldGrid>
+            </DetailPanel>
+
+            <DetailPanel title={t(locale, "users.roles")}>
+              <DataGrid
+                locale={locale}
+                features={NESTED_GRID_FEATURES}
+                initialPageSize={5}
+                exportFilename="egms-user-roles"
+                viewHref={`/users/${id}/roles/{id}`}
+                rowIds={roleRows.map((role) => role.id)}
+                columns={[
+                  t(locale, "common.code"),
+                  t(locale, "common.name"),
+                ]}
+                rows={roleRows.map((role) => [
+                  <span key={`${role.id}-code`} className="font-mono font-medium">
+                    {role.code}
+                  </span>,
+                  role.name,
+                ])}
+                searchValues={roleRows.map((role) => [role.code, role.name].join(" "))}
+                sortValues={roleRows.map((role) => ({
+                  code: role.code,
+                  name: role.name,
+                }))}
+                empty={t(locale, "users.emptyRoles")}
+              />
 
               <DetailSubpanel title={t(locale, "common.assign")}>
                 {admin && catalog && !catalog.ok ? (
@@ -110,12 +116,12 @@ export default async function UserDetailPage({
                   className="page-form-grid"
                 >
                   {admin && catalog?.ok ? (
-                    <fieldset className="page-form-grid-span-2 space-y-2">
+                    <fieldset className="page-form-grid-span-2 stack-rows space-y-0">
                       <legend className="label">{t(locale, "users.roles")}</legend>
                       {catalog.data.map((role) => (
                         <label
                           key={role.id}
-                          className="flex min-h-[var(--touch)] items-center gap-3 border-b border-hairline py-2 last:border-0"
+                          className="stack-row flex min-h-[var(--touch)] items-center gap-3 py-2"
                         >
                           <input
                             type="checkbox"
@@ -144,19 +150,35 @@ export default async function UserDetailPage({
 
             <DetailPanel title={t(locale, "users.sessions")}>
               {sessions.ok ? (
-                sessions.data.length ? (
-                  <RecordList>
-                    {sessions.data.map((item) => (
-                      <RecordRow
-                        key={item.id}
-                        title={item.deviceName ?? item.id}
-                        subtitle={item.ipAddress ?? undefined}
-                      />
-                    ))}
-                  </RecordList>
-                ) : (
-                  <p className="detail-empty">{t(locale, "users.noSessions")}</p>
-                )
+                <DataGrid
+                  locale={locale}
+                  features={NESTED_GRID_FEATURES}
+                  initialPageSize={5}
+                  exportFilename="egms-user-sessions"
+                  viewHref={`/users/${id}/sessions/{id}`}
+                  rowIds={sessions.data.map((item) => item.id)}
+                  columns={[
+                    t(locale, "users.session"),
+                    t(locale, "common.address"),
+                    t(locale, "common.created"),
+                  ]}
+                  rows={sessions.data.map((item) => [
+                    item.deviceName ?? item.id.slice(0, 8),
+                    item.ipAddress ?? "—",
+                    formatDate(item.createdAt, locale),
+                  ])}
+                  searchValues={sessions.data.map((item) =>
+                    [item.deviceName, item.ipAddress, item.id, item.createdAt]
+                      .filter(Boolean)
+                      .join(" "),
+                  )}
+                  sortValues={sessions.data.map((item) => ({
+                    session: item.deviceName ?? item.id,
+                    address: item.ipAddress,
+                    created: item.createdAt,
+                  }))}
+                  empty={t(locale, "users.noSessions")}
+                />
               ) : (
                 <SectionFailure locale={locale} error={sessions.error} />
               )}
@@ -164,43 +186,42 @@ export default async function UserDetailPage({
           </>
         }
         aside={
-          <DetailPanel
-            title={t(locale, "users.title")}
-            className="detail-panel-aside"
+          <LifecycleAside
+            locale={locale}
+            title={t(locale, "users.lifecycle")}
+            description={t(locale, "common.lifecycleHint")}
           >
-            <WorkflowStack>
-              <WorkflowForm
-                locale={locale}
-                action={activateUserAction.bind(null, id)}
-                label={t(locale, "common.activate")}
-                variant="ghost"
-              />
-              <WorkflowForm
-                locale={locale}
-                action={suspendUserAction.bind(null, id)}
-                label={t(locale, "actions.suspend")}
-                variant="danger"
-              />
-              <MutationForm locale={locale} action={revokeSessionsAction.bind(null, id)}>
-                <SubmitButton locale={locale} variant="ghost" layout="full">
-                  {t(locale, "users.revokeSessions")}
-                </SubmitButton>
-              </MutationForm>
-              <ConfirmForm locale={locale} action={deleteUserAction.bind(null, id)}>
-                <Button type="submit" variant="danger" layout="full">
-                  {t(locale, "users.delete")}
-                </Button>
-              </ConfirmForm>
-            </WorkflowStack>
-
-            <DetailFieldGrid>
-              <DetailField label={t(locale, "common.username")} value={profile.username} mono />
-              <DetailField
-                label={t(locale, "common.userType")}
-                value={titleCase(profile.userType)}
-              />
-            </DetailFieldGrid>
-          </DetailPanel>
+            <WorkflowForm
+              locale={locale}
+              action={activateUserAction.bind(null, id)}
+              label={t(locale, "common.activate")}
+              variant="ghost"
+            />
+            <WorkflowForm
+              locale={locale}
+              action={suspendUserAction.bind(null, id)}
+              label={t(locale, "actions.suspend")}
+              variant="danger"
+            />
+            <MutationForm
+              locale={locale}
+              action={revokeSessionsAction.bind(null, id)}
+              className={lifecycleFormClass}
+            >
+              <SubmitButton locale={locale} variant="ghost">
+                {t(locale, "users.revokeSessions")}
+              </SubmitButton>
+            </MutationForm>
+            <ConfirmForm
+              locale={locale}
+              action={deleteUserAction.bind(null, id)}
+              className={lifecycleFormClass}
+            >
+              <Button type="submit" variant="danger" layout="full">
+                {t(locale, "users.delete")}
+              </Button>
+            </ConfirmForm>
+          </LifecycleAside>
         }
       />
     </>

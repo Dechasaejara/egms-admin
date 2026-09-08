@@ -5,25 +5,33 @@ import {
   suspendFacilityAction,
 } from "@/lib/actions/facilities";
 import { getFacility } from "@/lib/api/facilities";
+import { listProductionLines } from "@/lib/api/production-lines";
 import { getOrganization } from "@/lib/api/organizations";
+import { CreateProductionLineForm } from "@/components/forms/CreateProductionLineForm";
 import { BilingualName } from "@/components/ui/Bilingual";
+import { DataGrid } from "@/components/ui/DataGrid";
 import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
   DetailPanel,
-  DetailSummary,
-  WorkflowStack,
 } from "@/components/ui/DetailLayout";
+import { LifecycleAside } from "@/components/ui/LifecycleAside";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { PageStat } from "@/components/ui/PageSection";
-import { PageFailure } from "@/components/ui/QueryState";
+import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
-import { titleCase } from "@/lib/format";
+import {
+  canApproveFacility,
+  canCreateProductionLine,
+} from "@/lib/auth/permissions";
+import { requireSession } from "@/lib/dal";
+import { formatDate, titleCase } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
-import { queryRecord } from "@/lib/query";
-import { facilityActions } from "@/lib/workflow";
+import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
+import { query, queryRecord } from "@/lib/query";
+import { facilityActions, normalizeStatus } from "@/lib/workflow";
 
 function geoRef(id?: string) {
   return id ? id.slice(0, 8) : undefined;
@@ -35,6 +43,7 @@ export default async function FacilityDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const locale = await getLocale();
+  const { user } = await requireSession();
   const { id } = await params;
   const facility = await queryRecord((token) => getFacility(token, id));
   if (!facility.ok) {
@@ -42,10 +51,18 @@ export default async function FacilityDetailPage({
   }
 
   const site = facility.data;
-  const organization = site.organizationId
-    ? await queryRecord((token) => getOrganization(token, site.organizationId))
-    : null;
+  const [organization, productionLines] = await Promise.all([
+    site.organizationId
+      ? queryRecord((token) => getOrganization(token, site.organizationId))
+      : Promise.resolve(null),
+    query((token) => listProductionLines(token, id)),
+  ]);
+
   const actions = facilityActions(site.status);
+  const facilityActive = normalizeStatus(site.status) === "ACTIVE";
+  const canApprove = canApproveFacility(user);
+  const canAddLine = canCreateProductionLine(user) && facilityActive;
+  const lineRows = productionLines.ok ? productionLines.data : [];
 
   return (
     <>
@@ -57,6 +74,7 @@ export default async function FacilityDetailPage({
         meta={
           <>
             <span>{titleCase(site.type)}</span>
+            {site.code ? <span className="font-mono">{site.code}</span> : null}
             {organization?.ok ? (
               <Link href={`/organizations/${site.organizationId}`} className="text-brand">
                 <BilingualName
@@ -72,107 +90,139 @@ export default async function FacilityDetailPage({
         }
       />
 
-      <DetailSummary>
-        <PageStat label={t(locale, "common.type")} value={titleCase(site.type)} />
-        <PageStat
-          label={t(locale, "common.organization")}
-          value={
-            organization?.ok ? (
-              <BilingualName
-                en={organization.data.legalNameEn}
-                am={organization.data.legalNameAm}
-                locale={locale}
-              />
-            ) : (
-              "—"
-            )
-          }
-        />
-        <PageStat label={t(locale, "common.address")} value={site.addressLine1 ?? "—"} />
-        <PageStat
-          label={t(locale, "facilities.code")}
-          value={site.code ? <span className="font-mono">{site.code}</span> : "—"}
-        />
-      </DetailSummary>
-
       <DetailLayout
         main={
-          <DetailPanel
-            title={t(locale, "detail.profile")}
-            description={t(locale, "facilities.profileHint")}
-          >
-            <DetailFieldGrid>
-              <DetailField
-                label={t(locale, "common.name")}
-                value={
-                  <BilingualName en={site.nameEn} am={site.nameAm} locale={locale} />
-                }
-              />
-              <DetailField label={t(locale, "common.address")} value={site.addressLine1} />
-            </DetailFieldGrid>
-          </DetailPanel>
-        }
-        aside={
           <>
-            <DetailPanel
-              title={t(locale, "facilities.lifecycle")}
-              description={t(locale, "facilities.lifecycleHint")}
-              className="detail-panel-aside"
-            >
-              <WorkflowStack>
-                {actions.approve ? (
-                  <WorkflowForm
-                    locale={locale}
-                    action={approveFacilityAction.bind(null, id)}
-                    label={t(locale, "actions.approve")}
-                  />
-                ) : null}
-                {actions.suspend ? (
-                  <WorkflowForm
-                    locale={locale}
-                    action={suspendFacilityAction.bind(null, id)}
-                    label={t(locale, "actions.suspend")}
-                    variant="danger"
-                    needsReason
-                  />
-                ) : null}
-                {actions.close ? (
-                  <WorkflowForm
-                    locale={locale}
-                    action={closeFacilityAction.bind(null, id)}
-                    label={t(locale, "actions.close")}
-                    variant="danger"
-                    needsReason
-                  />
-                ) : null}
-              </WorkflowStack>
-            </DetailPanel>
-
-            <DetailPanel title={t(locale, "detail.registration")} className="detail-panel-aside">
+            <DetailPanel title={t(locale, "detail.profile")}>
               <DetailFieldGrid>
+                <DetailField
+                  label={t(locale, "common.name")}
+                  value={<BilingualName en={site.nameEn} am={site.nameAm} locale={locale} />}
+                />
+                <DetailField label={t(locale, "common.type")} value={titleCase(site.type)} />
                 <DetailField
                   label={t(locale, "common.organization")}
                   value={
                     organization?.ok ? (
-                      <BilingualName
-                        en={organization.data.legalNameEn}
-                        am={organization.data.legalNameAm}
-                        locale={locale}
-                      />
+                      <Link href={`/organizations/${site.organizationId}`} className="text-brand">
+                        <BilingualName
+                          en={organization.data.legalNameEn}
+                          am={organization.data.legalNameAm}
+                          locale={locale}
+                        />
+                      </Link>
                     ) : (
                       site.organizationId
                     )
                   }
+                  mono={!organization?.ok}
                 />
-                <DetailField label={t(locale, "common.type")} value={titleCase(site.type)} />
                 <DetailField label={t(locale, "facilities.code")} value={site.code} mono />
+                <DetailField label={t(locale, "common.address")} value={site.addressLine1} />
                 <DetailField label={t(locale, "common.region")} value={geoRef(site.regionId)} mono />
                 <DetailField label={t(locale, "common.zone")} value={geoRef(site.zoneId)} mono />
                 <DetailField label={t(locale, "common.woreda")} value={geoRef(site.woredaId)} mono />
                 <DetailField label={t(locale, "common.kebele")} value={geoRef(site.kebeleId)} mono />
               </DetailFieldGrid>
             </DetailPanel>
+
+            <DetailPanel
+              title={t(locale, "productionLines.title")}
+              description={t(locale, "productionLines.gridHint")}
+            >
+              {!productionLines.ok ? (
+                <SectionFailure locale={locale} error={productionLines.error} />
+              ) : (
+                <DataGrid
+                  locale={locale}
+                  features={NESTED_GRID_FEATURES}
+                  initialPageSize={5}
+                  exportFilename="egms-production-lines"
+                  viewHref={`/facilities/${id}/production-lines/{id}`}
+                  columns={[
+                    t(locale, "productionLines.lineCode"),
+                    t(locale, "common.name"),
+                    t(locale, "common.status"),
+                    t(locale, "productionLines.commissionedAt"),
+                  ]}
+                  rowIds={lineRows.map((line) => line.id)}
+                  rows={lineRows.map((line) => [
+                    <span key={`${line.id}-code`} className="font-mono">
+                      {line.lineCode}
+                    </span>,
+                    line.name,
+                    <StatusBadge key={`${line.id}-status`} status={line.status} locale={locale} />,
+                    formatDate(line.commissionedAt, locale),
+                  ])}
+                  searchValues={lineRows.map((line) =>
+                    [line.lineCode, line.name, line.description, line.status]
+                      .filter(Boolean)
+                      .join(" "),
+                  )}
+                  sortValues={lineRows.map((line) => ({
+                    code: line.lineCode,
+                    name: line.name,
+                    status: line.status,
+                    commissioned: line.commissionedAt,
+                  }))}
+                  empty={t(locale, "productionLines.empty")}
+                  create={
+                    canCreateProductionLine(user)
+                      ? {
+                          label: t(locale, "productionLines.add"),
+                          title: t(locale, "productionLines.add"),
+                          form: (
+                            <CreateProductionLineForm
+                              locale={locale}
+                              facilityId={id}
+                              disabled={!facilityActive}
+                            />
+                          ),
+                        }
+                      : undefined
+                  }
+                />
+              )}
+              {canAddLine ? null : canCreateProductionLine(user) && !facilityActive ? (
+                <p className="mt-3 text-sm text-ink-soft">
+                  {t(locale, "productionLines.facilityNotActive")}
+                </p>
+              ) : null}
+            </DetailPanel>
           </>
+        }
+        aside={
+          <LifecycleAside
+            locale={locale}
+            title={t(locale, "facilities.lifecycle")}
+            description={t(locale, "facilities.lifecycleHint")}
+          >
+            {actions.approve && canApprove ? (
+              <WorkflowForm
+                locale={locale}
+                action={approveFacilityAction.bind(null, id)}
+                label={t(locale, "actions.approve")}
+              />
+            ) : null}
+            {actions.suspend ? (
+              <WorkflowForm
+                locale={locale}
+                action={suspendFacilityAction.bind(null, id)}
+                label={t(locale, "actions.suspend")}
+                variant="danger"
+                needsReason
+              />
+            ) : null}
+            {actions.close ? (
+              <WorkflowForm
+                locale={locale}
+                action={closeFacilityAction.bind(null, id)}
+                label={t(locale, "actions.close")}
+                variant="danger"
+                needsReason
+              />
+            ) : null}
+          </LifecycleAside>
         }
       />
     </>

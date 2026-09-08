@@ -27,6 +27,7 @@ export function CreateLicenseApplicationForm({
       action={createLicenseApplicationAction}
       locale={locale}
       className={modal ? "grid gap-4" : "card flex flex-col gap-3 p-5 sm:flex-row sm:flex-wrap sm:items-end"}
+      validateKey="licenseApplication"
     >
       {modal ? <input type="hidden" name="_modal" value="1" /> : null}
       {!licenseTypes.ok ? (

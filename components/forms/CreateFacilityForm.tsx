@@ -27,6 +27,7 @@ export function CreateFacilityForm({
       action={createFacilityAction}
       locale={locale}
       className={modal ? "grid gap-4 sm:grid-cols-2" : "page-panel page-form-grid"}
+      validateKey="facility"
     >
       {modal ? <input type="hidden" name="_modal" value="1" /> : null}
       <DropdownField

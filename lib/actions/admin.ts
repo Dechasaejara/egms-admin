@@ -6,7 +6,6 @@ import {
   createAdminReference,
   createAdminRole,
   deleteAdminRole,
-  importAdminReference,
   rollbackSystemConfig,
   setRegionStatus,
   updateAdminReference,
@@ -14,12 +13,24 @@ import {
   upsertExternalCredentials,
   upsertExternalSystem,
   upsertFeatureFlag,
+  setFeatureFlagStatus,
+  importAdminReference,
   upsertJobSchedule,
   upsertNotificationTemplate,
   upsertSystemConfig,
   upsertWorkflow,
 } from "@/lib/api/admin";
 import { runMutation, runRedirect, type ActionState } from "@/lib/actions/state";
+import {
+  apiResourceToSlug,
+  referenceDetailPath,
+  referenceRevalidatePaths,
+} from "@/lib/reference-resources";
+import { buildFeatureFlagTargeting } from "@/lib/feature-flag-form";
+import { buildReferenceImportRow } from "@/lib/reference-form";
+import { buildWorkflowDefinition } from "@/lib/workflow-form";
+import { requireAll } from "@/lib/validation/form-data";
+import { parseSystemConfigValueFromForm } from "@/lib/validation/system-config";
 
 function text(formData: FormData, name: string) {
   return String(formData.get(name) ?? "").trim();
@@ -43,14 +54,6 @@ function optionalDate(formData: FormData, name: string) {
   return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
 }
 
-function parseJson(raw: string): { ok: true; value: unknown } | { ok: false } {
-  try {
-    return { ok: true, value: JSON.parse(raw) };
-  } catch {
-    return { ok: false };
-  }
-}
-
 function ids(formData: FormData, name: string) {
   return formData
     .getAll(name)
@@ -62,6 +65,12 @@ export async function createRoleAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const required = requireAll(formData, [
+    { name: "code", errorKey: "validation.requiredCode" },
+    { name: "name", errorKey: "validation.requiredName" },
+  ]);
+  if (required) return required;
+
   const input = {
     code: text(formData, "code"),
     name: text(formData, "name"),
@@ -69,7 +78,9 @@ export async function createRoleAction(
     permissionIds: ids(formData, "permissionIds"),
   };
   if (formData.get("_modal") === "1") {
-    return runMutation("/roles", (token) => createAdminRole(token, input));
+    return runMutation("/roles", (token) => createAdminRole(token, input), {
+      okKey: "toast.roleCreated",
+    });
   }
   return runRedirect(async (token) => {
     const role = await createAdminRole(token, input);
@@ -90,7 +101,9 @@ export async function updateRoleAction(
         description: optionalText(formData, "description"),
         permissionIds: ids(formData, "permissionIds"),
       }),
-    formData.get("_modal") === "1" ? { layout: true } : undefined,
+    formData.get("_modal") === "1"
+      ? { layout: true, okKey: "toast.roleUpdated" }
+      : { okKey: "toast.roleUpdated" },
   );
 }
 
@@ -99,13 +112,23 @@ export async function deleteRoleAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
-  return runMutation("/roles", (token) => deleteAdminRole(token, id));
+  return runMutation("/roles", (token) => deleteAdminRole(token, id), {
+    okKey: "toast.roleDeleted",
+  });
 }
 
 export async function createPermissionAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const required = requireAll(formData, [
+    { name: "code", errorKey: "validation.requiredCode" },
+    { name: "name", errorKey: "validation.requiredName" },
+    { name: "resource", errorKey: "validation.requiredResource" },
+    { name: "action", errorKey: "validation.requiredAction" },
+  ]);
+  if (required) return required;
+
   return runMutation("/roles", (token) =>
     createAdminPermission(token, {
       code: text(formData, "code"),
@@ -115,7 +138,7 @@ export async function createPermissionAction(
       description: optionalText(formData, "description"),
       isSensitive: formData.get("isSensitive") === "on",
     }),
-  );
+  { okKey: "toast.permissionCreated" });
 }
 
 export async function createReferenceAction(
@@ -130,6 +153,41 @@ export async function createReferenceAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const required = requireAll(formData, [
+    { name: "code", errorKey: "validation.requiredCode" },
+  ]);
+  if (required) return required;
+  if (resource === "languages") {
+    const nameRequired = requireAll(formData, [
+      { name: "name", errorKey: "validation.requiredName" },
+    ]);
+    if (nameRequired) return nameRequired;
+  } else {
+    const namesRequired = requireAll(formData, [
+      { name: "nameEn", errorKey: "validation.requiredNameEn" },
+      { name: "nameAm", errorKey: "validation.requiredNameAm" },
+    ]);
+    if (namesRequired) return namesRequired;
+  }
+  if (resource === "zones") {
+    const regionRequired = requireAll(formData, [
+      { name: "regionId", errorKey: "common.selectRegion" },
+    ]);
+    if (regionRequired) return regionRequired;
+  }
+  if (resource === "woredas") {
+    const zoneRequired = requireAll(formData, [
+      { name: "zoneId", errorKey: "common.selectZone" },
+    ]);
+    if (zoneRequired) return zoneRequired;
+  }
+  if (resource === "kebeles") {
+    const woredaRequired = requireAll(formData, [
+      { name: "woredaId", errorKey: "common.selectWoreda" },
+    ]);
+    if (woredaRequired) return woredaRequired;
+  }
+
   const body: Record<string, unknown> = {
     code: text(formData, "code"),
     status: optionalText(formData, "status") ?? "ACTIVE",
@@ -157,10 +215,26 @@ export async function createReferenceAction(
     body.symbol = optionalText(formData, "symbol");
     body.decimalScale = optionalNumber(formData, "decimalScale");
   }
+  const slug = apiResourceToSlug(resource);
+  const paths = slug
+    ? referenceRevalidatePaths(slug)
+    : ["/reference", "/categories"];
+  if (resource === "goods-categories") paths.push("/categories");
+  if (resource === "zones" && body.regionId) {
+    paths.push(referenceDetailPath("regions", String(body.regionId)));
+  }
+  if (resource === "woredas" && body.zoneId) {
+    paths.push(referenceDetailPath("zones", String(body.zoneId)));
+  }
+  if (resource === "kebeles" && body.woredaId) {
+    paths.push(referenceDetailPath("woredas", String(body.woredaId)));
+  }
   return runMutation(
-    ["/reference", "/categories"],
+    paths,
     (token) => createAdminReference(token, resource, body),
-    formData.get("_modal") === "1" ? { layout: true } : undefined,
+    formData.get("_modal") === "1"
+      ? { layout: true, okKey: "toast.referenceSaved" }
+      : { okKey: "toast.referenceSaved" },
   );
 }
 
@@ -198,10 +272,17 @@ export async function updateReferenceAction(
     body.descriptionEn = optionalText(formData, "descriptionEn");
     body.descriptionAm = optionalText(formData, "descriptionAm");
   }
+  const slug = apiResourceToSlug(resource);
+  const paths = slug
+    ? referenceRevalidatePaths(slug, id)
+    : ["/reference", "/categories", `/categories/${id}`];
+  if (resource === "goods-categories") paths.push("/categories", `/categories/${id}`);
   return runMutation(
-    ["/reference", "/categories", `/categories/${id}`],
+    paths,
     (token) => updateAdminReference(token, resource, id, body),
-    formData.get("_modal") === "1" ? { layout: true } : undefined,
+    formData.get("_modal") === "1"
+      ? { layout: true, okKey: "toast.referenceSaved" }
+      : { okKey: "toast.referenceSaved" },
   );
 }
 
@@ -210,72 +291,117 @@ export async function setRegionStatusAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  return runMutation("/reference", (token) =>
+  return runMutation(referenceRevalidatePaths("regions"), (token) =>
     setRegionStatus(
       token,
       text(formData, "id") || id,
       text(formData, "status") || "INACTIVE",
     ),
-  );
-}
-
-export async function importReferenceAction(
-  _prev: ActionState,
-  formData: FormData,
-): Promise<ActionState> {
-  const parsed = parseJson(text(formData, "rowsJson") || "[]");
-  if (!parsed.ok || !Array.isArray(parsed.value)) {
-    return { errorKey: "admin.invalidJson" };
-  }
-  return runMutation("/reference", (token) =>
-    importAdminReference(token, {
-      resource: text(formData, "resource"),
-      rows: parsed.value as unknown[],
-    }),
-  );
+  { okKey: "toast.referenceSaved" });
 }
 
 export async function upsertFeatureFlagAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const rulesRaw = text(formData, "targetingRules");
-  let targetingRules: Record<string, unknown> | undefined;
-  if (rulesRaw) {
-    const parsed = parseJson(rulesRaw);
-    if (!parsed.ok || typeof parsed.value !== "object" || parsed.value === null) {
-      return { errorKey: "admin.invalidJson" };
-    }
-    targetingRules = parsed.value as Record<string, unknown>;
-  }
+  const required = requireAll(formData, [
+    { name: "key", errorKey: "validation.requiredKey" },
+    { name: "status", errorKey: "validation.requiredStatus" },
+  ]);
+  if (required) return required;
+
   return runMutation("/feature-flags", (token) =>
     upsertFeatureFlag(token, {
       key: text(formData, "key"),
       status: text(formData, "status"),
       rolloutPercent: optionalNumber(formData, "rolloutPercent") ?? 0,
       environment: optionalText(formData, "environment") ?? "default",
-      targetingRules,
+      targetingRules: buildFeatureFlagTargeting(formData),
     }),
-  );
+  { okKey: "toast.featureFlagUpdated" });
+}
+
+export async function setFeatureFlagStatusAction(
+  id: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const required = requireAll(formData, [
+    { name: "status", errorKey: "validation.requiredStatus" },
+  ]);
+  if (required) return required;
+
+  return runMutation("/feature-flags", (token) =>
+    setFeatureFlagStatus(token, id, text(formData, "status")),
+  { okKey: "toast.featureFlagUpdated" });
+}
+
+export async function importReferenceAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const required = requireAll(formData, [
+    { name: "resource", errorKey: "admin.importResourceRequired" },
+  ]);
+  if (required) return required;
+
+  const resource = text(formData, "resource");
+  const built = buildReferenceImportRow(resource, formData);
+  if (!("success" in built)) return built;
+
+  const paths =
+    resource === "goods-category"
+      ? ["/categories", "/reference"]
+      : resource === "unit-of-measure"
+        ? referenceRevalidatePaths("units")
+        : resource === "language"
+          ? referenceRevalidatePaths("languages")
+          : referenceRevalidatePaths("regions");
+
+  return runMutation(paths, (token) =>
+    importAdminReference(token, { resource, rows: [built.row] }),
+  formData.get("_modal") === "1"
+    ? { layout: true, okKey: "toast.referenceImported" }
+    : { okKey: "toast.referenceImported" });
 }
 
 export async function upsertConfigAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const parsed = parseJson(text(formData, "valueJson") || "{}");
-  if (!parsed.ok || typeof parsed.value !== "object" || parsed.value === null) {
-    return { errorKey: "admin.invalidJson" };
+  const required = requireAll(formData, [
+    { name: "key", errorKey: "validation.requiredKey" },
+  ]);
+  if (required) return required;
+
+  const key = text(formData, "key");
+  const skipValue = formData.get("skipValue") === "1";
+  let value: unknown | undefined;
+
+  if (!skipValue) {
+    const parsed = parseSystemConfigValueFromForm(formData, key);
+    if (!("success" in parsed)) return parsed;
+    value = parsed.value;
   }
-  return runMutation("/system-config", (token) =>
-    upsertSystemConfig(token, {
-      key: text(formData, "key"),
-      value: parsed.value,
-      environment: optionalText(formData, "environment") ?? "default",
-      description: optionalText(formData, "description"),
-      isSensitive: formData.get("isSensitive") === "on",
-    }),
-  );
+
+  const input = {
+    key,
+    environment: optionalText(formData, "environment") ?? "default",
+    description: optionalText(formData, "description"),
+    isSensitive: formData.get("isSensitive") === "on",
+    ...(value !== undefined ? { value } : {}),
+  };
+
+  if (formData.get("_modal") === "1") {
+    return runMutation("/system-config", (token) => upsertSystemConfig(token, input), {
+      layout: true,
+      okKey: "toast.systemConfigCreated",
+    });
+  }
+
+  return runMutation(["/system-config", `/system-config/${key}`], (token) =>
+    upsertSystemConfig(token, input),
+  { okKey: "toast.systemConfigUpdated" });
 }
 
 export async function rollbackConfigAction(
@@ -286,32 +412,41 @@ export async function rollbackConfigAction(
 ): Promise<ActionState> {
   return runMutation(["/system-config", `/system-config/${key}`], (token) =>
     rollbackSystemConfig(token, key, version),
-  );
+  { okKey: "toast.systemConfigUpdated" });
 }
 
 export async function upsertWorkflowAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const parsed = parseJson(text(formData, "definitionJson") || "{}");
-  if (!parsed.ok || typeof parsed.value !== "object" || parsed.value === null) {
-    return { errorKey: "admin.invalidJson" };
-  }
+  const required = requireAll(formData, [
+    { name: "code", errorKey: "validation.requiredCode" },
+    { name: "name", errorKey: "validation.requiredName" },
+    { name: "entityType", errorKey: "validation.requiredEntityType" },
+  ]);
+  if (required) return required;
+
   return runMutation("/workflows", (token) =>
     upsertWorkflow(token, {
       code: text(formData, "code"),
       name: text(formData, "name"),
       entityType: text(formData, "entityType"),
-      definition: parsed.value,
+      definition: buildWorkflowDefinition(formData),
       isActive: formData.get("isActive") === "on",
     }),
-  );
+  { okKey: "toast.workflowSaved" });
 }
 
 export async function upsertJobScheduleAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const required = requireAll(formData, [
+    { name: "jobCode", errorKey: "validation.requiredCode" },
+    { name: "cron", errorKey: "validation.requiredCron" },
+  ]);
+  if (required) return required;
+
   return runMutation("/jobs", (token) =>
     upsertJobSchedule(token, {
       jobCode: text(formData, "jobCode"),
@@ -319,7 +454,7 @@ export async function upsertJobScheduleAction(
       timezone: optionalText(formData, "timezone") ?? "Africa/Addis_Ababa",
       enabled: formData.get("enabled") === "on",
     }),
-  );
+  { okKey: "toast.jobScheduled" });
 }
 
 export async function cancelReportJobAction(
@@ -327,13 +462,22 @@ export async function cancelReportJobAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
-  return runMutation("/jobs", (token) => cancelReportJob(token, id));
+  return runMutation("/jobs", (token) => cancelReportJob(token, id), {
+    okKey: "toast.jobCancelled",
+  });
 }
 
 export async function upsertProviderAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const required = requireAll(formData, [
+    { name: "code", errorKey: "validation.requiredCode" },
+    { name: "name", errorKey: "validation.requiredName" },
+    { name: "type", errorKey: "validation.requiredType" },
+  ]);
+  if (required) return required;
+
   return runMutation("/providers", (token) =>
     upsertExternalSystem(token, {
       code: text(formData, "code"),
@@ -344,7 +488,7 @@ export async function upsertProviderAction(
       timeoutMs: optionalNumber(formData, "timeoutMs"),
       maxRetries: optionalNumber(formData, "maxRetries"),
     }),
-  );
+  { okKey: "toast.providerSaved" });
 }
 
 export async function upsertProviderCredentialAction(
@@ -352,6 +496,12 @@ export async function upsertProviderCredentialAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const required = requireAll(formData, [
+    { name: "credentialType", errorKey: "validation.requiredType" },
+    { name: "secretRef", errorKey: "validation.requiredSecretRef" },
+  ]);
+  if (required) return required;
+
   return runMutation("/providers", (token) =>
     upsertExternalCredentials(token, id, {
       credentialType: text(formData, "credentialType"),
@@ -360,13 +510,22 @@ export async function upsertProviderCredentialAction(
       validFrom: optionalDate(formData, "validFrom"),
       validTo: optionalDate(formData, "validTo"),
     }),
-  );
+  { okKey: "toast.providerSaved" });
 }
 
 export async function upsertTemplateAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const required = requireAll(formData, [
+    { name: "code", errorKey: "validation.requiredCode" },
+    { name: "name", errorKey: "validation.requiredName" },
+    { name: "channel", errorKey: "validation.requiredChannel" },
+    { name: "languageId", errorKey: "validation.requiredLanguage" },
+    { name: "body", errorKey: "validation.requiredBody" },
+  ]);
+  if (required) return required;
+
   return runMutation("/templates", (token) =>
     upsertNotificationTemplate(token, {
       code: text(formData, "code"),
@@ -377,5 +536,5 @@ export async function upsertTemplateAction(
       body: text(formData, "body"),
       status: optionalText(formData, "status") ?? "ACTIVE",
     }),
-  );
+  { okKey: "toast.templateSaved" });
 }

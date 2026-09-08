@@ -6,6 +6,7 @@ import type { Facility, Organization, Product, ReferenceItem } from "@/lib/api/t
 import { Field, geoLabel } from "@/components/ui/Bilingual";
 import { DropdownField } from "@/components/ui/Dropdown";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
+import { normalizeStatus } from "@/lib/workflow";
 import type { QueryResult } from "@/lib/query";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -26,11 +27,21 @@ export function CreateStampOrderForm({
 }) {
   const [organizationId, setOrganizationId] = useState("");
   const orgFacilities = useMemo(
-    () => facilities.filter((facility) => facility.organizationId === organizationId),
+    () =>
+      facilities.filter(
+        (facility) =>
+          facility.organizationId === organizationId &&
+          normalizeStatus(facility.status) === "ACTIVE",
+      ),
     [facilities, organizationId],
   );
   const orgProducts = useMemo(
-    () => products.filter((product) => product.organizationId === organizationId),
+    () =>
+      products.filter(
+        (product) =>
+          product.organizationId === organizationId &&
+          normalizeStatus(product.status) === "ACTIVE",
+      ),
     [products, organizationId],
   );
 
@@ -39,6 +50,7 @@ export function CreateStampOrderForm({
       action={createStampOrderAction}
       locale={locale}
       className={modal ? "grid gap-4 sm:grid-cols-2" : "page-panel page-form-grid"}
+      validateKey="stampOrder"
     >
       {modal ? <input type="hidden" name="_modal" value="1" /> : null}
       <DropdownField

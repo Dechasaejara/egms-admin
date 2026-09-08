@@ -1,6 +1,5 @@
-import { UidComponentsEditor } from "@/components/forms/UidComponentsEditor";
-import { BilingualField, Field, geoLabel } from "@/components/ui/Bilingual";
-import { DropdownField } from "@/components/ui/Dropdown";
+import { UidPolicyFormatSection } from "@/components/forms/UidPolicyFormatSection";
+import { BilingualField, Field, geoLabel } from "@/components/ui/Bilingual";import { DropdownField } from "@/components/ui/Dropdown";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import type { Organization, Product, ReferenceItem, UidComponent } from "@/lib/api/types";
 import { createUidPolicyAction } from "@/lib/actions/uid";
@@ -42,6 +41,7 @@ export function UidPolicyForm({
       action={createUidPolicyAction}
       locale={locale}
       className={modal ? "grid gap-5" : "page-panel page-form-grid"}
+      validateKey="uidPolicy"
     >
       {modal ? <input type="hidden" name="_modal" value="1" /> : null}
       <p className={`page-form-group-label ${modal ? "" : "page-form-grid-span-2"}`}>
@@ -117,53 +117,16 @@ export function UidPolicyForm({
         }
       />
 
-      <p className={`page-form-group-label ${modal ? "" : "page-form-grid-span-2"}`}>
-        {t(locale, "uid.formFormat")}
-      </p>
-      <Field label={t(locale, "common.template")}>
-        <input
-          className="field font-mono"
-          name="template"
-          required
-          defaultValue={values.template}
-          placeholder="{ORG}{PRODUCT}{SEQ}"
-        />
-      </Field>
-      <Field label={t(locale, "common.validationRegex")}>
-        <input
-          className="field font-mono"
-          name="validationRegex"
-          defaultValue={values.validationRegex}
-        />
-      </Field>
-      <Field label={t(locale, "common.minLength")}>
-        <input
-          className="field"
-          name="minLength"
-          type="number"
-          min={1}
-          defaultValue={values.minLength ?? ""}
-        />
-      </Field>
-      <Field label={t(locale, "common.maxLength")}>
-        <input
-          className="field"
-          name="maxLength"
-          type="number"
-          min={1}
-          defaultValue={values.maxLength ?? ""}
-        />
-      </Field>
+      <UidPolicyFormatSection
+        locale={locale}
+        modal={modal}
+        validationRegex={values.validationRegex}
+        minLength={values.minLength}
+        maxLength={values.maxLength}
+        components={values.components}
+      />
 
-      <p className={`page-form-group-label ${modal ? "" : "page-form-grid-span-2"}`}>
-        {t(locale, "uid.formComponents")}
-      </p>
-      <div className={modal ? "col-span-full" : "page-form-grid-span-2"}>
-        <UidComponentsEditor locale={locale} initial={values.components} />
-      </div>
-
-      <SubmitButton locale={locale} className={modal ? "" : "page-form-grid-span-2 w-full sm:w-fit"}>
-        {t(locale, "uid.create")}
+      <SubmitButton locale={locale} className={modal ? "" : "page-form-grid-span-2 w-full sm:w-fit"}>        {t(locale, "uid.create")}
       </SubmitButton>
     </MutationForm>
   );

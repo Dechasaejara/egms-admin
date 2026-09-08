@@ -1,9 +1,20 @@
 import type { LicenseType } from "@/lib/api/types";
 import type { Locale } from "@/lib/i18n/config";
 
-export function formatQty(value: number | undefined | null, locale: Locale = "en") {
-  if (value === undefined || value === null) return "—";
-  return value.toLocaleString(locale === "am" ? "am-ET" : "en-US");
+export function coerceQty(value: unknown): number | undefined {
+  if (value === undefined || value === null || value === "") return undefined;
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : undefined;
+  }
+  return undefined;
+}
+
+export function formatQty(value: number | string | undefined | null, locale: Locale = "en") {
+  const qty = coerceQty(value);
+  if (qty === undefined) return "—";
+  return qty.toLocaleString(locale === "am" ? "am-ET" : "en-US");
 }
 
 export function formatEtb(value: number | undefined | null, locale: Locale = "en") {
@@ -23,6 +34,16 @@ export function formatDate(iso?: string | null, _locale: Locale = "en") {
   const dd = String(day).padStart(2, "0");
   const mm = String(month).padStart(2, "0");
   return `${dd}/${mm}/${year}`;
+}
+
+export function localizedLabel(
+  locale: Locale,
+  en?: string | null,
+  am?: string | null,
+  fallback?: string,
+) {
+  const primary = locale === "am" ? am || en : en || am;
+  return primary || fallback || "—";
 }
 
 export function titleCase(value?: string | null) {

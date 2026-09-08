@@ -27,6 +27,7 @@ export async function PageHeader({
   action,
   actions,
   breadcrumb = true,
+  breadcrumbLabels,
 }: {
   title?: string;
   titleEn?: string;
@@ -41,6 +42,7 @@ export async function PageHeader({
   action?: PageNewButton;
   actions?: ReactNode;
   breadcrumb?: boolean;
+  breadcrumbLabels?: Record<string, string>;
 }) {
   const pathname = (await headers()).get("x-pathname") ?? "/";
   const resolvedIcon = icon ?? navIconForPath(pathname);
@@ -56,7 +58,11 @@ export async function PageHeader({
     <header className="page-header page-title flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
       <div className="min-w-0 flex-1">
         {breadcrumb ? (
-          <PageBreadcrumb locale={locale} current={currentCrumb} />
+          <PageBreadcrumb
+            locale={locale}
+            current={currentCrumb}
+            segmentLabels={breadcrumbLabels}
+          />
         ) : null}
         <div className="flex items-start gap-3">
           {resolvedIcon ? (

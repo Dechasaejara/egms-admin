@@ -29,14 +29,13 @@
           "href": "/catalog",
           "labelKey": "nav.products",
           "icon": "product"
-        }
-      ]
-    },
-    {
-      "id": "licensing",
-      "labelKey": "nav.licensing",
-      "icon": "license",
-      "children": [
+        },
+        {
+          "id": "categories",
+          "href": "/categories",
+          "labelKey": "nav.categories",
+          "icon": "product"
+        },
         {
           "id": "licenses",
           "href": "/licenses",
@@ -49,31 +48,24 @@
       "id": "stamps",
       "labelKey": "nav.stamps",
       "icon": "stamp",
-      "defaultOpen": true,
       "children": [
         {
           "id": "stampOrders",
-          "href": "/stamps",
+          "href": "/stamps/orders",
           "labelKey": "nav.stampOrders",
           "icon": "stamp"
+        },
+        {
+          "id": "uidBatches",
+          "href": "/stamps/batches",
+          "labelKey": "nav.uidBatches",
+          "icon": "line"
         },
         {
           "id": "inventory",
           "href": "/inventory",
           "labelKey": "nav.inventory",
           "icon": "inventory"
-        },
-        {
-          "id": "production",
-          "href": "/production",
-          "labelKey": "nav.production",
-          "icon": "line"
-        },
-        {
-          "id": "uidBatches",
-          "href": "/uid-batches",
-          "labelKey": "nav.uidBatches",
-          "icon": "uid"
         },
         {
           "id": "uidPolicies",
@@ -84,27 +76,118 @@
       ]
     },
     {
-      "id": "reference",
-      "labelKey": "nav.referenceData",
-      "icon": "ref",
+      "id": "compliance",
+      "labelKey": "nav.compliance",
+      "icon": "audit",
       "children": [
         {
-          "id": "referenceMaster",
-          "href": "/reference",
-          "labelKey": "nav.reference",
-          "icon": "ref"
+          "id": "complianceAlerts",
+          "href": "/compliance/alerts",
+          "labelKey": "nav.alerts",
+          "icon": "report"
         },
         {
-          "id": "categories",
-          "href": "/categories",
-          "labelKey": "nav.categories",
-          "icon": "product"
+          "id": "complianceCases",
+          "href": "/compliance/cases",
+          "labelKey": "nav.cases",
+          "icon": "report"
+        },
+        {
+          "id": "complianceReports",
+          "href": "/compliance/reports",
+          "labelKey": "nav.suspiciousReports",
+          "icon": "report"
+        },
+        {
+          "id": "verificationAnalytics",
+          "href": "/verification/analytics",
+          "labelKey": "nav.scanAnalytics",
+          "icon": "line"
+        },
+        {
+          "id": "verificationRisk",
+          "href": "/verification/risk",
+          "labelKey": "nav.riskRules",
+          "icon": "line"
+        },
+        {
+          "id": "complianceRules",
+          "href": "/compliance-rules",
+          "labelKey": "nav.complianceRules",
+          "icon": "report",
+          "adminOnly": true
         }
       ]
     },
     {
-      "id": "identity",
-      "labelKey": "nav.identity",
+      "id": "reference",
+      "labelKey": "nav.reference",
+      "icon": "ref",
+      "children": [
+        {
+          "id": "geography",
+          "labelKey": "nav.geography",
+          "icon": "ref",
+          "children": [
+            {
+              "id": "referenceRegions",
+              "href": "/reference/regions",
+              "labelKey": "nav.regions",
+              "icon": "ref"
+            },
+            {
+              "id": "referenceZones",
+              "href": "/reference/zones",
+              "labelKey": "nav.zones",
+              "icon": "ref",
+              "adminOnly": true
+            },
+            {
+              "id": "referenceWoredas",
+              "href": "/reference/woredas",
+              "labelKey": "nav.woredas",
+              "icon": "ref",
+              "adminOnly": true
+            },
+            {
+              "id": "referenceKebeles",
+              "href": "/reference/kebeles",
+              "labelKey": "nav.kebeles",
+              "icon": "ref",
+              "adminOnly": true
+            }
+          ]
+        },
+        {
+          "id": "referenceLanguages",
+          "href": "/reference/languages",
+          "labelKey": "nav.languages",
+          "icon": "ref"
+        },
+        {
+          "id": "referenceUnits",
+          "href": "/reference/units",
+          "labelKey": "nav.units",
+          "icon": "ref"
+        },
+        {
+          "id": "referenceMarkingTypes",
+          "href": "/reference/marking-types",
+          "labelKey": "nav.markingTypes",
+          "icon": "ref"
+        },
+        {
+          "id": "exciseTariffs",
+          "href": "/excise-tariffs",
+          "labelKey": "nav.exciseTariffs",
+          "icon": "license",
+          "adminOnly": true
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "labelKey": "nav.access",
       "icon": "users",
       "children": [
         {
@@ -131,16 +214,9 @@
     {
       "id": "system",
       "labelKey": "nav.system",
-      "icon": "audit",
+      "icon": "line",
       "adminOnly": true,
       "children": [
-        {
-          "id": "featureFlags",
-          "href": "/feature-flags",
-          "labelKey": "nav.featureFlags",
-          "icon": "uid",
-          "adminOnly": true
-        },
         {
           "id": "systemConfig",
           "href": "/system-config",
@@ -149,17 +225,17 @@
           "adminOnly": true
         },
         {
+          "id": "featureFlags",
+          "href": "/feature-flags",
+          "labelKey": "nav.featureFlags",
+          "icon": "uid",
+          "adminOnly": true
+        },
+        {
           "id": "providers",
           "href": "/providers",
           "labelKey": "nav.providers",
           "icon": "org",
-          "adminOnly": true
-        },
-        {
-          "id": "jobs",
-          "href": "/jobs",
-          "labelKey": "nav.jobs",
-          "icon": "report",
           "adminOnly": true
         },
         {
@@ -174,6 +250,27 @@
           "href": "/templates",
           "labelKey": "nav.templates",
           "icon": "ref",
+          "adminOnly": true
+        },
+        {
+          "id": "reports",
+          "href": "/reports",
+          "labelKey": "nav.exports",
+          "icon": "report",
+          "adminOnly": true
+        },
+        {
+          "id": "analytics",
+          "href": "/analytics",
+          "labelKey": "nav.metricTrends",
+          "icon": "line",
+          "adminOnly": true
+        },
+        {
+          "id": "jobs",
+          "href": "/jobs",
+          "labelKey": "nav.jobs",
+          "icon": "report",
           "adminOnly": true
         }
       ]

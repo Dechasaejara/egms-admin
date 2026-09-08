@@ -1,8 +1,6 @@
-import { upsertWorkflowAction } from "@/lib/actions/admin";
+import { CreateWorkflowForm } from "@/components/forms/CreateWorkflowForm";
 import { listWorkflowInstances, listWorkflows } from "@/lib/api/admin";
-import { Field } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
-import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -39,31 +37,7 @@ export default async function WorkflowsPage() {
           label: t(locale, "common.add"),
           title: t(locale, "admin.workflowsTitle"),
           description: t(locale, "admin.workflowsBody"),
-          form: (
-            <MutationForm action={upsertWorkflowAction} locale={locale} className="grid gap-4 sm:grid-cols-2">
-              <Field label={t(locale, "common.code")}>
-                <input className="field font-mono" name="code" required autoComplete="off" />
-              </Field>
-              <Field label={t(locale, "common.name")}>
-                <input className="field" name="name" required autoComplete="off" />
-              </Field>
-              <Field label={t(locale, "admin.entityType")}>
-                <input className="field" name="entityType" required autoComplete="off" />
-              </Field>
-              <label className="flex min-h-[var(--touch)] items-center gap-3 sm:col-span-2">
-                <input type="checkbox" name="isActive" defaultChecked />
-                <span>{t(locale, "admin.active")}</span>
-              </label>
-              <div className="sm:col-span-2">
-                <Field label={t(locale, "admin.definition")}>
-                  <textarea className="field font-mono" name="definitionJson" rows={6} defaultValue="{}" required />
-                </Field>
-              </div>
-              <div className="col-span-full flex justify-end">
-                <SubmitButton locale={locale}>{t(locale, "common.save")}</SubmitButton>
-              </div>
-            </MutationForm>
-          ),
+          form: <CreateWorkflowForm locale={locale} modal />,
         }}
         columns={[
           t(locale, "common.code"),
@@ -108,5 +82,4 @@ export default async function WorkflowsPage() {
       </section>
     </>
   );
-
 }

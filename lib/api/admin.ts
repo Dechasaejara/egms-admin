@@ -147,17 +147,6 @@ export function setRegionStatus(
   });
 }
 
-export function importAdminReference(
-  token: string,
-  input: { resource: string; rows: unknown[] },
-) {
-  return apiRequest<unknown>("/admin/reference/import", {
-    method: "POST",
-    token,
-    body: input,
-  });
-}
-
 export function listFeatureFlags(token: string) {
   return apiList<FeatureFlag>("/admin/feature-flags", { token });
 }
@@ -170,6 +159,32 @@ export function upsertFeatureFlag(token: string, input: FeatureFlag) {
   });
 }
 
+export function setFeatureFlagStatus(
+  token: string,
+  id: string,
+  status: string,
+) {
+  return apiRequest<FeatureFlag>(`/admin/feature-flags/${id}/status`, {
+    method: "POST",
+    token,
+    body: { status },
+  });
+}
+
+export function importAdminReference(
+  token: string,
+  input: { resource: string; rows: Record<string, unknown>[] },
+) {
+  return apiRequest<{ imported?: number; updated?: number }>(
+    "/admin/reference/import",
+    {
+      method: "POST",
+      token,
+      body: input,
+    },
+  );
+}
+
 export function listSystemConfig(token: string) {
   return apiList<SystemConfig>("/admin/system-config", { token });
 }
@@ -178,7 +193,7 @@ export function upsertSystemConfig(
   token: string,
   input: {
     key: string;
-    value: unknown;
+    value?: unknown;
     environment?: string;
     description?: string;
     isSensitive?: boolean;

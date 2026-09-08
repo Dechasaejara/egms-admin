@@ -1,24 +1,37 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { ApiError } from "@/lib/api/client";
 import { withAccessToken } from "@/lib/dal";
 import { rethrowIfNext, toQueryFailure } from "@/lib/query";
+import { apiErrorState } from "@/lib/validation/api-errors";
 
 export type ActionState = {
   error?: string;
   errorKey?: string;
+  errorDetails?: string[];
   ok?: boolean;
   okKey?: string;
+  okVars?: Record<string, string | number>;
+};
+
+export type MutationOptions = {
+  layout?: boolean;
+  okKey?: string;
+  okVars?: Record<string, string | number>;
 };
 
 export function mutationError(error: unknown): ActionState {
   rethrowIfNext(error);
+  if (error instanceof ApiError) {
+    return apiErrorState(error);
+  }
   return { error: toQueryFailure(error).message };
 }
 
 export async function runMutation(
   path: string | string[],
   fn: (token: string) => Promise<unknown>,
-  options?: { layout?: boolean },
+  options?: MutationOptions,
 ): Promise<ActionState> {
   try {
     await withAccessToken(fn, { persist: true });
@@ -26,7 +39,11 @@ export async function runMutation(
       revalidatePath(item);
     }
     if (options?.layout) revalidatePath("/", "layout");
-    return { ok: true };
+    return {
+      ok: true,
+      okKey: options?.okKey,
+      okVars: options?.okVars,
+    };
   } catch (error) {
     return mutationError(error);
   }

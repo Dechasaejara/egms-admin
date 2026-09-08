@@ -1,5 +1,5 @@
-import { PageSkeleton } from "@/components/ui/QueryState";
+import { RouteSkeleton } from "@/components/ui/RouteSkeleton";
 
-export default function AppLoading() {
-  return <PageSkeleton />;
+export default async function AppLoading() {
+  return RouteSkeleton();
 }

@@ -1,4 +1,5 @@
 import "server-only";
+
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { getProfile, refreshTokens } from "@/lib/api/auth";
@@ -17,32 +18,42 @@ export type AccessOptions = {
   persist?: boolean;
 };
 
-async function refreshAccessToken(persist: boolean): Promise<string | null> {
+const ensureFreshAccessToken = cache(async (): Promise<string | null> => {
   const refreshToken = await getRefreshToken();
   if (!refreshToken) return null;
   try {
     const tokens = normalizeTokens(await refreshTokens(refreshToken));
     if (!tokens) return null;
-    if (persist) await storeTokens(tokens);
+    await storeTokens(tokens);
     return tokens.accessToken;
   } catch {
     return null;
   }
+});
+
+async function resolveAccessToken(): Promise<string | undefined> {
+  const existing = await getAccessToken();
+  if (existing) return existing;
+  return (await ensureFreshAccessToken()) ?? undefined;
+}
+
+async function refreshAndStoreAccessToken(): Promise<string | undefined> {
+  return (await ensureFreshAccessToken()) ?? undefined;
 }
 
 export async function withAccessToken<T>(
   fn: (token: string) => Promise<T>,
   options: AccessOptions = {},
 ): Promise<T> {
-  const persist = options.persist ?? false;
-  let token = await getAccessToken();
-  if (!token && persist) token = (await refreshAccessToken(true)) ?? undefined;
+  void options.persist;
+  let token = await resolveAccessToken();
   if (!token) redirect("/login");
+
   try {
     return await fn(token);
   } catch (error) {
-    if (error instanceof ApiError && error.isUnauthorized && persist) {
-      token = (await refreshAccessToken(true)) ?? undefined;
+    if (error instanceof ApiError && error.isUnauthorized) {
+      token = await refreshAndStoreAccessToken();
       if (!token) redirect("/login?reset=1");
       return await fn(token);
     }
@@ -51,26 +62,41 @@ export async function withAccessToken<T>(
 }
 
 export const getSession = cache(async (): Promise<Session | null> => {
-  const token = await getAccessToken();
+  let token = await resolveAccessToken();
   if (!token) return null;
+
   try {
     const user = await getProfile(token);
     return user ? { token, user } : null;
   } catch (error) {
-    if (error instanceof ApiError && error.isUnauthorized) return null;
-    throw error;
+    if (!(error instanceof ApiError && error.isUnauthorized)) throw error;
+    token = await refreshAndStoreAccessToken();
+    if (!token) return null;
+    try {
+      const user = await getProfile(token);
+      return user ? { token, user } : null;
+    } catch (retryError) {
+      if (retryError instanceof ApiError && retryError.isUnauthorized) return null;
+      throw retryError;
+    }
   }
 });
 
 export async function requireSession(): Promise<Session> {
   const session = await getSession();
   if (session) return session;
-  redirect((await getAccessToken()) ? "/login?reset=1" : "/login");
+  redirect((await getRefreshToken()) ? "/login?reset=1" : "/login");
 }
 
 export async function requireAdminPage() {
   const session = await requireSession();
   return { session, allowed: hasAdminSystem(session.user) };
+}
+
+export async function getAccessTokenForLogout() {
+  const existing = await getAccessToken();
+  if (existing) return existing;
+  return (await ensureFreshAccessToken()) ?? undefined;
 }
 
 export { normalizeTokens };

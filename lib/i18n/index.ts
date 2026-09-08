@@ -67,20 +67,37 @@ export function statusLabel(locale: Locale, status?: string | null) {
 
 export function actionError(
   locale: Locale,
-  state: { error?: string; errorKey?: string },
+  state: { error?: string; errorKey?: string; errorDetails?: string[] },
 ) {
-  if (state.error) return state.error;
-  if (state.errorKey) return t(locale, state.errorKey);
+  const summary = state.error
+    ? state.error
+    : state.errorKey
+      ? t(locale, state.errorKey)
+      : undefined;
+  if (!summary) return undefined;
+  const details = state.errorDetails?.filter(Boolean) ?? [];
+  if (!details.length) return summary;
+  if (details.length === 1) return `${summary}: ${details[0]}`;
+  return summary;
+}
+
+export function actionErrorDetails(
+  state: { errorDetails?: string[] },
+): string[] {
+  return state.errorDetails?.filter(Boolean) ?? [];
 }
 
 export function actionSuccess(
   locale: Locale,
-  state: { ok?: boolean; okKey?: string },
-  fallbackKey: MessageKey | string = "common.saved",
+  state: {
+    ok?: boolean;
+    okKey?: string;
+    okVars?: Record<string, string | number>;
+  },
 ) {
   if (!state.ok) return undefined;
-  if (state.okKey) return t(locale, state.okKey);
-  return t(locale, fallbackKey);
+  if (state.okKey) return t(locale, state.okKey, state.okVars);
+  return undefined;
 }
 
 export { type Locale } from "@/lib/i18n/config";

@@ -1,17 +1,26 @@
+import { notFound } from "next/navigation";
 import { rollbackConfigAction } from "@/lib/actions/admin";
-import { listConfigRevisions } from "@/lib/api/admin";
-import { ConfirmForm } from "@/components/ui/ConfirmForm";
-import { Button } from "@/components/ui/Button";
+import { listConfigRevisions, listSystemConfig } from "@/lib/api/admin";
+import { SystemConfigValueSummary } from "@/components/admin/SystemConfigValueSummary";
+import { EditSystemConfigForm } from "@/components/forms/EditSystemConfigForm";
 import { DataGrid } from "@/components/ui/DataGrid";
+import {
+  DetailField,
+  DetailFieldGrid,
+  DetailLayout,
+  DetailPanel,
+} from "@/components/ui/DetailLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
+import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { requireAdminPage } from "@/lib/dal";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
+import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import { query } from "@/lib/query";
+import { formatConfigValue } from "@/lib/system-config";
 
-export default async function ConfigRevisionPage({
+export default async function SystemConfigDetailPage({
   params,
 }: {
   params: Promise<{ key: string }>;
@@ -22,55 +31,108 @@ export default async function ConfigRevisionPage({
 
   const { key: rawKey } = await params;
   const key = decodeURIComponent(rawKey);
-  const revisions = await query((token) => listConfigRevisions(token, key));
-  if (!revisions.ok) {
-    return <PageFailure locale={locale} error={revisions.error} />;
+  const encodedKey = encodeURIComponent(key);
+  const [configs, revisions] = await Promise.all([
+    query((token) => listSystemConfig(token)),
+    query((token) => listConfigRevisions(token, key)),
+  ]);
+
+  if (!configs.ok) {
+    return <PageFailure locale={locale} error={configs.error} />;
   }
+
+  const config = configs.data.find((item) => item.key === key);
+  if (!config) notFound();
 
   return (
     <>
       <PageHeader
         locale={locale}
-        title={key}
-        description={t(locale, "admin.revisions")}
+        title={config.key}
+        description={config.description}
+        meta={<span className="font-mono">{config.environment ?? "default"}</span>}
       />
-      {revisions.data.length === 0 ? (
-        <p className="text-sm text-ink-soft">{t(locale, "admin.noRevisions")}</p>
-      ) : (
-        <DataGrid
-          locale={locale}
-          features={{ filters: true }}
-          rowIds={revisions.data.map((item) => String(item.id ?? item.version))}
-          columns={[
-            t(locale, "common.number"),
-            t(locale, "admin.configValue"),
-            t(locale, "common.created"),
-            t(locale, "grid.actions"),
-          ]}
-          empty={t(locale, "admin.noRevisions")}
-          rows={revisions.data.map((item) => [
-            item.version,
-            <span key={`${item.version}-v`} className="font-mono text-xs">
-              {item.value &&
-              typeof item.value === "object" &&
-              "redacted" in item.value &&
-              (item.value as { redacted?: boolean }).redacted
-                ? t(locale, "admin.redacted")
-                : JSON.stringify(item.value)}
-            </span>,
-            formatDate(item.createdAt, locale),
-            <ConfirmForm
-              key={`${item.version}-r`}
-              locale={locale}
-              action={rollbackConfigAction.bind(null, key, item.version)}
-            >
-              <Button type="submit" variant="ghost">
-                {t(locale, "admin.rollback")}
-              </Button>
-            </ConfirmForm>,
-          ])}
-        />
-      )}
+
+      <DetailLayout
+        main={
+          <>
+            <DetailPanel title={t(locale, "detail.profile")}>
+              <DetailFieldGrid>
+                <DetailField label={t(locale, "admin.configKey")} value={config.key} mono />
+                <DetailField
+                  label={t(locale, "admin.environment")}
+                  value={config.environment ?? "default"}
+                />
+                <DetailField
+                  label={t(locale, "common.number")}
+                  value={config.version != null ? String(config.version) : undefined}
+                />
+                <DetailField
+                  label={t(locale, "admin.sensitive")}
+                  value={config.isSensitive ? t(locale, "admin.sensitive") : undefined}
+                />
+                <DetailField
+                  label={t(locale, "common.notes")}
+                  value={config.description}
+                />
+                <DetailField
+                  label={t(locale, "admin.configValue")}
+                  value={formatConfigValue(config, locale)}
+                />
+              </DetailFieldGrid>
+            </DetailPanel>
+            <DetailPanel title={t(locale, "admin.configValue")}>
+              <SystemConfigValueSummary locale={locale} config={config} />
+            </DetailPanel>
+            <DetailPanel title={t(locale, "admin.revisions")}>
+              {!revisions.ok ? (
+                <SectionFailure locale={locale} error={revisions.error} />
+              ) : (
+                <DataGrid
+                  locale={locale}
+                  features={NESTED_GRID_FEATURES}
+                  initialPageSize={5}
+                  exportFilename="egms-config-revisions"
+                  viewHref={`/system-config/${encodedKey}/revisions/{id}`}
+                  rowIds={revisions.data.map((item) => String(item.version))}
+                  columns={[
+                    t(locale, "common.number"),
+                    t(locale, "admin.configValue"),
+                    t(locale, "common.created"),
+                  ]}
+                  rows={revisions.data.map((item) => [
+                    item.version,
+                    <span key={`${item.version}-v`} className="text-sm">
+                      {item.value &&
+                      typeof item.value === "object" &&
+                      "redacted" in item.value &&
+                      (item.value as { redacted?: boolean }).redacted
+                        ? t(locale, "admin.redacted")
+                        : formatConfigValue({ key, value: item.value }, locale)}
+                    </span>,
+                    formatDate(item.createdAt, locale),
+                  ])}
+                  searchValues={revisions.data.map((item) =>
+                    [item.version, item.createdAt, formatConfigValue({ key, value: item.value }, locale)]
+                      .filter(Boolean)
+                      .join(" "),
+                  )}
+                  sortValues={revisions.data.map((item) => ({
+                    number: item.version,
+                    created: item.createdAt,
+                  }))}
+                  empty={t(locale, "admin.noRevisions")}
+                />
+              )}
+            </DetailPanel>
+          </>
+        }
+        aside={
+          <DetailPanel title={t(locale, "admin.editConfigTitle")} tone="aside">
+            <EditSystemConfigForm locale={locale} config={config} />
+          </DetailPanel>
+        }
+      />
     </>
   );
 }

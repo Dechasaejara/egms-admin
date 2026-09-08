@@ -126,7 +126,45 @@ type BreadcrumbSection = {
 const SEGMENT_LABELS: Record<string, string> = {
   new: "common.create",
   applications: "licenses.applications",
+  members: "orgs.members",
+  variants: "catalog.variants",
+  packaging: "catalog.packaging",
+  items: "stamps.items",
+  batches: "stamps.batches",
+  sessions: "users.sessions",
+  permissions: "admin.permissions",
+  revisions: "admin.revisions",
+  components: "uid.components",
+  roles: "users.roles",
 };
+
+const COLLECTION_SEGMENTS = new Set([
+  "applications",
+  "members",
+  "variants",
+  "packaging",
+  "items",
+  "batches",
+  "sessions",
+  "permissions",
+  "revisions",
+  "components",
+  "roles",
+]);
+
+const UUID_SEGMENT =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export function isBreadcrumbIdSegment(segment: string) {
+  return UUID_SEGMENT.test(segment) || segment.startsWith("idx-");
+}
+
+export function formatBreadcrumbSegment(segment: string) {
+  if (isBreadcrumbIdSegment(segment)) {
+    return segment.startsWith("idx-") ? segment : segment.slice(0, 8);
+  }
+  return segment;
+}
 
 function sectionParents(): BreadcrumbSection[] {
   return NAV_ITEMS.filter((item): item is NavNode & { href: string } =>
@@ -160,13 +198,20 @@ export function pageBreadcrumbTrail(pathname: string): BreadcrumbParent[] {
   const trail: BreadcrumbParent[] = [
     { href: section.href, labelKey: section.labelKey },
   ];
-  const known = new Set(sections.map((item) => item.href));
   const rest = path.slice(section.href.length).split("/").filter(Boolean);
   let href = section.href;
-  for (const segment of rest.slice(0, -1)) {
+  for (let index = 0; index < rest.length - 1; index++) {
+    const segment = rest[index]!;
+    if (COLLECTION_SEGMENTS.has(segment)) {
+      trail.push({
+        href,
+        labelKey: SEGMENT_LABELS[segment] ?? segment,
+      });
+      continue;
+    }
     href = `${href}/${segment}`;
     trail.push({
-      href: known.has(href) ? href : undefined,
+      href,
       labelKey: SEGMENT_LABELS[segment] ?? segment,
     });
   }

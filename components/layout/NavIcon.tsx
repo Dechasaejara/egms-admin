@@ -88,6 +88,12 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M19 5v14" />
     </>
   ),
+  close: (
+    <>
+      <path d="M6 6l12 12" />
+      <path d="M18 6 6 18" />
+    </>
+  ),
   signout: (
     <>
       <path d="M10 7V5a2 2 0 0 1 2-2h7v18h-7a2 2 0 0 1-2-2v-2" />

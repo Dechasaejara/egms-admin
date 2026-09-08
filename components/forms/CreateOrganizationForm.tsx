@@ -22,6 +22,7 @@ export function CreateOrganizationForm({
       action={createOrganizationAction}
       locale={locale}
       className={modal ? "grid gap-4 sm:grid-cols-2" : "page-panel space-y-5"}
+      validateKey="organization"
     >
       {modal ? <input type="hidden" name="_modal" value="1" /> : null}
       <DropdownField

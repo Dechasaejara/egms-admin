@@ -12,23 +12,45 @@ import {
   type CreateUserInput,
 } from "@/lib/api/users";
 import { runMutation, runRedirect, type ActionState } from "@/lib/actions/state";
+import {
+  optionalTextField,
+  requireAll,
+  textField,
+} from "@/lib/validation/form-data";
 
 export async function createUserAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const required = requireAll(formData, [
+    { name: "username", errorKey: "validation.requiredUsername" },
+    { name: "email", errorKey: "validation.requiredEmail" },
+    { name: "firstName", errorKey: "validation.requiredFirstName" },
+    { name: "lastName", errorKey: "validation.requiredLastName" },
+    { name: "userType", errorKey: "validation.requiredType" },
+  ]);
+  if (required) return required;
+
+  const email = textField(formData, "email");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { errorKey: "validation.invalidEmail" };
+  }
+
   const input: CreateUserInput = {
-    username: String(formData.get("username") ?? "").trim(),
-    email: String(formData.get("email") ?? "").trim(),
-    firstName: String(formData.get("firstName") ?? "").trim(),
-    lastName: String(formData.get("lastName") ?? "").trim(),
-    userType: String(formData.get("userType") ?? ""),
-    phone: String(formData.get("phone") ?? "") || undefined,
-    middleName: String(formData.get("middleName") ?? "") || undefined,
-    organizationId: String(formData.get("organizationId") ?? "") || undefined,
+    username: textField(formData, "username"),
+    email,
+    firstName: textField(formData, "firstName"),
+    lastName: textField(formData, "lastName"),
+    userType: textField(formData, "userType"),
+    phone: optionalTextField(formData, "phone"),
+    middleName: optionalTextField(formData, "middleName"),
+    organizationId: optionalTextField(formData, "organizationId"),
   };
   if (formData.get("_modal") === "1") {
-    return runMutation("/users", (token) => createUser(token, input), { layout: true });
+    return runMutation("/users", (token) => createUser(token, input), {
+      layout: true,
+      okKey: "toast.userCreated",
+    });
   }
   return runRedirect(async (token) => {
     const user = await createUser(token, input);
@@ -51,7 +73,9 @@ export async function updateUserAction(
         phone: String(formData.get("phone") ?? "") || undefined,
         userType: String(formData.get("userType") ?? "") || undefined,
       }),
-    formData.get("_modal") === "1" ? { layout: true } : undefined,
+    formData.get("_modal") === "1"
+      ? { layout: true, okKey: "toast.userUpdated" }
+      : { okKey: "toast.userUpdated" },
   );
 }
 
@@ -60,7 +84,9 @@ export async function activateUserAction(
   _p: ActionState,
   _f: FormData,
 ) {
-  return runMutation(`/users/${id}`, (token) => activateUser(token, id));
+  return runMutation(`/users/${id}`, (token) => activateUser(token, id), {
+    okKey: "toast.userActivated",
+  });
 }
 
 export async function suspendUserAction(
@@ -68,7 +94,9 @@ export async function suspendUserAction(
   _p: ActionState,
   _f: FormData,
 ) {
-  return runMutation(`/users/${id}`, (token) => suspendUser(token, id));
+  return runMutation(`/users/${id}`, (token) => suspendUser(token, id), {
+    okKey: "toast.userSuspended",
+  });
 }
 
 export async function deleteUserAction(
@@ -96,7 +124,7 @@ export async function assignRolesAction(
       roleIds,
       organizationId: String(formData.get("organizationId") ?? "").trim() || undefined,
     }),
-  );
+  { okKey: "toast.userRoleAssigned" });
 }
 
 export async function removeRoleAction(
@@ -107,7 +135,7 @@ export async function removeRoleAction(
 ): Promise<ActionState> {
   return runMutation(`/users/${id}`, (token) =>
     removeUserRole(token, id, roleId),
-  );
+  { okKey: "toast.userRoleRemoved" });
 }
 
 export async function revokeSessionsAction(
@@ -115,5 +143,7 @@ export async function revokeSessionsAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
-  return runMutation(`/users/${id}`, (token) => revokeUserSessions(token, id));
+  return runMutation(`/users/${id}`, (token) => revokeUserSessions(token, id), {
+    okKey: "toast.sessionsRevoked",
+  });
 }

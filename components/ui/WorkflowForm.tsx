@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import type { ActionState } from "@/lib/actions/state";
 import { ActionFeedback } from "@/components/ui/ActionFeedback";
 import { Button, type ButtonVariant } from "@/components/ui/Button";
@@ -14,6 +15,7 @@ export function WorkflowForm({
   needsReason = false,
   successMessage,
   pendingMessage,
+  onSuccess,
 }: {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
   label: string;
@@ -22,18 +24,24 @@ export function WorkflowForm({
   needsReason?: boolean;
   successMessage?: string;
   pendingMessage?: string;
+  onSuccess?: () => void;
 }) {
+  const router = useRouter();
   const [state, formAction, pending] = useActionState(action, {});
   const [confirming, setConfirming] = useState(false);
 
   useEffect(() => {
-    if (state.ok) setConfirming(false);
-  }, [state.ok]);
+    if (state.ok) {
+      setConfirming(false);
+      onSuccess?.();
+      router.refresh();
+    }
+  }, [state.ok, onSuccess, router]);
 
   return (
     <form
       action={formAction}
-      className="workflow-form flex w-full flex-col gap-2 sm:max-w-xs"
+      className="workflow-form lifecycle-form"
       aria-busy={pending}
       onSubmit={(event) => {
         if (variant === "danger" && !confirming) {
@@ -59,6 +67,7 @@ export function WorkflowForm({
         <Button
           type="submit"
           variant={variant}
+          layout="full"
           loading={pending}
           loadingLabel={t(locale, "common.working")}
         >
@@ -69,7 +78,9 @@ export function WorkflowForm({
         locale={locale}
         pending={pending}
         state={state}
-        successMessage={successMessage}
+        successMessage={
+          successMessage ?? t(locale, "toast.actionCompleted", { action: label })
+        }
         pendingMessage={pendingMessage}
       />
     </form>

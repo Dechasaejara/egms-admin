@@ -61,12 +61,12 @@ const ICONS = {
   check: <path d="M5 12.5 9.5 17 19 7.5" />,
   sort: (
     <>
-      <path d="M8 10l4-4 4 4" />
-      <path d="M8 14l4 4 4-4" />
+      <path d="M8.5 9.5 12 6l3.5 3.5" />
+      <path d="M8.5 14.5 12 18l3.5-3.5" />
     </>
   ),
-  sortAsc: <path d="M8 14l4-8 4 8" />,
-  sortDesc: <path d="M8 10l4 8 4-8" />,
+  sortAsc: <path d="M8.5 15 12 9l3.5 6" />,
+  sortDesc: <path d="M8.5 9 12 15l3.5-6" />,
   first: (
     <>
       <path d="M18 6l-6 6 6 6" />

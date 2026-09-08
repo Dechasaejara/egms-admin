@@ -18,9 +18,28 @@ import {
   submitStampOrder,
 } from "@/lib/api/stamps";
 import { runMutation, runRedirect, type ActionState } from "@/lib/actions/state";
+import { stampOrderPath } from "@/lib/stamp-nav";
+import { revalidateStampHierarchy } from "@/lib/stamp-revalidate";
+import {
+  optionalTextField,
+  requireAll,
+  requirePositiveNumber,
+  requireTextValue,
+  textField,
+} from "@/lib/validation/form-data";
 
 function reason(formData: FormData) {
   return String(formData.get("reason") ?? "").trim();
+}
+
+async function mutateStampOrder(
+  id: string,
+  fn: (token: string) => Promise<unknown>,
+  okKey: string,
+) {
+  const result = await runMutation(`/stamps/${id}`, fn, { okKey });
+  if (result.ok) revalidateStampHierarchy({ orderId: id });
+  return result;
 }
 
 function stampIds(formData: FormData) {
@@ -35,29 +54,22 @@ export async function createStampOrderAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const organizationId = String(formData.get("organizationId") ?? "").trim();
-  const facilityId = String(formData.get("facilityId") ?? "").trim();
-  const productId = String(formData.get("productId") ?? "").trim();
-  const markingTypeId = String(formData.get("markingTypeId") ?? "").trim();
-  const requestedQty = Number(formData.get("requestedQty"));
-  if (!organizationId) {
-    return { errorKey: "common.selectOrganization" };
-  }
-  if (!facilityId) {
-    return { errorKey: "common.selectFacility" };
-  }
-  if (!productId) {
-    return { errorKey: "common.selectProduct" };
-  }
-  if (!markingTypeId) {
-    return { errorKey: "common.selectType" };
-  }
-  if (!Number.isFinite(requestedQty) || requestedQty < 1) {
-    return { errorKey: "common.quantity" };
-  }
-  const requestedDeliveryDate =
-    String(formData.get("requestedDeliveryDate") ?? "").trim() || undefined;
-  const notes = String(formData.get("notes") ?? "").trim() || undefined;
+  const required = requireAll(formData, [
+    { name: "organizationId", errorKey: "common.selectOrganization" },
+    { name: "facilityId", errorKey: "common.selectFacility" },
+    { name: "productId", errorKey: "common.selectProduct" },
+    { name: "markingTypeId", errorKey: "common.selectType" },
+  ]);
+  if (required) return required;
+
+  const organizationId = textField(formData, "organizationId");
+  const facilityId = textField(formData, "facilityId");
+  const productId = textField(formData, "productId");
+  const markingTypeId = textField(formData, "markingTypeId");
+  const requestedQty = requirePositiveNumber(formData, "requestedQty", "common.quantity");
+  if (typeof requestedQty !== "number") return requestedQty;
+  const requestedDeliveryDate = optionalTextField(formData, "requestedDeliveryDate");
+  const notes = optionalTextField(formData, "notes");
   const payload = {
     organizationId,
     facilityId,
@@ -66,11 +78,13 @@ export async function createStampOrderAction(
     items: [{ productId, markingTypeId, requestedQty }],
   };
   if (formData.get("_modal") === "1") {
-    return runMutation("/stamps", (token) => createStampOrder(token, payload));
+    return runMutation("/stamps", (token) => createStampOrder(token, payload), {
+      okKey: "toast.stampOrderCreated",
+    });
   }
   return runRedirect(async (token) => {
     const order = await createStampOrder(token, payload);
-    return `/stamps/${order.id}`;
+    return stampOrderPath(order.id);
   });
 }
 
@@ -79,7 +93,7 @@ export async function submitStampOrderAction(
   _p: ActionState,
   _f: FormData,
 ) {
-  return runMutation(`/stamps/${id}`, (token) => submitStampOrder(token, id));
+  return mutateStampOrder(id, (token) => submitStampOrder(token, id), "toast.stampTransitionComplete");
 }
 
 export async function reviewStampOrderAction(
@@ -87,8 +101,10 @@ export async function reviewStampOrderAction(
   _p: ActionState,
   formData: FormData,
 ) {
-  return runMutation(`/stamps/${id}`, (token) =>
-    reviewStampOrder(token, id, reason(formData) || undefined),
+  return mutateStampOrder(
+    id,
+    (token) => reviewStampOrder(token, id, reason(formData) || undefined),
+    "toast.stampTransitionComplete",
   );
 }
 
@@ -97,8 +113,10 @@ export async function approveStampOrderAction(
   _p: ActionState,
   formData: FormData,
 ) {
-  return runMutation(`/stamps/${id}`, (token) =>
-    approveStampOrder(token, id, reason(formData) || undefined),
+  return mutateStampOrder(
+    id,
+    (token) => approveStampOrder(token, id, reason(formData) || undefined),
+    "toast.stampTransitionComplete",
   );
 }
 
@@ -107,8 +125,10 @@ export async function rejectStampOrderAction(
   _p: ActionState,
   formData: FormData,
 ) {
-  return runMutation(`/stamps/${id}`, (token) =>
-    rejectStampOrder(token, id, reason(formData) || undefined),
+  return mutateStampOrder(
+    id,
+    (token) => rejectStampOrder(token, id, reason(formData) || undefined),
+    "toast.stampTransitionComplete",
   );
 }
 
@@ -117,8 +137,10 @@ export async function cancelStampOrderAction(
   _p: ActionState,
   formData: FormData,
 ) {
-  return runMutation(`/stamps/${id}`, (token) =>
-    cancelStampOrder(token, id, reason(formData) || undefined),
+  return mutateStampOrder(
+    id,
+    (token) => cancelStampOrder(token, id, reason(formData) || undefined),
+    "toast.stampTransitionComplete",
   );
 }
 
@@ -135,6 +157,9 @@ export async function transitionStampsAction(
   formData: FormData,
 ): Promise<ActionState> {
   const ids = stampIds(formData);
+  if (!ids.length) {
+    return { errorKey: "inventory.noSelection" };
+  }
   const note = reason(formData) || undefined;
   const fn = {
     allocate: allocateStamps,
@@ -145,31 +170,56 @@ export async function transitionStampsAction(
     destroy: destroyStamps,
     revoke: revokeStamps,
   }[kind];
-  return runMutation("/inventory", (token) => fn(token, ids, note));
+  return runMutation(
+    ["/inventory", ...ids.map((stampId) => `/inventory/${stampId}`)],
+    (token) => fn(token, ids, note),
+    { layout: true, okKey: "toast.inventoryTransitionComplete" },
+  );
+}
+
+export async function transitionStampAction(
+  kind:
+    | "allocate"
+    | "deliver"
+    | "affix"
+    | "activate"
+    | "in-market"
+    | "destroy"
+    | "revoke",
+  stampId: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const payload = new FormData();
+  payload.append("stampId", stampId);
+  const note = reason(formData);
+  if (note) payload.append("reason", note);
+  return transitionStampsAction(kind, _prev, payload);
 }
 
 export async function createStampReturnAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const selected = formData.getAll("stampId").map((value) => String(value).trim());
-  const typed = String(formData.get("stampIds") ?? "")
-    .split(/[\s,]+/)
-    .map((id) => id.trim());
-  const ids = [...new Set([...selected, ...typed].filter(Boolean))];
-  const organizationId = String(formData.get("organizationId") ?? "").trim();
+  const stampId = textField(formData, "stampId");
+  const organizationId = textField(formData, "organizationId");
+  if (!stampId) {
+    return { errorKey: "inventory.stampId" };
+  }
   if (!organizationId) {
     return { errorKey: "inventory.returnNeedOrg" };
   }
+  const reasonText = requireTextValue(formData, "reason", "common.reason");
+  if (typeof reasonText !== "string") return reasonText;
   return runMutation("/inventory", (token) =>
     createStampReturn(token, {
-      stampIds: ids,
+      stampId,
       organizationId,
-      facilityId: String(formData.get("facilityId") ?? "") || undefined,
-      reasonCode: String(formData.get("reasonCode") ?? "").trim(),
-      reason: reason(formData),
+      facilityId: optionalTextField(formData, "facilityId"),
+      reasonCode: optionalTextField(formData, "reasonCode"),
+      reason: reasonText,
     }),
-  );
+  { okKey: "toast.inventoryTransitionComplete" });
 }
 
 export async function approveStampReturnAction(
@@ -179,5 +229,5 @@ export async function approveStampReturnAction(
 ): Promise<ActionState> {
   return runMutation("/inventory", (token) =>
     approveStampReturn(token, id, reason(formData) || undefined),
-  );
+  { okKey: "toast.inventoryReturnApproved" });
 }

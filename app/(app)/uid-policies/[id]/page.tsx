@@ -7,7 +7,7 @@ import { requireSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { query, queryRecord } from "@/lib/query";
-import { pickUidPolicy, platformUidPolicies } from "@/lib/uid-policy";
+import { pickUidPolicy, uidPoliciesForScope } from "@/lib/uid-policy";
 import { normalizeStatus } from "@/lib/workflow";
 
 export default async function UidPolicyDetailPage({
@@ -31,32 +31,32 @@ export default async function UidPolicyDetailPage({
     return <PageFailure locale={locale} error={policy.error} />;
   }
 
-  const live = allPolicies.ok
-    ? pickUidPolicy(
-        platformUidPolicies(allPolicies.data).filter(
-          (item) => normalizeStatus(item.status) === "ACTIVE",
-        ),
-      )
-    : undefined;
+  const site = policy.data;
+  const scoped = allPolicies.ok
+    ? uidPoliciesForScope(allPolicies.data, site.organizationId)
+    : [];
+  const live = pickUidPolicy(
+    scoped.filter((item) => normalizeStatus(item.status) === "ACTIVE"),
+  );
 
   return (
     <>
       <PageHeader
         locale={locale}
-        titleEn={policy.data.nameEn}
-        titleAm={policy.data.nameAm}
-        status={policy.data.status}
+        titleEn={site.nameEn}
+        titleAm={site.nameAm}
+        status={site.status}
         meta={
           <span className="font-mono">
-            {policy.data.code}
-            {policy.data.template ? ` · ${policy.data.template}` : ""}
+            {site.code}
+            {site.template ? ` · ${site.template}` : ""}
           </span>
         }
       />
 
       <UidPolicyWizard
         locale={locale}
-        policy={policy.data}
+        policy={site}
         canCreate={canCreateUid(user)}
         canApprove={canApproveUid(user)}
         livePolicyId={live?.id}

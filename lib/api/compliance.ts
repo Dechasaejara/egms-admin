@@ -1,0 +1,126 @@
+import "server-only";
+
+import { cache } from "react";
+import { apiList, apiRequest } from "@/lib/api/client";
+import type { ComplianceAlert, ComplianceCase, SuspiciousReport } from "@/lib/api/types";
+
+export function listComplianceAlerts(
+  token: string,
+  filters: { status?: string; organizationId?: string } = {},
+) {
+  return apiList<ComplianceAlert>("/compliance/alerts", {
+    token,
+    query: {
+      status: filters.status || undefined,
+      organizationId: filters.organizationId || undefined,
+    },
+  });
+}
+
+export const getComplianceAlert = cache(async function getComplianceAlert(
+  token: string,
+  id: string,
+) {
+  return apiRequest<ComplianceAlert>(`/compliance/alerts/${id}`, { token });
+});
+
+export function acknowledgeComplianceAlert(token: string, id: string) {
+  return apiRequest<ComplianceAlert>(`/compliance/alerts/${id}/acknowledge`, {
+    method: "POST",
+    token,
+  });
+}
+
+export function escalateComplianceAlert(token: string, id: string) {
+  return apiRequest<{ alert: ComplianceAlert; case: ComplianceCase }>(
+    `/compliance/alerts/${id}/escalate`,
+    { method: "POST", token },
+  );
+}
+
+export function listComplianceCases(
+  token: string,
+  filters: { status?: string; organizationId?: string } = {},
+) {
+  return apiList<ComplianceCase>("/compliance/cases", {
+    token,
+    query: {
+      status: filters.status || undefined,
+      organizationId: filters.organizationId || undefined,
+    },
+  });
+}
+
+export function listOfficerComplianceCases(token: string) {
+  return apiList<ComplianceCase>("/compliance/officer/cases", { token });
+}
+
+export const getComplianceCase = cache(async function getComplianceCase(
+  token: string,
+  id: string,
+) {
+  return apiRequest<ComplianceCase>(`/compliance/cases/${id}`, { token });
+});
+
+export function assignComplianceCase(
+  token: string,
+  id: string,
+  input: { officerUserId: string },
+) {
+  return apiRequest<ComplianceCase>(`/compliance/cases/${id}/assign`, {
+    method: "POST",
+    token,
+    body: input,
+  });
+}
+
+export function resolveComplianceCase(
+  token: string,
+  id: string,
+  input: { resolution: string },
+) {
+  return apiRequest<ComplianceCase>(`/compliance/cases/${id}/resolve`, {
+    method: "POST",
+    token,
+    body: input,
+  });
+}
+
+export function closeComplianceCase(token: string, id: string, reason?: string) {
+  return apiRequest<ComplianceCase>(`/compliance/cases/${id}/close`, {
+    method: "POST",
+    token,
+    body: reason ? { reason } : undefined,
+  });
+}
+
+export function listSuspiciousReports(
+  token: string,
+  filters: { status?: string } = {},
+) {
+  return apiList<SuspiciousReport>("/compliance/suspicious-reports", {
+    token,
+    query: { status: filters.status || undefined },
+  });
+}
+
+export const getSuspiciousReport = cache(async function getSuspiciousReport(
+  token: string,
+  id: string,
+) {
+  return apiRequest<SuspiciousReport>(`/compliance/suspicious-reports/${id}`, {
+    token,
+  });
+});
+
+export function updateSuspiciousReport(
+  token: string,
+  id: string,
+  input: { status: string },
+) {
+  return apiRequest<SuspiciousReport>(`/compliance/suspicious-reports/${id}`, {
+    method: "PATCH",
+    token,
+    body: input,
+  });
+}

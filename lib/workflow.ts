@@ -21,11 +21,59 @@ export function orgActions(status?: string | null) {
 export function facilityActions(status?: string | null) {
   const value = normalizeStatus(status);
   return {
-    approve: ["DRAFT", "SUBMITTED", "PENDING", "PENDING_APPROVAL"].includes(value),
+    approve: ["APPLICATION", "DRAFT", "SUBMITTED", "PENDING", "PENDING_APPROVAL"].includes(
+      value,
+    ),
     suspend: value === "ACTIVE",
     close: ["ACTIVE", "SUSPENDED"].includes(value),
   };
 }
+
+export function productionLineActions(status?: string | null) {
+  const value = normalizeStatus(status);
+  return {
+    commission: value === "INACTIVE",
+    suspend: value === "ACTIVE",
+    reactivate: value === "SUSPENDED",
+    decommission: ["INACTIVE", "ACTIVE", "SUSPENDED"].includes(value),
+  };
+}
+
+export function productionRunActions(status?: string | null) {
+  const value = normalizeStatus(status);
+  return {
+    start: value === "PLANNED",
+    pause: value === "RUNNING",
+    resume: value === "PAUSED",
+    complete: ["RUNNING", "PAUSED"].includes(value),
+    cancel: value === "PLANNED",
+    updatePlanned: value === "PLANNED",
+  };
+}
+
+export function complianceAlertActions(status?: string | null) {
+  const value = normalizeStatus(status);
+  return {
+    acknowledge: value === "OPEN",
+    escalate: ["OPEN", "ACKNOWLEDGED", "UNDER_REVIEW"].includes(value),
+  };
+}
+
+export function complianceCaseActions(status?: string | null) {
+  const value = normalizeStatus(status);
+  return {
+    assign: !["RESOLVED", "CLOSED"].includes(value),
+    resolve: ["INVESTIGATION", "INSPECTION_REQUIRED", "ENFORCEMENT"].includes(value),
+    close: value === "RESOLVED",
+  };
+}
+
+export const SUSPICIOUS_REPORT_STATUSES = [
+  "TRIAGED",
+  "LINKED_TO_CASE",
+  "RESOLVED",
+  "DISMISSED",
+] as const;
 
 export function productActions(status?: string | null) {
   const value = normalizeStatus(status);
@@ -81,6 +129,15 @@ export const STAMP_ORDER_RAIL = [
   "APPROVED",
 ] as const;
 
+export const STAMP_LIFECYCLE_RAIL = [
+  "ISSUED",
+  "ALLOCATED",
+  "DELIVERED",
+  "AFFIXED",
+  "ACTIVATED",
+  "IN_MARKET",
+] as const;
+
 export function stampOrderActions(status?: string | null) {
   const value = normalizeStatus(status);
   return {
@@ -124,11 +181,13 @@ export function canRequestReturn(status?: string | null) {
   return ["ISSUED", "ALLOCATED", "DELIVERED"].includes(normalizeStatus(status));
 }
 
+import { coerceQty } from "@/lib/format";
+
 export function remainingIssueQty(batch: {
-  quantity?: number;
-  issuedQuantity?: number;
+  quantity?: number | string;
+  issuedQuantity?: number | string;
 }) {
-  const total = batch.quantity ?? 0;
-  const issued = batch.issuedQuantity ?? 0;
+  const total = coerceQty(batch.quantity) ?? 0;
+  const issued = coerceQty(batch.issuedQuantity) ?? 0;
   return Math.max(total - issued, 0);
 }

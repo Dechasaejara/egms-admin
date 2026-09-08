@@ -1,8 +1,6 @@
 import { listAuditEvents } from "@/lib/api/audit";
 import { listOrganizations } from "@/lib/api/organizations";
-import { Field } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
-import { FilterForm } from "@/components/ui/MutationForm";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
@@ -15,26 +13,15 @@ import { query } from "@/lib/query";
 export default async function AuditPage({
   searchParams,
 }: {
-  searchParams: Promise<{
-    organizationId?: string;
-    resourceType?: string;
-    action?: string;
-  }>;
+  searchParams: Promise<{ organizationId?: string }>;
 }) {
   const locale = await getLocale();
-  const { organizationId, resourceType, action } = await searchParams;
-  const ready = Boolean(organizationId && resourceType && action);
+  const { organizationId } = await searchParams;
 
   const [organizations, events] = await Promise.all([
     query((token) => listOrganizations(token)),
-    ready
-      ? query((token) =>
-          listAuditEvents(token, {
-            organizationId: organizationId!,
-            resourceType: resourceType!,
-            action: action!,
-          }),
-        )
+    organizationId
+      ? query((token) => listAuditEvents(token, { organizationId }))
       : Promise.resolve({ ok: true as const, data: [] }),
   ]);
 
@@ -60,26 +47,6 @@ export default async function AuditPage({
           )
         }
       />
-      <FilterForm
-        locale={locale}
-        className="card card-ledger mb-4 flex flex-col gap-3 p-4 sm:flex-row sm:flex-wrap sm:items-end"
-        submitLabel={t(locale, "common.filter")}
-      >
-        {organizationId ? (
-          <input type="hidden" name="organizationId" value={organizationId} />
-        ) : null}
-        <Field label={t(locale, "common.resourceType")}>
-          <input
-            className="field max-w-xs"
-            name="resourceType"
-            defaultValue={resourceType}
-            required
-          />
-        </Field>
-        <Field label={t(locale, "common.action")}>
-          <input className="field max-w-xs" name="action" defaultValue={action} required />
-        </Field>
-      </FilterForm>
       <div className="detail-list-shell">
         <DataGrid
           locale={locale}
@@ -106,7 +73,9 @@ export default async function AuditPage({
             t(locale, "common.actor"),
             t(locale, "audit.outcome"),
           ]}
-          empty={ready ? t(locale, "audit.empty") : t(locale, "audit.filtersRequired")}
+          empty={
+            organizationId ? t(locale, "audit.empty") : t(locale, "audit.filtersRequired")
+          }
           rows={events.data.map((event) => [
             formatDate(event.createdAt ?? event.timestamp, locale),
             event.resourceType ?? "—",

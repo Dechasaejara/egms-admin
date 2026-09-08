@@ -15,19 +15,14 @@ const TYPE_KEYS: Record<string, string> = {
   CHECK_DIGIT: "uid.typeCheck",
 };
 
-function componentDetail(component: NonNullable<UidPolicy["components"]>[number]) {
-  return (
+function componentLabel(locale: Locale, component: NonNullable<UidPolicy["components"]>[number]) {
+  const typeLabel = t(locale, (TYPE_KEYS[component.type] ?? "common.type") as "uid.typeFixed");
+  const detail =
     component.literalValue ??
     component.sequenceKey ??
     component.dateFormat ??
     component.checksumAlgorithm ??
-    ""
-  );
-}
-
-function componentLabel(locale: Locale, component: NonNullable<UidPolicy["components"]>[number]) {
-  const typeLabel = t(locale, (TYPE_KEYS[component.type] ?? "common.type") as "uid.typeFixed");
-  const detail = componentDetail(component);
+    "";
   if (detail) return `${typeLabel} (${detail})`;
   return typeLabel;
 }
@@ -107,30 +102,6 @@ export function UidPolicySummary({
           <dd className="text-sm text-ink">{policy.maxLength ?? "—"}</dd>
         </div>
       </dl>
-
-      {components.length ? (
-        <div>
-          <p className="label">{t(locale, "uid.components")}</p>
-          <ol className="uid-component-list">
-            {components.map((component, index) => (
-              <li key={`${component.position}-${component.type}`} className="uid-component-item">
-                <span className="uid-component-index">{index + 1}</span>
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium text-ink">
-                    {t(locale, (TYPE_KEYS[component.type] ?? "common.type") as "uid.typeFixed")}
-                  </p>
-                  <p className="font-mono text-xs text-ink-soft">
-                    {componentDetail(component) || "—"}
-                    {component.type === "SEQUENCE" && component.width
-                      ? ` · ${t(locale, "uid.width")} ${component.width}`
-                      : ""}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      ) : null}
     </div>
   );
 }

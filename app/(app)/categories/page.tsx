@@ -1,12 +1,15 @@
 import { listAdminReference } from "@/lib/api/admin";
 import { CreateCategoryForm } from "@/components/forms/reference/ReferenceCreateForms";
+import { ReferenceImportForm } from "@/components/forms/reference/ReferenceImportForm";
 import { EditCategoryForm } from "@/components/forms/EditCategoryForm";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
+import { DetailPanel } from "@/components/ui/DetailLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { AdminReferenceRow } from "@/lib/api/types";
+import { requireAdminPage } from "@/lib/dal";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { query } from "@/lib/query";
@@ -20,6 +23,7 @@ function categoryName(item: AdminReferenceRow) {
 
 export default async function CategoriesPage() {
   const locale = await getLocale();
+  const { allowed: admin } = await requireAdminPage();
   const categories = await query((token) =>
     listAdminReference(token, "goods-categories"),
   );
@@ -38,7 +42,8 @@ export default async function CategoriesPage() {
         title={t(locale, "categories.title")}
         description={t(locale, "categories.description")}
       />
-      <div className="detail-list-shell">
+      <div className="detail-list-shell space-y-6">
+       
         <DataGrid
           locale={locale}
           features={{ filters: true, selection: true }}

@@ -4,6 +4,11 @@ import { useMemo, useState } from "react";
 import { Field } from "@/components/ui/Bilingual";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { Button } from "@/components/ui/Button";
+import {
+  sanitizeUidComponentForCreate,
+  sanitizeUidComponentsForCreate,
+  uidComponentDefaults,
+} from "@/lib/validation/uid-components";
 import { t, type Locale } from "@/lib/i18n";
 import type { UidComponent } from "@/lib/api/types";
 
@@ -29,48 +34,58 @@ const TYPE_KEYS: Record<(typeof TYPES)[number], string> = {
   CHECK_DIGIT: "uid.typeCheck",
 };
 
-function emptyComponent(position: number): UidComponent {
-  return { position, type: "ORGANIZATION_CODE" };
+function defaultComponents(): UidComponent[] {
+  return [
+    uidComponentDefaults("ORGANIZATION_CODE", 0),
+    uidComponentDefaults("PRODUCT_CODE", 1),
+    uidComponentDefaults("SEQUENCE", 2),
+  ];
 }
 
 export function UidComponentsEditor({
   locale,
   initial,
+  components: controlledComponents,
+  onComponentsChange,
 }: {
   locale: Locale;
   initial?: UidComponent[];
+  components?: UidComponent[];
+  onComponentsChange?: (components: UidComponent[]) => void;
 }) {
-  const [components, setComponents] = useState<UidComponent[]>(
-    initial?.length
-      ? [...initial].sort((a, b) => a.position - b.position)
-      : [
-          emptyComponent(0),
-          { position: 1, type: "PRODUCT_CODE" },
-          {
-            position: 2,
-            type: "SEQUENCE",
-            sequenceKey: "default",
-            width: 8,
-            paddingCharacter: "0",
-          },
-        ],
-  );
+  const [internalComponents, setInternalComponents] = useState<UidComponent[]>(() => {
+    if (initial?.length) {
+      return sanitizeUidComponentsForCreate(initial);
+    }
+    return defaultComponents();
+  });
+  const components = controlledComponents ?? internalComponents;
+
+  function setComponents(next: UidComponent[] | ((current: UidComponent[]) => UidComponent[])) {
+    if (onComponentsChange) {
+      onComponentsChange(typeof next === "function" ? next(components) : next);
+      return;
+    }
+    setInternalComponents(next);
+  }
 
   const json = useMemo(
-    () =>
-      JSON.stringify(
-        components.map((item, index) => ({ ...item, position: index })),
-        null,
-        2,
-      ),
+    () => JSON.stringify(sanitizeUidComponentsForCreate(components), null, 2),
     [components],
   );
 
   function update(index: number, patch: Partial<UidComponent>) {
     setComponents((current) =>
-      current.map((item, itemIndex) =>
-        itemIndex === index ? { ...item, ...patch } : item,
-      ),
+      current.map((item, itemIndex) => {
+        if (itemIndex !== index) return item;
+        if (patch.type && patch.type !== item.type) {
+          return uidComponentDefaults(patch.type, itemIndex);
+        }
+        return sanitizeUidComponentForCreate(
+          { ...item, ...patch },
+          itemIndex,
+        );
+      }),
     );
   }
 
@@ -88,7 +103,11 @@ export function UidComponentsEditor({
               className="text-sm"
               onClick={() =>
                 setComponents((current) =>
-                  current.filter((_, itemIndex) => itemIndex !== index),
+                  current
+                    .filter((_, itemIndex) => itemIndex !== index)
+                    .map((item, itemIndex) =>
+                      sanitizeUidComponentForCreate(item, itemIndex),
+                    ),
                 )
               }
             >
@@ -183,7 +202,10 @@ export function UidComponentsEditor({
         variant="ghost"
         className="w-full sm:w-fit"
         onClick={() =>
-          setComponents((current) => [...current, emptyComponent(current.length)])
+          setComponents((current) => [
+            ...current,
+            uidComponentDefaults("ORGANIZATION_CODE", current.length),
+          ])
         }
       >
         {t(locale, "uid.addComponent")}

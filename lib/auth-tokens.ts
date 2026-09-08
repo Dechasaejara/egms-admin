@@ -16,3 +16,15 @@ export function normalizeTokens(
     tokenType,
   };
 }
+
+export function normalizeLoginTokens(payload: unknown): AuthTokens | null {
+  if (!payload || typeof payload !== "object") return null;
+  const record = payload as Record<string, unknown>;
+  if (record.tokens) {
+    return normalizeTokens(record as { tokens?: AuthTokens } & Partial<AuthTokens>);
+  }
+  if (record.data && typeof record.data === "object") {
+    return normalizeLoginTokens(record.data);
+  }
+  return normalizeTokens(record as { tokens?: AuthTokens } & Partial<AuthTokens>);
+}

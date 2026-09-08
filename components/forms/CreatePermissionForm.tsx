@@ -5,7 +5,12 @@ import { t, type Locale } from "@/lib/i18n";
 
 export function CreatePermissionForm({ locale }: { locale: Locale }) {
   return (
-    <MutationForm action={createPermissionAction} locale={locale} className="grid gap-4 sm:grid-cols-2">
+    <MutationForm
+      action={createPermissionAction}
+      locale={locale}
+      className="grid gap-4 sm:grid-cols-2"
+      validateKey="permission"
+    >
       <Field label={t(locale, "common.code")}>
         <input className="field font-mono" name="code" required autoComplete="off" />
       </Field>

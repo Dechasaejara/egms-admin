@@ -8,6 +8,7 @@ import type {
   StampReturn,
 } from "@/lib/api/types";
 import { collectIssuableBatches } from "@/lib/uid-policy";
+import { normalizeStampBatch } from "@/lib/uid-batch";
 
 export type CreateStampOrderInput = {
   organizationId: string;
@@ -125,9 +126,14 @@ export function listStamps(
   });
 }
 
-export function getStampBatch(token: string, id: string) {
-  return apiRequest<StampBatch>(`/stamp-batches/${id}`, { token });
-}
+export const getStampBatch = cache(async function getStampBatch(token: string, id: string) {
+  const raw = await apiRequest<unknown>(`/stamp-batches/${id}`, { token });
+  const batch = normalizeStampBatch(raw);
+  if (!batch) {
+    throw new Error(`Invalid stamp batch payload for ${id}`);
+  }
+  return batch;
+});
 
 export function getStampByUid(token: string, uid: string) {
   return apiRequest<Stamp>(`/stamps/uid/${encodeURIComponent(uid)}`, { token });
@@ -216,11 +222,11 @@ export function listStampReturns(
 export function createStampReturn(
   token: string,
   input: {
-    stampIds: string[];
+    stampId: string;
     organizationId: string;
     facilityId?: string;
-    reasonCode: string;
     reason: string;
+    reasonCode?: string;
   },
 ) {
   return apiRequest<StampReturn>("/stamp-returns", {

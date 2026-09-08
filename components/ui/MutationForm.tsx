@@ -1,12 +1,17 @@
 "use client";
 
-import { useActionState, useEffect, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import type { ActionState } from "@/lib/actions/state";
 import { useCreateModalSuccess } from "@/components/ui/CreateModal";
 import { ActionFeedback } from "@/components/ui/ActionFeedback";
 import { Button, type ButtonLayout, type ButtonVariant } from "@/components/ui/Button";
-import { t, type Locale } from "@/lib/i18n";
+import { FormErrors } from "@/components/ui/FormErrors";
+import {
+  runClientFormValidation,
+  type ClientFormValidatorKey,
+} from "@/lib/validation/client-forms";
+import { t, type Locale, type MessageKey } from "@/lib/i18n";
 
 export function MutationForm({
   action,
@@ -14,34 +19,65 @@ export function MutationForm({
   className,
   children,
   successMessage,
+  successKey,
   pendingMessage,
+  validateKey,
+  onSuccess,
 }: {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
   locale: Locale;
   className?: string;
   children: ReactNode;
   successMessage?: string;
+  successKey?: MessageKey | string;
   pendingMessage?: string;
+  validateKey?: ClientFormValidatorKey;
+  onSuccess?: () => void;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
+  const [clientErrors, setClientErrors] = useState<string[]>([]);
   const onModalSuccess = useCreateModalSuccess();
+  const wasPending = useRef(false);
 
   useEffect(() => {
-    if (state.ok && onModalSuccess) {
-      onModalSuccess();
+    if (wasPending.current && !pending && state.ok) {
+      onSuccess?.();
+      onModalSuccess?.();
     }
-  }, [state.ok, onModalSuccess]);
+    wasPending.current = pending;
+  }, [pending, state.ok, onSuccess, onModalSuccess]);
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    const form = event.currentTarget;
+    if (!form.checkValidity()) {
+      event.preventDefault();
+      form.reportValidity();
+      return;
+    }
+    if (validateKey) {
+      const result = runClientFormValidation(validateKey, form, locale);
+      if (!result.ok) {
+        event.preventDefault();
+        setClientErrors(result.messages);
+        return;
+      }
+    }
+    setClientErrors([]);
+  }
 
   return (
-    <form action={formAction} className={className} aria-busy={pending}>
+    <form action={formAction} className={className} aria-busy={pending} onSubmit={onSubmit}>
       <fieldset disabled={pending} className="contents">
         {children}
       </fieldset>
+      <FormErrors locale={locale} messages={clientErrors} />
       <ActionFeedback
         locale={locale}
         pending={pending}
         state={state}
-        successMessage={successMessage}
+        successMessage={
+          successMessage ?? (successKey ? t(locale, successKey) : undefined)
+        }
         pendingMessage={pendingMessage}
       />
     </form>
