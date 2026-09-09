@@ -269,6 +269,7 @@ export const en = {
     userUpdated: "User profile updated.",
     userActivated: "User account activated.",
     userSuspended: "User account suspended.",
+    userLoginUnlocked: "Local login lock cleared.",
     userRoleAssigned: "Role assigned to user.",
     userRoleRemoved: "Role removed from user.",
     sessionsRevoked: "Active sessions revoked.",
@@ -380,12 +381,15 @@ export const en = {
     edit: "Edit",
     actions: "Actions",
     range: "Showing {from}–{to} of {total}",
+    rangeFiltered: "Showing {from}–{to} of {total} ({all} total records)",
     rowsPerPage: "Rows per page",
     firstPage: "First page",
     previousPage: "Previous page",
     nextPage: "Next page",
     lastPage: "Last page",
     page: "Page {page} of {total}",
+    goToPage: "Go to page",
+    goToPageAction: "Go",
   },
   search: {
     placeholder: "Search organizations, stamps, licenses…",
@@ -536,8 +540,10 @@ export const en = {
   },
   dropdown: {
     search: "Search options",
+    searchCount: "Search {count} options",
     clear: "Clear selection",
-    noOptions: "No matching options",
+    noOptions: "No options available",
+    noResults: "No matching options",
   },
   detail: {
     profile: "Organization profile",
@@ -725,7 +731,8 @@ export const en = {
     itemsHint: "Line items on this order. Open an item to manage its stamp batches.",
     batches: "Batches",
     childGridHint: "Open a batch to generate UIDs or review issuance progress.",
-    orderBatchesHint: "All batches on this order. Open a batch to issue UIDs or drill into its line item.",
+    orderInventoryHint:
+      "Issued stamps from this order's batches. Open a stamp to manage lifecycle steps in inventory.",
     emptyItems: "No line items on this order.",
     emptyBatches: "No stamp batches on this order.",
     lifecycle: "Lifecycle",
@@ -746,8 +753,14 @@ export const en = {
   inventory: {
     title: "Stamp inventory",
     description: "Select stamps and run only the next legal lifecycle step.",
-    platformDescription: "Platform-wide stamp inventory and lifecycle operations.",
+    platformDescription:
+      "Individual ExciseStamp records by lifecycle status (ISSUED, ALLOCATED, DELIVERED, and so on). Batch detail shows UID generation progress against the ordered quantity.",
+    recordCount: "{count} stamp records",
+    batchCountersHint:
+      "Batch issued/remaining counters track UID generation on one order line. Inventory counts actual stamp rows.",
     empty: "No stamps listed for this organization.",
+    selectOrganization:
+      "Select an organization to browse stamp inventory. Totals and paging load one API page at a time.",
     stampUid: "Stamp UID",
     allocate: "Allocate",
     deliver: "Deliver",
@@ -796,6 +809,20 @@ export const en = {
     emptyRoles: "No roles assigned.",
     session: "Session",
     lifecycle: "Lifecycle",
+    security: "Account security",
+    accountProvider: "Sign-in provider",
+    accountProviderLocal: "Local (EGMS password)",
+    accountProviderOidc: "Keycloak (OIDC)",
+    failedLoginCount: "Failed login attempts",
+    lockedUntil: "Locked until",
+    loginLock: "Login lock",
+    loginLocked: "Locked",
+    loginUnlocked: "Not locked",
+    unlockLogin: "Unlock login",
+    unlockLoginHint:
+      "Clears failed password attempts and the local lock timer. Does not reset IP rate limits.",
+    keycloakHint:
+      "This account signs in through Keycloak. Reset access in the Keycloak Admin Console.",
     revokeSessions: "Revoke all sessions",
     delete: "Delete user",
     roleIds: "Role IDs, comma separated",
@@ -849,6 +876,10 @@ export const en = {
       "Add a sequence segment and include {SEQ} in the template (required for stamp UIDs).",
     invalidRuleHelp:
       "Check that the template matches your segments (e.g. {ORG}{PRODUCT}{SEQ}), fixed text appears in the template, and the validation regex is valid.",
+    reuseConflictHelp:
+      "Choose another active policy or ask operations to advance the sequence counter.",
+    sequenceOverflowHelp:
+      "Increase the sequence width in a new policy version or reduce the quantity.",
     literalValue: "Fixed text",
     sequenceKey: "Sequence key",
     width: "Width",
@@ -1305,6 +1336,23 @@ export const en = {
     lookupEmpty: "No stamp found for that UID.",
     forbiddenTitle: "Access denied",
     forbiddenBody: "This console is for super administrators with admin:system.",
+  },
+  apiError: {
+    generic: "Something went wrong. Try again.",
+    REQUEST_FAILED: "The request could not be completed.",
+    VALIDATION_ERROR: "Please check the form and try again.",
+    DUPLICATE_RESOURCE: "This record already exists.",
+    CONFLICT: "This action conflicts with the current state. Refresh and try again.",
+    INVALID_UID_POLICY:
+      "The selected UID policy cannot build valid UIDs for this batch.",
+    UID_REUSE_CONFLICT:
+      "This policy would reuse UIDs that are already issued.",
+    UID_SEQUENCE_OVERFLOW:
+      "The sequence width is too small for the requested quantity.",
+    conflictingUid: "Conflicting UID: {uid}",
+    exampleUid: "Example UID: {uid}",
+    policyRef: "Policy: {code} (v{version})",
+    policyRefCode: "Policy: {code}",
   },
 };
 

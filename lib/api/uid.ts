@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { apiList, apiRequest } from "@/lib/api/client";
+import { apiListAll, apiPage, apiRequest } from "@/lib/api/client";
 import type { UidBatch, UidComponent, UidPolicy, UidValidationResult } from "@/lib/api/types";
 import { normalizeUidBatch } from "@/lib/uid-batch";
 
@@ -29,6 +29,26 @@ export function createUidPolicy(token: string, input: CreateUidPolicyInput) {
 
 const UID_LIST_STATUSES = ["DRAFT", "PENDING_APPROVAL", "ACTIVE", "RETIRED"] as const;
 
+export function listUidPoliciesPage(
+  token: string,
+  filters: {
+    status?: string;
+    organizationId?: string;
+    page?: number;
+    pageSize?: number;
+  } = {},
+) {
+  return apiPage<UidPolicy>("/admin/uid-policies", {
+    token,
+    query: {
+      status: filters.status || undefined,
+      organizationId: filters.organizationId || undefined,
+      page: filters.page,
+      pageSize: filters.pageSize,
+    },
+  });
+}
+
 export async function listUidPolicies(
   token: string,
   filters: { status?: string } = {},
@@ -48,7 +68,7 @@ export async function listUidPolicies(
 }
 
 const listUidPoliciesCached = cache(async (token: string, status: string) =>
-  apiList<UidPolicy>("/admin/uid-policies", {
+  apiListAll<UidPolicy>("/admin/uid-policies", {
     token,
     query: { status },
   }),

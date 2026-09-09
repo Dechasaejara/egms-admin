@@ -56,8 +56,6 @@ export function CreateFacilityForm({
         locale={locale}
         name="type"
         required
-        searchable={false}
-        clearable={false}
         options={FACILITY_TYPES.map((type) => ({
           value: type,
           label: titleCase(type),

@@ -1,4 +1,4 @@
-import type { StampBatch, StampOrder, StampOrderItem } from "@/lib/api/types";
+import type { Stamp, StampBatch, StampOrder, StampOrderItem } from "@/lib/api/types";
 import { localizedLabel } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { stampBatchPath, stampOrderPath } from "@/lib/stamp-nav";
@@ -128,4 +128,14 @@ function batchesFromOrderMatchingItem(order: StampOrder, line: StampOrderItem) {
     }
     return batch.productId === line.productId && batch.markingTypeId === line.markingTypeId;
   });
+}
+
+export function stampBatchIdsFromOrder(order: StampOrder) {
+  return new Set(batchesFromStampOrder(order).map((batch) => batch.id));
+}
+
+export function filterStampsForOrder(stamps: Stamp[], order: StampOrder) {
+  const batchIds = stampBatchIdsFromOrder(order);
+  if (!batchIds.size) return [];
+  return stamps.filter((stamp) => stamp.batchId && batchIds.has(stamp.batchId));
 }

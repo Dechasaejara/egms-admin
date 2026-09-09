@@ -1,10 +1,11 @@
-import { listAdminReference } from "@/lib/api/admin";
+import {
+  listAdminReference,
+  listAdminReferencePage,
+} from "@/lib/api/admin";
 import { CreateCategoryForm } from "@/components/forms/reference/ReferenceCreateForms";
-import { ReferenceImportForm } from "@/components/forms/reference/ReferenceImportForm";
 import { EditCategoryForm } from "@/components/forms/EditCategoryForm";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
-import { DetailPanel } from "@/components/ui/DetailLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -12,6 +13,7 @@ import type { AdminReferenceRow } from "@/lib/api/types";
 import { requireAdminPage } from "@/lib/dal";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
+import { parseListPagination, toServerPagination } from "@/lib/list-pagination";
 import { query } from "@/lib/query";
 
 function categoryName(item: AdminReferenceRow) {
@@ -21,18 +23,37 @@ function categoryName(item: AdminReferenceRow) {
   };
 }
 
-export default async function CategoriesPage() {
+export default async function CategoriesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; pageSize?: string }>;
+}) {
   const locale = await getLocale();
-  const { allowed: admin } = await requireAdminPage();
-  const categories = await query((token) =>
-    listAdminReference(token, "goods-categories"),
-  );
-  if (!categories.ok) {
-    return <PageFailure locale={locale} error={categories.error} />;
+  await requireAdminPage();
+  const pagination = parseListPagination(await searchParams);
+  const [categoriesPage, allCategories] = await Promise.all([
+    query((token) =>
+      listAdminReferencePage(token, "goods-categories", {
+        page: pagination.page,
+        pageSize: pagination.pageSize,
+      }),
+    ),
+    query((token) => listAdminReference(token, "goods-categories")),
+  ]);
+  if (!categoriesPage.ok) {
+    return <PageFailure locale={locale} error={categoriesPage.error} />;
+  }
+  if (!allCategories.ok) {
+    return <PageFailure locale={locale} error={allCategories.error} />;
   }
 
+  const rows = categoriesPage.data.data;
+  const serverPagination = toServerPagination(
+    categoriesPage.data.pageInfo,
+    pagination.pageSize,
+  );
   const parentById = new Map(
-    categories.data.map((item) => [item.id, categoryName(item)]),
+    allCategories.data.map((item) => [item.id, categoryName(item)]),
   );
 
   return (
@@ -41,24 +62,35 @@ export default async function CategoriesPage() {
         locale={locale}
         title={t(locale, "categories.title")}
         description={t(locale, "categories.description")}
+        meta={
+          <span className="text-sm text-ink-soft">
+            {t(locale, "grid.recordCount", { count: serverPagination.totalItems })}
+          </span>
+        }
       />
       <div className="detail-list-shell space-y-6">
-       
         <DataGrid
           locale={locale}
           features={{ filters: true, selection: true }}
           exportFilename="egms-categories"
+          serverPagination={serverPagination}
           create={{
             label: t(locale, "categories.add"),
             title: t(locale, "categories.add"),
             description: t(locale, "categories.description"),
-            form: <CreateCategoryForm locale={locale} categories={categories} modal />,
+            form: (
+              <CreateCategoryForm
+                locale={locale}
+                categories={allCategories}
+                modal
+              />
+            ),
           }}
           edit={{
             title: t(locale, "categories.editTitle"),
             description: t(locale, "categories.editBody"),
             forms: Object.fromEntries(
-              categories.data.map((category) => [
+              rows.map((category) => [
                 category.id,
                 <EditCategoryForm
                   key={category.id}
@@ -69,9 +101,9 @@ export default async function CategoriesPage() {
               ]),
             ),
           }}
-          rowIds={categories.data.map((item) => item.id)}
+          rowIds={rows.map((item) => item.id)}
           viewHref="/categories/{id}"
-          searchValues={categories.data.map((item) =>
+          searchValues={rows.map((item) =>
             [
               item.nameEn,
               item.nameAm,
@@ -92,7 +124,7 @@ export default async function CategoriesPage() {
             t(locale, "common.status"),
           ]}
           empty={t(locale, "categories.empty")}
-          rows={categories.data.map((item) => {
+          rows={rows.map((item) => {
             const name = categoryName(item);
             const parent = item.parentId ? parentById.get(item.parentId) : undefined;
             return [

@@ -1,21 +1,19 @@
 import "server-only";
-import { apiList } from "@/lib/api/client";
+import { apiPage } from "@/lib/api/client";
 import type { AuditEvent } from "@/lib/api/types";
 
-export function listAuditEvents(
+export function listAuditEventsPage(
   token: string,
   filters: {
     organizationId: string;
     resourceType?: string;
     action?: string;
+    page?: number;
+    pageSize?: number;
   },
 ) {
-  return apiList<AuditEvent>("/admin/audit-events", {
+  return apiPage<AuditEvent>("/admin/audit-events", {
     token,
-    query: {
-      organizationId: filters.organizationId,
-      resourceType: filters.resourceType,
-      action: filters.action,
-    },
+    query: filters,
   });
 }

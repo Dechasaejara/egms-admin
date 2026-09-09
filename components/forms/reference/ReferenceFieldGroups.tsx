@@ -25,8 +25,6 @@ export function ReferenceEffectiveFields({ locale }: { locale: Locale }) {
         label={t(locale, "common.status")}
         locale={locale}
         name="status"
-        searchable={false}
-        clearable={false}
         defaultValue="ACTIVE"
         options={STATUS_OPTIONS.map((option) => ({
           value: option.value,

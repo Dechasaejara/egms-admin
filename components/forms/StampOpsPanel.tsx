@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { createStampReturnAction } from "@/lib/actions/stamps";
 import { StampTransitionBulkForm } from "@/components/stamps/StampTransitionForm";
 import { StampReturnFields } from "@/components/forms/StampReturnFields";
-import type { DataGridCreate } from "@/components/ui/DataGrid";
+import type { DataGridCreate, DataGridServerPagination } from "@/components/ui/DataGrid";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -24,6 +24,8 @@ export function StampOpsPanel({
   allowedKinds,
   showReturn,
   canManage,
+  serverPagination,
+  initialPageSize,
   create,
 }: {
   locale: Locale;
@@ -33,6 +35,8 @@ export function StampOpsPanel({
   showReturn?: boolean;
   canManage: boolean;
   create?: DataGridCreate;
+  serverPagination?: DataGridServerPagination;
+  initialPageSize?: number;
 }) {
   const rowIds = useMemo(() => stamps.map((stamp) => stamp.id), [stamps]);
   const {
@@ -125,6 +129,8 @@ export function StampOpsPanel({
         bulkActions={bulkActions}
         resetFiltersNonce={resetFiltersNonce}
         exportFilename="egms-stamps"
+        serverPagination={serverPagination}
+        initialPageSize={initialPageSize}
       />
       {canManage && selectedRowIds.length ? (
         <div className="card space-y-3 p-5 text-sm">

@@ -46,6 +46,15 @@ export type DataGridEdit = {
   forms: Record<string, ReactNode>;
 };
 
+export type DataGridServerPagination = {
+  page: number;
+  pageSize: number;
+  totalItems: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+};
+
 export type DataGridProps = {
   columns: Array<string | DataGridColumn>;
   rows: ReactNode[][];
@@ -59,6 +68,7 @@ export type DataGridProps = {
   sortValues?: Array<Record<string, string | number | null | undefined>>;
   initialPageSize?: number;
   pageSizeOptions?: number[];
+  serverPagination?: DataGridServerPagination;
   exportFilename?: string;
   toolbar?: ReactNode;
   bulkActions?: ReactNode;

@@ -271,6 +271,7 @@ export const am: Messages = {
     userUpdated: "የተጠቃሚ መገለጫ ተዘምኗል።",
     userActivated: "የተጠቃሚ መለያ ነቅቷል።",
     userSuspended: "የተጠቃሚ መለያ ታግዷል።",
+    userLoginUnlocked: "የአካባቢ መግቢያ መቆ lock ተሰርዟል።",
     userRoleAssigned: "ሚና ለተጠቃሚ ተመድቧል።",
     userRoleRemoved: "ሚና ከተጠቃሚ ተወግዷል።",
     sessionsRevoked: "ንቁ ክፍለ ጊዜዎች ተሰርዘዋል።",
@@ -382,12 +383,15 @@ export const am: Messages = {
     edit: "አርትዕ",
     actions: "እርምጃዎች",
     range: "ከ{from}–{to} ከጠቅላላ {total}",
+    rangeFiltered: "ከ{from}–{to} ከ{total} ({all} total records)",
     rowsPerPage: "በገጽ ረድፎች",
     firstPage: "የመጀመሪያ ገጽ",
     previousPage: "ቀዳሙ ገጽ",
     nextPage: "ቀጣይ ገጽ",
     lastPage: "የመጨረሻ ገጽ",
     page: "ገጽ {page} ከ{total}",
+    goToPage: "Go to page",
+    goToPageAction: "Go",
   },
   search: {
     placeholder: "ድርጅቶች፣ ማህተሞች፣ ፈቃዶች… ፈልግ",
@@ -536,8 +540,10 @@ export const am: Messages = {
   },
   dropdown: {
     search: "Search options",
+    searchCount: "Search {count} options",
     clear: "Clear selection",
-    noOptions: "No matching options",
+    noOptions: "No options available",
+    noResults: "No matching options",
   },
   detail: {
     profile: "የድርጅት መገለጫ",
@@ -723,7 +729,8 @@ export const am: Messages = {
     itemsHint: "Line items on this order. Open an item to manage its stamp batches.",
     batches: "ቡድኖች",
     childGridHint: "Open a batch to generate UIDs or review issuance progress.",
-    orderBatchesHint: "All batches on this order. Open a batch to issue UIDs or drill into its line item.",
+    orderInventoryHint:
+      "Issued stamps from this order's batches. Open a stamp to manage lifecycle steps in inventory.",
     emptyItems: "በዚህ ትዕዛዝ ላይ ንጥል የለም።",
     emptyBatches: "በዚህ ትዕዛዝ ላይ የማህተም ቡድን የለም።",
     lifecycle: "የሕይወት ዑደት",
@@ -743,8 +750,14 @@ export const am: Messages = {
   inventory: {
     title: "የማህተም ክምችት",
     description: "ማህተሞችን ይምረጡ እና ቀጣዩን ሕጋዊ እርምጃ ብቻ ያሂዱ።",
-    platformDescription: "በመላው መድረክ የማህተም ክምችት እና የሕይወት ዑደት መሳሪያዎች።",
+    platformDescription:
+      "Individual ExciseStamp records by lifecycle status (ISSUED, ALLOCATED, DELIVERED, and so on). Batch detail shows UID generation progress against the ordered quantity.",
+    recordCount: "{count} stamp records",
+    batchCountersHint:
+      "Batch issued/remaining counters track UID generation on one order line. Inventory counts actual stamp rows.",
     empty: "ለዚህ ድርጅት ማህተም አልተዘረዘረም።",
+    selectOrganization:
+      "የማህተም ክምችትን ለማየት ድርጅት ይምረጡ። مجموع ቁጥር እና ገጾች በአንድ API ጥሪ ይጫናሉ።",
     stampUid: "የማህተም ዩአይዲ",
     allocate: "መድብ",
     deliver: "አድርስ",
@@ -793,6 +806,20 @@ export const am: Messages = {
     emptyRoles: "ምንም ሚና አልተመደበም።",
     session: "ክፍለ ጊዜ",
     lifecycle: "የሕይወት ዑደት",
+    security: "የመለያ ጥበቃ",
+    accountProvider: "የመግቢያ አቅራቢ",
+    accountProviderLocal: "አካባቢ (EGMS የይለፍ ቃል)",
+    accountProviderOidc: "Keycloak (OIDC)",
+    failedLoginCount: "የተሳሳቱ የመግቢያ ሙከራዎች",
+    lockedUntil: "የተቆለፈ እስከ",
+    loginLock: "የመግቢያ መቆ lock",
+    loginLocked: "ተቆልፏል",
+    loginUnlocked: "አልተቆለፈም",
+    unlockLogin: "መግቢያ unlock",
+    unlockLoginHint:
+      "የተሳሳቱ የይለፍ ቃል ሙከራዎችን እና የአካባቢ መቆ lock ጊዜን ያጸዳል። IP rate limit አይቀይርም።",
+    keycloakHint:
+      "ይህ መለያ በ Keycloak ይገባል። መዳረሻ በ Keycloak Admin Console ውስጥ ያስተካክሉ።",
     revokeSessions: "ሁሉንም ክፍለ ጊዜዎች ሰርዝ",
     delete: "ተጠቃሚ ሰርዝ",
     roleIds: "የሚና መለያዎች፣ በነጠላ ሰረዝ",
@@ -843,6 +870,10 @@ export const am: Messages = {
     sequenceRequired: "sequence ክፍል እና {SEQ} በአብነት ውስጥ ያስፈልጋል።",
     invalidRuleHelp:
       "አብነቱ ከክፍሎች ጋር መዛመዱን ያረጋግጡ (ለምሳሌ {ORG}{PRODUCT}{SEQ})፣ ቋሚ ጽሑፍ በአብነት ውስጥ መኖሩን፣ regex ትክክለኛ መሆኑን።",
+    reuseConflictHelp:
+      "ሌላ ንቁ ደንብ ይምረጡ ወይም ቅደም ተከተል ቁጥሩ እንዲሻሻል ከኦፕሬሽን ይጠይቁ።",
+    sequenceOverflowHelp:
+      "በአዲስ የደንብ ስሪት የsequence ስፋት ይጨምሩ ወይም ብዛቱን ይቀንሱ።",
     literalValue: "ቋሚ ጽሑፍ",
     sequenceKey: "የቅደም ተከተል ቁልፍ",
     width: "ስፋት",
@@ -1301,5 +1332,22 @@ export const am: Messages = {
     lookupEmpty: "ለዚያ ዩአይዲ ማህተም አልተገኘም።",
     forbiddenTitle: "መዳረሻ ተከልክሏል",
     forbiddenBody: "This console is for super administrators with admin:system.",
+  },
+  apiError: {
+    generic: "Something went wrong. Try again.",
+    REQUEST_FAILED: "The request could not be completed.",
+    VALIDATION_ERROR: "Please check the form and try again.",
+    DUPLICATE_RESOURCE: "This record already exists.",
+    CONFLICT: "This action conflicts with the current state. Refresh and try again.",
+    INVALID_UID_POLICY:
+      "The selected UID policy cannot build valid UIDs for this batch.",
+    UID_REUSE_CONFLICT:
+      "This policy would reuse UIDs that are already issued.",
+    UID_SEQUENCE_OVERFLOW:
+      "The sequence width is too small for the requested quantity.",
+    conflictingUid: "Conflicting UID: {uid}",
+    exampleUid: "Example UID: {uid}",
+    policyRef: "Policy: {code} (v{version})",
+    policyRefCode: "Policy: {code}",
   },
 };

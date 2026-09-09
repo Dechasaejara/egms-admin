@@ -40,8 +40,6 @@ export function EditUserForm({
           label={t(locale, "common.userType")}
           locale={locale}
           name="userType"
-          searchable={false}
-          clearable={false}
           defaultValue={user.userType}
           options={USER_TYPES.map((type) => ({
             value: type,

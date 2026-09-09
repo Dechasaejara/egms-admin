@@ -68,7 +68,6 @@ export function UidBatchGenerateForm({
         name="serializationRuleId"
         defaultValue={selectedPolicy}
         required={options.length > 0}
-        searchable={options.length >= 7}
         placeholder={t(locale, "common.autoPolicy")}
         options={options.map((policy) => ({
           value: policy.id,

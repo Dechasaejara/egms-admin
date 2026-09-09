@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { apiList, apiRequest } from "@/lib/api/client";
+import { apiListAll, apiPage, apiRequest } from "@/lib/api/client";
 import type {
   Organization,
   OrganizationMember,
@@ -51,11 +51,26 @@ export const listOrganizations = cache(async function listOrganizations(
     pageSize?: number;
   } = NO_ORG_FILTERS,
 ) {
-  return apiList<Organization>("/organizations", {
+  return apiListAll<Organization>("/organizations", {
     token,
     query: filters,
   });
 });
+
+export function listOrganizationsPage(
+  token: string,
+  filters: {
+    search?: string;
+    status?: string;
+    page?: number;
+    pageSize?: number;
+  } = {},
+) {
+  return apiPage<Organization>("/organizations", {
+    token,
+    query: filters,
+  });
+}
 
 export const getOrganization = cache(async function getOrganization(
   token: string,
@@ -156,7 +171,7 @@ export function getOrganizationByTin(token: string, tin: string) {
 }
 
 export function listOrganizationMembers(token: string, organizationId: string) {
-  return apiList<OrganizationMember>(
+  return apiListAll<OrganizationMember>(
     `/organizations/${organizationId}/members`,
     { token },
   );

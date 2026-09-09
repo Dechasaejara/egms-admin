@@ -167,7 +167,6 @@ export default async function ProductDetailPage({
               <DataGrid
                 locale={locale}
                 features={NESTED_GRID_FEATURES}
-                initialPageSize={5}
                 exportFilename="egms-product-variants"
                 viewHref={`/catalog/${id}/variants/{id}`}
                 columns={[
@@ -240,7 +239,6 @@ export default async function ProductDetailPage({
               <DataGrid
                 locale={locale}
                 features={NESTED_GRID_FEATURES}
-                initialPageSize={5}
                 exportFilename="egms-product-packaging"
                 viewHref={`/catalog/${id}/packaging/{id}`}
                 columns={[
@@ -288,8 +286,6 @@ export default async function ProductDetailPage({
                         locale={locale}
                         name="level"
                         required
-                        searchable={false}
-                        clearable={false}
                         defaultValue="UNIT"
                         options={packagingLevelOptions(locale)}
                       />

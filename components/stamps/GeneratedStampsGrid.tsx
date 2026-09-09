@@ -15,7 +15,6 @@ export function GeneratedStampsGrid({
     <DataGrid
       locale={locale}
       features={{ ...NESTED_GRID_FEATURES, edit: true }}
-      initialPageSize={10}
       exportFilename="egms-generated-stamps"
       viewHref="/inventory/{id}"
       editHref="/inventory/{id}"

@@ -63,9 +63,18 @@ export function isOrganizationUser(user: AuthUser) {
 
 export function canManageUsers(user: AuthUser) {
   return (
+    hasPermission(user, "user:manage") ||
     isPlatformAdmin(user) ||
     isTaxAuthority(user) ||
     codes(user).some((role) => role.includes("ADMIN"))
+  );
+}
+
+export function canReadUsers(user: AuthUser) {
+  return (
+    hasPermission(user, "user:read") ||
+    hasPermission(user, "user:manage") ||
+    canManageUsers(user)
   );
 }
 

@@ -24,8 +24,6 @@ export function FeatureFlagStatusForm({
           label={t(locale, "common.status")}
           locale={locale}
           name="status"
-          searchable={false}
-          clearable={false}
           defaultValue={flag.status ?? "DISABLED"}
           options={FEATURE_FLAG_STATUSES.map((status) => ({
             value: status,

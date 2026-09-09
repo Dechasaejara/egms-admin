@@ -5,10 +5,11 @@ import {
   removeRoleAction,
   revokeSessionsAction,
   suspendUserAction,
+  unlockUserLoginAction,
 } from "@/lib/actions/users";
 import { listAdminRoles } from "@/lib/api/admin";
 import { getUser, listUserSessions } from "@/lib/api/users";
-import { displayName, hasAdminSystem, roleCodes } from "@/lib/auth/permissions";
+import { displayName, hasAdminSystem, canManageUsers, canReadUsers, roleCodes } from "@/lib/auth/permissions";
 import { Field } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import {
@@ -23,7 +24,7 @@ import { ConfirmForm } from "@/components/ui/ConfirmForm";
 import { Button } from "@/components/ui/Button";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
+import { PageFailure, SectionFailure, ForbiddenState } from "@/components/ui/QueryState";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import { titleCase, formatDate } from "@/lib/format";
 import { requireSession } from "@/lib/dal";
@@ -32,6 +33,16 @@ import { getLocale } from "@/lib/i18n/server";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import { query, queryRecord } from "@/lib/query";
 import { assignedRoles } from "@/lib/user-roles";
+import {
+  canUnlockUserLogin,
+  isUserLoginLocked,
+  userAccountProvider,
+} from "@/lib/user-account";
+
+function accountProviderLabel(locale: Parameters<typeof t>[0], provider: string) {
+  if (provider === "OIDC") return t(locale, "users.accountProviderOidc");
+  return t(locale, "users.accountProviderLocal");
+}
 
 export default async function UserDetailPage({
   params,
@@ -40,7 +51,11 @@ export default async function UserDetailPage({
 }) {
   const locale = await getLocale();
   const { user: actor } = await requireSession();
+  if (!canReadUsers(actor)) {
+    return <ForbiddenState locale={locale} />;
+  }
   const admin = hasAdminSystem(actor);
+  const canManage = canManageUsers(actor);
   const { id } = await params;
   const user = await queryRecord((token) => getUser(token, id));
   if (!user.ok) {
@@ -54,6 +69,9 @@ export default async function UserDetailPage({
     (profile.roles ?? []).map((role) => (typeof role === "string" ? role : role.id)),
   );
   const assignedCodes = new Set(roleCodes(profile));
+  const provider = userAccountProvider(profile);
+  const loginLocked = isUserLoginLocked(profile);
+  const showUnlock = canManage && canUnlockUserLogin(profile);
 
   return (
     <>
@@ -80,11 +98,56 @@ export default async function UserDetailPage({
               </DetailFieldGrid>
             </DetailPanel>
 
+            <DetailPanel title={t(locale, "users.security")}>
+              <DetailFieldGrid>
+                <DetailField
+                  label={t(locale, "users.accountProvider")}
+                  value={accountProviderLabel(locale, provider)}
+                />
+                <DetailField
+                  label={t(locale, "users.failedLoginCount")}
+                  value={String(profile.failedLoginCount ?? 0)}
+                />
+                <DetailField
+                  label={t(locale, "users.lockedUntil")}
+                  value={
+                    profile.lockedUntil
+                      ? formatDate(profile.lockedUntil, locale)
+                      : "—"
+                  }
+                />
+                <DetailField
+                  label={t(locale, "users.loginLock")}
+                  value={
+                    loginLocked
+                      ? t(locale, "users.loginLocked")
+                      : t(locale, "users.loginUnlocked")
+                  }
+                />
+              </DetailFieldGrid>
+              {provider === "OIDC" ? (
+                <p className="mt-4 text-sm text-muted">{t(locale, "users.keycloakHint")}</p>
+              ) : null}
+              {showUnlock ? (
+                <MutationForm
+                  locale={locale}
+                  action={unlockUserLoginAction.bind(null, id)}
+                  className="mt-4"
+                >
+                  <p className="mb-3 text-sm text-muted">
+                    {t(locale, "users.unlockLoginHint")}
+                  </p>
+                  <SubmitButton locale={locale} variant="ghost">
+                    {t(locale, "users.unlockLogin")}
+                  </SubmitButton>
+                </MutationForm>
+              ) : null}
+            </DetailPanel>
+
             <DetailPanel title={t(locale, "users.roles")}>
               <DataGrid
                 locale={locale}
                 features={NESTED_GRID_FEATURES}
-                initialPageSize={5}
                 exportFilename="egms-user-roles"
                 viewHref={`/users/${id}/roles/{id}`}
                 rowIds={roleRows.map((role) => role.id)}
@@ -153,7 +216,6 @@ export default async function UserDetailPage({
                 <DataGrid
                   locale={locale}
                   features={NESTED_GRID_FEATURES}
-                  initialPageSize={5}
                   exportFilename="egms-user-sessions"
                   viewHref={`/users/${id}/sessions/{id}`}
                   rowIds={sessions.data.map((item) => item.id)}
@@ -186,42 +248,44 @@ export default async function UserDetailPage({
           </>
         }
         aside={
-          <LifecycleAside
-            locale={locale}
-            title={t(locale, "users.lifecycle")}
-            description={t(locale, "common.lifecycleHint")}
-          >
-            <WorkflowForm
+          canManage ? (
+            <LifecycleAside
               locale={locale}
-              action={activateUserAction.bind(null, id)}
-              label={t(locale, "common.activate")}
-              variant="ghost"
-            />
-            <WorkflowForm
-              locale={locale}
-              action={suspendUserAction.bind(null, id)}
-              label={t(locale, "actions.suspend")}
-              variant="danger"
-            />
-            <MutationForm
-              locale={locale}
-              action={revokeSessionsAction.bind(null, id)}
-              className={lifecycleFormClass}
+              title={t(locale, "users.lifecycle")}
+              description={t(locale, "common.lifecycleHint")}
             >
-              <SubmitButton locale={locale} variant="ghost">
-                {t(locale, "users.revokeSessions")}
-              </SubmitButton>
-            </MutationForm>
-            <ConfirmForm
-              locale={locale}
-              action={deleteUserAction.bind(null, id)}
-              className={lifecycleFormClass}
-            >
-              <Button type="submit" variant="danger" layout="full">
-                {t(locale, "users.delete")}
-              </Button>
-            </ConfirmForm>
-          </LifecycleAside>
+              <WorkflowForm
+                locale={locale}
+                action={activateUserAction.bind(null, id)}
+                label={t(locale, "common.activate")}
+                variant="ghost"
+              />
+              <WorkflowForm
+                locale={locale}
+                action={suspendUserAction.bind(null, id)}
+                label={t(locale, "actions.suspend")}
+                variant="danger"
+              />
+              <MutationForm
+                locale={locale}
+                action={revokeSessionsAction.bind(null, id)}
+                className={lifecycleFormClass}
+              >
+                <SubmitButton locale={locale} variant="ghost">
+                  {t(locale, "users.revokeSessions")}
+                </SubmitButton>
+              </MutationForm>
+              <ConfirmForm
+                locale={locale}
+                action={deleteUserAction.bind(null, id)}
+                className={lifecycleFormClass}
+              >
+                <Button type="submit" variant="danger" layout="full">
+                  {t(locale, "users.delete")}
+                </Button>
+              </ConfirmForm>
+            </LifecycleAside>
+          ) : null
         }
       />
     </>

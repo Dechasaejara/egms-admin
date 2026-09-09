@@ -33,6 +33,7 @@ function ServerGridSearchInner({
       const params = new URLSearchParams(searchParams.toString());
       if (next) params.set(param, next);
       else params.delete(param);
+      params.delete("page");
       const query = params.toString();
       router.replace(query ? `${pathname}?${query}` : pathname);
     }, 350);

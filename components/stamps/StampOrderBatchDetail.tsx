@@ -165,7 +165,6 @@ export async function StampBatchHub({
                 <DataGrid
                   locale={locale}
                   features={NESTED_GRID_FEATURES}
-                  initialPageSize={5}
                   exportFilename="egms-stamp-batch-jobs"
                   viewHref="/stamps/jobs/{id}"
                   columns={[

@@ -1,3 +1,17 @@
+export type ApiErrorBody = {
+  code: string;
+  message: string;
+  details?: unknown;
+  traceId?: string;
+};
+
+export type ApiFailureEnvelope = {
+  success: false;
+  error: ApiErrorBody;
+  correlationId?: string;
+  timestamp?: string;
+};
+
 export type ApiEnvelope<T> = {
   success: boolean;
   data: T;
@@ -38,11 +52,25 @@ export type AuthUser = {
   phone?: string;
   userType: string;
   status?: string;
+  accountProvider?: "LOCAL" | "OIDC" | string;
+  failedLoginCount?: number;
+  lockedUntil?: string | null;
+  updatedAt?: string;
   roles?: Array<string | { id: string; code?: string; name?: string }>;
   permissions?: string[];
   organizationId?: string;
   organizations?: { id: string; organizationId?: string; name?: string }[];
   preferredLanguageId?: string;
+};
+
+export type UnlockUserLoginResult = {
+  id: string;
+  username: string;
+  accountProvider: string;
+  failedLoginCount: number;
+  lockedUntil: string | null;
+  updatedAt: string;
+  wasLocked: boolean;
 };
 
 export type UserSessionInfo = {

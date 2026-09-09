@@ -1,5 +1,5 @@
 import "server-only";
-import { apiList, apiRequest } from "@/lib/api/client";
+import { apiList, apiListAll, apiRequest } from "@/lib/api/client";
 import type { GeoNode, ReferenceItem, UnitOfMeasure } from "@/lib/api/types";
 
 const CACHE = {
@@ -8,7 +8,7 @@ const CACHE = {
 };
 
 export async function getGoodsCategories(token?: string) {
-  const all = await apiList<ReferenceItem>("/reference/goods-categories", {
+  const all = await apiListAll<ReferenceItem>("/reference/goods-categories", {
     token,
     ...CACHE,
   });
@@ -16,47 +16,47 @@ export async function getGoodsCategories(token?: string) {
 }
 
 export function getRootGoodsCategories(token?: string) {
-  return apiList<ReferenceItem>("/reference/goods-categories/root", {
+  return apiListAll<ReferenceItem>("/reference/goods-categories/root", {
     token,
     ...CACHE,
   });
 }
 
 export function getUnitsOfMeasure(token?: string) {
-  return apiList<UnitOfMeasure>("/reference/units-of-measure", {
+  return apiListAll<UnitOfMeasure>("/reference/units-of-measure", {
     token,
     ...CACHE,
   });
 }
 
 export function getMarkingTypes(token?: string) {
-  return apiList<ReferenceItem>("/reference/marking-types", { token, ...CACHE });
+  return apiListAll<ReferenceItem>("/reference/marking-types", { token, ...CACHE });
 }
 
 export function getLanguages(token?: string) {
-  return apiList<ReferenceItem>("/reference/languages", { token, ...CACHE });
+  return apiListAll<ReferenceItem>("/reference/languages", { token, ...CACHE });
 }
 
 export function getRegions(token?: string) {
-  return apiList<GeoNode>("/reference/geography/regions", { token, ...CACHE });
+  return apiListAll<GeoNode>("/reference/geography/regions", { token, ...CACHE });
 }
 
 export function getZones(regionId: string, token?: string) {
-  return apiList<GeoNode>(`/reference/geography/regions/${regionId}/zones`, {
+  return apiListAll<GeoNode>(`/reference/geography/regions/${regionId}/zones`, {
     token,
     ...CACHE,
   });
 }
 
 export function getWoredas(zoneId: string, token?: string) {
-  return apiList<GeoNode>(`/reference/geography/zones/${zoneId}/woredas`, {
+  return apiListAll<GeoNode>(`/reference/geography/zones/${zoneId}/woredas`, {
     token,
     ...CACHE,
   });
 }
 
 export function getKebeles(woredaId: string, token?: string) {
-  return apiList<GeoNode>(`/reference/geography/woredas/${woredaId}/kebeles`, {
+  return apiListAll<GeoNode>(`/reference/geography/woredas/${woredaId}/kebeles`, {
     token,
     ...CACHE,
   });

@@ -1,5 +1,5 @@
 import "server-only";
-import { apiList, apiRequest } from "@/lib/api/client";
+import { apiListAll, apiPage, apiRequest } from "@/lib/api/client";
 import type {
   AdminPermission,
   AdminReferenceResource,
@@ -17,7 +17,14 @@ import type {
 } from "@/lib/api/types";
 
 export function listAdminRoles(token: string) {
-  return apiList<AdminRole>("/admin/roles", { token });
+  return apiListAll<AdminRole>("/admin/roles", { token });
+}
+
+export function listAdminRolesPage(
+  token: string,
+  filters: { page?: number; pageSize?: number; search?: string } = {},
+) {
+  return apiPage<AdminRole>("/admin/roles", { token, query: filters });
 }
 
 export function getAdminRole(token: string, id: string) {
@@ -57,7 +64,7 @@ export function deleteAdminRole(token: string, id: string) {
 }
 
 export function listAdminPermissions(token: string) {
-  return apiList<AdminPermission>("/admin/permissions", { token });
+  return apiListAll<AdminPermission>("/admin/permissions", { token });
 }
 
 export function createAdminPermission(
@@ -82,7 +89,18 @@ export function listAdminReference(
   token: string,
   resource: AdminReferenceResource,
 ) {
-  return apiList<AdminReferenceRow>(`/admin/reference/${resource}`, { token });
+  return apiListAll<AdminReferenceRow>(`/admin/reference/${resource}`, { token });
+}
+
+export function listAdminReferencePage(
+  token: string,
+  resource: AdminReferenceResource,
+  filters: { page?: number; pageSize?: number; search?: string } = {},
+) {
+  return apiPage<AdminReferenceRow>(`/admin/reference/${resource}`, {
+    token,
+    query: filters,
+  });
 }
 
 export function getAdminReference(
@@ -148,7 +166,7 @@ export function setRegionStatus(
 }
 
 export function listFeatureFlags(token: string) {
-  return apiList<FeatureFlag>("/admin/feature-flags", { token });
+  return apiListAll<FeatureFlag>("/admin/feature-flags", { token });
 }
 
 export function upsertFeatureFlag(token: string, input: FeatureFlag) {
@@ -186,7 +204,7 @@ export function importAdminReference(
 }
 
 export function listSystemConfig(token: string) {
-  return apiList<SystemConfig>("/admin/system-config", { token });
+  return apiListAll<SystemConfig>("/admin/system-config", { token });
 }
 
 export function upsertSystemConfig(
@@ -207,7 +225,7 @@ export function upsertSystemConfig(
 }
 
 export function listConfigRevisions(token: string, key: string) {
-  return apiList<ConfigRevision>(
+  return apiListAll<ConfigRevision>(
     `/admin/system-config/${encodeURIComponent(key)}/revisions`,
     { token },
   );
@@ -225,7 +243,7 @@ export function rollbackSystemConfig(
 }
 
 export function listWorkflows(token: string) {
-  return apiList<WorkflowDefinition>("/admin/workflows", { token });
+  return apiListAll<WorkflowDefinition>("/admin/workflows", { token });
 }
 
 export function upsertWorkflow(token: string, input: WorkflowDefinition) {
@@ -237,11 +255,11 @@ export function upsertWorkflow(token: string, input: WorkflowDefinition) {
 }
 
 export function listWorkflowInstances(token: string) {
-  return apiList<WorkflowInstance>("/admin/workflow-instances", { token });
+  return apiListAll<WorkflowInstance>("/admin/workflow-instances", { token });
 }
 
 export function listJobSchedules(token: string) {
-  return apiList<JobSchedule>("/admin/job-schedules", { token });
+  return apiListAll<JobSchedule>("/admin/job-schedules", { token });
 }
 
 export function upsertJobSchedule(token: string, input: JobSchedule) {
@@ -253,7 +271,7 @@ export function upsertJobSchedule(token: string, input: JobSchedule) {
 }
 
 export function listReportJobs(token: string) {
-  return apiList<ReportJob>("/admin/report-jobs", { token });
+  return apiListAll<ReportJob>("/admin/report-jobs", { token });
 }
 
 export function cancelReportJob(token: string, id: string) {
@@ -264,7 +282,7 @@ export function cancelReportJob(token: string, id: string) {
 }
 
 export function listExternalSystems(token: string) {
-  return apiList<ExternalSystem>("/admin/external-systems", { token });
+  return apiListAll<ExternalSystem>("/admin/external-systems", { token });
 }
 
 export function upsertExternalSystem(
@@ -305,7 +323,7 @@ export function upsertExternalCredentials(
 }
 
 export function listNotificationTemplates(token: string) {
-  return apiList<NotificationTemplate>("/admin/notification-templates", {
+  return apiListAll<NotificationTemplate>("/admin/notification-templates", {
     token,
   });
 }

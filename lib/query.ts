@@ -1,7 +1,11 @@
 import "server-only";
 import { notFound } from "next/navigation";
 import { ApiError } from "@/lib/api/client";
-import { flattenApiErrorDetails } from "@/lib/validation/api-errors";
+import { isInternalErrorMessage } from "@/lib/api/error-envelope";
+import {
+  flattenApiErrorDetails,
+  resolveApiErrorMessage,
+} from "@/lib/validation/api-errors";
 import { withAccessToken } from "@/lib/dal";
 
 export type QueryFailure = {
@@ -9,6 +13,8 @@ export type QueryFailure = {
   code: string;
   status: number;
   details?: string[];
+  correlationId?: string;
+  traceId?: string;
 };
 
 export type QueryResult<T> =
@@ -33,15 +39,20 @@ export function rethrowIfNext(error: unknown): void {
 export function toQueryFailure(error: unknown): QueryFailure {
   if (error instanceof ApiError) {
     const details = flattenApiErrorDetails(error.details);
+    const message = resolveApiErrorMessage(error);
     return {
-      message: error.message,
+      message: message || error.code,
       code: error.code,
       status: error.status,
       details: details.length ? details : undefined,
+      correlationId: error.correlationId,
+      traceId: error.traceId,
     };
   }
+  const fallback =
+    error instanceof Error ? error.message : "Request failed.";
   return {
-    message: error instanceof Error ? error.message : "Request failed.",
+    message: isInternalErrorMessage(fallback) ? "Request failed." : fallback,
     code: "UNKNOWN",
     status: 500,
   };

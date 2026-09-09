@@ -44,8 +44,6 @@ export function ReferenceImportForm({
         locale={locale}
         name="resource"
         required
-        searchable={false}
-        clearable={false}
         value={resource}
         onValueChange={setResource}
         options={IMPORT_RESOURCES.map((item) => ({

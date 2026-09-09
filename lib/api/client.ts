@@ -1,5 +1,6 @@
 import "server-only";
 import type { ApiEnvelope, Paginated } from "@/lib/api/types";
+import { readApiFailure } from "@/lib/api/error-envelope";
 import { writeDebugPayload, writeDebugResponse } from "@/lib/api/debug";
 
 const BASE_URL =
@@ -9,18 +10,27 @@ export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
   readonly details?: unknown;
+  readonly traceId?: string;
+  readonly correlationId?: string;
+  readonly timestamp?: string;
 
   constructor(
     status: number,
     code: string,
     message: string,
     details?: unknown,
+    traceId?: string,
+    correlationId?: string,
+    timestamp?: string,
   ) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
     this.details = details;
+    this.traceId = traceId;
+    this.correlationId = correlationId;
+    this.timestamp = timestamp;
   }
 
   get isUnauthorized() {
@@ -127,14 +137,35 @@ export async function apiRequest<T>(
   });
 
   if (!response.ok) {
-    const envelope = payload as
-      | { error?: { code?: string; message?: string; details?: unknown } }
-      | null;
+    const failure = readApiFailure(payload);
+    if (failure) {
+      throw new ApiError(
+        response.status,
+        failure.error.code,
+        failure.error.message,
+        failure.error.details,
+        failure.error.traceId,
+        failure.correlationId,
+        failure.timestamp,
+      );
+    }
     throw new ApiError(
       response.status,
-      envelope?.error?.code ?? "REQUEST_FAILED",
-      envelope?.error?.message ?? `Request failed with status ${response.status}`,
-      envelope?.error?.details,
+      "REQUEST_FAILED",
+      `Request failed with status ${response.status}`,
+    );
+  }
+
+  const failure = readApiFailure(payload);
+  if (failure) {
+    throw new ApiError(
+      response.status,
+      failure.error.code,
+      failure.error.message,
+      failure.error.details,
+      failure.error.traceId,
+      failure.correlationId,
+      failure.timestamp,
     );
   }
 
@@ -150,12 +181,65 @@ export async function apiRequest<T>(
   return payload as T;
 }
 
+function hasExplicitPagination(query?: RequestOptions["query"]) {
+  if (!query) return false;
+  const page = query.page;
+  return page !== undefined && page !== null && String(page) !== "";
+}
+
 export async function apiList<T>(
   path: string,
   options: RequestOptions = {},
 ): Promise<T[]> {
-  const result = await apiPage<T>(path, options);
-  return result.data;
+  if (hasExplicitPagination(options.query)) {
+    return (await apiPage<T>(path, options)).data;
+  }
+  return (await apiPage<T>(path, options)).data;
+}
+
+const DEFAULT_LIST_PAGE_SIZE = 20;
+const MAX_LIST_PAGES = 500;
+
+async function loadListPage<T>(
+  path: string,
+  options: RequestOptions,
+  page: number,
+  pageSize: number,
+): Promise<Paginated<T>> {
+  try {
+    return await apiPage<T>(path, {
+      ...options,
+      query: { ...options.query, page, pageSize },
+    });
+  } catch (error) {
+    if (page === 1 && error instanceof ApiError && error.status === 400) {
+      return apiPage<T>(path, options);
+    }
+    throw error;
+  }
+}
+
+export async function apiListAll<T>(
+  path: string,
+  options: RequestOptions = {},
+  pagination: { pageSize?: number; maxPages?: number } = {},
+): Promise<T[]> {
+  const pageSize = pagination.pageSize ?? DEFAULT_LIST_PAGE_SIZE;
+  const maxPages = pagination.maxPages ?? MAX_LIST_PAGES;
+  const rows: T[] = [];
+
+  for (let page = 1; page <= maxPages; page += 1) {
+    const result = await loadListPage<T>(path, options, page, pageSize);
+    if (!result.data.length) break;
+
+    rows.push(...result.data);
+
+    const { pageInfo } = result;
+    if (!pageInfo.hasNextPage) break;
+    if (pageInfo.totalPages > 0 && page >= pageInfo.totalPages) break;
+  }
+
+  return rows;
 }
 
 export async function apiPage<T>(

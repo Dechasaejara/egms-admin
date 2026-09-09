@@ -52,7 +52,6 @@ export function StampOrderItemsForm({
             <Dropdown
               locale={locale}
               required
-              searchable={false}
               value={line.markingTypeId}
               onValueChange={(markingTypeId) =>
                 setLines((current) =>

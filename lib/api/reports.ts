@@ -1,5 +1,5 @@
 import "server-only";
-import { apiList, apiPage, apiRequest } from "@/lib/api/client";
+import { apiListAll, apiPage, apiRequest } from "@/lib/api/client";
 import type {
   ReportDefinition,
   ReportJob,
@@ -8,7 +8,7 @@ import type {
 } from "@/lib/api/types";
 
 export function listReportDefinitions(token: string) {
-  return apiList<ReportDefinition>("/reports/definitions", { token });
+  return apiListAll<ReportDefinition>("/reports/definitions", { token });
 }
 
 export function runReport(token: string, code: string, input: ReportRunInput) {

@@ -3,12 +3,17 @@ import { redirect } from "next/navigation";
 import { ApiError } from "@/lib/api/client";
 import { withAccessToken } from "@/lib/dal";
 import { rethrowIfNext, toQueryFailure } from "@/lib/query";
+import type { ApiErrorMeta } from "@/lib/validation/api-errors";
 import { apiErrorState } from "@/lib/validation/api-errors";
 
 export type ActionState = {
   error?: string;
   errorKey?: string;
+  errorCode?: string;
+  errorMeta?: ApiErrorMeta;
   errorDetails?: string[];
+  correlationId?: string;
+  traceId?: string;
   ok?: boolean;
   okKey?: string;
   okVars?: Record<string, string | number>;

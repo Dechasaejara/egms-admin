@@ -136,7 +136,6 @@ export default async function FacilityDetailPage({
                 <DataGrid
                   locale={locale}
                   features={NESTED_GRID_FEATURES}
-                  initialPageSize={5}
                   exportFilename="egms-production-lines"
                   viewHref={`/facilities/${id}/production-lines/{id}`}
                   columns={[

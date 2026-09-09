@@ -10,7 +10,21 @@ import {
   t,
   type Locale,
 } from "@/lib/i18n";
-import { isUidPolicyRuleError } from "@/lib/validation/uid-policy";
+
+function uidErrorHelp(locale: Locale, state: ActionState): string | undefined {
+  switch (state.errorCode) {
+    case "INVALID_UID_POLICY":
+      return t(locale, "uid.invalidRuleHelp");
+    case "UID_REUSE_CONFLICT":
+      return state.errorMeta?.suggestedAction
+        ? undefined
+        : t(locale, "uid.reuseConflictHelp");
+    case "UID_SEQUENCE_OVERFLOW":
+      return t(locale, "uid.sequenceOverflowHelp");
+    default:
+      return undefined;
+  }
+}
 
 export function useActionToast({
   locale,
@@ -29,9 +43,10 @@ export function useActionToast({
   useEffect(() => {
     if (wasPending.current && !pending) {
       const error = actionError(locale, state);
-      let details = actionErrorDetails(state);
-      if (error && isUidPolicyRuleError(error) && !details.length) {
-        details = [t(locale, "uid.invalidRuleHelp")];
+      let details = actionErrorDetails(locale, state);
+      const help = uidErrorHelp(locale, state);
+      if (help && !details.includes(help)) {
+        details = [...details, help];
       }
       const success = actionSuccess(locale, state) ?? successMessage;
       if (error) {

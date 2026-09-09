@@ -35,8 +35,6 @@ export function EditCategoryForm({
         label={t(locale, "common.status")}
         locale={locale}
         name="status"
-        searchable={false}
-        clearable={false}
         defaultValue={category.status ?? "ACTIVE"}
         options={STATUS_OPTIONS}
       />

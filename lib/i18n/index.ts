@@ -1,5 +1,7 @@
 import { statusKey, titleCase, licenseTypeValue } from "@/lib/format";
 import type { LicenseType } from "@/lib/api/types";
+import { isInternalErrorMessage } from "@/lib/api/error-envelope";
+import type { ApiErrorMeta } from "@/lib/validation/api-errors";
 import { am } from "@/lib/i18n/am";
 import { en, type Messages } from "@/lib/i18n/en";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
@@ -65,26 +67,105 @@ export function statusLabel(locale: Locale, status?: string | null) {
   return translated ?? titleCase(status);
 }
 
+export function apiErrorLabel(locale: Locale, code?: string | null) {
+  if (!code) return undefined;
+  const key = `apiError.${code}`;
+  const translated =
+    lookup(dictionaries[locale], key) ??
+    lookup(dictionaries[DEFAULT_LOCALE], key);
+  return translated && translated !== key ? translated : undefined;
+}
+
+function resolveActionSummary(
+  locale: Locale,
+  state: {
+    error?: string;
+    errorKey?: string;
+    errorCode?: string;
+  },
+) {
+  if (state.error && !isInternalErrorMessage(state.error)) {
+    return state.error;
+  }
+  if (state.errorKey) return t(locale, state.errorKey);
+  const codeLabel = apiErrorLabel(locale, state.errorCode);
+  if (codeLabel) return codeLabel;
+  if (state.errorCode) return t(locale, "apiError.generic");
+  return undefined;
+}
+
+function formatApiErrorMeta(locale: Locale, meta?: ApiErrorMeta): string[] {
+  if (!meta) return [];
+  const lines: string[] = [];
+  if (meta.policyCode) {
+    lines.push(
+      meta.policyVersion
+        ? t(locale, "apiError.policyRef", {
+            code: meta.policyCode,
+            version: meta.policyVersion,
+          })
+        : t(locale, "apiError.policyRefCode", { code: meta.policyCode }),
+    );
+  }
+  const uid = meta.conflictingUid ?? meta.exampleUid;
+  if (uid) {
+    lines.push(
+      t(locale, meta.conflictingUid ? "apiError.conflictingUid" : "apiError.exampleUid", {
+        uid,
+      }),
+    );
+  }
+  if (meta.suggestedAction) lines.push(meta.suggestedAction);
+  return lines;
+}
+
 export function actionError(
   locale: Locale,
-  state: { error?: string; errorKey?: string; errorDetails?: string[] },
+  state: {
+    error?: string;
+    errorKey?: string;
+    errorCode?: string;
+    errorDetails?: string[];
+  },
 ) {
-  const summary = state.error
-    ? state.error
-    : state.errorKey
-      ? t(locale, state.errorKey)
-      : undefined;
+  const summary = resolveActionSummary(locale, state);
   if (!summary) return undefined;
-  const details = state.errorDetails?.filter(Boolean) ?? [];
+  const details = actionErrorDetails(locale, state);
   if (!details.length) return summary;
   if (details.length === 1) return `${summary}: ${details[0]}`;
   return summary;
 }
 
 export function actionErrorDetails(
-  state: { errorDetails?: string[] },
+  locale: Locale,
+  state: {
+    errorDetails?: string[];
+    errorMeta?: ApiErrorMeta;
+  },
 ): string[] {
-  return state.errorDetails?.filter(Boolean) ?? [];
+  const metaDetails = formatApiErrorMeta(locale, state.errorMeta);
+  const fieldDetails = state.errorDetails?.filter(Boolean) ?? [];
+  const merged = [...metaDetails, ...fieldDetails];
+  return [...new Set(merged)];
+}
+
+export function queryFailureMessage(
+  locale: Locale,
+  error: { message: string; code: string },
+) {
+  if (
+    error.message &&
+    error.message !== error.code &&
+    !isInternalErrorMessage(error.message)
+  ) {
+    return error.message;
+  }
+  const codeLabel = apiErrorLabel(locale, error.code);
+  if (codeLabel) return codeLabel;
+  if (error.message && !isInternalErrorMessage(error.message)) {
+    return error.message;
+  }
+  return t(locale, "apiError.generic");
 }
 
 export function actionSuccess(

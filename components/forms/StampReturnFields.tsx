@@ -35,8 +35,6 @@ export function StampReturnFields({
         locale={locale}
         name="reasonCode"
         required
-        searchable={false}
-        clearable={false}
         placeholder={t(locale, "common.select")}
         options={STAMP_RETURN_REASON_CODES.map((code) => ({
           value: code,

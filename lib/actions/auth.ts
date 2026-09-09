@@ -7,6 +7,7 @@ import { safeRedirectPath } from "@/lib/auth-refresh";
 import { normalizeLoginTokens } from "@/lib/auth-tokens";
 import { getAccessTokenForLogout, getSession } from "@/lib/dal";
 import { rethrowIfNext } from "@/lib/query";
+import { apiErrorState } from "@/lib/validation/api-errors";
 import { clearSession, storeTokens } from "@/lib/session";
 
 export type AuthState = {
@@ -38,7 +39,7 @@ export async function loginAction(
     });
   } catch (error) {
     rethrowIfNext(error);
-    if (error instanceof ApiError) return { error: error.message };
+    if (error instanceof ApiError) return apiErrorState(error);
     return { errorKey: "login.failed" };
   }
   if (result.mfaRequired && result.mfaToken) {
@@ -66,7 +67,7 @@ export async function mfaAction(
     rethrowIfNext(error);
     return {
       ...(error instanceof ApiError
-        ? { error: error.message }
+        ? apiErrorState(error)
         : { errorKey: "login.mfaFailed" }),
       mfaRequired: true,
       mfaToken,

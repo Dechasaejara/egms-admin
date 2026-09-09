@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { GridIcon } from "@/components/ui/data-grid/icons";
 import { unifiedSearchAction } from "@/lib/actions/search";
 import type { SearchHit } from "@/lib/api/types";
-import { t, type Locale } from "@/lib/i18n";
+import { t, queryFailureMessage, type Locale } from "@/lib/i18n";
 import { groupSearchHits, searchResultHref, searchResultTitle } from "@/lib/search";
 
 const MIN_QUERY = 2;
@@ -46,7 +46,7 @@ export function GlobalSearch({ locale }: { locale: Locale }) {
       setPending(false);
       if (!result.ok) {
         setHits([]);
-        setError(result.error.message);
+        setError(queryFailureMessage(locale, result.error));
         return;
       }
       setHits(result.data);

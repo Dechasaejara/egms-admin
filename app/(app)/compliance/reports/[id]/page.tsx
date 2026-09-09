@@ -86,8 +86,6 @@ export default async function SuspiciousReportDetailPage({
                     locale={locale}
                     name="status"
                     required
-                    searchable={false}
-                    clearable={false}
                     defaultValue={item.status}
                     options={SUSPICIOUS_REPORT_STATUSES.map((status) => ({
                       value: status,

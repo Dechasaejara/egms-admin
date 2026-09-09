@@ -11,8 +11,9 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CreateModal, FormModal } from "@/components/ui/CreateModal";
+import { Dropdown } from "@/components/ui/Dropdown";
 import { t } from "@/lib/i18n";
 import { GridIcon } from "./icons";
 import {
@@ -36,7 +37,13 @@ import {
   type SortState,
 } from "./types";
 
-export type { DataGridColumn, DataGridCreate, DataGridFeatures, DataGridProps } from "./types";
+export type {
+  DataGridColumn,
+  DataGridCreate,
+  DataGridFeatures,
+  DataGridProps,
+  DataGridServerPagination,
+} from "./types";
 
 function useClickOutside(
   refs: Array<React.RefObject<HTMLElement | null>>,
@@ -264,6 +271,7 @@ export function DataGrid({
   sortValues,
   initialPageSize = 10,
   pageSizeOptions = [10, 25, 50, 100],
+  serverPagination,
   exportFilename = "egms-data",
   toolbar,
   bulkActions,
@@ -280,6 +288,9 @@ export function DataGrid({
   create,
 }: DataGridProps) {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const serverMode = Boolean(serverPagination);
   const gridId = useId();
   const [editId, setEditId] = useState<string | null>(null);
   const enabled = { ...DEFAULT_FEATURES, ...features };
@@ -307,7 +318,10 @@ export function DataGrid({
   const [columnFilters, setColumnFilters] = useState<Record<string, string>>({});
   const [sort, setSort] = useState<SortState>(null);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(initialPageSize);
+  const [pageJump, setPageJump] = useState("");
+  const [pageSize, setPageSize] = useState(
+    serverPagination?.pageSize ?? initialPageSize,
+  );
   const [internalSelected, setInternalSelected] = useState<Set<string>>(new Set());
   const [density, setDensity] = useState<DataGridDensity>("comfortable");
   const [visible, setVisible] = useState<Record<string, boolean>>(defaultVisible);
@@ -335,7 +349,18 @@ export function DataGrid({
     setQuery("");
     setColumnFilters({});
     setPage(1);
+    setPageJump("");
   }, [resetFiltersNonce]);
+
+  const columnFilterKey = useMemo(
+    () => JSON.stringify(columnFilters),
+    [columnFilters],
+  );
+
+  useEffect(() => {
+    setPage(1);
+    setPageJump("");
+  }, [query, columnFilterKey]);
 
   const records = useMemo(
     () =>
@@ -401,13 +426,20 @@ export function DataGrid({
     });
   }, [filtered, normalizedColumns, sort]);
 
-  const totalPages = enabled.pagination
-    ? Math.max(1, Math.ceil(sorted.length / pageSize))
-    : 1;
-  const safePage = Math.min(page, totalPages);
-  const displayed = enabled.pagination
-    ? sorted.slice((safePage - 1) * pageSize, safePage * pageSize)
-    : sorted;
+  const totalPages = serverMode
+    ? Math.max(1, serverPagination!.totalPages)
+    : enabled.pagination
+      ? Math.max(1, Math.ceil(sorted.length / pageSize))
+      : 1;
+  const safePage = serverMode
+    ? serverPagination!.page
+    : Math.min(page, totalPages);
+  const effectivePageSize = serverMode ? serverPagination!.pageSize : pageSize;
+  const viewportPageSize = enabled.pagination ? effectivePageSize : 0;
+  const displayed =
+    enabled.pagination && !serverMode
+      ? sorted.slice((safePage - 1) * effectivePageSize, safePage * effectivePageSize)
+      : sorted;
   const visibleColumns = normalizedColumns.filter((column) => visible[column.id]);
   const selected = selectedRowIds ? new Set(selectedRowIds) : internalSelected;
   const activeFilters = useMemo(
@@ -444,17 +476,49 @@ export function DataGrid({
     displayed.some((record) => selected.has(record.id)) && !allPageSelected;
 
   useEffect(() => {
+    if (serverPagination) {
+      setPageSize(serverPagination.pageSize);
+    }
+  }, [serverPagination?.pageSize]);
+
+  useEffect(() => {
+    if (!serverMode) {
+      setPageSize(initialPageSize);
+    }
+  }, [initialPageSize, serverMode]);
+
+  useEffect(() => {
     if (!toast) return;
     const timer = window.setTimeout(() => setToast(null), 3200);
     return () => window.clearTimeout(timer);
   }, [toast]);
 
   useEffect(() => {
+    if (serverMode) return;
     setPage((current) => Math.min(current, totalPages));
-  }, [totalPages]);
+  }, [serverMode, totalPages]);
+
+  useEffect(() => {
+    setPageJump(String(page));
+  }, [page]);
 
   function showToast(message: string) {
     setToast(message);
+  }
+
+  function pushPage(targetPage: number, targetPageSize?: number) {
+    if (!serverMode) {
+      setPage(targetPage);
+      if (targetPageSize != null) setPageSize(targetPageSize);
+      return;
+    }
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("page", String(targetPage));
+    params.set(
+      "pageSize",
+      String(targetPageSize ?? serverPagination!.pageSize),
+    );
+    router.push(`${pathname}?${params.toString()}`);
   }
 
   function togglePanel(next: Panel) {
@@ -494,6 +558,15 @@ export function DataGrid({
   function clearSelection() {
     setInternalSelected(new Set());
     onSelectionChange?.([]);
+  }
+
+  function submitPageJump() {
+    const parsed = Number.parseInt(pageJump.trim(), 10);
+    if (!Number.isFinite(parsed)) {
+      setPageJump(String(safePage));
+      return;
+    }
+    pushPage(Math.min(totalPages, Math.max(1, parsed)));
   }
 
   function clearFilter(columnId: string) {
@@ -581,13 +654,30 @@ export function DataGrid({
   }
 
   const pages = pageNumbers(safePage, totalPages);
-  const viewportRows = enabled.pagination ? Math.min(pageSize, 10) : 0;
+  const serverTotalItems = serverPagination?.totalItems ?? 0;
+  const rangeFrom = serverMode
+    ? serverTotalItems
+      ? (safePage - 1) * effectivePageSize + 1
+      : 0
+    : sorted.length
+      ? (safePage - 1) * effectivePageSize + 1
+      : 0;
+  const rangeTo = serverMode
+    ? Math.min(safePage * effectivePageSize, serverTotalItems)
+    : Math.min(safePage * effectivePageSize, sorted.length);
+  const rangeTotal = serverMode ? serverTotalItems : sorted.length;
+  const canGoPrevious = serverMode
+    ? serverPagination!.hasPreviousPage
+    : safePage > 1;
+  const canGoNext = serverMode
+    ? serverPagination!.hasNextPage
+    : safePage < totalPages;
   const fillerCount =
-    enabled.pagination && displayed.length
-      ? Math.max(0, viewportRows - displayed.length)
+    enabled.pagination && !loading
+      ? Math.max(0, viewportPageSize - (displayed.length || 0))
       : 0;
   const gridStyle = enabled.pagination
-    ? ({ "--data-grid-page-size": String(viewportRows) } as CSSProperties)
+    ? ({ "--data-grid-page-size": String(viewportPageSize) } as CSSProperties)
     : undefined;
 
   return (
@@ -847,24 +937,25 @@ export function DataGrid({
                     <label key={column.id} className="data-grid-filter-field">
                       <span className="label">{column.label}</span>
                       {meta?.exact ? (
-                        <select
-                          className="field"
+                        <Dropdown
+                          locale={locale}
                           value={columnFilters[column.id] ?? ""}
-                          onChange={(event) => {
+                          placeholder={t(locale, "grid.allValues")}
+                          options={[
+                            { value: "", label: t(locale, "grid.allValues") },
+                            ...meta.options.map((option) => ({
+                              value: option,
+                              label: option,
+                            })),
+                          ]}
+                          onValueChange={(next) => {
                             setColumnFilters((current) => ({
                               ...current,
-                              [column.id]: event.target.value,
+                              [column.id]: next,
                             }));
                             setPage(1);
                           }}
-                        >
-                          <option value="">{t(locale, "grid.allValues")}</option>
-                          {meta.options.map((option) => (
-                            <option key={option} value={option}>
-                              {option}
-                            </option>
-                          ))}
-                        </select>
+                        />
                       ) : (
                         <input
                           className="field"
@@ -1049,7 +1140,7 @@ export function DataGrid({
                   rowNumbers={enabled.rowNumbers}
                   actions={hasActions}
                   density={density}
-                  count={enabled.pagination ? viewportRows : Math.min(pageSize, 5)}
+                  count={enabled.pagination ? viewportPageSize : Math.min(viewportPageSize || initialPageSize, 5)}
                 />
               ) : displayed.length ? (
                 displayed.map((record, rowIndex) => {
@@ -1095,7 +1186,7 @@ export function DataGrid({
                             rowIndex,
                             enabled.pagination,
                             safePage,
-                            pageSize,
+                            effectivePageSize,
                           )}
                         </td>
                       ) : null}
@@ -1212,40 +1303,54 @@ export function DataGrid({
 
         {enabled.pagination ? (
           <div className="data-grid-footer no-print">
-            <p className="data-grid-range">
-              {loading
-                ? t(locale, "common.loading")
-                : t(locale, "grid.range", {
-                    from: sorted.length ? (safePage - 1) * pageSize + 1 : 0,
-                    to: Math.min(safePage * pageSize, sorted.length),
-                    total: sorted.length,
-                  })}
-            </p>
+            <div className="data-grid-range-group">
+              <p className="data-grid-range">
+                {loading
+                  ? t(locale, "common.loading")
+                  : isFiltered && !serverMode
+                    ? t(locale, "grid.rangeFiltered", {
+                        from: rangeFrom,
+                        to: rangeTo,
+                        total: rangeTotal,
+                        all: records.length,
+                      })
+                    : t(locale, "grid.range", {
+                        from: rangeFrom,
+                        to: rangeTo,
+                        total: rangeTotal,
+                      })}
+              </p>
+              {!loading && totalPages > 1 ? (
+                <p className="data-grid-page-label">
+                  {t(locale, "grid.page", { page: safePage, total: totalPages })}
+                </p>
+              ) : null}
+            </div>
             <div className="data-grid-pagination">
               <label className="data-grid-page-size">
                 <span>{t(locale, "grid.rowsPerPage")}</span>
-                <select
-                  className="field data-grid-page-size-select"
-                  value={pageSize}
+                <Dropdown
+                  locale={locale}
+                  className="data-grid-page-size-dropdown"
+                  value={String(effectivePageSize)}
+                  clearable={false}
                   disabled={loading}
-                  onChange={(event) => {
-                    setPageSize(Number(event.target.value));
-                    setPage(1);
+                  options={pageSizeOptions.map((option) => ({
+                    value: String(option),
+                    label: String(option),
+                  }))}
+                  onValueChange={(next) => {
+                    pushPage(1, Number(next));
                   }}
-                >
-                  {pageSizeOptions.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
+                  aria-label={t(locale, "grid.rowsPerPage")}
+                />
               </label>
               <div className="data-grid-page-controls">
                 <button
                   type="button"
                   className="data-grid-page-btn"
-                  disabled={safePage === 1 || loading}
-                  onClick={() => setPage(1)}
+                  disabled={!canGoPrevious || loading}
+                  onClick={() => pushPage(1)}
                   aria-label={t(locale, "grid.firstPage")}
                 >
                   <GridIcon name="first" />
@@ -1253,8 +1358,8 @@ export function DataGrid({
                 <button
                   type="button"
                   className="data-grid-page-btn"
-                  disabled={safePage === 1 || loading}
-                  onClick={() => setPage((current) => Math.max(1, current - 1))}
+                  disabled={!canGoPrevious || loading}
+                  onClick={() => pushPage(Math.max(1, safePage - 1))}
                   aria-label={t(locale, "grid.previousPage")}
                 >
                   <GridIcon name="prev" />
@@ -1275,7 +1380,7 @@ export function DataGrid({
                         ].join(" ")}
                         disabled={loading}
                         aria-current={entry === safePage ? "page" : undefined}
-                        onClick={() => setPage(entry)}
+                        onClick={() => pushPage(entry)}
                       >
                         {entry}
                       </button>
@@ -1285,10 +1390,8 @@ export function DataGrid({
                 <button
                   type="button"
                   className="data-grid-page-btn"
-                  disabled={safePage === totalPages || loading}
-                  onClick={() =>
-                    setPage((current) => Math.min(totalPages, current + 1))
-                  }
+                  disabled={!canGoNext || loading}
+                  onClick={() => pushPage(Math.min(totalPages, safePage + 1))}
                   aria-label={t(locale, "grid.nextPage")}
                 >
                   <GridIcon name="next" />
@@ -1296,13 +1399,45 @@ export function DataGrid({
                 <button
                   type="button"
                   className="data-grid-page-btn"
-                  disabled={safePage === totalPages || loading}
-                  onClick={() => setPage(totalPages)}
+                  disabled={!canGoNext || loading}
+                  onClick={() => pushPage(totalPages)}
                   aria-label={t(locale, "grid.lastPage")}
                 >
                   <GridIcon name="last" />
                 </button>
               </div>
+              {totalPages > 1 ? (
+                <form
+                  className="data-grid-page-jump"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    submitPageJump();
+                  }}
+                >
+                  <label className="data-grid-page-jump-label">
+                    <span className="sr-only">{t(locale, "grid.goToPage")}</span>
+                    <input
+                      className="field data-grid-page-jump-input"
+                      type="number"
+                      min={1}
+                      max={totalPages}
+                      inputMode="numeric"
+                      value={pageJump}
+                      disabled={loading}
+                      aria-label={t(locale, "grid.goToPage")}
+                      onChange={(event) => setPageJump(event.target.value)}
+                      onBlur={submitPageJump}
+                    />
+                  </label>
+                  <button
+                    type="submit"
+                    className="btn btn-ghost data-grid-page-jump-btn"
+                    disabled={loading}
+                  >
+                    {t(locale, "grid.goToPageAction")}
+                  </button>
+                </form>
+              ) : null}
             </div>
           </div>
         ) : null}

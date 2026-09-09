@@ -34,8 +34,6 @@ export function EditOrganizationForm({
         locale={locale}
         name="organizationType"
         required
-        searchable={false}
-        clearable={false}
         defaultValue={organization.organizationType}
         options={ORGANIZATION_TYPES.map((type) => ({
           value: type,

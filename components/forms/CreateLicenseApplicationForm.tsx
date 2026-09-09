@@ -58,7 +58,6 @@ export function CreateLicenseApplicationForm({
         name="licenseType"
         required
         disabled={!canSubmit}
-        searchable={false}
         placeholder={t(locale, "common.selectType")}
         options={types.flatMap((type) => {
           const value = licenseTypeValue(type);

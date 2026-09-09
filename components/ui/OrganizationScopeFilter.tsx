@@ -37,6 +37,7 @@ function OrganizationScopeFilterInner({
       } else {
         params.delete(param);
       }
+      params.delete("page");
       const query = params.toString();
       router.push(query ? `${pathname}?${query}` : pathname);
     },
@@ -50,7 +51,6 @@ function OrganizationScopeFilterInner({
         locale={locale}
         value={value}
         onValueChange={onChange}
-        clearable={includeAll}
         required={!includeAll}
         placeholder={
           includeAll ? t(locale, "common.allOrganizations") : t(locale, "common.selectOrganization")

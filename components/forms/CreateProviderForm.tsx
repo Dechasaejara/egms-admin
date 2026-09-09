@@ -19,8 +19,6 @@ export function CreateProviderForm({ locale }: { locale: Locale }) {
         locale={locale}
         name="type"
         required
-        searchable={false}
-        clearable={false}
         defaultValue={EXTERNAL_SYSTEM_TYPES[0]}
         options={EXTERNAL_SYSTEM_TYPES.map((type) => ({
           value: type,

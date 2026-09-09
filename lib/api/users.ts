@@ -1,7 +1,12 @@
 import "server-only";
 import { cache } from "react";
-import { apiList, apiRequest } from "@/lib/api/client";
-import type { AuthUser, UserSessionInfo, UserType } from "@/lib/api/types";
+import { apiListAll, apiPage, apiRequest } from "@/lib/api/client";
+import type {
+  AuthUser,
+  UnlockUserLoginResult,
+  UserSessionInfo,
+  UserType,
+} from "@/lib/api/types";
 
 export type CreateUserInput = {
   username: string;
@@ -41,7 +46,7 @@ export function listUsers(
 
 const listUsersCached = cache(
   async (token: string, search: string, status: string, userType: string) =>
-    apiList<AuthUser>("/users", {
+    apiListAll<AuthUser>("/users", {
       token,
       query: {
         search: search || undefined,
@@ -50,6 +55,28 @@ const listUsersCached = cache(
       },
     }),
 );
+
+export function listUsersPage(
+  token: string,
+  filters: {
+    search?: string;
+    status?: string;
+    userType?: string;
+    page?: number;
+    pageSize?: number;
+  } = {},
+) {
+  return apiPage<AuthUser>("/users", {
+    token,
+    query: {
+      search: filters.search || undefined,
+      status: filters.status || undefined,
+      userType: filters.userType || undefined,
+      page: filters.page,
+      pageSize: filters.pageSize,
+    },
+  });
+}
 
 export const getUser = cache(async function getUser(token: string, id: string) {
   return apiRequest<AuthUser>(`/users/${id}`, { token });
@@ -98,8 +125,15 @@ export function suspendUser(token: string, id: string) {
   return apiRequest<AuthUser>(`/users/${id}/suspend`, { method: "POST", token });
 }
 
+export function unlockUserLogin(token: string, id: string) {
+  return apiRequest<UnlockUserLoginResult>(`/users/${id}/unlock-login`, {
+    method: "POST",
+    token,
+  });
+}
+
 export function listUserSessions(token: string, id: string) {
-  return apiList<UserSessionInfo>(`/users/${id}/sessions`, { token });
+  return apiListAll<UserSessionInfo>(`/users/${id}/sessions`, { token });
 }
 
 export function revokeUserSessions(token: string, id: string) {

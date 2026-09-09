@@ -19,8 +19,6 @@ export type DropdownOption = {
   searchText?: string;
 };
 
-const SEARCH_THRESHOLD = 7;
-
 export function Dropdown({
   name,
   id,
@@ -32,8 +30,8 @@ export function Dropdown({
   onValueChange,
   required = false,
   disabled = false,
-  clearable = true,
-  searchable,
+  clearable,
+  searchable = true,
   className,
   "aria-label": ariaLabel,
 }: {
@@ -56,14 +54,16 @@ export function Dropdown({
   const controlId = id ?? generatedId;
   const listboxId = `${controlId}-listbox`;
   const rootRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   const hiddenRef = useRef<HTMLInputElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [activeIndex, setActiveIndex] = useState(0);
   const isControlled = value !== undefined;
   const [internalValue, setInternalValue] = useState(defaultValue);
   const selected = isControlled ? value : internalValue;
-  const showSearch = searchable ?? options.length >= SEARCH_THRESHOLD;
+  const canClear = (clearable ?? !required) && Boolean(selected) && !disabled;
   const placeholderLabel = placeholder ?? t(locale, "common.select");
 
   const selectedOption = useMemo(
@@ -72,7 +72,7 @@ export function Dropdown({
   );
 
   const filtered = useMemo(() => {
-    if (!showSearch || !query.trim()) return options;
+    if (!searchable || !query.trim()) return options;
     const needle = query.trim().toLowerCase();
     return options.filter(
       (option) =>
@@ -80,14 +80,18 @@ export function Dropdown({
         option.value.toLowerCase().includes(needle) ||
         option.searchText?.toLowerCase().includes(needle),
     );
-  }, [options, query, showSearch]);
+  }, [options, query, searchable]);
+
+  const selectable = useMemo(
+    () => filtered.filter((option) => !option.disabled),
+    [filtered],
+  );
 
   useEffect(() => {
     if (!open) return;
     function onDocumentClick(event: MouseEvent | globalThis.MouseEvent) {
       if (!rootRef.current?.contains(event.target as Node)) {
-        setOpen(false);
-        setQuery("");
+        closePanel();
       }
     }
     document.addEventListener("mousedown", onDocumentClick);
@@ -95,10 +99,10 @@ export function Dropdown({
   }, [open]);
 
   useEffect(() => {
-    if (open && showSearch) {
+    if (open && searchable) {
       searchRef.current?.focus();
     }
-  }, [open, showSearch]);
+  }, [open, searchable]);
 
   useEffect(() => {
     if (hiddenRef.current) {
@@ -106,20 +110,79 @@ export function Dropdown({
     }
   }, [selected]);
 
+  useEffect(() => {
+    if (!open) return;
+    setActiveIndex(0);
+  }, [open, query]);
+
+  useEffect(() => {
+    if (!open || !listRef.current) return;
+    const active = listRef.current.querySelector('[data-active="true"]');
+    active?.scrollIntoView({ block: "nearest" });
+  }, [activeIndex, open, selectable.length]);
+
+  function closePanel() {
+    setOpen(false);
+    setQuery("");
+    setActiveIndex(0);
+  }
+
   function commit(next: string) {
     if (!isControlled) setInternalValue(next);
     if (hiddenRef.current) {
       hiddenRef.current.value = next;
     }
     onValueChange?.(next);
-    setOpen(false);
-    setQuery("");
+    closePanel();
   }
 
   function clearSelection(event: MouseEvent<HTMLButtonElement>) {
     event.preventDefault();
     event.stopPropagation();
     commit("");
+  }
+
+  function moveActive(delta: number) {
+    if (!selectable.length) return;
+    setActiveIndex((current) => {
+      const next = current + delta;
+      if (next < 0) return selectable.length - 1;
+      if (next >= selectable.length) return 0;
+      return next;
+    });
+  }
+
+  function onPanelKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      moveActive(1);
+      return;
+    }
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      moveActive(-1);
+      return;
+    }
+    if (event.key === "Home") {
+      event.preventDefault();
+      setActiveIndex(0);
+      return;
+    }
+    if (event.key === "End") {
+      event.preventDefault();
+      setActiveIndex(Math.max(selectable.length - 1, 0));
+      return;
+    }
+    if (event.key === "Enter") {
+      event.preventDefault();
+      const option = selectable[activeIndex];
+      if (option) commit(option.value);
+      return;
+    }
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closePanel();
+    }
   }
 
   function onTriggerKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
@@ -129,12 +192,14 @@ export function Dropdown({
       setOpen(true);
     }
     if (event.key === "Escape") {
-      setOpen(false);
-      setQuery("");
+      closePanel();
     }
   }
 
-  const canClear = clearable && Boolean(selected) && !disabled;
+  const searchPlaceholder =
+    options.length > 0
+      ? t(locale, "dropdown.searchCount", { count: options.length })
+      : t(locale, "dropdown.search");
 
   return (
     <div ref={rootRef} className={["dropdown", className].filter(Boolean).join(" ")}>
@@ -203,38 +268,66 @@ export function Dropdown({
         ) : null}
       </div>
       {open ? (
-        <div className="dropdown-panel">
-          {showSearch ? (
-            <input
-              ref={searchRef}
-              type="search"
-              className="field dropdown-search"
-              value={query}
-              placeholder={t(locale, "dropdown.search")}
-              aria-label={t(locale, "dropdown.search")}
-              onChange={(event) => setQuery(event.target.value)}
-            />
+        <div className="dropdown-panel" onKeyDown={onPanelKeyDown}>
+          {searchable ? (
+            <div className="dropdown-search-wrap">
+              <input
+                ref={searchRef}
+                type="search"
+                className="field dropdown-search"
+                value={query}
+                placeholder={searchPlaceholder}
+                aria-label={searchPlaceholder}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </div>
           ) : null}
-          <ul id={listboxId} role="listbox" className="dropdown-list" aria-labelledby={controlId}>
+          <ul
+            ref={listRef}
+            id={listboxId}
+            role="listbox"
+            className="dropdown-list"
+            aria-labelledby={controlId}
+          >
             {filtered.length ? (
-              filtered.map((option) => (
-                <li key={`${option.value}-${option.label}`} role="presentation">
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected={option.value === selected}
-                    className="dropdown-option"
-                    disabled={option.disabled}
-                    onClick={() => {
-                      if (!option.disabled) commit(option.value);
-                    }}
-                  >
-                    {option.label}
-                  </button>
-                </li>
-              ))
+              filtered.map((option) => {
+                const selectableIndex = selectable.findIndex(
+                  (entry) => entry.value === option.value,
+                );
+                const isActive =
+                  selectableIndex >= 0 && selectableIndex === activeIndex;
+                return (
+                  <li key={`${option.value}-${option.label}`} role="presentation">
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={option.value === selected}
+                      data-active={isActive ? "true" : undefined}
+                      className={[
+                        "dropdown-option",
+                        isActive ? "dropdown-option-active" : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
+                      disabled={option.disabled}
+                      onMouseEnter={() => {
+                        if (selectableIndex >= 0) setActiveIndex(selectableIndex);
+                      }}
+                      onClick={() => {
+                        if (!option.disabled) commit(option.value);
+                      }}
+                    >
+                      {option.label}
+                    </button>
+                  </li>
+                );
+              })
             ) : (
-              <li className="dropdown-empty">{t(locale, "dropdown.noOptions")}</li>
+              <li className="dropdown-empty">
+                {options.length
+                  ? t(locale, "dropdown.noResults")
+                  : t(locale, "dropdown.noOptions")}
+              </li>
             )}
           </ul>
         </div>

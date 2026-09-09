@@ -36,8 +36,6 @@ export function CreateTemplateForm({
         locale={locale}
         name="channel"
         required
-        searchable={false}
-        clearable={false}
         defaultValue={NOTIFICATION_CHANNELS[0]}
         options={NOTIFICATION_CHANNELS.map((channel) => ({
           value: channel,
@@ -49,7 +47,6 @@ export function CreateTemplateForm({
         locale={locale}
         name="languageId"
         required
-        clearable={false}
         options={
           languages.ok
             ? languages.data.map((item) => ({
@@ -71,8 +68,6 @@ export function CreateTemplateForm({
         label={t(locale, "common.status")}
         locale={locale}
         name="status"
-        searchable={false}
-        clearable={false}
         defaultValue="ACTIVE"
         options={STATUS_OPTIONS}
       />

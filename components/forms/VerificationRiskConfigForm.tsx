@@ -81,8 +81,6 @@ export function VerificationRiskConfigForm({
         locale={locale}
         name="severity"
         required
-        searchable={false}
-        clearable={false}
         defaultValue={config.severity}
         options={SEVERITIES.map((severity) => ({
           value: severity,

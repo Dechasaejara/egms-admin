@@ -138,7 +138,6 @@ export default async function OrganizationDetailPage({
                 <DataGrid
                   locale={locale}
                   features={NESTED_GRID_FEATURES}
-                  initialPageSize={5}
                   exportFilename="egms-organization-members"
                   viewHref={`/organizations/${id}/members/{id}`}
                   columns={[

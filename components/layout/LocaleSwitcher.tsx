@@ -47,7 +47,6 @@ export function LocaleSwitcher({
         locale={locale}
         value={locale}
         disabled={pending}
-        searchable={options.length >= 7}
         clearable={false}
         onValueChange={onLocaleChange}
         options={options}

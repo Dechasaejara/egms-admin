@@ -1,9 +1,8 @@
 import { listOrganizations } from "@/lib/api/organizations";
+import { listUidPolicies, listUidPoliciesPage } from "@/lib/api/uid";
 import { getMarkingTypes } from "@/lib/api/reference";
-import { listUidPolicies } from "@/lib/api/uid";
 import { UidPolicyForm } from "@/components/forms/UidPolicyForm";
 import { EditUidPolicyPanel } from "@/components/uid/EditUidPolicyPanel";
-import { UidPolicyOverview } from "@/components/uid/UidPolicyOverview";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
@@ -14,60 +13,59 @@ import { canApproveUid, canCreateUid, canReadUid } from "@/lib/auth/permissions"
 import { requireSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
+import { parseListPagination, toServerPagination } from "@/lib/list-pagination";
 import { listAllProducts } from "@/lib/platform-lists";
 import { query } from "@/lib/query";
 import {
   defaultUidPolicyValues,
-  filterUidPoliciesByOrganization,
   pickUidPolicy,
   sortUidPolicies,
   uidPoliciesForScope,
 } from "@/lib/uid-policy";
-import { normalizeStatus } from "@/lib/workflow";
 
 export default async function UidPoliciesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ organizationId?: string }>;
+  searchParams: Promise<{
+    organizationId?: string;
+    page?: string;
+    pageSize?: string;
+  }>;
 }) {
   const locale = await getLocale();
-  const { organizationId } = await searchParams;
+  const params = await searchParams;
+  const { organizationId } = params;
+  const pagination = parseListPagination(params);
   const { user } = await requireSession();
   if (!canReadUid(user)) {
     return <ForbiddenState locale={locale} />;
   }
 
-  const [allPolicies, markingTypes, organizations, products] = await Promise.all([
-    query((token) => listUidPolicies(token)),
-    query((token) => getMarkingTypes(token)),
-    query((token) => listOrganizations(token)),
-    query((token) => listAllProducts(token)),
-  ]);
+  const [policiesPage, activePolicies, markingTypes, organizations, products] =
+    await Promise.all([
+      query((token) =>
+        listUidPoliciesPage(token, {
+          organizationId: organizationId || undefined,
+          page: pagination.page,
+          pageSize: pagination.pageSize,
+        }),
+      ),
+      query((token) => listUidPolicies(token, { status: "ACTIVE" })),
+      query((token) => getMarkingTypes(token)),
+      query((token) => listOrganizations(token)),
+      query((token) => listAllProducts(token)),
+    ]);
 
-  if (!allPolicies.ok) {
-    return <PageFailure locale={locale} error={allPolicies.error} />;
+  if (!policiesPage.ok) {
+    return <PageFailure locale={locale} error={policiesPage.error} />;
   }
 
-  const policies = sortUidPolicies(
-    filterUidPoliciesByOrganization(allPolicies.data, organizationId),
+  const rows = sortUidPolicies(policiesPage.data.data);
+  const serverPagination = toServerPagination(
+    policiesPage.data.pageInfo,
+    pagination.pageSize,
   );
-  const scoped = uidPoliciesForScope(allPolicies.data, organizationId);
-  const scopedByStatus = {
-    draft: scoped.filter((policy) => normalizeStatus(policy.status) === "DRAFT"),
-    pending: scoped.filter(
-      (policy) =>
-        normalizeStatus(policy.status) === "PENDING_APPROVAL" && !policy.approvedAt,
-    ),
-    approvedPending: scoped.filter(
-      (policy) =>
-        normalizeStatus(policy.status) === "PENDING_APPROVAL" && Boolean(policy.approvedAt),
-    ),
-    active: scoped.filter((policy) => normalizeStatus(policy.status) === "ACTIVE"),
-  };
-  const live = pickUidPolicy(scopedByStatus.active);
-  const draft = pickUidPolicy(scopedByStatus.draft);
-  const pending = pickUidPolicy(scopedByStatus.pending);
-  const approvedPending = pickUidPolicy(scopedByStatus.approvedPending);
+  const live = pickUidPolicy(uidPoliciesForScope(activePolicies.ok ? activePolicies.data : [], organizationId));
   const canCreate = canCreateUid(user);
   const canApprove = canApproveUid(user);
   const values = defaultUidPolicyValues(live);
@@ -80,6 +78,11 @@ export default async function UidPoliciesPage({
           organizationId ? t(locale, "uid.scopeOrg") : t(locale, "uid.scopeDefault")
         }
         locale={locale}
+        meta={
+          <span className="text-sm text-ink-soft">
+            {t(locale, "grid.recordCount", { count: serverPagination.totalItems })}
+          </span>
+        }
         actions={
           organizations.ok ? (
             <OrganizationScopeFilter
@@ -99,9 +102,10 @@ export default async function UidPoliciesPage({
           features={{ filters: true }}
           caption={t(locale, "uid.allPolicies")}
           exportFilename="egms-uid-policies"
-          rowIds={policies.map((policy) => policy.id)}
+          serverPagination={serverPagination}
+          rowIds={rows.map((policy) => policy.id)}
           viewHref="/uid-policies/{id}"
-          searchValues={policies.map((policy) =>
+          searchValues={rows.map((policy) =>
             [
               policy.code,
               policy.nameEn,
@@ -143,7 +147,7 @@ export default async function UidPoliciesPage({
             title: t(locale, "uid.editTitle"),
             description: t(locale, "uid.editBody"),
             forms: Object.fromEntries(
-              policies.map((policy) => [
+              rows.map((policy) => [
                 policy.id,
                 <EditUidPolicyPanel
                   key={policy.id}
@@ -155,7 +159,7 @@ export default async function UidPoliciesPage({
               ]),
             ),
           }}
-          rows={policies.map((policy) => [
+          rows={rows.map((policy) => [
             <span key={policy.id} className="font-mono font-medium">
               {policy.code}
             </span>,

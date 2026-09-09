@@ -30,8 +30,6 @@ export function CreateOrganizationForm({
         locale={locale}
         name="organizationType"
         required
-        searchable={false}
-        clearable={false}
         defaultValue={ORGANIZATION_TYPES[0]}
         options={ORGANIZATION_TYPES.map((type) => ({
           value: type,

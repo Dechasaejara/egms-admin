@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { apiList, apiRequest, asReasonBody } from "@/lib/api/client";
+import { apiListAll, apiPage, apiRequest, asReasonBody } from "@/lib/api/client";
 import type {
   Stamp,
   StampBatch,
@@ -34,7 +34,7 @@ export function listStampOrders(
 
 const listStampOrdersCached = cache(
   async (token: string, organizationId: string, status: string) =>
-    apiList<StampOrder>(`/organizations/${organizationId}/stamp-orders`, {
+    apiListAll<StampOrder>(`/organizations/${organizationId}/stamp-orders`, {
       token,
       query: { status: status || undefined },
     }),
@@ -115,15 +115,47 @@ export function rejectStampOrder(token: string, id: string, reason?: string) {
   });
 }
 
-export function listStamps(
+export type StampListFilters = {
+  status?: string;
+  batchId?: string;
+  page?: number;
+  pageSize?: number;
+};
+
+export function listStampsPage(
   token: string,
   organizationId: string,
-  filters: { status?: string } = {},
+  filters: StampListFilters = {},
 ) {
-  return apiList<Stamp>(`/organizations/${organizationId}/stamps`, {
+  const { page, pageSize, ...rest } = filters;
+  return apiPage<Stamp>(`/organizations/${organizationId}/stamps`, {
+    token,
+    query: {
+      ...rest,
+      page,
+      pageSize,
+      limit: pageSize,
+    },
+  });
+}
+
+export function listStampsAll(
+  token: string,
+  organizationId: string,
+  filters: Omit<StampListFilters, "page" | "pageSize"> = {},
+) {
+  return apiListAll<Stamp>(`/organizations/${organizationId}/stamps`, {
     token,
     query: filters,
   });
+}
+
+export function listStamps(
+  token: string,
+  organizationId: string,
+  filters: Omit<StampListFilters, "page" | "pageSize"> = {},
+) {
+  return listStampsAll(token, organizationId, filters);
 }
 
 export const getStampBatch = cache(async function getStampBatch(token: string, id: string) {
@@ -213,7 +245,7 @@ export function listStampReturns(
   organizationId: string,
   filters: { status?: string } = {},
 ) {
-  return apiList<StampReturn>(
+  return apiListAll<StampReturn>(
     `/organizations/${organizationId}/stamp-returns`,
     { token, query: filters },
   );

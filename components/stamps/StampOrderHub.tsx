@@ -6,12 +6,10 @@ import {
   reviewStampOrderAction,
   submitStampOrderAction,
 } from "@/lib/actions/stamps";
+import { listStamps } from "@/lib/api/stamps";
 import { getOrganization } from "@/lib/api/organizations";
 import type { StampOrder } from "@/lib/api/types";
-import {
-  StampOrderAllBatchesGrid,
-  StampOrderItemsGrid,
-} from "@/components/stamps/StampOrderGrids";
+import { GeneratedStampsGrid } from "@/components/stamps/GeneratedStampsGrid";
 import {
   StampBreadcrumb,
   StampHierarchyRail,
@@ -25,6 +23,7 @@ import {
 } from "@/components/ui/DetailLayout";
 import { LifecycleAside } from "@/components/ui/LifecycleAside";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { SectionFailure } from "@/components/ui/QueryState";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import {
   canApproveStamps,
@@ -33,7 +32,8 @@ import {
 import type { AuthUser } from "@/lib/api/types";
 import { formatDate, formatQty } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
-import { queryRecord } from "@/lib/query";
+import { query, queryRecord } from "@/lib/query";
+import { filterStampsForOrder } from "@/lib/stamp-order";
 import { stampBatchesListPath, stampHierarchyCrumbs } from "@/lib/stamp-nav";
 import { batchesFromStampOrder } from "@/lib/uid-batch";
 import {
@@ -57,8 +57,14 @@ export async function StampOrderHub({
   const actions = stampOrderActions(order.status);
   const orderer = canOrderStamps(user);
   const approver = canApproveStamps(user);
-  const lineItems = order.items ?? [];
   const batches = batchesFromStampOrder(order);
+  const stamps = order.organizationId
+    ? await query((token) =>
+        listStamps(token, order.organizationId).then((rows) =>
+          filterStampsForOrder(rows, order),
+        ),
+      )
+    : { ok: true as const, data: [] };
   const remainingTotal = batches.reduce((sum, batch) => sum + remainingIssueQty(batch), 0);
   const issuedTotal = batches.reduce(
     (sum, batch) => sum + (batch.issuedQuantity ?? 0),
@@ -150,7 +156,10 @@ export async function StampOrderHub({
                 />
                 <DetailField label={t(locale, "common.created")} value={formatDate(order.createdAt, locale)} />
                 <DetailField label={t(locale, "common.updated")} value={formatDate(order.updatedAt, locale)} />
-                <DetailField label={t(locale, "stamps.items")} value={String(lineItems.length)} />
+                <DetailField
+                  label={t(locale, "inventory.title")}
+                  value={formatQty(stamps.ok ? stamps.data.length : 0, locale)}
+                />
                 <DetailField label={t(locale, "stamps.batches")} value={String(batches.length)} />
                 <DetailField
                   label={t(locale, "common.issuedQty")}
@@ -164,17 +173,14 @@ export async function StampOrderHub({
             </DetailPanel>
 
             <DetailPanel
-              title={t(locale, "stamps.items")}
-              description={t(locale, "stamps.itemsHint")}
+              title={t(locale, "inventory.title")}
+              description={t(locale, "stamps.orderInventoryHint")}
             >
-              <StampOrderItemsGrid locale={locale} items={lineItems} />
-            </DetailPanel>
-
-            <DetailPanel
-              title={t(locale, "stamps.batches")}
-              description={t(locale, "stamps.orderBatchesHint")}
-            >
-              <StampOrderAllBatchesGrid locale={locale} order={order} batches={batches} />
+              {!stamps.ok ? (
+                <SectionFailure locale={locale} error={stamps.error} />
+              ) : (
+                <GeneratedStampsGrid locale={locale} stamps={stamps.data} />
+              )}
             </DetailPanel>
 
             {approved && remainingTotal <= 0 && batches.length > 0 ? (

@@ -21,7 +21,6 @@ export function StampOrderItemsGrid({
     <DataGrid
       locale={locale}
       features={{ ...NESTED_GRID_FEATURES, edit: false }}
-      initialPageSize={5}
       exportFilename="egms-stamp-order-items"
       columns={[
         t(locale, "common.product"),
@@ -94,7 +93,6 @@ export function StampOrderBatchesGrid({
     <DataGrid
       locale={locale}
       features={{ ...NESTED_GRID_FEATURES, edit: true }}
-      initialPageSize={5}
       exportFilename="egms-stamp-order-batches"
       viewHref="/stamps/batches/{id}"
       editHref="/stamps/batches/{id}"
@@ -130,7 +128,6 @@ export function StampOrderAllBatchesGrid({
     <DataGrid
       locale={locale}
       features={{ ...NESTED_GRID_FEATURES, edit: true }}
-      initialPageSize={5}
       exportFilename="egms-stamp-order-all-batches"
       viewHref="/stamps/batches/{id}"
       editHref="/stamps/batches/{id}"

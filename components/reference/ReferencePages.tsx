@@ -521,7 +521,6 @@ export async function ReferenceDetailPage({
                   <DataGrid
                     locale={locale}
                     features={{ ...NESTED_GRID_FEATURES, edit: childConfig.canUpdate }}
-                    initialPageSize={5}
                     exportFilename={`egms-reference-${config.childSlug}`}
                     viewHref={`${referenceDetailPath(config.childSlug, "{id}")}`}
                     edit={

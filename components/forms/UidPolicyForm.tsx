@@ -105,7 +105,6 @@ export function UidPolicyForm({
         locale={locale}
         name="markingTypeId"
         defaultValue={values.markingTypeId}
-        searchable={false}
         placeholder={t(locale, "common.all")}
         options={
           markingTypes.ok

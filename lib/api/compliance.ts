@@ -1,14 +1,14 @@
 import "server-only";
 
 import { cache } from "react";
-import { apiList, apiRequest } from "@/lib/api/client";
+import { apiListAll, apiRequest } from "@/lib/api/client";
 import type { ComplianceAlert, ComplianceCase, SuspiciousReport } from "@/lib/api/types";
 
 export function listComplianceAlerts(
   token: string,
   filters: { status?: string; organizationId?: string } = {},
 ) {
-  return apiList<ComplianceAlert>("/compliance/alerts", {
+  return apiListAll<ComplianceAlert>("/compliance/alerts", {
     token,
     query: {
       status: filters.status || undefined,
@@ -42,7 +42,7 @@ export function listComplianceCases(
   token: string,
   filters: { status?: string; organizationId?: string } = {},
 ) {
-  return apiList<ComplianceCase>("/compliance/cases", {
+  return apiListAll<ComplianceCase>("/compliance/cases", {
     token,
     query: {
       status: filters.status || undefined,
@@ -52,7 +52,7 @@ export function listComplianceCases(
 }
 
 export function listOfficerComplianceCases(token: string) {
-  return apiList<ComplianceCase>("/compliance/officer/cases", { token });
+  return apiListAll<ComplianceCase>("/compliance/officer/cases", { token });
 }
 
 export const getComplianceCase = cache(async function getComplianceCase(
@@ -98,7 +98,7 @@ export function listSuspiciousReports(
   token: string,
   filters: { status?: string } = {},
 ) {
-  return apiList<SuspiciousReport>("/compliance/suspicious-reports", {
+  return apiListAll<SuspiciousReport>("/compliance/suspicious-reports", {
     token,
     query: { status: filters.status || undefined },
   });

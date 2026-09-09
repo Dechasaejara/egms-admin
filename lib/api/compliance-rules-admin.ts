@@ -1,12 +1,12 @@
 import "server-only";
-import { apiList, apiRequest } from "@/lib/api/client";
+import { apiListAll, apiRequest } from "@/lib/api/client";
 import type { ComplianceRule } from "@/lib/api/types";
 
 export function listComplianceRules(
   token: string,
   filters: { category?: string } = {},
 ) {
-  return apiList<ComplianceRule>("/admin/compliance-rules", {
+  return apiListAll<ComplianceRule>("/admin/compliance-rules", {
     token,
     query: filters,
   });

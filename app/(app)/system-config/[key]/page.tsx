@@ -91,7 +91,6 @@ export default async function SystemConfigDetailPage({
                 <DataGrid
                   locale={locale}
                   features={NESTED_GRID_FEATURES}
-                  initialPageSize={5}
                   exportFilename="egms-config-revisions"
                   viewHref={`/system-config/${encodedKey}/revisions/{id}`}
                   rowIds={revisions.data.map((item) => String(item.version))}

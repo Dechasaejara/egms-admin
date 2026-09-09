@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import type { QueryFailure } from "@/lib/query";
-import { t, type Locale } from "@/lib/i18n";
+import { queryFailureMessage, t, type Locale } from "@/lib/i18n";
 
 export function PageFailure({
   locale,
@@ -15,7 +15,7 @@ export function PageFailure({
       <h1 className="text-lg font-semibold text-ink">
         {t(locale, "error.title")}
       </h1>
-      <p className="mt-2 text-sm text-ink-soft">{error.message}</p>
+      <p className="mt-2 text-sm text-ink-soft">{queryFailureMessage(locale, error)}</p>
       {error.details?.length ? (
         <ul className="form-errors-list mt-3">
           {error.details.map((detail, index) => (
@@ -38,7 +38,7 @@ export function SectionFailure({
 }) {
   return (
     <div className="rounded-lg bg-bad-soft px-3 py-2 text-sm text-bad" role="status">
-      <p>{message || error?.message || t(locale, "error.unavailable")}</p>
+      <p>{message || (error ? queryFailureMessage(locale, error) : undefined) || t(locale, "error.unavailable")}</p>
       {error?.details?.length ? (
         <ul className="form-errors-list mt-2">
           {error.details.map((detail, index) => (

@@ -104,7 +104,6 @@ export function CreateStampOrderForm({
         locale={locale}
         name="markingTypeId"
         required
-        searchable={false}
         placeholder={t(locale, "common.selectType")}
         options={
           markingTypes.ok

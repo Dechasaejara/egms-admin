@@ -118,8 +118,6 @@ export function UidComponentsEditor({
             <Field label={t(locale, "common.type")}>
               <Dropdown
                 locale={locale}
-                searchable={false}
-                clearable={false}
                 value={component.type}
                 onValueChange={(type) => update(index, { type })}
                 options={TYPES.map((type) => ({

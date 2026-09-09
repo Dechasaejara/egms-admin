@@ -40,8 +40,6 @@ function EditFormShell({
         label={t(locale, "common.status")}
         locale={locale}
         name="status"
-        searchable={false}
-        clearable={false}
         defaultValue={item.status ?? "ACTIVE"}
         options={STATUS_OPTIONS}
       />

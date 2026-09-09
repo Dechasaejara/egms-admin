@@ -7,7 +7,7 @@ import {
   loadZonesAction,
 } from "@/lib/actions/geo";
 import type { GeoNode } from "@/lib/api/types";
-import { t, type Locale } from "@/lib/i18n";
+import { t, queryFailureMessage, type Locale } from "@/lib/i18n";
 import { geoLabel } from "@/components/ui/Bilingual";
 import { DropdownField } from "@/components/ui/Dropdown";
 import { SectionFailure } from "@/components/ui/QueryState";
@@ -50,7 +50,7 @@ export function GeoCascade({
         setError(null);
       } else {
         setZones([]);
-        setError(result.error.message);
+        setError(queryFailureMessage(locale, result.error));
       }
     });
     return () => {
@@ -76,7 +76,7 @@ export function GeoCascade({
         setError(null);
       } else {
         setWoredas([]);
-        setError(result.error.message);
+        setError(queryFailureMessage(locale, result.error));
       }
     });
     return () => {
@@ -100,7 +100,7 @@ export function GeoCascade({
         setError(null);
       } else {
         setKebeles([]);
-        setError(result.error.message);
+        setError(queryFailureMessage(locale, result.error));
       }
     });
     return () => {
@@ -188,7 +188,6 @@ function Select({
       value={value}
       onValueChange={onChange}
       placeholder={placeholder}
-      searchable={nodes.length >= 7}
       options={nodes.map((node) => ({
         value: node.id,
         label: geoLabel(node, locale),

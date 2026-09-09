@@ -78,7 +78,6 @@ export default async function RoleDetailPage({
                 <DataGrid
                   locale={locale}
                   features={NESTED_GRID_FEATURES}
-                  initialPageSize={10}
                   exportFilename="egms-role-permissions"
                   viewHref={`/roles/${id}/permissions/{id}`}
                   rowIds={assigned.map((permission) => permission.id)}

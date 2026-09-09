@@ -30,7 +30,6 @@ export function CreateExciseTariffForm({
         name="goodsCategoryId"
         required
         searchable
-        clearable={false}
         options={categories.map((category) => {
           const name = referenceRowName(category);
           return {
@@ -61,8 +60,6 @@ export function CreateExciseTariffForm({
         label={t(locale, "common.status")}
         locale={locale}
         name="status"
-        searchable={false}
-        clearable={false}
         defaultValue="ACTIVE"
         options={[
           { value: "ACTIVE", label: t(locale, "status.ACTIVE") },
@@ -151,8 +148,6 @@ export function EditExciseTariffForm({
         label={t(locale, "common.status")}
         locale={locale}
         name="status"
-        searchable={false}
-        clearable={false}
         defaultValue={tariff.status ?? "ACTIVE"}
         options={[
           { value: "ACTIVE", label: t(locale, "status.ACTIVE") },

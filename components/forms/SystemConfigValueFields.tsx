@@ -299,8 +299,6 @@ export function SystemConfigValueFields({
             label={t(locale, "admin.valueTypeLabel")}
             locale={locale}
             name="valueType"
-            searchable={false}
-            clearable={false}
             value={valueType}
             onValueChange={(next) => {
               if (next === "string" || next === "number" || next === "boolean") {

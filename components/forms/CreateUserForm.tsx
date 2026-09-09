@@ -46,8 +46,6 @@ export function CreateUserForm({
           locale={locale}
           name="userType"
           required
-          searchable={false}
-          clearable={false}
           defaultValue={USER_TYPES[0]}
           options={USER_TYPES.map((type) => ({
             value: type,

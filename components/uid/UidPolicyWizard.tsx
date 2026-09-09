@@ -83,7 +83,6 @@ export function UidPolicyWizard({
                 <DataGrid
                   locale={locale}
                   features={{ ...NESTED_GRID_FEATURES, edit: canCreate }}
-                  initialPageSize={5}
                   exportFilename="egms-uid-policy-components"
                   viewHref={`/uid-policies/${policy.id}/components/{id}`}
                   editHref={canCreate ? `/uid-policies/${policy.id}` : undefined}

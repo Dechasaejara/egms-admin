@@ -57,8 +57,6 @@ function RuleIdentityFields({
         locale={locale}
         name="category"
         required
-        searchable={false}
-        clearable={false}
         value={category}
         onValueChange={onCategoryChange}
         options={RULE_CATEGORIES.map((item) => ({
@@ -70,8 +68,6 @@ function RuleIdentityFields({
         label={t(locale, "verification.severity")}
         locale={locale}
         name="severity"
-        searchable={false}
-        clearable={false}
         defaultValue={rule?.severity ?? "HIGH"}
         options={SEVERITIES.map((severity) => ({
           value: severity,

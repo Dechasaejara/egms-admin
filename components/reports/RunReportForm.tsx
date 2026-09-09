@@ -1,6 +1,7 @@
 "use client";
 
 import { Field } from "@/components/ui/Bilingual";
+import { DropdownField } from "@/components/ui/Dropdown";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { runReportAction } from "@/lib/actions/reports";
 import type { ReportDefinition } from "@/lib/api/types";
@@ -21,15 +22,18 @@ export function RunReportForm({
       locale={locale}
       className="grid gap-4 sm:grid-cols-2"
     >
-      <Field label={t(locale, "reports.format")}>
-        <select className="field" name="format" required defaultValue="csv">
-          {formats.map((format) => (
-            <option key={format} value={format}>
-              {format.toUpperCase()}
-            </option>
-          ))}
-        </select>
-      </Field>
+      <DropdownField
+        label={t(locale, "reports.format")}
+        locale={locale}
+        name="format"
+        required
+        clearable={false}
+        defaultValue={formats[0] ?? "csv"}
+        options={formats.map((format) => ({
+          value: format,
+          label: format.toUpperCase(),
+        }))}
+      />
       <Field label={t(locale, "reports.from")}>
         <input className="field" name="from" type="date" autoComplete="off" />
       </Field>

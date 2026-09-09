@@ -1,5 +1,4 @@
-import { listAdminPermissions, listAdminRoles } from "@/lib/api/admin";
-import { CreatePermissionForm } from "@/components/forms/CreatePermissionForm";
+import { listAdminPermissions, listAdminRolesPage } from "@/lib/api/admin";
 import { CreateRoleForm } from "@/components/forms/CreateRoleForm";
 import { EditRoleForm } from "@/components/forms/EditRoleForm";
 import { DataGrid } from "@/components/ui/DataGrid";
@@ -9,15 +8,26 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { requireAdminPage } from "@/lib/dal";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
+import { parseListPagination, toServerPagination } from "@/lib/list-pagination";
 import { query } from "@/lib/query";
 
-export default async function RolesPage() {
+export default async function RolesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; pageSize?: string }>;
+}) {
   const locale = await getLocale();
   const { allowed } = await requireAdminPage();
   if (!allowed) return <ForbiddenState locale={locale} />;
 
+  const pagination = parseListPagination(await searchParams);
   const [roles, permissions] = await Promise.all([
-    query((token) => listAdminRoles(token)),
+    query((token) =>
+      listAdminRolesPage(token, {
+        page: pagination.page,
+        pageSize: pagination.pageSize,
+      }),
+    ),
     query((token) => listAdminPermissions(token)),
   ]);
   if (!roles.ok) {
@@ -27,18 +37,27 @@ export default async function RolesPage() {
     return <PageFailure locale={locale} error={permissions.error} />;
   }
 
+  const rows = roles.data.data;
+  const serverPagination = toServerPagination(roles.data.pageInfo, pagination.pageSize);
+
   return (
     <>
       <PageHeader
         title={t(locale, "admin.rolesTitle")}
         description={t(locale, "admin.rolesBody")}
         locale={locale}
+        meta={
+          <span className="text-sm text-ink-soft">
+            {t(locale, "grid.recordCount", { count: serverPagination.totalItems })}
+          </span>
+        }
       />
       <div className="detail-list-shell space-y-6">
         <DataGrid
           locale={locale}
           features={{ filters: true }}
           caption={t(locale, "admin.rolesTitle")}
+          serverPagination={serverPagination}
           create={{
             label: t(locale, "admin.newRole"),
             title: t(locale, "admin.newRole"),
@@ -51,7 +70,7 @@ export default async function RolesPage() {
             title: t(locale, "admin.editRoleTitle"),
             description: t(locale, "admin.editRoleBody"),
             forms: Object.fromEntries(
-              roles.data.map((role) => [
+              rows.map((role) => [
                 role.id,
                 <EditRoleForm
                   key={role.id}
@@ -63,9 +82,9 @@ export default async function RolesPage() {
               ]),
             ),
           }}
-          rowIds={roles.data.map((role) => role.id)}
+          rowIds={rows.map((role) => role.id)}
           viewHref="/roles/{id}"
-          searchValues={roles.data.map((role) =>
+          searchValues={rows.map((role) =>
             [role.code, role.name, role.status, role.description].filter(Boolean).join(" "),
           )}
           columns={[
@@ -75,7 +94,7 @@ export default async function RolesPage() {
             t(locale, "admin.systemRole"),
           ]}
           empty={t(locale, "admin.emptyRoles")}
-          rows={roles.data.map((role) => [
+          rows={rows.map((role) => [
             <span key={`${role.id}-c`} className="font-mono font-medium">
               {role.code}
             </span>,

@@ -8,6 +8,7 @@ import {
   removeUserRole,
   revokeUserSessions,
   suspendUser,
+  unlockUserLogin,
   updateUser,
   type CreateUserInput,
 } from "@/lib/api/users";
@@ -145,5 +146,15 @@ export async function revokeSessionsAction(
 ): Promise<ActionState> {
   return runMutation(`/users/${id}`, (token) => revokeUserSessions(token, id), {
     okKey: "toast.sessionsRevoked",
+  });
+}
+
+export async function unlockUserLoginAction(
+  id: string,
+  _prev: ActionState,
+  _formData: FormData,
+): Promise<ActionState> {
+  return runMutation(`/users/${id}`, (token) => unlockUserLogin(token, id), {
+    okKey: "toast.userLoginUnlocked",
   });
 }

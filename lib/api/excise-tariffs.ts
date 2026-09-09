@@ -1,12 +1,12 @@
 import "server-only";
-import { apiList, apiRequest } from "@/lib/api/client";
+import { apiListAll, apiRequest } from "@/lib/api/client";
 import type { ExciseTariff } from "@/lib/api/types";
 
 export function listExciseTariffs(
   token: string,
   filters: { includeInactive?: boolean } = {},
 ) {
-  return apiList<ExciseTariff>("/admin/excise-tariffs", {
+  return apiListAll<ExciseTariff>("/admin/excise-tariffs", {
     token,
     query: {
       includeInactive: filters.includeInactive ? "true" : undefined,
