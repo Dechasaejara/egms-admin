@@ -43,4 +43,6 @@ next-env.d.ts
 
 ./.cursor
 ./.debug
-/docs
+docs/
+/docs/*/*.md
+
