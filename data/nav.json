@@ -31,12 +31,6 @@
           "icon": "product"
         },
         {
-          "id": "categories",
-          "href": "/categories",
-          "labelKey": "nav.categories",
-          "icon": "product"
-        },
-        {
           "id": "licenses",
           "href": "/licenses",
           "labelKey": "nav.licenses",
@@ -53,6 +47,12 @@
           "id": "stampOrders",
           "href": "/stamps/orders",
           "labelKey": "nav.stampOrders",
+          "icon": "stamp"
+        },
+        {
+          "id": "capDesigner",
+          "href": "/designer",
+          "labelKey": "nav.capDesigner",
           "icon": "stamp"
         },
         {
@@ -105,15 +105,16 @@
           "icon": "line"
         },
         {
-          "id": "verificationRisk",
-          "href": "/verification/risk",
-          "labelKey": "nav.riskRules",
-          "icon": "line"
-        },
-        {
           "id": "complianceRules",
           "href": "/compliance-rules",
           "labelKey": "nav.complianceRules",
+          "icon": "report",
+          "adminOnly": true
+        },
+        {
+          "id": "inspectionTemplates",
+          "href": "/inspection-templates",
+          "labelKey": "nav.inspectionTemplates",
           "icon": "report",
           "adminOnly": true
         }
@@ -171,10 +172,24 @@
           "icon": "ref"
         },
         {
+          "id": "referenceCategories",
+          "href": "/reference/categories",
+          "labelKey": "nav.categories",
+          "icon": "ref",
+          "adminOnly": true
+        },
+        {
           "id": "referenceMarkingTypes",
           "href": "/reference/marking-types",
           "labelKey": "nav.markingTypes",
           "icon": "ref"
+        },
+        {
+          "id": "referencePorts",
+          "href": "/reference/ports",
+          "labelKey": "nav.ports",
+          "icon": "ref",
+          "adminOnly": true
         },
         {
           "id": "exciseTariffs",
@@ -250,20 +265,6 @@
           "href": "/templates",
           "labelKey": "nav.templates",
           "icon": "ref",
-          "adminOnly": true
-        },
-        {
-          "id": "reports",
-          "href": "/reports",
-          "labelKey": "nav.exports",
-          "icon": "report",
-          "adminOnly": true
-        },
-        {
-          "id": "analytics",
-          "href": "/analytics",
-          "labelKey": "nav.metricTrends",
-          "icon": "line",
           "adminOnly": true
         },
         {

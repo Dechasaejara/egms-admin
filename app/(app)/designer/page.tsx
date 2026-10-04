@@ -1,0 +1,92 @@
+import { getGoodsCategories } from "@/lib/api/reference";
+import { getStampBatch, listStamps } from "@/lib/api/stamps";
+import { listOrganizations } from "@/lib/api/organizations";
+import { listAllProducts } from "@/lib/platform-lists";
+import { CapDesigner } from "@/components/designer/CapDesigner";
+import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
+import {
+  capDesignFromRegistry,
+  resolveDesignerGoodsCategory,
+  resolveDesignerProduct,
+  resolveDesignerStamp,
+} from "@/lib/cap-designer/registry";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n/server";
+import { query } from "@/lib/query";
+
+export default async function DesignerPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ organizationId?: string; productId?: string }>;
+}) {
+  const locale = await getLocale();
+  const { organizationId, productId } = await searchParams;
+
+  const [organizations, productsResult, stampsResult, categoriesResult] = await Promise.all([
+    query((token) => listOrganizations(token)),
+    organizationId
+      ? query((token) => listAllProducts(token, organizationId))
+      : Promise.resolve(null),
+    organizationId
+      ? query((token) => listStamps(token, organizationId))
+      : Promise.resolve(null),
+    query((token) => getGoodsCategories(token)),
+  ]);
+
+  if (!organizations.ok) {
+    return <PageFailure locale={locale} error={organizations.error} />;
+  }
+
+  const org = organizationId
+    ? organizations.data.find((item) => item.id === organizationId)
+    : undefined;
+  const products = productsResult && productsResult.ok ? productsResult.data : [];
+  const product = resolveDesignerProduct(products, productId);
+  const stamps = stampsResult && stampsResult.ok ? stampsResult.data : [];
+  const stamp = organizationId ? resolveDesignerStamp(stamps, product?.id) : undefined;
+
+  const batchResult = stamp?.batchId
+    ? await query((token) => getStampBatch(token, stamp.batchId!))
+    : null;
+
+  const goodsCategories = categoriesResult.ok ? categoriesResult.data : [];
+  const goodsCategory = resolveDesignerGoodsCategory(goodsCategories, undefined, product);
+
+  const { design: initialDesign, context } = capDesignFromRegistry(
+    locale,
+    org,
+    product,
+    stamp,
+    batchResult?.ok ? batchResult.data : undefined,
+    goodsCategory,
+  );
+
+  return (
+    <div className="detail-list-shell space-y-4">
+      {!organizationId ? (
+        <p className="card p-4 text-sm text-ink-soft">{t(locale, "designer.selectOrgHint")}</p>
+      ) : null}
+      {productsResult && !productsResult.ok ? (
+        <SectionFailure locale={locale} error={productsResult.error} />
+      ) : null}
+      {stampsResult && !stampsResult.ok ? (
+        <SectionFailure locale={locale} error={stampsResult.error} />
+      ) : null}
+      {categoriesResult && !categoriesResult.ok ? (
+        <SectionFailure locale={locale} error={categoriesResult.error} />
+      ) : null}
+
+      <CapDesigner
+          key={`${organizationId ?? "all"}-${product?.id ?? "default"}-${stamp?.id ?? "stamp"}`}
+          locale={locale}
+          initialDesign={initialDesign}
+          registryContext={context}
+          organizationSelected={Boolean(organizationId)}
+          organizations={organizations.data}
+          organizationId={organizationId ?? ""}
+          products={products}
+          productId={product?.id ?? productId ?? ""}
+      />
+    </div>
+  );
+}

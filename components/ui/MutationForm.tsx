@@ -5,7 +5,7 @@ import { useFormStatus } from "react-dom";
 import type { ActionState } from "@/lib/actions/state";
 import { useCreateModalSuccess } from "@/components/ui/CreateModal";
 import { ActionFeedback } from "@/components/ui/ActionFeedback";
-import { Button, type ButtonLayout, type ButtonVariant } from "@/components/ui/Button";
+import { Button, type ButtonLayout, type ButtonSize, type ButtonTone, type ButtonVariant } from "@/components/ui/Button";
 import { FormErrors } from "@/components/ui/FormErrors";
 import {
   runClientFormValidation,
@@ -89,17 +89,23 @@ export function SubmitButton({
   children,
   variant = "primary",
   layout = "full",
+  tone = "default",
+  size = "md",
   className,
   label,
   pendingLabel,
+  icon,
 }: {
   locale: Locale;
   children: ReactNode;
   variant?: ButtonVariant;
   layout?: ButtonLayout;
+  tone?: ButtonTone;
+  size?: ButtonSize;
   className?: string;
   label?: string;
   pendingLabel?: string;
+  icon?: ReactNode;
 }) {
   const { pending } = useFormStatus();
   return (
@@ -107,7 +113,10 @@ export function SubmitButton({
       type="submit"
       variant={variant}
       layout={layout}
+      tone={tone}
+      size={size}
       className={className}
+      icon={icon}
       loading={pending}
       loadingLabel={pendingLabel ?? t(locale, "common.working")}
       aria-label={label}

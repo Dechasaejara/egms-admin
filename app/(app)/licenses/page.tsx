@@ -1,8 +1,10 @@
 import { listLicenseTypes } from "@/lib/api/licenses";
 import { listOrganizations } from "@/lib/api/organizations";
 import {
+  listAllFacilities,
   listAllLicenseApplications,
   listAllLicenses,
+  listAllProducts,
 } from "@/lib/platform-lists";
 import { CreateLicenseApplicationForm } from "@/components/forms/CreateLicenseApplicationForm";
 import { BilingualName } from "@/components/ui/Bilingual";
@@ -25,11 +27,14 @@ export default async function LicensesPage({
   const { organizationId } = await searchParams;
   const orgFilters = organizationId ? { organizationId } : undefined;
 
-  const [types, applications, licenses, organizations] = await Promise.all([
+  const [types, applications, licenses, organizations, facilities, products] =
+    await Promise.all([
     query((token) => listLicenseTypes(token)),
     query((token) => listAllLicenseApplications(token, orgFilters)),
     query((token) => listAllLicenses(token, orgFilters)),
     query((token) => listOrganizations(token)),
+    query((token) => listAllFacilities(token, organizationId)),
+    query((token) => listAllProducts(token, organizationId)),
   ]);
   if (!applications.ok) {
     return <PageFailure locale={locale} error={applications.error} />;
@@ -75,6 +80,8 @@ export default async function LicensesPage({
                   locale={locale}
                   organizations={organizations}
                   licenseTypes={types}
+                  facilities={facilities.ok ? facilities.data : []}
+                  products={products.ok ? products.data : []}
                   modal
                 />
               ),

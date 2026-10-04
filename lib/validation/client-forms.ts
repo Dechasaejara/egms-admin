@@ -175,14 +175,10 @@ export function validateStampOrderForm(
   form: HTMLFormElement,
   locale: Locale,
 ): ClientValidationResult {
-  const required = requireFormFields(form, [
+  const fields: { name: string; message: string }[] = [
     {
       name: "organizationId",
       message: t(locale, "common.selectOrganization"),
-    },
-    {
-      name: "facilityId",
-      message: t(locale, "common.selectFacility"),
     },
     {
       name: "productId",
@@ -192,7 +188,30 @@ export function validateStampOrderForm(
       name: "markingTypeId",
       message: t(locale, "common.selectType"),
     },
-  ]);
+  ];
+  if (form.querySelector('[name="facilityId"]')) {
+    fields.push({
+      name: "facilityId",
+      message: t(locale, "common.selectFacility"),
+    });
+    fields.push({
+      name: "productionLineId",
+      message: t(locale, "stamps.productionLineRequired"),
+    });
+  }
+  if (form.querySelector('[name="portId"]')) {
+    fields.push({
+      name: "portId",
+      message: t(locale, "common.selectPort"),
+    });
+  }
+  if (form.querySelector('[name="productVariantId"]')) {
+    fields.push({
+      name: "productVariantId",
+      message: t(locale, "stamps.variantRequired"),
+    });
+  }
+  const required = requireFormFields(form, fields);
   const quantity = requirePositiveFormNumber(
     form,
     "requestedQty",
@@ -309,13 +328,22 @@ export function validateSystemConfigForm(
   }
 
   if (kind === "businessStampOrder") {
-    return mergeResults(
-      required,
+    const checks = [
       requirePositiveFormNumber(form, "paymentTimeoutHours", t(locale, "admin.paymentTimeoutHours")),
       requireFormFields(form, [
         { name: "currency", message: fieldRequired(locale, t(locale, "admin.currency")) },
       ]),
-    );
+    ];
+    if (formFieldValue(form, "maxIssueQuantityMode") === "number") {
+      checks.push(
+        requirePositiveFormNumber(
+          form,
+          "maxIssueQuantity",
+          t(locale, "admin.maxIssueQuantity"),
+        ),
+      );
+    }
+    return mergeResults(required, ...checks);
   }
 
   if (kind === "businessLicensing") {

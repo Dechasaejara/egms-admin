@@ -25,6 +25,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
+import { localizedLabel } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { packLevelLabel, packagingLevelOptions } from "@/lib/product-packaging";
@@ -142,12 +143,8 @@ export default async function ProductDetailPage({
                   }
                 />
                 <DetailField
-                  label={t(locale, "common.descriptionEn")}
-                  value={item.descriptionEn}
-                />
-                <DetailField
-                  label={t(locale, "common.descriptionAm")}
-                  value={item.descriptionAm}
+                  label={t(locale, "common.description")}
+                  value={localizedLabel(locale, item.descriptionEn, item.descriptionAm)}
                 />
                 <DetailField
                   label={t(locale, "catalog.manufacturerReference")}

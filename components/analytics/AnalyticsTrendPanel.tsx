@@ -33,10 +33,8 @@ export function AnalyticsTrendPanel({
 
   return (
     <article className="card dashboard-chart-card p-5">
-      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
-        {t(locale, "analytics.trend")}
-      </p>
-      <h3 className="mt-1 font-semibold text-ink">{metricLabel}</h3>
+      <h3 className="font-semibold text-ink">{metricLabel}</h3>
+      <p className="mt-1 text-sm text-ink-soft">{t(locale, "overview.trendsWindow")}</p>
       {hasData ? (
         <div className="mt-4 h-56 w-full">
           <ResponsiveContainer width="100%" height="100%">

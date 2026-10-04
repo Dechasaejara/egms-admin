@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { listComplianceRules } from "@/lib/api/compliance-rules-admin";
 import {
   CreateComplianceRuleForm,
@@ -12,15 +13,32 @@ import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { query } from "@/lib/query";
 
-export default async function ComplianceRulesPage() {
+const RULE_CATEGORIES = ["VERIFICATION", "LICENSING", "STAMPS", "GENERAL"] as const;
+
+function isRuleCategory(value: string | undefined) {
+  return RULE_CATEGORIES.includes(value as (typeof RULE_CATEGORIES)[number]);
+}
+
+export default async function ComplianceRulesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string }>;
+}) {
   const locale = await getLocale();
   const { allowed } = await requireAdminPage();
   if (!allowed) return <ForbiddenState locale={locale} />;
 
-  const rules = await query((token) => listComplianceRules(token));
+  const { category: rawCategory } = await searchParams;
+  const category = isRuleCategory(rawCategory) ? rawCategory : undefined;
+
+  const rules = await query((token) =>
+    listComplianceRules(token, category ? { category } : {}),
+  );
   if (!rules.ok) {
     return <PageFailure locale={locale} error={rules.error} />;
   }
+
+  const rows = rules.data;
 
   return (
     <>
@@ -28,6 +46,25 @@ export default async function ComplianceRulesPage() {
         locale={locale}
         title={t(locale, "admin.complianceRulesTitle")}
         description={t(locale, "admin.complianceRulesBody")}
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/compliance-rules"
+              className={`btn btn-sm ${category ? "btn-secondary" : "btn-primary"}`}
+            >
+              {t(locale, "common.all")}
+            </Link>
+            {RULE_CATEGORIES.map((item) => (
+              <Link
+                key={item}
+                href={`/compliance-rules?category=${item}`}
+                className={`btn btn-sm ${category === item ? "btn-primary" : "btn-secondary"}`}
+              >
+                {item}
+              </Link>
+            ))}
+          </div>
+        }
       />
       <div className="detail-list-shell">
         <DataGrid
@@ -39,19 +76,25 @@ export default async function ComplianceRulesPage() {
             label: t(locale, "common.add"),
             title: t(locale, "admin.complianceRulesTitle"),
             description: t(locale, "admin.complianceRulesBody"),
-            form: <CreateComplianceRuleForm locale={locale} modal />,
+            form: (
+              <CreateComplianceRuleForm
+                locale={locale}
+                defaultCategory={category ?? "VERIFICATION"}
+                modal
+              />
+            ),
           }}
           edit={{
             title: t(locale, "common.update"),
             description: t(locale, "admin.complianceRulesBody"),
             forms: Object.fromEntries(
-              rules.data.map((rule) => [
+              rows.map((rule) => [
                 rule.code,
                 <EditComplianceRuleForm key={rule.code} locale={locale} rule={rule} modal />,
               ]),
             ),
           }}
-          rowIds={rules.data.map((rule) => rule.code)}
+          rowIds={rows.map((rule) => rule.code)}
           columns={[
             t(locale, "common.code"),
             t(locale, "common.name"),
@@ -60,7 +103,7 @@ export default async function ComplianceRulesPage() {
             t(locale, "admin.enabled"),
           ]}
           empty={t(locale, "admin.emptyComplianceRules")}
-          rows={rules.data.map((rule) => [
+          rows={rows.map((rule) => [
             <span key={`${rule.code}-c`} className="font-mono">
               {rule.code}
             </span>,
@@ -73,7 +116,7 @@ export default async function ComplianceRulesPage() {
             ),
             rule.enabled !== false ? t(locale, "admin.enabled") : "—",
           ])}
-          searchValues={rules.data.map((rule) =>
+          searchValues={rows.map((rule) =>
             [rule.code, rule.name, rule.category, rule.severity].filter(Boolean).join(" "),
           )}
         />

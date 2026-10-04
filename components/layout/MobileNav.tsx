@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { ShellToggleButton } from "@/components/layout/ShellToggleButton";
-import { SidebarAccount } from "@/components/layout/SidebarAccount";
 import { NavMenu } from "@/components/layout/NavMenu";
 import { AppLogo } from "@/components/ui/AppLogo";
 import type { AuthUser } from "@/lib/api/types";
@@ -63,7 +62,6 @@ export function MobileNav({
                 onNavigate={() => setOpen(false)}
               />
             </div>
-            <SidebarAccount locale={locale} user={user} />
           </div>
         </div>
       ) : null}

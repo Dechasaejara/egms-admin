@@ -32,7 +32,7 @@ import {
   canUpdateProductionLine,
 } from "@/lib/auth/permissions";
 import { requireSession } from "@/lib/dal";
-import { formatDate, formatQty } from "@/lib/format";
+import { formatDate, formatQty, localizedLabel } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
@@ -87,7 +87,7 @@ export default async function ProductionLineDetailPage({
         title={item.name}
         status={item.status}
         breadcrumbLabels={{
-          [facilityId]: site.nameEn ?? site.nameAm ?? facilityId.slice(0, 8),
+          [facilityId]: localizedLabel(locale, site.nameEn, site.nameAm),
         }}
         meta={
           <>

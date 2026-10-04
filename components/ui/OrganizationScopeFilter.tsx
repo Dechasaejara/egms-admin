@@ -18,12 +18,14 @@ function OrganizationScopeFilterInner({
   value = "",
   param = "organizationId",
   includeAll = false,
+  alsoClear = [],
 }: {
   locale: Locale;
   organizations: OrganizationOption[];
   value?: string;
   param?: string;
   includeAll?: boolean;
+  alsoClear?: string[];
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -38,10 +40,13 @@ function OrganizationScopeFilterInner({
         params.delete(param);
       }
       params.delete("page");
+      for (const key of alsoClear) {
+        params.delete(key);
+      }
       const query = params.toString();
       router.push(query ? `${pathname}?${query}` : pathname);
     },
-    [param, pathname, router, searchParams],
+    [alsoClear, param, pathname, router, searchParams],
   );
 
   return (

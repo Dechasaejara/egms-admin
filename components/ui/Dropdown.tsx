@@ -288,6 +288,7 @@ export function Dropdown({
             role="listbox"
             className="dropdown-list"
             aria-labelledby={controlId}
+            tabIndex={-1}
           >
             {filtered.length ? (
               filtered.map((option) => {

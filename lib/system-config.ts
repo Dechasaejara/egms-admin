@@ -15,11 +15,14 @@ export type MaintenanceModeValue = {
   messageAm?: string;
 };
 
+export type MaxIssueQuantity = "max" | number;
+
 export type BusinessStampOrderValue = {
   approvalRequired?: boolean;
   paymentRequired?: boolean;
   paymentTimeoutHours?: number;
   currency?: string;
+  maxIssueQuantity?: MaxIssueQuantity;
 };
 
 export type BusinessLicensingValue = {
@@ -97,6 +100,16 @@ function recordFromValue(value: unknown): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
+export function maxIssueQuantityFromValue(value: unknown): MaxIssueQuantity {
+  if (value === "max" || value == null || value === "") return "max";
+  if (typeof value === "number" && Number.isInteger(value) && value > 0) return value;
+  if (typeof value === "string" && /^\d+$/.test(value)) {
+    const parsed = Number(value);
+    if (parsed > 0) return parsed;
+  }
+  return "max";
+}
+
 export function businessStampOrderFromValue(value: unknown): BusinessStampOrderValue {
   const record = recordFromValue(value);
   return {
@@ -107,6 +120,7 @@ export function businessStampOrderFromValue(value: unknown): BusinessStampOrderV
         ? record.paymentTimeoutHours
         : Number(record.paymentTimeoutHours) || 0,
     currency: typeof record.currency === "string" ? record.currency : "ETB",
+    maxIssueQuantity: maxIssueQuantityFromValue(record.maxIssueQuantity),
   };
 }
 
@@ -166,9 +180,11 @@ export function formatConfigValue(config: SystemConfig, locale: Locale) {
 
   if (kind === "businessStampOrder") {
     const business = businessStampOrderFromValue(value);
+    const cap = business.maxIssueQuantity ?? "max";
     return t(locale, "admin.businessStampOrderSummary", {
       currency: business.currency ?? "ETB",
       hours: String(business.paymentTimeoutHours ?? 0),
+      cap: cap === "max" ? t(locale, "admin.maxIssueQuantityMax") : String(cap),
     });
   }
 

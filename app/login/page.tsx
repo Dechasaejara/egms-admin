@@ -3,14 +3,21 @@ import { LoginForm } from "@/components/forms/LoginForm";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { safeRedirectPath } from "@/lib/auth-refresh";
 import { t } from "@/lib/i18n";
+import { ThemeSwitcher } from "@/components/layout/ThemeSwitcher";
 import { getLocale } from "@/lib/i18n/server";
+import { getTheme, getThemeFont, getThemePalette } from "@/lib/theme-server";
 
 export default async function LoginPage({
   searchParams,
 }: {
   searchParams: Promise<{ next?: string; reset?: string }>;
 }) {
-  const locale = await getLocale();
+  const [locale, theme, palette, font] = await Promise.all([
+    getLocale(),
+    getTheme(),
+    getThemePalette(),
+    getThemeFont(),
+  ]);
   const { next, reset } = await searchParams;
   const product = t(locale, "app.product");
   const name = t(locale, "app.name");
@@ -18,6 +25,9 @@ export default async function LoginPage({
 
   return (
     <div className="login-shell">
+      <div className="login-theme">
+        <ThemeSwitcher locale={locale} theme={theme} palette={palette} font={font} />
+      </div>
       <LoginVisualPanel locale={locale} name={name} product={product} />
 
       <div className="login-panel">

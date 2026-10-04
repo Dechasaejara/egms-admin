@@ -56,6 +56,17 @@ export function parseSystemConfigValueFromForm(
       "admin.paymentTimeoutRequired",
     );
     if (typeof paymentTimeoutHours !== "number") return paymentTimeoutHours;
+    let maxIssueQuantity: "max" | number = "max";
+    if (formData.get("maxIssueQuantityMode") === "number") {
+      const cap = positiveNumber(
+        formData,
+        "maxIssueQuantity",
+        "admin.maxIssueQuantityRequired",
+      );
+      if (typeof cap !== "number") return cap;
+      if (!Number.isInteger(cap)) return { errorKey: "admin.maxIssueQuantityRequired" };
+      maxIssueQuantity = cap;
+    }
     return {
       success: true,
       value: {
@@ -63,6 +74,7 @@ export function parseSystemConfigValueFromForm(
         paymentRequired: formData.get("paymentRequired") === "on",
         paymentTimeoutHours,
         currency: text(formData, "currency") || "ETB",
+        maxIssueQuantity,
       },
     };
   }

@@ -24,6 +24,8 @@ export function StampOrderItemsGrid({
       exportFilename="egms-stamp-order-items"
       columns={[
         t(locale, "common.product"),
+        t(locale, "stamps.productVariant"),
+        t(locale, "stamps.productionLine"),
         t(locale, "common.markingType"),
         t(locale, "common.quantity"),
       ]}
@@ -40,6 +42,25 @@ export function StampOrderItemsGrid({
           <span key={`${line.productId}-product`} className="font-mono">
             {line.productId.slice(0, 8)}
           </span>
+        ),
+        line.productVariant ? (
+          <BilingualName
+            key={`${line.productVariantId}-variant`}
+            en={line.productVariant.nameEn}
+            am={line.productVariant.nameAm}
+            locale={locale}
+          />
+        ) : (
+          <span key={`${line.productId}-variant`}>—</span>
+        ),
+        line.productionLine ? (
+          <span key={`${line.productionLineId}-line`}>
+            {line.productionLine.lineCode
+              ? `${line.productionLine.lineCode} · ${line.productionLine.name}`
+              : line.productionLine.name}
+          </span>
+        ) : (
+          <span key={`${line.productId}-line`}>—</span>
         ),
         line.markingType ? (
           <BilingualName
@@ -60,6 +81,10 @@ export function StampOrderItemsGrid({
           line.product?.nameEn,
           line.product?.nameAm,
           line.productId,
+          line.productVariant?.nameEn,
+          line.productVariant?.code,
+          line.productionLine?.name,
+          line.productionLine?.lineCode,
           line.markingType?.nameEn,
           line.markingType?.nameAm,
           line.markingTypeId,
@@ -70,6 +95,8 @@ export function StampOrderItemsGrid({
       )}
       sortValues={items.map((line) => ({
         product: line.product?.nameEn ?? line.productId,
+        variant: line.productVariant?.nameEn ?? line.productVariant?.code,
+        line: line.productionLine?.lineCode ?? line.productionLine?.name,
         marking: line.markingType?.nameEn ?? line.markingTypeId,
         quantity: line.requestedQty,
       }))}

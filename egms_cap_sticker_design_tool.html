@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EGMS Cap & Sticker Vector Design Tool</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for rich typographic control -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Fira+Code:wght@400;600&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&family=Montserrat:wght@400;600;700;800;900&family=Oswald:wght@500;600;700&family=Roboto+Condensed:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <!-- QR Code Generator Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        egms: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                            800: '#0c4a6e',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #0284c7; }
+        
+        .clean-canvas-bg {
+            background-color: #0b0f17;
+            background-image: 
+                radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .canvas-bg-light {
+            background-color: #e2e8f0;
+            background-image: 
+                radial-gradient(rgba(15, 23, 42, 0.12) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .canvas-bg-checker {
+            background-color: #1e293b;
+            background-image: 
+                linear-gradient(45deg, #0f172a 25%, transparent 25%), 
+                linear-gradient(-45deg, #0f172a 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #0f172a 75%), 
+                linear-gradient(-45deg, transparent 75%, #0f172a 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+
+        .canvas-bg-blueprint {
+            background-color: #032b56;
+            background-image: 
+                linear-gradient(rgba(56, 189, 248, 0.2) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.2) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .canvas-bg-cap-mockup {
+            background: radial-gradient(circle at center, #64748b 0%, #334155 45%, #0f172a 90%);
+        }
+
+        .canvas-bg-glass-mockup {
+            background: radial-gradient(circle at center, #78350f 0%, #451a03 60%, #0f172a 100%);
+        }
+
+        .element-card {
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+        .element-card:hover {
+            border-color: #38bdf8;
+        }
+
+        /* Target active element highlight on canvas */
+        .svg-highlight {
+            outline: 2px dashed #0284c7;
+            outline-offset: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased h-screen flex flex-col overflow-hidden select-none">
+
+    <header class="bg-slate-900 border-b border-slate-800 px-5 py-2.5 flex justify-between items-center shrink-0 z-20">
+        <div class="flex items-center space-x-3">
+            <div class="bg-sky-500 text-slate-950 p-2 rounded-lg font-black text-lg flex items-center justify-center w-8 h-8 shadow-lg shadow-sky-500/20">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="font-bold text-sm tracking-wider flex items-center gap-2 text-white uppercase">
+                    EGMS Precision Vector Engine
+                    <span class="bg-sky-500/20 text-sky-400 text-[10px] px-2 py-0.5 rounded border border-sky-500/30 font-mono lowercase">v3.0 Production Ready</span>
+                </h1>
+                <p class="text-[11px] text-slate-400">Excise Goods Stamp & Cap Vector Standard Studio</p>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-3">
+            <!-- Preset Selector -->
+            <div class="flex items-center text-xs bg-slate-800 rounded-lg p-1 border border-slate-700">
+                <span class="px-2 text-slate-400 font-medium">Preset:</span>
+                <select id="presetSelect" onchange="loadPreset(this.value)" class="bg-slate-900 text-slate-200 px-2.5 py-1 rounded text-xs focus:outline-none focus:ring-1 focus:ring-sky-500 border border-slate-700 font-medium">
+                    <option value="cap_spirits">Spirits/Alcohol Cap (Draft 1 Circular)</option>
+                    <option value="cap_water">Water Cap (Draft 1 Circular)</option>
+                    <option value="sticker_tobacco">Tobacco Excise Stamp (Draft 2 Rectangular)</option>
+                    <option value="sticker_pharma">Pharma Security Seal (Draft 2 Rectangular)</option>
+                </select>
+            </div>
+
+            <!-- Export Buttons -->
+            <button onclick="exportSVG()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs px-3.5 py-1.5 rounded-lg flex items-center space-x-1.5 shadow-md shadow-sky-500/10 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                <span>Export SVG Vector</span>
+            </button>
+            <button onclick="exportPNG()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs px-3.5 py-1.5 rounded-lg font-medium flex items-center space-x-1.5 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span>PNG High-Res Proof</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+
+        <!-- Left Controls Sidebar -->
+        <aside class="w-[420px] bg-slate-900 border-r border-slate-800 flex flex-col shrink-0 z-10 shadow-2xl">
+            
+            <!-- Type Tabs -->
+            <div class="flex border-b border-slate-800 bg-slate-950 p-1.5">
+                <button id="tabCap" onclick="setDesignType('cap')" class="flex-1 py-2 px-3 text-xs font-bold rounded-md flex items-center justify-center space-x-2 transition bg-sky-500 text-slate-950 shadow">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-3.866 0-7 1.343-7 3s3.134 3 7 3 7-1.343 7-3-3.134-3-7-3z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 11v3c0 1.657 3.134 3 7 3s7-1.343 7-3v-3"/>
+                    </svg>
+                    <span>Cap Design (Draft 1)</span>
+                </button>
+                <button id="tabSticker" onclick="setDesignType('sticker')" class="flex-1 py-2 px-3 text-xs font-bold rounded-md flex items-center justify-center space-x-2 transition text-slate-400 hover:text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 11h10M7 15h10M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/>
+                    </svg>
+                    <span>Sticker Design (Draft 2)</span>
+                </button>
+            </div>
+
+            <!-- Granular Inspector Accordions -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-4" id="controlsContainer">
+                
+                <!-- CANVAS & SUBSTRATE BACKGROUND CONTROLLER -->
+                <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800 space-y-3 element-card">
+                    <div class="flex justify-between items-center border-b border-slate-800/80 pb-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            Canvas & Substrate Controller
+                        </h3>
+                        <span class="text-[10px] text-slate-500 font-mono">Environment</span>
+                    </div>
+
+                    <!-- Canvas Viewport Presets -->
+                    <div class="space-y-2.5 text-xs">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Canvas Environment Preset</label>
+                            <select id="canvasBgSelect" onchange="setCanvasBg(this.value)" class="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-slate-200 text-xs font-medium">
+                                <option value="dark">Dark Grid Studio</option>
+                                <option value="light">Light Grid Studio</option>
+                                <option value="checker">Transparency Checkerboard</option>
+                                <option value="blueprint">Technical Blueprint</option>
+                                <option value="cap_mockup">Metallic Cap Surface Mockup</option>
+                                <option value="glass_mockup">Amber Glass Surface Mockup</option>
+                                <option value="custom">Custom Solid Color</option>
+                            </select>
+                        </div>
+
+                        <!-- Custom Canvas Color Picker (Shown when custom selected) -->
+                        <div id="customCanvasColorGroup" class="hidden">
+                            <label class="block text-[11px] text-slate-400 mb-1">Custom Canvas Background Color</label>
+                            <div class="flex items-center space-x-2 bg-slate-900 p-1.5 rounded-lg border border-slate-700">
+                                <input type="color" id="customCanvasColor" value="#0f172a" onchange="updateDesign()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent">
+                                <span class="font-mono text-[11px] text-slate-300" id="customCanvasColorVal">#0f172a</span>
+                            </div>
+                        </div>
+
+                        <hr class="border-slate-800">
+
+                        <!-- Stamp Substrate Fill Color -->
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="text-[11px] text-slate-400">Stamp Substrate / Paper Color</label>
+                                <label class="flex items-center space-x-1.5 text-[10px] text-sky-400 cursor-pointer">
+                                    <input type="checkbox" id="stampBgTransparent" onchange="updateDesign()" class="rounded bg-slate-900 border-slate-700 text-sky-500 w-3 h-3 cursor-pointer">
+                                    <span>Transparent Fill</span>
+                                </label>
+                            </div>
+
+                            <div id="stampBgColorGroup" class="grid grid-cols-2 gap-2">
+                                <div class="flex items-center space-x-2 bg-slate-900 p-1.5 rounded-lg border border-slate-700">
+                                    <input type="color" id="stampBgColor" value="#ffffff" onchange="updateDesign()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent">
+                                    <span class="font-mono text-[11px] text-slate-300" id="stampBgColorVal">#ffffff</span>
+                                </div>
+                                <select id="stampPaperPreset" onchange="setStampPaperPreset(this.value)" class="px-2 py-1 bg-slate-900 border border-slate-700 rounded text-[11px] text-slate-200">
+                                    <option value="#ffffff">Pure White</option>
+                                    <option value="#f8fafc">Off-White</option>
+                                    <option value="#e2e8f0">Silver Foil</option>
+                                    <option value="#fef08a">Security Yellow</option>
+                                    <option value="#d4b483">Kraft Paper</option>
+                                    <option value="#fbbf24">Gold Foil</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GLOBAL STYLES -->
+                <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800 space-y-3">
+                    <div class="flex justify-between items-center border-b border-slate-800/80 pb-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+                            Global Print & Line Controls
+                        </h3>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Ink Color</label>
+                            <div class="flex items-center space-x-2 bg-slate-900 p-1.5 rounded-lg border border-slate-700">
+                                <input type="color" id="inkColor" value="#0f172a" onchange="updateDesign()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent">
+                                <span class="font-mono text-[11px] text-slate-300" id="inkColorVal">#0f172a</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Stroke Width (Line Weight)</label>
+                            <div class="flex items-center space-x-2">
+                                <input type="range" id="globalStrokeWidth" min="1" max="6" step="0.5" value="2.5" oninput="updateDesign()" class="w-full accent-sky-500">
+                                <span class="font-mono text-[11px] text-slate-300 w-8 text-right" id="globalStrokeWidthVal">2.5px</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1. COMPANY NAME CONTROL (TOP ARC / HEADER) -->
+                <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800 space-y-3 element-card" id="cardCompany">
+                    <div class="flex justify-between items-center border-b border-slate-800/80 pb-2">
+                        <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5 uppercase">
+                            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                            Company / Manufacturer Name
+                        </span>
+                        <div class="flex items-center space-x-2">
+                            <label class="flex items-center space-x-1 text-[10px] text-sky-400 cursor-pointer font-mono bg-sky-950/50 px-1.5 py-0.5 rounded border border-sky-500/30">
+                                <input type="checkbox" id="toggleCompany" checked onchange="updateDesign()" class="rounded bg-slate-900 border-slate-700 text-sky-500 w-3 h-3 cursor-pointer">
+                                <span>ON/OFF</span>
+                            </label>
+                            <span class="text-[10px] text-slate-500 font-mono" id="companyLabelTag">Top Arc</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 text-xs">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Text String</label>
+                            <input type="text" id="companyText" value="GREAT RIFT BREWERIES" oninput="updateDesign()" class="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 font-bold uppercase focus:ring-1 focus:ring-sky-500 focus:outline-none">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] text-slate-400 mb-1">Font Family</label>
+                                <select id="companyFont" onchange="updateDesign()" class="w-full px-2 py-1 bg-slate-900 border border-slate-700 rounded text-[11px] text-slate-200">
+                                    <option value="Inter">Inter (Sans)</option>
+                                    <option value="Montserrat" selected>Montserrat</option>
+                                    <option value="Oswald">Oswald (Condensed)</option>
+                                    <option value="Cinzel">Cinzel (Serif)</option>
+                                    <option value="JetBrains Mono">JetBrains Mono</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-slate-400 mb-1">Boldness / Weight</label>
+                                <select id="companyWeight" onchange="updateDesign()" class="w-full px-2 py-1 bg-slate-900 border border-slate-700 rounded text-[11px] text-slate-200">
+                                    <option value="400">Regular (400)</option>
+                                    <option value="600">SemiBold (600)</option>
+                                    <option value="700" selected>Bold (700)</option>
+                                    <option value="800">ExtraBold (800)</option>
+                                    <option value="900">Black (900)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Sliders for size, radius/Y-offset, spacing -->
+                        <div class="space-y-2 pt-1">
+                            <div>
+                                <div class="flex justify-between text-[11px] text-slate-400 mb-0.5">
+                                    <span>Font Size</span>
+                                    <span id="companySizeVal" class="font-mono text-sky-400">14px</span>
+                                </div>
+                                <input type="range" id="companySize" min="8" max="28" value="14" oninput="updateDesign()" class="w-full accent-sky-500">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-[11px] text-slate-400 mb-0.5">
+                                    <span>Letter Spacing</span>
+                                    <span id="companySpacingVal" class="font-mono text-sky-400">2px</span>
+                                </div>
+                                <input type="range" id="companySpacing" min="0" max="10" step="0.5" value="2" oninput="updateDesign()" class="w-full accent-sky-500">
+                            </div>
+
+                            <div id="companyArcRadiusGroup">
+                                <div class="flex justify-between text-[11px] text-slate-400 mb-0.5">
+                                    <span>Arc Radius</span>
+                                    <span id="companyRadiusVal" class="font-mono text-sky-400">162px</span>
+                                </div>
+                                <input type="range" id="companyRadius" min="110" max="185" value="162" oninput="updateDesign()" class="w-full accent-sky-500">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. MINISTRY OF REVENUE CONTROL -->
+                <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800 space-y-3 element-card">
+                    <div class="flex justify-between items-center border-b border-slate-800/80 pb-2">
+                        <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5 uppercase">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            Ministry / Authority Text
+                        </span>
+                        <div class="flex items-center space-x-2">
+                            <label class="flex items-center space-x-1 text-[10px] text-emerald-400 cursor-pointer font-mono bg-emerald-950/50 px-1.5 py-0.5 rounded border border-emerald-500/30">
+                                <input type="checkbox" id="toggleMinistry" checked onchange="updateDesign()" class="rounded bg-slate-900 border-slate-700 text-emerald-500 w-3 h-3 cursor-pointer">
+                                <span>ON/OFF</span>
+                            </label>
+                            <span class="text-[10px] text-slate-500 font-mono" id="ministryLabelTag">Bottom Arc</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 text-xs">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Text String</label>
+                            <input type="text" id="ministryText" value="MINISTRY OF REVENUE" oninput="updateDesign()" class="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 font-bold uppercase focus:ring-1 focus:ring-sky-500 focus:outline-none">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] text-slate-400 mb-1">Font Family</label>
+                                <select id="ministryFont" onchange="updateDesign()" class="w-full px-2 py-1 bg-slate-900 border border-slate-700 rounded text-[11px] text-slate-200">
+                                    <option value="Inter" selected>Inter (Sans)</option>
+                                    <option value="Montserrat">Montserrat</option>
+                                    <option value="Oswald">Oswald</option>
+                                    <option value="Cinzel">Cinzel</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-slate-400 mb-1">Boldness / Weight</label>
+                                <select id="ministryWeight" onchange="updateDesign()" class="w-full px-2 py-1 bg-slate-900 border border-slate-700 rounded text-[11px] text-slate-200">
+                                    <option value="400">Regular (400)</option>
+                                    <option value="600">SemiBold (600)</option>
+                                    <option value="700" selected>Bold (700)</option>
+                                    <option value="800">ExtraBold (800)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2 pt-1">
+                            <div>
+                                <div class="flex justify-between text-[11px] text-slate-400 mb-0.5">
+                                    <span>Font Size</span>
+                                    <span id="ministrySizeVal" class="font-mono text-sky-400">13px</span>
+                                </div>
+                                <input type="range" id="ministrySize" min="8" max="26" value="13" oninput="updateDesign()" class="w-full accent-sky-500">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-[11px] text-slate-400 mb-0.5">
+                                    <span>Letter Spacing</span>
+                                    <span id="ministrySpacingVal" class="font-mono text-sky-400">2px</span>
+                                </div>
+                                <input type="range" id="ministrySpacing" min="0" max="10" step="0.5" value="2" oninput="updateDesign()" class="w-full accent-sky-500">
+                            </div>
+
+                            <div id="ministryArcRadiusGroup">
+                                <div class="flex justify-between text-[11px] text-slate-400 mb-0.5">
+                                    <span>Arc Radius</span>
+                                    <span id="ministryRadiusVal" class="font-mono text-sky-400">162px</span>
+                                </div>
+                                <input type="range" id="ministryRadius" min="110" max="185" value="162" oninput="updateDesign()" class="w-full accent-sky-500">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. PRODUCT NAME & EXPIRY CONTROLS -->
+                <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800 space-y-3 element-card">
+                    <div class="flex justify-between items-center border-b border-slate-800/80 pb-2">
+                        <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5 uppercase">
+                            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                            Product Name & Expiration Text
+                        </span>
+                        <div class="flex items-center space-x-2">
+                            <label class="flex items-center space-x-1 text-[10px] text-amber-400 cursor-pointer font-mono bg-amber-950/50 px-1.5 py-0.5 rounded border border-amber-500/30" title="Toggle Product Text">
+                                <input type="checkbox" id="toggleProduct" checked onchange="updateDesign()" class="rounded bg-slate-900 border-slate-700 text-amber-500 w-3 h-3 cursor-pointer">
+                                <span>Prod</span>
+                            </label>
+                            <label class="flex items-center space-x-1 text-[10px] text-amber-400 cursor-pointer font-mono bg-amber-950/50 px-1.5 py-0.5 rounded border border-amber-500/30" title="Toggle Expire Text">
+                                <input type="checkbox" id="toggleExpire" checked onchange="updateDesign()" class="rounded bg-slate-900 border-slate-700 text-amber-500 w-3 h-3 cursor-pointer">
+                                <span>Exp</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Product Name -->
+                    <div class="space-y-2.5 text-xs">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Product Name</label>
+                            <input type="text" id="productText" value="PREMIUM LAGER 500ML" oninput="updateDesign()" class="w-full px-2.5 py-1 bg-slate-900 border border-slate-700 rounded text-slate-100 font-semibold focus:ring-1 focus:ring-sky-500">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">Font Family</label>
+                                <select id="productFont" onchange="updateDesign()" class="w-full px-2 py-1 bg-slate-900 border border-slate-700 rounded text-[11px] text-slate-200">
+                                    <option value="Inter" selected>Inter</option>
+                                    <option value="Space Grotesk">Space Grotesk</option>
+                                    <option value="Roboto Condensed">Roboto Condensed</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">Boldness</label>
+                                <select id="productWeight" onchange="updateDesign()" class="w-full px-2 py-1 bg-slate-900 border border-slate-700 rounded text-[11px] text-slate-200">
+                                    <option value="600">SemiBold (600)</option>
+                                    <option value="800" selected>ExtraBold (800)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-[11px] text-slate-400 mb-0.5">
+                                <span>Product Font Size</span>
+                                <span id="productSizeVal" class="font-mono text-sky-400">14px</span>
+                            </div>
+                            <input type="range" id="productSize" min="8" max="24" value="14" oninput="updateDesign()" class="w-full accent-sky-500">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-[11px] text-slate-400 mb-0.5">
+                                <span>Product Y-Offset</span>
+                                <span id="productOffsetYVal" class="font-mono text-sky-400">0px</span>
+                            </div>
+                            <input type="range" id="productOffsetY" min="-30" max="30" value="0" oninput="updateDesign()" class="w-full accent-sky-500">
+                        </div>
+
+                        <hr class="border-slate-800">
+
+                        <!-- Expire Date -->
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Expiration Date</label>
+                            <input type="text" id="expireText" value="EXP: 2027-11-20" oninput="updateDesign()" class="w-full px-2.5 py-1 bg-slate-900 border border-slate-700 rounded text-slate-100 font-mono text-[11px]">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">Font Size</label>
+                                <input type="range" id="expireSize" min="8" max="20" value="12" oninput="updateDesign()" class="w-full accent-sky-500">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">Y-Offset</label>
+                                <input type="range" id="expireOffsetY" min="-30" max="30" value="0" oninput="updateDesign()" class="w-full accent-sky-500">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. EGMS SECURITY CODES (QR & DOT CODE) -->
+                <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800 space-y-3 element-card">
+                    <div class="flex justify-between items-center border-b border-slate-800/80 pb-2">
+                        <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5 uppercase">
+                            <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+                            QR Code, UI ID & DotCode
+                        </span>
+                        <div class="flex items-center space-x-1.5">
+                            <label class="flex items-center space-x-1 text-[10px] text-purple-400 cursor-pointer font-mono bg-purple-950/50 px-1.5 py-0.5 rounded border border-purple-500/30" title="Toggle QR">
+                                <input type="checkbox" id="toggleQr" checked onchange="updateDesign()" class="rounded bg-slate-900 border-slate-700 text-purple-500 w-3 h-3 cursor-pointer">
+                                <span>QR</span>
+                            </label>
+                            <label class="flex items-center space-x-1 text-[10px] text-purple-400 cursor-pointer font-mono bg-purple-950/50 px-1.5 py-0.5 rounded border border-purple-500/30" title="Toggle UI ID">
+                                <input type="checkbox" id="toggleUiId" checked onchange="updateDesign()" class="rounded bg-slate-900 border-slate-700 text-purple-500 w-3 h-3 cursor-pointer">
+                                <span>UIID</span>
+                            </label>
+                            <label class="flex items-center space-x-1 text-[10px] text-purple-400 cursor-pointer font-mono bg-purple-950/50 px-1.5 py-0.5 rounded border border-purple-500/30" title="Toggle DotCode">
+                                <input type="checkbox" id="toggleDotCode" checked onchange="updateDesign()" class="rounded bg-slate-900 border-slate-700 text-purple-500 w-3 h-3 cursor-pointer">
+                                <span>Dot</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 text-xs">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">QR Code Payload</label>
+                            <input type="text" id="qrData" value="EGMS-ETH-2026-984201938" oninput="updateDesign()" class="w-full px-2.5 py-1 bg-slate-900 border border-slate-700 rounded font-mono text-[11px] text-sky-300">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <div class="flex justify-between text-[10px] text-slate-400 mb-0.5">
+                                    <span>QR Scale / Size</span>
+                                    <span id="qrScaleVal" class="font-mono text-sky-400">100px</span>
+                                </div>
+                                <input type="range" id="qrScale" min="70" max="150" value="100" oninput="updateDesign()" class="w-full accent-sky-500">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[10px] text-slate-400 mb-0.5">
+                                    <span>QR Y-Position</span>
+                                    <span id="qrOffsetYVal" class="font-mono text-sky-400">0px</span>
+                                </div>
+                                <input type="range" id="qrOffsetY" min="-40" max="40" value="0" oninput="updateDesign()" class="w-full accent-sky-500">
+                            </div>
+                        </div>
+
+                        <hr class="border-slate-800">
+
+                        <!-- UI ID Controls -->
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">UI ID (Unique Identifier under QR)</label>
+                            <input type="text" id="uiIdText" value="UIID-8839210492" oninput="updateDesign()" class="w-full px-2.5 py-1 bg-slate-900 border border-slate-700 rounded font-mono text-[11px] uppercase text-amber-300">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">UI ID Font</label>
+                                <select id="uiIdFont" onchange="updateDesign()" class="w-full px-2 py-1 bg-slate-900 border border-slate-700 rounded text-[11px] text-slate-200">
+                                    <option value="JetBrains Mono" selected>JetBrains Mono</option>
+                                    <option value="Fira Code">Fira Code</option>
+                                    <option value="Inter">Inter</option>
+                                    <option value="Montserrat">Montserrat</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">Boldness</label>
+                                <select id="uiIdWeight" onchange="updateDesign()" class="w-full px-2 py-1 bg-slate-900 border border-slate-700 rounded text-[11px] text-slate-200">
+                                    <option value="400">Regular (400)</option>
+                                    <option value="600">SemiBold (600)</option>
+                                    <option value="700" selected>Bold (700)</option>
+                                    <option value="800">ExtraBold (800)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <div class="flex justify-between text-[10px] text-slate-400 mb-0.5">
+                                    <span>UI ID Size</span>
+                                    <span id="uiIdSizeVal" class="font-mono text-sky-400">10px</span>
+                                </div>
+                                <input type="range" id="uiIdSize" min="6" max="18" value="10" oninput="updateDesign()" class="w-full accent-sky-500">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[10px] text-slate-400 mb-0.5">
+                                    <span>UI ID Offset-Y</span>
+                                    <span id="uiIdOffsetYVal" class="font-mono text-sky-400">0px</span>
+                                </div>
+                                <input type="range" id="uiIdOffsetY" min="-20" max="20" value="0" oninput="updateDesign()" class="w-full accent-sky-500">
+                            </div>
+                        </div>
+
+                        <hr class="border-slate-800">
+
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">DotCode / DataMatrix Serial</label>
+                            <input type="text" id="dotSerial" value="DC-883921" oninput="updateDesign()" class="w-full px-2.5 py-1 bg-slate-900 border border-slate-700 rounded font-mono text-[11px] uppercase text-sky-300">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">Dot Density</label>
+                                <select id="dotDensity" onchange="updateDesign()" class="w-full px-2 py-1 bg-slate-900 border border-slate-700 rounded text-[11px] text-slate-200">
+                                    <option value="6">High (6x6 Matrix)</option>
+                                    <option value="5" selected>Standard (5x5 Matrix)</option>
+                                    <option value="4">Compact (4x4 Matrix)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">Dot Shape</label>
+                                <select id="dotShape" onchange="updateDesign()" class="w-full px-2 py-1 bg-slate-900 border border-slate-700 rounded text-[11px] text-slate-200">
+                                    <option value="circle">Circular Dots</option>
+                                    <option value="square">Square Modules</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. LOGOS & INSIGNIA CONFIGURATION -->
+                <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800 space-y-3 element-card">
+                    <div class="flex justify-between items-center border-b border-slate-800/80 pb-2">
+                        <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5 uppercase">
+                            <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+                            Logos & Side Emblems
+                        </span>
+                        <div class="flex items-center space-x-1.5">
+                            <label class="flex items-center space-x-1 text-[10px] text-rose-400 cursor-pointer font-mono bg-rose-950/50 px-1.5 py-0.5 rounded border border-rose-500/30" title="Toggle MOR Emblem">
+                                <input type="checkbox" id="toggleMorLogo" checked onchange="updateDesign()" class="rounded bg-slate-900 border-slate-700 text-rose-500 w-3 h-3 cursor-pointer">
+                                <span>MOR</span>
+                            </label>
+                            <label class="flex items-center space-x-1 text-[10px] text-rose-400 cursor-pointer font-mono bg-rose-950/50 px-1.5 py-0.5 rounded border border-rose-500/30" title="Toggle Product Emblem">
+                                <input type="checkbox" id="toggleProdLogo" checked onchange="updateDesign()" class="rounded bg-slate-900 border-slate-700 text-rose-500 w-3 h-3 cursor-pointer">
+                                <span>Prod</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <!-- MOR Logo -->
+                        <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800 space-y-2">
+                            <span class="block text-[11px] font-semibold text-slate-300">MOR Logo</span>
+                            <select id="selectMorLogo" onchange="updateDesign()" class="w-full text-[11px] p-1 border border-slate-700 rounded bg-slate-950 text-slate-200">
+                                <option value="ethiopia_seal">Coat of Arms Star</option>
+                                <option value="mor_emblem">MOR Shield</option>
+                                <option value="custom_mor">Custom File</option>
+                            </select>
+                            <input type="file" id="fileMorLogo" accept="image/*" onchange="handleLogoUpload(event, 'mor')" class="hidden">
+                            <button onclick="document.getElementById('fileMorLogo').click()" class="w-full text-[10px] bg-slate-800 hover:bg-slate-700 py-1 rounded text-slate-300 font-medium">Upload Image</button>
+                            
+                            <div>
+                                <div class="flex justify-between text-[10px] text-slate-400">
+                                    <span>Scale</span>
+                                    <span id="morLogoScaleVal" class="font-mono text-sky-400">100%</span>
+                                </div>
+                                <input type="range" id="morLogoScale" min="60" max="140" value="100" oninput="updateDesign()" class="w-full accent-sky-500">
+                            </div>
+                        </div>
+
+                        <!-- Product Logo -->
+                        <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800 space-y-2">
+                            <span class="block text-[11px] font-semibold text-slate-300">Product Logo</span>
+                            <select id="selectProdLogo" onchange="updateDesign()" class="w-full text-[11px] p-1 border border-slate-700 rounded bg-slate-950 text-slate-200">
+                                <option value="brewery_star">Quality Star</option>
+                                <option value="wheat_badge">Grain Crest</option>
+                                <option value="custom_prod">Custom File</option>
+                            </select>
+                            <input type="file" id="fileProdLogo" accept="image/*" onchange="handleLogoUpload(event, 'prod')" class="hidden">
+                            <button onclick="document.getElementById('fileProdLogo').click()" class="w-full text-[10px] bg-slate-800 hover:bg-slate-700 py-1 rounded text-slate-300 font-medium">Upload Image</button>
+
+                            <div>
+                                <div class="flex justify-between text-[10px] text-slate-400">
+                                    <span>Scale</span>
+                                    <span id="prodLogoScaleVal" class="font-mono text-sky-400">100%</span>
+                                </div>
+                                <input type="range" id="prodLogoScale" min="60" max="140" value="100" oninput="updateDesign()" class="w-full accent-sky-500">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. GEOMETRY & CORNERS (STICKER SPECIFIC) -->
+                <div id="stickerGeometryCard" class="hidden bg-slate-950/60 p-3.5 rounded-xl border border-slate-800 space-y-3 element-card">
+                    <div class="flex justify-between items-center border-b border-slate-800/80 pb-2">
+                        <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5 uppercase">
+                            <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+                            Sticker Frame Geometry
+                        </span>
+                    </div>
+
+                    <div class="space-y-2 text-xs">
+                        <div>
+                            <div class="flex justify-between text-[11px] text-slate-400 mb-0.5">
+                                <span>Corner Border Radius</span>
+                                <span id="stickerRadiusVal" class="font-mono text-sky-400">8px</span>
+                            </div>
+                            <input type="range" id="stickerRadius" min="0" max="24" value="8" oninput="updateDesign()" class="w-full accent-sky-500">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-[11px] text-slate-400 mb-0.5">
+                                <span>Divider Split Position</span>
+                                <span id="stickerSplitVal" class="font-mono text-sky-400">180px</span>
+                            </div>
+                            <input type="range" id="stickerSplit" min="140" max="240" value="180" oninput="updateDesign()" class="w-full accent-sky-500">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Footer Stats -->
+            <div class="p-3 bg-slate-950 border-t border-slate-800 text-[11px] text-slate-400 flex justify-between items-center">
+                <span class="font-mono text-slate-500">Vector standard: ISO 18004</span>
+                <span class="font-mono bg-sky-500/10 text-sky-400 px-2 py-0.5 rounded border border-sky-500/20">EGMS Ready</span>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col bg-slate-950 relative overflow-hidden">
+
+            <!-- Toolbar header above canvas -->
+            <div class="bg-slate-900 border-b border-slate-800 px-6 py-2.5 flex justify-between items-center z-10">
+                <div class="flex items-center space-x-3 text-xs">
+                    <span class="font-bold text-white tracking-wide flex items-center gap-2" id="designTitleText">
+                        Cap Vector Stamp (Draft 1 Concept)
+                    </span>
+                    <span class="text-slate-600">|</span>
+                    <span class="text-slate-400 font-mono" id="dimensionDisplay">ø 30.0 mm Standard</span>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <!-- Zoom Controls -->
+                    <div class="flex items-center space-x-1.5 bg-slate-950 px-2 py-1 rounded-lg border border-slate-800">
+                        <button onclick="setZoom(-0.1)" class="p-1 hover:bg-slate-800 rounded text-slate-300" title="Zoom Out">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/></svg>
+                        </button>
+                        <span id="zoomLevelDisplay" class="text-xs font-mono text-sky-400 w-12 text-center">100%</span>
+                        <button onclick="setZoom(0.1)" class="p-1 hover:bg-slate-800 rounded text-slate-300" title="Zoom In">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                        </button>
+                        <button onclick="resetZoom()" class="text-[10px] bg-slate-800 hover:bg-slate-700 px-1.5 py-0.5 rounded text-slate-300 font-mono">Reset</button>
+                    </div>
+
+                    <!-- Guidelines Toggle -->
+                    <label class="flex items-center space-x-2 text-xs text-slate-300 cursor-pointer">
+                        <input type="checkbox" id="checkGuides" checked onchange="updateDesign()" class="rounded bg-slate-900 border-slate-700 text-sky-500 focus:ring-0 w-3.5 h-3.5 cursor-pointer">
+                        <span class="text-slate-400 text-[11px]">Show Alignment Grid</span>
+                    </label>
+
+                    <!-- Quick Background Switcher -->
+                    <div class="flex items-center space-x-1 bg-slate-950 p-1 rounded-lg border border-slate-800 text-xs">
+                        <span class="text-[10px] text-slate-500 px-1 font-mono">Canvas:</span>
+                        <button onclick="setCanvasBg('dark')" class="px-2 py-0.5 text-[10px] rounded bg-slate-800 text-white font-medium hover:bg-slate-700">Dark</button>
+                        <button onclick="setCanvasBg('light')" class="px-2 py-0.5 text-[10px] rounded text-slate-400 hover:text-white font-medium">Light</button>
+                        <button onclick="setCanvasBg('checker')" class="px-2 py-0.5 text-[10px] rounded text-slate-400 hover:text-white font-medium">Grid</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CLEAN VECTOR CANVAS VIEWPORT -->
+            <div class="flex-1 clean-canvas-bg flex items-center justify-center p-8 overflow-auto relative" id="canvasViewport">
+
+                <!-- Hidden QRCode div generator -->
+                <div id="qrcode-hidden" class="hidden"></div>
+
+                <!-- SVG Vector Renderer Box (Pristine, Pure Stamp Preview) -->
+                <div id="vectorWrapper" class="relative transition-transform duration-150 ease-out flex items-center justify-center p-8 rounded-2xl shadow-2xl bg-white border border-slate-800">
+                    <!-- Clean SVG Vector Injected Here -->
+                    <div id="svgContainer" class="flex items-center justify-center"></div>
+                </div>
+
+            </div>
+
+            <!-- Bottom Floating Reference Bar -->
+            <div class="bg-slate-900 border-t border-slate-800 px-6 py-2 text-xs flex justify-between items-center z-10 text-slate-400">
+                <div class="flex items-center space-x-6">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>Vector Render: <strong class="text-white">Clean Vector Pass</strong></span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                        <span>Mode: <strong class="text-white font-mono" id="currentModeBadge">Draft 1 Cap Mode</strong></span>
+                    </div>
+                </div>
+                <div class="text-slate-500 text-[11px] font-mono">
+                    High Resolution Scalable Vector Output (.SVG)
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // Global State
+        let state = {
+            type: 'cap', // 'cap' or 'sticker'
+            zoom: 1.0,
+            canvasBgMode: 'dark',
+            customCanvasColor: '#0f172a',
+
+            // Stamp Substrate Fill
+            stampBgColor: '#ffffff',
+            stampBgTransparent: false,
+
+            // Global
+            inkColor: '#0f172a',
+            globalStrokeWidth: 2.5,
+
+            // Card Container Element Visibility Toggles
+            showCompany: true,
+            showMinistry: true,
+            showProduct: true,
+            showExpire: true,
+            showQr: true,
+            showUiId: true,
+            showDotCode: true,
+            showMorLogo: true,
+            showProdLogo: true,
+
+            // Company Name
+            companyText: 'GREAT RIFT BREWERIES',
+            companyFont: 'Montserrat',
+            companyWeight: '700',
+            companySize: 14,
+            companySpacing: 2,
+            companyRadius: 162,
+
+            // Ministry Name
+            ministryText: 'MINISTRY OF REVENUE',
+            ministryFont: 'Inter',
+            ministryWeight: '700',
+            ministrySize: 13,
+            ministrySpacing: 2,
+            ministryRadius: 162,
+
+            // Product & Expire
+            productText: 'PREMIUM LAGER 500ML',
+            productFont: 'Inter',
+            productWeight: '800',
+            productSize: 14,
+            productOffsetY: 0,
+
+            expireText: 'EXP: 2027-11-20',
+            expireSize: 12,
+            expireOffsetY: 0,
+
+            // Security Identifiers
+            qrData: 'EGMS-ETH-2026-984201938',
+            qrScale: 100,
+            qrOffsetY: 0,
+
+            uiIdText: 'UIID-8839210492',
+            uiIdFont: 'JetBrains Mono',
+            uiIdWeight: '700',
+            uiIdSize: 10,
+            uiIdOffsetY: 0,
+
+            dotSerial: 'DC-883921',
+            dotDensity: 5,
+            dotShape: 'circle',
+
+            // Logos
+            morLogo: 'ethiopia_seal',
+            prodLogo: 'brewery_star',
+            customMorUrl: null,
+            customProdUrl: null,
+            morLogoScale: 100,
+            prodLogoScale: 100,
+
+            // Sticker Geometry
+            stickerRadius: 8,
+            stickerSplit: 180,
+
+            // View Settings
+            showGuides: true
+        };
+
+        // Presets configuration
+        const presets = {
+            cap_spirits: {
+                type: 'cap',
+                companyText: 'GREAT RIFT BREWERIES',
+                companyFont: 'Montserrat',
+                companyWeight: '700',
+                companySize: 14,
+                companySpacing: 2,
+                ministryText: 'MINISTRY OF REVENUE',
+                ministryFont: 'Inter',
+                ministryWeight: '700',
+                ministrySize: 13,
+                productText: 'PREMIUM LAGER 500ML',
+                productSize: 14,
+                expireText: 'EXP: 2027-11-20',
+                qrData: 'EGMS-ETH-2026-984201938',
+                uiIdText: 'UIID-8839210492',
+                dotSerial: 'DC-883921',
+                inkColor: '#0f172a'
+            },
+            cap_water: {
+                type: 'cap',
+                companyText: 'ABYSSINIA WATER CO.',
+                companyFont: 'Oswald',
+                companyWeight: '600',
+                companySize: 15,
+                companySpacing: 1.5,
+                ministryText: 'MINISTRY OF REVENUE',
+                ministryFont: 'Inter',
+                ministryWeight: '700',
+                ministrySize: 12,
+                productText: 'NATURAL SPRING 0.5L',
+                productSize: 13,
+                expireText: 'EXP: 2028-05-12',
+                qrData: 'EGMS-WAT-2026-004921',
+                uiIdText: 'UIID-1092830049',
+                dotSerial: 'DC-109283',
+                inkColor: '#0369a1'
+            },
+            sticker_tobacco: {
+                type: 'sticker',
+                companyText: 'NATIONAL TOBACCO CO',
+                companyFont: 'Montserrat',
+                companyWeight: '800',
+                companySize: 15,
+                ministryText: 'MINISTRY OF REVENUE',
+                ministryFont: 'Inter',
+                ministryWeight: '800',
+                ministrySize: 18,
+                productText: 'CLASSIC FILTER 20s',
+                productSize: 16,
+                expireText: 'EXP: 2029-01-01',
+                qrData: 'EGMS-TOB-2026-771029',
+                uiIdText: 'UIID-9920117710',
+                dotSerial: 'DC-992011',
+                inkColor: '#881337',
+                stickerRadius: 6
+            },
+            sticker_pharma: {
+                type: 'sticker',
+                companyText: 'MEDICARE PHARMA',
+                companyFont: 'Space Grotesk',
+                companyWeight: '700',
+                companySize: 14,
+                ministryText: 'MINISTRY OF REVENUE',
+                ministryFont: 'Inter',
+                ministryWeight: '700',
+                ministrySize: 17,
+                productText: 'AMOXICILLIN 500MG',
+                productSize: 15,
+                expireText: 'EXP: 2026-09-15',
+                qrData: 'EGMS-PHA-2026-339201',
+                uiIdText: 'UIID-4401923392',
+                dotSerial: 'DC-440192',
+                inkColor: '#047857',
+                stickerRadius: 8
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateDesign();
+        });
+
+        function updateDesign() {
+            readFormValues();
+            const container = document.getElementById('svgContainer');
+            if (!container) return;
+
+            if (state.type === 'cap') {
+                container.innerHTML = renderCapSVG();
+            } else {
+                container.innerHTML = renderStickerSVG();
+            }
+        }
+
+        function setStampPaperPreset(color) {
+            const colorInput = document.getElementById('stampBgColor');
+            const transparentCheck = document.getElementById('stampBgTransparent');
+            if (colorInput) colorInput.value = color;
+            if (transparentCheck) transparentCheck.checked = false;
+            updateDesign();
+        }
+
+        function setDesignType(type) {
+            state.type = type;
+            const tabCap = document.getElementById('tabCap');
+            const tabSticker = document.getElementById('tabSticker');
+            const stickerGeo = document.getElementById('stickerGeometryCard');
+            const compRadiusGroup = document.getElementById('companyArcRadiusGroup');
+            const minRadiusGroup = document.getElementById('ministryArcRadiusGroup');
+            const compTag = document.getElementById('companyLabelTag');
+            const minTag = document.getElementById('ministryLabelTag');
+            const modeBadge = document.getElementById('currentModeBadge');
+            const titleText = document.getElementById('designTitleText');
+            const dimDisplay = document.getElementById('dimensionDisplay');
+
+            if (type === 'cap') {
+                tabCap.className = "flex-1 py-2 px-3 text-xs font-bold rounded-md flex items-center justify-center space-x-2 transition bg-sky-500 text-slate-950 shadow";
+                tabSticker.className = "flex-1 py-2 px-3 text-xs font-bold rounded-md flex items-center justify-center space-x-2 transition text-slate-400 hover:text-white";
+                stickerGeo.classList.add('hidden');
+                compRadiusGroup.classList.remove('hidden');
+                minRadiusGroup.classList.remove('hidden');
+                compTag.textContent = "Top Arc";
+                minTag.textContent = "Bottom Arc";
+                modeBadge.textContent = "Draft 1 Cap Mode";
+                titleText.textContent = "Cap Vector Stamp (Draft 1 Concept)";
+                dimDisplay.textContent = "ø 30.0 mm Standard";
+            } else {
+                tabSticker.className = "flex-1 py-2 px-3 text-xs font-bold rounded-md flex items-center justify-center space-x-2 transition bg-sky-500 text-slate-950 shadow";
+                tabCap.className = "flex-1 py-2 px-3 text-xs font-bold rounded-md flex items-center justify-center space-x-2 transition text-slate-400 hover:text-white";
+                stickerGeo.classList.remove('hidden');
+                compRadiusGroup.classList.add('hidden');
+                minRadiusGroup.classList.add('hidden');
+                compTag.textContent = "Top Header";
+                minTag.textContent = "Title Header";
+                modeBadge.textContent = "Draft 2 Sticker Mode";
+                titleText.textContent = "Sticker Vector Stamp (Draft 2 Concept)";
+                dimDisplay.textContent = "15 x 35 mm Standard";
+            }
+
+            updateDesign();
+        }
+
+        function loadPreset(key) {
+            const preset = presets[key];
+            if (!preset) return;
+            
+            Object.assign(state, preset);
+            syncStateToInputs();
+            setDesignType(state.type);
+        }
+
+        function handleLogoUpload(e, logoType) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                if (logoType === 'mor') {
+                    state.customMorUrl = event.target.result;
+                    document.getElementById('selectMorLogo').value = 'custom_mor';
+                } else {
+                    state.customProdUrl = event.target.result;
+                    document.getElementById('selectProdLogo').value = 'custom_prod';
+                }
+                updateDesign();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function generateQRCodeSVG(text, size) {
+            const hiddenContainer = document.getElementById('qrcode-hidden');
+            hiddenContainer.innerHTML = '';
+
+            let modules = null;
+            try {
+                if (typeof QRCode !== 'undefined') {
+                    const qrObj = new QRCode(hiddenContainer, {
+                        text: text,
+                        width: 128,
+                        height: 128,
+                        correctLevel: QRCode.CorrectLevel.M
+                    });
+                    if (qrObj._oQRCode && qrObj._oQRCode.modules) {
+                        modules = qrObj._oQRCode.modules;
+                    }
+                }
+            } catch(err) {
+                console.warn('QRCode library fallback', err);
+            }
+
+            // Crisp matrix fallback if QRCode library instance not loaded
+            if (!modules) {
+                const count = 21;
+                modules = [];
+                for (let r = 0; r < count; r++) {
+                    const row = [];
+                    for (let c = 0; c < count; c++) {
+                        const isTopLeft = (r < 7 && c < 7);
+                        const isTopRight = (r < 7 && c >= count - 7);
+                        const isBottomLeft = (r >= count - 7 && c < 7);
+
+                        if (isTopLeft || isTopRight || isBottomLeft) {
+                            const lr = r < 7 ? r : r - (count - 7);
+                            const lc = c < 7 ? c : (c >= count - 7 ? c - (count - 7) : c);
+                            if (lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4)) {
+                                row.push(true);
+                            } else {
+                                row.push(false);
+                            }
+                        } else {
+                            const hash = (r * 31 + c * 17 + (text.charCodeAt((r + c) % (text.length || 1)) || 65)) % 3;
+                            row.push(hash === 0);
+                        }
+                    }
+                    modules.push(row);
+                }
+            }
+
+            const count = modules.length;
+            const cellSize = size / count;
+            let pathD = '';
+
+            for (let r = 0; r < count; r++) {
+                for (let c = 0; c < count; c++) {
+                    if (modules[r][c]) {
+                        const x = (c * cellSize).toFixed(2);
+                        const y = (r * cellSize).toFixed(2);
+                        const w = cellSize.toFixed(2);
+                        pathD += `M ${x} ${y} h ${w} v ${w} h -${w} Z `;
+                    }
+                }
+            }
+
+            return `<path d="${pathD}" fill="${state.inkColor}" shape-rendering="crispEdges" />`;
+        }
+
+        function generateDotCodeSVG(x, y, w, h, text) {
+            const rows = state.dotDensity;
+            const cols = state.dotDensity;
+            const cellW = w / cols;
+            const cellH = h / rows;
+            const isCircle = state.dotShape === 'circle';
+            const radius = Math.min(cellW, cellH) * 0.38;
+
+            let svgStr = `<g transform="translate(${x}, ${y})">`;
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const cx = c * cellW + cellW / 2;
+                    const cy = r * cellH + cellH / 2;
+                    const charIdx = (r * cols + c) % (text.length || 1);
+                    const val = text.charCodeAt(charIdx) || 65;
+                    const active = ((val + r * 3 + c * 7) % 5) !== 0;
+
+                    if (active) {
+                        if (isCircle) {
+                            svgStr += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${radius.toFixed(1)}" fill="${state.inkColor}" />`;
+                        } else {
+                            const rw = radius * 1.8;
+                            svgStr += `<rect x="${(cx - rw/2).toFixed(1)}" y="${(cy - rw/2).toFixed(1)}" width="${rw.toFixed(1)}" height="${rw.toFixed(1)}" fill="${state.inkColor}" />`;
+                        }
+                    }
+                }
+            }
+            svgStr += `</g>`;
+            return svgStr;
+        }
+
+        function getLogoSVG(type, cx, cy, baseSize) {
+            const logoChoice = type === 'mor' ? state.morLogo : state.prodLogo;
+            const customUrl = type === 'mor' ? state.customMorUrl : state.customProdUrl;
+            const scale = (type === 'mor' ? state.morLogoScale : state.prodLogoScale) / 100;
+            const size = baseSize * scale;
+            const ink = state.inkColor;
+            const half = size / 2;
+
+            if (logoChoice === 'custom_mor' && customUrl) {
+                return `<image href="${customUrl}" x="${cx - half}" y="${cy - half}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet"/>`;
+            }
+            if (logoChoice === 'custom_prod' && customUrl) {
+                return `<image href="${customUrl}" x="${cx - half}" y="${cy - half}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet"/>`;
+            }
+
+            if (type === 'mor') {
+                if (logoChoice === 'ethiopia_seal') {
+                    return `
+                    <g transform="translate(${cx}, ${cy}) scale(${scale})">
+                        <circle cx="0" cy="0" r="14" fill="none" stroke="${ink}" stroke-width="1.5"/>
+                        <circle cx="0" cy="0" r="11" fill="none" stroke="${ink}" stroke-width="1"/>
+                        <polygon points="0,-9 3,-3 9,-3 4,1 6,7 0,3 -6,7 -4,1 -9,-3 -3,-3" fill="${ink}"/>
+                    </g>`;
+                } else {
+                    return `
+                    <g transform="translate(${cx}, ${cy}) scale(${scale})">
+                        <path d="M-10,-12 L10,-12 L10,2 C10,9 0,14 0,14 C0,14 -10,9 -10,2 Z" fill="none" stroke="${ink}" stroke-width="1.8"/>
+                        <path d="M-5,-4 L5,-4 M0,-8 L0,6" stroke="${ink}" stroke-width="1.5"/>
+                    </g>`;
+                }
+            } else {
+                if (logoChoice === 'brewery_star') {
+                    return `
+                    <g transform="translate(${cx}, ${cy}) scale(${scale})">
+                        <polygon points="0,-12 3.5,-3.5 12,0 3.5,3.5 0,12 -3.5,3.5 -12,0 -3.5,-3.5" fill="${ink}"/>
+                    </g>`;
+                } else {
+                    return `
+                    <g transform="translate(${cx}, ${cy}) scale(${scale})">
+                        <path d="M0,12 Q-6,2 -8,-8 M0,12 Q6,2 8,-8" fill="none" stroke="${ink}" stroke-width="1.5"/>
+                        <ellipse cx="-4" cy="-3" rx="2.5" ry="4" fill="${ink}" transform="rotate(-20 -4 -3)"/>
+                        <ellipse cx="4" cy="-3" rx="2.5" ry="4" fill="${ink}" transform="rotate(20 4 -3)"/>
+                        <ellipse cx="-5" cy="-8" rx="2" ry="3.5" fill="${ink}" transform="rotate(-30 -5 -8)"/>
+                        <ellipse cx="5" cy="-8" rx="2" ry="3.5" fill="${ink}" transform="rotate(30 5 -8)"/>
+                        <circle cx="0" cy="-12" r="2.5" fill="${ink}"/>
+                    </g>`;
+                }
+            }
+        }
+
+        function syncStateToInputs() {
+            document.getElementById('toggleCompany') && (document.getElementById('toggleCompany').checked = state.showCompany);
+            document.getElementById('toggleMinistry') && (document.getElementById('toggleMinistry').checked = state.showMinistry);
+            document.getElementById('toggleProduct') && (document.getElementById('toggleProduct').checked = state.showProduct);
+            document.getElementById('toggleExpire') && (document.getElementById('toggleExpire').checked = state.showExpire);
+            document.getElementById('toggleQr') && (document.getElementById('toggleQr').checked = state.showQr);
+            document.getElementById('toggleUiId') && (document.getElementById('toggleUiId').checked = state.showUiId);
+            document.getElementById('toggleDotCode') && (document.getElementById('toggleDotCode').checked = state.showDotCode);
+            document.getElementById('toggleMorLogo') && (document.getElementById('toggleMorLogo').checked = state.showMorLogo);
+            document.getElementById('toggleProdLogo') && (document.getElementById('toggleProdLogo').checked = state.showProdLogo);
+
+            document.getElementById('inkColor').value = state.inkColor;
+            document.getElementById('globalStrokeWidth').value = state.globalStrokeWidth;
+            document.getElementById('companyText').value = state.companyText;
+            document.getElementById('companyFont').value = state.companyFont;
+            document.getElementById('companyWeight').value = state.companyWeight;
+            document.getElementById('companySize').value = state.companySize;
+            document.getElementById('companySpacing').value = state.companySpacing;
+            document.getElementById('companyRadius').value = state.companyRadius;
+
+            document.getElementById('ministryText').value = state.ministryText;
+            document.getElementById('ministryFont').value = state.ministryFont;
+            document.getElementById('ministryWeight').value = state.ministryWeight;
+            document.getElementById('ministrySize').value = state.ministrySize;
+            document.getElementById('ministrySpacing').value = state.ministrySpacing;
+            document.getElementById('ministryRadius').value = state.ministryRadius;
+
+            document.getElementById('productText').value = state.productText;
+            document.getElementById('productFont').value = state.productFont;
+            document.getElementById('productWeight').value = state.productWeight;
+            document.getElementById('productSize').value = state.productSize;
+
+            document.getElementById('expireText').value = state.expireText;
+            document.getElementById('expireSize').value = state.expireSize;
+
+            document.getElementById('qrData').value = state.qrData;
+            document.getElementById('qrScale').value = state.qrScale;
+            document.getElementById('uiIdText').value = state.uiIdText;
+            document.getElementById('uiIdFont').value = state.uiIdFont;
+            document.getElementById('uiIdWeight').value = state.uiIdWeight;
+            document.getElementById('uiIdSize').value = state.uiIdSize;
+            document.getElementById('uiIdOffsetY').value = state.uiIdOffsetY;
+            document.getElementById('dotSerial').value = state.dotSerial;
+        }
+
+        function readFormValues() {
+            // Read On/Off Toggles
+            state.showCompany = document.getElementById('toggleCompany') ? document.getElementById('toggleCompany').checked : true;
+            state.showMinistry = document.getElementById('toggleMinistry') ? document.getElementById('toggleMinistry').checked : true;
+            state.showProduct = document.getElementById('toggleProduct') ? document.getElementById('toggleProduct').checked : true;
+            state.showExpire = document.getElementById('toggleExpire') ? document.getElementById('toggleExpire').checked : true;
+            state.showQr = document.getElementById('toggleQr') ? document.getElementById('toggleQr').checked : true;
+            state.showUiId = document.getElementById('toggleUiId') ? document.getElementById('toggleUiId').checked : true;
+            state.showDotCode = document.getElementById('toggleDotCode') ? document.getElementById('toggleDotCode').checked : true;
+            state.showMorLogo = document.getElementById('toggleMorLogo') ? document.getElementById('toggleMorLogo').checked : true;
+            state.showProdLogo = document.getElementById('toggleProdLogo') ? document.getElementById('toggleProdLogo').checked : true;
+
+            state.inkColor = document.getElementById('inkColor').value;
+            state.globalStrokeWidth = parseFloat(document.getElementById('globalStrokeWidth').value);
+
+            // Company
+            state.companyText = document.getElementById('companyText').value.trim() || 'COMPANY NAME';
+            state.companyFont = document.getElementById('companyFont').value;
+            state.companyWeight = document.getElementById('companyWeight').value;
+            state.companySize = parseInt(document.getElementById('companySize').value, 10);
+            state.companySpacing = parseFloat(document.getElementById('companySpacing').value);
+            state.companyRadius = parseInt(document.getElementById('companyRadius').value, 10);
+
+            // Ministry
+            state.ministryText = document.getElementById('ministryText').value.trim() || 'MINISTRY OF REVENUE';
+            state.ministryFont = document.getElementById('ministryFont').value;
+            state.ministryWeight = document.getElementById('ministryWeight').value;
+            state.ministrySize = parseInt(document.getElementById('ministrySize').value, 10);
+            state.ministrySpacing = parseFloat(document.getElementById('ministrySpacing').value);
+            state.ministryRadius = parseInt(document.getElementById('ministryRadius').value, 10);
+
+            // Product
+            state.productText = document.getElementById('productText').value.trim() || 'PRODUCT NAME';
+            state.productFont = document.getElementById('productFont').value;
+            state.productWeight = document.getElementById('productWeight').value;
+            state.productSize = parseInt(document.getElementById('productSize').value, 10);
+            state.productOffsetY = parseInt(document.getElementById('productOffsetY').value, 10);
+
+            // Expire
+            state.expireText = document.getElementById('expireText').value.trim() || 'EXP: YYYY-MM-DD';
+            state.expireSize = parseInt(document.getElementById('expireSize').value, 10);
+            state.expireOffsetY = parseInt(document.getElementById('expireOffsetY').value, 10);
+
+            // Identifiers
+            state.qrData = document.getElementById('qrData').value.trim() || 'EGMS-SAMPLE';
+            state.qrScale = parseInt(document.getElementById('qrScale').value, 10);
+            state.qrOffsetY = parseInt(document.getElementById('qrOffsetY').value, 10);
+
+            state.uiIdText = document.getElementById('uiIdText').value.trim() || 'UIID-000000';
+            state.uiIdFont = document.getElementById('uiIdFont').value;
+            state.uiIdWeight = document.getElementById('uiIdWeight').value;
+            state.uiIdSize = parseInt(document.getElementById('uiIdSize').value, 10);
+            state.uiIdOffsetY = parseInt(document.getElementById('uiIdOffsetY').value, 10);
+
+            state.dotSerial = document.getElementById('dotSerial').value.trim() || 'DC-000000';
+            state.dotDensity = parseInt(document.getElementById('dotDensity').value, 10);
+            state.dotShape = document.getElementById('dotShape').value;
+
+            // Logos
+            state.morLogo = document.getElementById('selectMorLogo').value;
+            state.prodLogo = document.getElementById('selectProdLogo').value;
+            state.morLogoScale = parseInt(document.getElementById('morLogoScale').value, 10);
+            state.prodLogoScale = parseInt(document.getElementById('prodLogoScale').value, 10);
+
+            // Geometry
+            state.stickerRadius = parseInt(document.getElementById('stickerRadius').value, 10);
+            state.stickerSplit = parseInt(document.getElementById('stickerSplit').value, 10);
+
+            state.showGuides = document.getElementById('checkGuides').checked;
+
+            // Background State Reading
+            state.canvasBgMode = document.getElementById('canvasBgSelect').value;
+            state.customCanvasColor = document.getElementById('customCanvasColor').value;
+            state.stampBgColor = document.getElementById('stampBgColor').value;
+            state.stampBgTransparent = document.getElementById('stampBgTransparent').checked;
+
+            // UI Label updates
+            document.getElementById('inkColorVal').textContent = state.inkColor;
+            document.getElementById('globalStrokeWidthVal').textContent = state.globalStrokeWidth + 'px';
+            document.getElementById('customCanvasColorVal').textContent = state.customCanvasColor;
+            document.getElementById('stampBgColorVal').textContent = state.stampBgColor;
+
+            // Show/Hide Custom Canvas Color Picker
+            const customGroup = document.getElementById('customCanvasColorGroup');
+            if (state.canvasBgMode === 'custom') {
+                customGroup.classList.remove('hidden');
+            } else {
+                customGroup.classList.add('hidden');
+            }
+
+            // Disable/Enable Substrate Color Picker if Transparent
+            const stampBgGroup = document.getElementById('stampBgColorGroup');
+            if (state.stampBgTransparent) {
+                stampBgGroup.classList.add('opacity-40', 'pointer-events-none');
+            } else {
+                stampBgGroup.classList.remove('opacity-40', 'pointer-events-none');
+            }
+
+            document.getElementById('companySizeVal').textContent = state.companySize + 'px';
+            document.getElementById('companySpacingVal').textContent = state.companySpacing + 'px';
+            document.getElementById('companyRadiusVal').textContent = state.companyRadius + 'px';
+
+            document.getElementById('ministrySizeVal').textContent = state.ministrySize + 'px';
+            document.getElementById('ministrySpacingVal').textContent = state.ministrySpacing + 'px';
+            document.getElementById('ministryRadiusVal').textContent = state.ministryRadius + 'px';
+
+            document.getElementById('productSizeVal').textContent = state.productSize + 'px';
+            document.getElementById('productOffsetYVal').textContent = state.productOffsetY + 'px';
+
+            document.getElementById('expireOffsetYVal') && (document.getElementById('expireOffsetYVal').textContent = state.expireOffsetY + 'px');
+            document.getElementById('qrScaleVal').textContent = state.qrScale + 'px';
+            document.getElementById('qrOffsetYVal').textContent = state.qrOffsetY + 'px';
+
+            document.getElementById('uiIdSizeVal') && (document.getElementById('uiIdSizeVal').textContent = state.uiIdSize + 'px');
+            document.getElementById('uiIdOffsetYVal') && (document.getElementById('uiIdOffsetYVal').textContent = state.uiIdOffsetY + 'px');
+
+            document.getElementById('morLogoScaleVal').textContent = state.morLogoScale + '%';
+            document.getElementById('prodLogoScaleVal').textContent = state.prodLogoScale + '%';
+
+            document.getElementById('stickerRadiusVal').textContent = state.stickerRadius + 'px';
+            document.getElementById('stickerSplitVal').textContent = state.stickerSplit + 'px';
+        }
+
+        function renderCapSVG() {
+            const viewBox = "0 0 400 400";
+            const cx = 200, cy = 200;
+            const outerR = 190;
+            const innerR = 135;
+            const ink = state.inkColor;
+            const strokeW = state.globalStrokeWidth;
+            const substrateFill = state.stampBgTransparent ? 'none' : state.stampBgColor;
+
+            // Guides
+            const guidesHtml = state.showGuides ? `
+                <g id="AlignmentGrid">
+                    <circle cx="${cx}" cy="${cy}" r="${outerR}" fill="none" stroke="#38bdf8" stroke-width="0.75" stroke-dasharray="4 4" opacity="0.4" />
+                    <circle cx="${cx}" cy="${cy}" r="${innerR}" fill="none" stroke="#38bdf8" stroke-width="0.75" stroke-dasharray="4 4" opacity="0.4" />
+                    <line x1="${cx}" y1="0" x2="${cx}" y2="400" stroke="#38bdf8" stroke-width="0.5" stroke-dasharray="2 2" opacity="0.3" />
+                    <line x1="0" y1="${cy}" x2="400" y2="${cy}" stroke="#38bdf8" stroke-width="0.5" stroke-dasharray="2 2" opacity="0.3" />
+                </g>
+            ` : '';
+
+            // Top Arc & Bottom Arc paths
+            const companyArcR = state.companyRadius;
+            const ministryArcR = state.ministryRadius;
+
+            const topArcD = `M ${cx - companyArcR},${cy} A ${companyArcR},${companyArcR} 0 0,1 ${cx + companyArcR},${cy}`;
+            const bottomArcD = `M ${cx - ministryArcR},${cy} A ${ministryArcR},${ministryArcR} 0 0,0 ${cx + ministryArcR},${cy}`;
+
+            // Divider Boxes for Side Logos
+            const dividerWidth = outerR - innerR;
+            const dividerHeight = 52;
+
+            // QR Box & Dot Code Layout
+            const qrBoxSize = state.qrScale;
+            const qrX = cx - qrBoxSize / 2;
+            const qrY = cy - 75 + state.qrOffsetY;
+
+            const qrPath = state.showQr ? generateQRCodeSVG(state.qrData, qrBoxSize) : '';
+            const dotBoxSize = Math.min(36, qrBoxSize * 0.35);
+            const dotCodeSvg = state.showDotCode ? generateDotCodeSVG(qrX + qrBoxSize - dotBoxSize + 2, qrY + 2, dotBoxSize - 4, dotBoxSize - 4, state.dotSerial) : '';
+
+            return `
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="420" height="420" id="egmsCleanSvg">
+                <defs>
+                    <path id="topTextArc" d="${topArcD}" />
+                    <path id="bottomTextArc" d="${bottomArcD}" />
+                </defs>
+
+                ${guidesHtml}
+
+                <!-- Main Outer & Inner Concentric Cap Rings (Draft 1) -->
+                <circle cx="${cx}" cy="${cy}" r="${outerR}" fill="${substrateFill}" stroke="${ink}" stroke-width="${strokeW * 1.3}" />
+                <circle cx="${cx}" cy="${cy}" r="${innerR}" fill="none" stroke="${ink}" stroke-width="${strokeW}" />
+
+                <!-- Left Divider Box (MOR Logo) -->
+                <rect x="${cx - outerR}" y="${cy - dividerHeight/2}" width="${dividerWidth}" height="${dividerHeight}" fill="${substrateFill}" stroke="${ink}" stroke-width="${strokeW}"/>
+                ${state.showMorLogo ? getLogoSVG('mor', cx - outerR + dividerWidth/2, cy, 26) : ''}
+
+                <!-- Right Divider Box (Product Logo) -->
+                <rect x="${cx + innerR}" y="${cy - dividerHeight/2}" width="${dividerWidth}" height="${dividerHeight}" fill="${substrateFill}" stroke="${ink}" stroke-width="${strokeW}"/>
+                ${state.showProdLogo ? getLogoSVG('prod', cx + innerR + dividerWidth/2, cy, 26) : ''}
+
+                <!-- Top Outer Ring Arc Text: Company Name -->
+                ${state.showCompany ? `
+                <text font-family="${state.companyFont}" font-weight="${state.companyWeight}" font-size="${state.companySize}px" fill="${ink}" letter-spacing="${state.companySpacing}px">
+                    <textPath href="#topTextArc" startOffset="50%" text-anchor="middle">
+                        ${escapeXml(state.companyText)}
+                    </textPath>
+                </text>` : ''}
+
+                <!-- Bottom Outer Ring Arc Text: Ministry of Revenue -->
+                ${state.showMinistry ? `
+                <text font-family="${state.ministryFont}" font-weight="${state.ministryWeight}" font-size="${state.ministrySize}px" fill="${ink}" letter-spacing="${state.ministrySpacing}px">
+                    <textPath href="#bottomTextArc" startOffset="50%" text-anchor="middle">
+                        ${escapeXml(state.ministryText)}
+                    </textPath>
+                </text>` : ''}
+
+                <!-- Center Region Content -->
+                <!-- QR Code Box -->
+                ${(state.showQr || state.showDotCode) ? `
+                <g transform="translate(${qrX}, ${qrY})">
+                    <rect x="0" y="0" width="${qrBoxSize}" height="${qrBoxSize}" fill="${substrateFill}" stroke="${ink}" stroke-width="${strokeW * 0.8}" />
+                    ${qrPath}
+                    <!-- Top-Right Sub-box for Dot Code -->
+                    ${state.showDotCode ? `<rect x="${qrBoxSize - dotBoxSize}" y="0" width="${dotBoxSize}" height="${dotBoxSize}" fill="${substrateFill}" stroke="${ink}" stroke-width="${strokeW * 0.8}" />` : ''}
+                </g>` : ''}
+
+                <!-- Dot Code Matrix inside top-right sub-box -->
+                ${dotCodeSvg}
+
+                <!-- Unique Identifier (UI ID) directly under QR Code -->
+                ${state.showUiId ? `
+                <text x="${cx}" y="${qrY + qrBoxSize + 12 + state.uiIdOffsetY}" font-family="${state.uiIdFont}" font-weight="${state.uiIdWeight}" font-size="${state.uiIdSize}px" fill="${ink}" text-anchor="middle">
+                    ${escapeXml(state.uiIdText)}
+                </text>` : ''}
+
+                <!-- Product Name below UI ID -->
+                ${state.showProduct ? `
+                <text x="${cx}" y="${cy + 52 + state.productOffsetY}" font-family="${state.productFont}" font-weight="${state.productWeight}" font-size="${state.productSize}px" fill="${ink}" text-anchor="middle" letter-spacing="0.5px">
+                    ${escapeXml(state.productText)}
+                </text>` : ''}
+
+                <!-- Expiration Date below Product Name -->
+                ${state.showExpire ? `
+                <text x="${cx}" y="${cy + 70 + state.expireOffsetY}" font-family="JetBrains Mono" font-weight="700" font-size="${state.expireSize}px" fill="${ink}" text-anchor="middle">
+                    ${escapeXml(state.expireText)}
+                </text>` : ''}
+            </svg>`;
+        }
+
+        function renderStickerSVG() {
+            const viewBox = "0 0 500 220";
+            const width = 500, height = 220;
+            const ink = state.inkColor;
+            const strokeW = state.globalStrokeWidth;
+            const radius = state.stickerRadius;
+            const splitX = state.stickerSplit;
+            const substrateFill = state.stampBgTransparent ? 'none' : state.stampBgColor;
+
+            // Guides
+            const guidesHtml = state.showGuides ? `
+                <g id="AlignmentGrid">
+                    <line x1="0" y1="110" x2="500" y2="110" stroke="#38bdf8" stroke-width="0.5" stroke-dasharray="2 2" opacity="0.3" />
+                    <line x1="${splitX}" y1="0" x2="${splitX}" y2="220" stroke="#38bdf8" stroke-width="0.5" stroke-dasharray="2 2" opacity="0.3" />
+                </g>
+            ` : '';
+
+            // Left region width = splitX - 5
+            const leftWidth = splitX - 5;
+            const qrSize = Math.min(130, state.qrScale * 1.05);
+            const qrX = Math.max(12, 5 + (leftWidth - qrSize) / 2);
+            const qrY = Math.max(12, (height - qrSize) / 2 - 10 + state.qrOffsetY);
+
+            const qrPath = state.showQr ? generateQRCodeSVG(state.qrData, qrSize) : '';
+
+            // DotCode Top-Right Sub-Box nested inside QR box
+            const dotBoxSize = Math.min(42, Math.max(28, qrSize * 0.35));
+            const dotCodeSvg = state.showDotCode ? generateDotCodeSVG(qrX + qrSize - dotBoxSize + 2, qrY + 2, dotBoxSize - 4, dotBoxSize - 4, state.dotSerial) : '';
+
+            // Right region bottom logo section split
+            const bottomRowY = 150;
+            const logoSplitX = splitX + (width - splitX) / 2;
+
+            return `
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="500" height="220" id="egmsCleanSvg">
+                ${guidesHtml}
+
+                <!-- Outer Boundary Box (Draft 2 Rectangular Stamp) -->
+                <rect x="5" y="5" width="${width - 10}" height="${height - 10}" rx="${radius}" fill="${substrateFill}" stroke="${ink}" stroke-width="${strokeW * 1.2}" />
+
+                <!-- Vertical Divider Line between Left QR Region & Right Text Region -->
+                <line x1="${splitX}" y1="5" x2="${splitX}" y2="${height - 5}" stroke="${ink}" stroke-width="${strokeW}" />
+
+                <!-- LEFT REGION: MERGED QR CODE & DOTCODE BOX -->
+                ${(state.showQr || state.showDotCode) ? `
+                <g transform="translate(${qrX}, ${qrY})">
+                    <!-- Base QR Code Outer Box -->
+                    <rect x="0" y="0" width="${qrSize}" height="${qrSize}" fill="${substrateFill}" stroke="${ink}" stroke-width="${strokeW * 0.8}" />
+                    <!-- QR Code Vector Modules -->
+                    ${qrPath}
+                    <!-- Inset Top-Right Sub-Box for Dot Code -->
+                    ${state.showDotCode ? `<rect x="${qrSize - dotBoxSize}" y="0" width="${dotBoxSize}" height="${dotBoxSize}" fill="${substrateFill}" stroke="${ink}" stroke-width="${strokeW * 0.8}" />` : ''}
+                </g>` : ''}
+
+                <!-- Dot Code Matrix inside merged top-right sub-box -->
+                ${dotCodeSvg}
+
+                <!-- Unique Identifier (UI ID) directly under Merged QR Code in Left Region -->
+                ${state.showUiId ? `
+                <text x="${qrX + qrSize / 2}" y="${qrY + qrSize + 14 + state.uiIdOffsetY}" font-family="${state.uiIdFont}" font-weight="${state.uiIdWeight}" font-size="${state.uiIdSize}px" fill="${ink}" text-anchor="middle">
+                    ${escapeXml(state.uiIdText)}
+                </text>` : ''}
+
+                <!-- RIGHT REGION -->
+                <!-- Row 1: Ministry of Revenue Title Header -->
+                ${state.showMinistry ? `
+                <text x="${splitX + 18}" y="42" font-family="${state.ministryFont}" font-weight="${state.ministryWeight}" font-size="${state.ministrySize}px" fill="${ink}" letter-spacing="${state.ministrySpacing}px">
+                    ${escapeXml(state.ministryText)}
+                </text>` : ''}
+
+                <!-- Row 2: Product Name -->
+                ${state.showProduct ? `
+                <text x="${splitX + 18}" y="${80 + state.productOffsetY}" font-family="${state.productFont}" font-weight="${state.productWeight}" font-size="${state.productSize}px" fill="${ink}">
+                    ${escapeXml(state.productText)}
+                </text>` : ''}
+
+                <!-- Row 3: Expire Date & Serial -->
+                ${state.showExpire ? `
+                <text x="${splitX + 18}" y="${118 + state.expireOffsetY}" font-family="JetBrains Mono" font-weight="700" font-size="${state.expireSize}px" fill="${ink}">
+                    ${escapeXml(state.expireText)}
+                </text>` : ''}
+
+                <!-- Bottom Horizontal Divider Line for Logos -->
+                <line x1="${splitX}" y1="${bottomRowY}" x2="${width - 5}" y2="${bottomRowY}" stroke="${ink}" stroke-width="${strokeW}" />
+
+                <!-- Vertical Divider between MOR Logo & Product Logo -->
+                <line x1="${logoSplitX}" y1="${bottomRowY}" x2="${logoSplitX}" y2="${height - 5}" stroke="${ink}" stroke-width="${strokeW}" />
+
+                <!-- MOR Logo Section -->
+                <g>
+                    ${state.showMorLogo ? getLogoSVG('mor', (splitX + logoSplitX) / 2, bottomRowY + (height - bottomRowY) / 2, 32) : ''}
+                </g>
+
+                <!-- Product Logo Section -->
+                <g>
+                    ${state.showProdLogo ? getLogoSVG('prod', (logoSplitX + width) / 2, bottomRowY + (height - bottomRowY) / 2, 32) : ''}
+                </g>
+
+            </svg>`;
+        }
+
+        function setCanvasBg(mode) {
+            state.canvasBgMode = mode;
+            const viewport = document.getElementById('canvasViewport');
+            const selectElem = document.getElementById('canvasBgSelect');
+            if (selectElem) selectElem.value = mode;
+
+            // Reset background classes
+            viewport.className = "flex-1 flex items-center justify-center p-8 overflow-auto relative transition-colors duration-200";
+            viewport.style.backgroundColor = '';
+
+            switch(mode) {
+                case 'dark':
+                    viewport.classList.add('clean-canvas-bg');
+                    break;
+                case 'light':
+                    viewport.classList.add('canvas-bg-light');
+                    break;
+                case 'checker':
+                    viewport.classList.add('canvas-bg-checker');
+                    break;
+                case 'blueprint':
+                    viewport.classList.add('canvas-bg-blueprint');
+                    break;
+                case 'cap_mockup':
+                    viewport.classList.add('canvas-bg-cap-mockup');
+                    break;
+                case 'glass_mockup':
+                    viewport.classList.add('canvas-bg-glass-mockup');
+                    break;
+                case 'custom':
+                    viewport.style.backgroundColor = state.customCanvasColor;
+                    break;
+            }
+
+            updateDesign();
+        }
+
+        function setZoom(delta) {
+            state.zoom = Math.max(0.4, Math.min(3.0, state.zoom + delta));
+            document.getElementById('zoomLevelDisplay').textContent = Math.round(state.zoom * 100) + '%';
+            document.getElementById('vectorWrapper').style.transform = `scale(${state.zoom})`;
+        }
+
+        function resetZoom() {
+            state.zoom = 1.0;
+            document.getElementById('zoomLevelDisplay').textContent = '100%';
+            document.getElementById('vectorWrapper').style.transform = `scale(1.0)`;
+        }
+
+        function exportSVG() {
+            const svgElement = document.querySelector('#svgContainer svg');
+            if (!svgElement) return;
+
+            const clone = svgElement.cloneNode(true);
+            const grid = clone.querySelector('#AlignmentGrid');
+            if (grid) grid.remove();
+
+            const serializer = new XMLSerializer();
+            let svgString = serializer.serializeToString(clone);
+            svgString = '<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n' + svgString;
+
+            const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `EGMS_${state.type.toUpperCase()}_FINAL_VECTOR.svg`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function exportPNG() {
+            const svgElement = document.querySelector('#svgContainer svg');
+            if (!svgElement) return;
+
+            const clone = svgElement.cloneNode(true);
+            const grid = clone.querySelector('#AlignmentGrid');
+            if (grid) grid.remove();
+
+            const serializer = new XMLSerializer();
+            const svgString = serializer.serializeToString(clone);
+            const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(svgBlob);
+
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const scale = 4; // High DPI export
+                canvas.width = (state.type === 'cap' ? 420 : 500) * scale;
+                canvas.height = (state.type === 'cap' ? 420 : 220) * scale;
+
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                const pngUrl = canvas.toDataURL('image/png');
+                const link = document.createElement('a');
+                link.href = pngUrl;
+                link.download = `EGMS_${state.type.toUpperCase()}_PROOFCARD.png`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            };
+            img.src = url;
+        }
+
+        function escapeXml(unsafe) {
+            return unsafe.replace(/[<>&'"]/g, function (c) {
+                switch (c) {
+                    case '<': return '&lt;';
+                    case '>': return '&gt;';
+                    case '&': return '&amp;';
+                    case '\'': return '&apos;';
+                    case '"': return '&quot;';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

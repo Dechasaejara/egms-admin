@@ -5,6 +5,7 @@ import { GeoCascade } from "@/components/forms/GeoCascade";
 import { BilingualField, Field, geoLabel } from "@/components/ui/Bilingual";
 import { DropdownField } from "@/components/ui/Dropdown";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
+import { filterManufacturerOrganizations } from "@/lib/org-type";
 import { titleCase } from "@/lib/format";
 import type { QueryResult } from "@/lib/query";
 import { t, type Locale } from "@/lib/i18n";
@@ -38,7 +39,7 @@ export function CreateFacilityForm({
         placeholder={t(locale, "common.selectOrganization")}
         options={
           organizations.ok
-            ? organizations.data.map((org) => ({
+            ? filterManufacturerOrganizations(organizations.data).map((org) => ({
                 value: org.id,
                 label: geoLabel(
                   { nameEn: org.legalNameEn, nameAm: org.legalNameAm },

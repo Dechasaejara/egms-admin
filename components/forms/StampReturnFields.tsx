@@ -6,17 +6,23 @@ import { t, type Locale } from "@/lib/i18n";
 export function StampReturnFields({
   locale,
   stampId,
+  stampIds,
   organizationId,
   facilities,
 }: {
   locale: Locale;
   stampId?: string;
+  stampIds?: string[];
   organizationId?: string;
   facilities: Facility[];
 }) {
+  const ids = stampIds?.length ? stampIds : stampId ? [stampId] : [];
+
   return (
     <>
-      {stampId ? <input type="hidden" name="stampId" value={stampId} /> : null}
+      {ids.map((id) => (
+        <input key={id} type="hidden" name="stampId" value={id} />
+      ))}
       {organizationId ? (
         <input type="hidden" name="organizationId" value={organizationId} />
       ) : null}

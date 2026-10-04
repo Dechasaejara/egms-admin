@@ -1,6 +1,6 @@
 import { USER_TYPES } from "@/lib/api/types";
 import { listOrganizations } from "@/lib/api/organizations";
-import { listUsersPage } from "@/lib/api/users";
+import { listUsers } from "@/lib/api/users";
 import { ACCOUNT_PROVIDERS } from "@/lib/user-account";
 import { canReadUsers, displayName } from "@/lib/auth/permissions";
 import { CreateUserForm } from "@/components/forms/CreateUserForm";
@@ -13,7 +13,6 @@ import { requireSession } from "@/lib/dal";
 import { titleCase } from "@/lib/format";
 import { statusLabel, t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
-import { parseListPagination, toServerPagination } from "@/lib/list-pagination";
 import { query } from "@/lib/query";
 import { isUserLoginLocked, userAccountProvider } from "@/lib/user-account";
 
@@ -22,33 +21,22 @@ function accountProviderLabel(locale: Parameters<typeof t>[0], provider: string)
   return t(locale, "users.accountProviderLocal");
 }
 
-export default async function UsersPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ page?: string; pageSize?: string }>;
-}) {
+export default async function UsersPage() {
   const locale = await getLocale();
   const { user: actor } = await requireSession();
   if (!canReadUsers(actor)) {
     return <ForbiddenState locale={locale} />;
   }
 
-  const pagination = parseListPagination(await searchParams);
   const [users, organizations] = await Promise.all([
-    query((token) =>
-      listUsersPage(token, {
-        page: pagination.page,
-        pageSize: pagination.pageSize,
-      }),
-    ),
+    query((token) => listUsers(token)),
     query((token) => listOrganizations(token)),
   ]);
   if (!users.ok) {
     return <PageFailure locale={locale} error={users.error} />;
   }
 
-  const rows = users.data.data;
-  const serverPagination = toServerPagination(users.data.pageInfo, pagination.pageSize);
+  const rows = users.data;
   const typeOptions = USER_TYPES.map((type) => titleCase(type));
   const providerOptions = ACCOUNT_PROVIDERS.map((provider) =>
     accountProviderLabel(locale, provider),
@@ -70,7 +58,7 @@ export default async function UsersPage({
         locale={locale}
         meta={
           <span className="text-sm text-ink-soft">
-            {t(locale, "grid.recordCount", { count: serverPagination.totalItems })}
+            {t(locale, "grid.recordCount", { count: rows.length })}
           </span>
         }
       />
@@ -82,7 +70,6 @@ export default async function UsersPage({
           locale={locale}
           features={{ filters: true, selection: true }}
           exportFilename="egms-users"
-          serverPagination={serverPagination}
           create={{
             label: t(locale, "users.create"),
             title: t(locale, "users.create"),

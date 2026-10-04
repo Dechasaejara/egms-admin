@@ -17,6 +17,7 @@ import {
   YAxis,
 } from "recharts";
 import { statusLabel, t, type Locale } from "@/lib/i18n";
+import { DashboardSection } from "@/components/overview/DashboardSection";
 import {
   type DashboardSeries,
 } from "@/lib/dashboard";
@@ -369,17 +370,10 @@ function DashboardChartCard({
 
   return (
     <article className="card dashboard-chart-card p-5">
-      <div className="dashboard-chart-card-head">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
-            {presentation.eyebrow}
-          </p>
-          <h3 className="mt-1 font-semibold text-ink">{presentation.title}</h3>
-          {presentation.description ? (
-            <p className="mt-1 text-sm text-ink-soft">{presentation.description}</p>
-          ) : null}
-        </div>
-      </div>
+      <h3 className="font-semibold text-ink">{presentation.title}</h3>
+      {presentation.description ? (
+        <p className="mt-1 text-sm text-ink-soft">{presentation.description}</p>
+      ) : null}
       <ChartTypeRail locale={locale} value={chartType} onChange={setChartType} />
       {hasData ? (
         <ChartRenderer locale={locale} type={chartType} items={entry.items} />
@@ -414,19 +408,14 @@ export function DashboardChartTabs({
   }
 
   return (
-    <section className="card dashboard-tabs-card p-5 sm:p-6">
-      <div className="dashboard-tabs-head">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
-            {t(locale, "overview.chartsEyebrow")}
-          </p>
-          <h2 className="mt-1 font-semibold text-ink">{t(locale, "overview.chartsTitle")}</h2>
-          <p className="mt-1 text-sm text-ink-soft">{t(locale, "overview.chartsDescription")}</p>
-        </div>
-      </div>
+    <section className="card dashboard-section-card p-5 sm:p-6">
+      <DashboardSection
+        title={t(locale, "overview.chartsTitle")}
+        description={t(locale, "overview.chartsDescription")}
+      />
 
       {tabs.length > 1 ? (
-        <div className="dashboard-tab-rail" role="tablist" aria-label={t(locale, "overview.analytics")}>
+        <div className="dashboard-tab-rail mt-5" role="tablist" aria-label={t(locale, "overview.analytics")}>
           {tabs.map((tab) => (
             <button
               key={tab}
@@ -449,7 +438,7 @@ export function DashboardChartTabs({
         id={resolvedTab ? `dashboard-panel-${resolvedTab}` : undefined}
         role="tabpanel"
         aria-labelledby={resolvedTab ? `dashboard-tab-${resolvedTab}` : undefined}
-        className="dashboard-tab-panel"
+        className="dashboard-tab-panel mt-5"
       >
         <div className="grid gap-4 lg:grid-cols-2">
           {activeSeries.map((entry, index) => (

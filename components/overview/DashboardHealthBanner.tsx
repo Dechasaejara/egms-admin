@@ -1,3 +1,4 @@
+import { DashboardSection } from "@/components/overview/DashboardSection";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { DashboardHealthItem } from "@/lib/dashboard";
 import { formatDate } from "@/lib/format";
@@ -17,15 +18,14 @@ export function DashboardHealthBanner({
   if (!healthStatus && healthItems.length === 0 && !generatedAt) return null;
 
   return (
-    <section className="card dashboard-health-card p-5 sm:p-6">
+    <section className="card dashboard-section-card p-5 sm:p-6">
       <div className="dashboard-health-layout">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
-            {t(locale, "overview.health")}
-          </p>
-          <h2 className="mt-1 font-semibold text-ink">{t(locale, "overview.healthTitle")}</h2>
-          <p className="mt-1 text-sm text-ink-soft">{t(locale, "overview.healthDescription")}</p>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
+          <DashboardSection
+            title={t(locale, "overview.healthTitle")}
+            description={t(locale, "overview.healthDescription")}
+          />
+          <div className="mt-4 flex flex-wrap items-center gap-3">
             {healthStatus ? (
               <StatusBadge status={healthStatus} locale={locale} />
             ) : (

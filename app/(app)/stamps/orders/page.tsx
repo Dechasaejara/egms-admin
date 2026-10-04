@@ -1,4 +1,4 @@
-import { getMarkingTypes } from "@/lib/api/reference";
+import { getMarkingTypes, getPorts } from "@/lib/api/reference";
 import { listOrganizations } from "@/lib/api/organizations";
 import {
   listAllFacilities,
@@ -16,7 +16,7 @@ import { requireSession } from "@/lib/dal";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
-import { query } from "@/lib/query";
+import { query, queryPublic } from "@/lib/query";
 
 export default async function StampOrdersPage({
   searchParams,
@@ -28,13 +28,14 @@ export default async function StampOrdersPage({
   const { user } = await requireSession();
   const orgFilters = organizationId ? { organizationId } : undefined;
 
-  const [orders, organizations, facilities, products, markingTypes] =
+  const [orders, organizations, facilities, products, markingTypes, portsResult] =
     await Promise.all([
       query((token) => listAllStampOrders(token, orgFilters)),
       query((token) => listOrganizations(token)),
       query((token) => listAllFacilities(token, organizationId)),
       query((token) => listAllProducts(token, organizationId)),
       query((token) => getMarkingTypes(token)),
+      queryPublic(() => getPorts()),
     ]);
   if (!orders.ok) {
     return <PageFailure locale={locale} error={orders.error} />;
@@ -42,6 +43,8 @@ export default async function StampOrdersPage({
   const orgById = new Map(
     (organizations.ok ? organizations.data : []).map((org) => [org.id, org]),
   );
+  const ports = portsResult.ok ? portsResult.data : [];
+  const portById = new Map(ports.map((port) => [port.id, port]));
   const stampOrderCreate = stampOrderCreateGrid({
     locale,
     user,
@@ -49,6 +52,7 @@ export default async function StampOrdersPage({
     facilities: facilities.ok ? facilities.data : [],
     products: products.ok ? products.data : [],
     markingTypes,
+    ports,
   });
 
   return (
@@ -96,13 +100,20 @@ export default async function StampOrdersPage({
           columns={[
             t(locale, "common.order"),
             t(locale, "common.organization"),
-            t(locale, "common.facility"),
+            t(locale, "stamps.location"),
             t(locale, "common.created"),
             t(locale, "common.status"),
           ]}
           empty={t(locale, "stamps.empty")}
           rows={orders.data.map((order) => {
             const org = orgById.get(order.organizationId);
+            const port = order.port ?? (order.portId ? portById.get(order.portId) : undefined);
+            const locationEn =
+              order.facility?.nameEn ??
+              port?.nameEn ??
+              order.facilityId ??
+              order.portId;
+            const locationAm = order.facility?.nameAm ?? port?.nameAm;
             return [
               <span key={order.id} className="font-mono">
                 {order.orderNumber ?? order.id.slice(0, 8)}
@@ -115,8 +126,8 @@ export default async function StampOrdersPage({
               />,
               <BilingualName
                 key={`${order.id}-f`}
-                en={order.facility?.nameEn ?? order.facilityId}
-                am={order.facility?.nameAm}
+                en={locationEn}
+                am={locationAm}
                 locale={locale}
               />,
               formatDate(order.createdAt, locale),

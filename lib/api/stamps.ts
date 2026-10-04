@@ -12,10 +12,17 @@ import { normalizeStampBatch } from "@/lib/uid-batch";
 
 export type CreateStampOrderInput = {
   organizationId: string;
-  facilityId: string;
+  facilityId?: string;
+  portId?: string;
   requestedDeliveryDate?: string;
   notes?: string;
-  items: { productId: string; markingTypeId: string; requestedQty: number }[];
+  items: {
+    productId: string;
+    markingTypeId: string;
+    requestedQty: number;
+    productionLineId?: string;
+    productVariantId?: string;
+  }[];
 };
 
 const NO_ORDER_FILTERS: { status?: string } = {};
@@ -254,7 +261,7 @@ export function listStampReturns(
 export function createStampReturn(
   token: string,
   input: {
-    stampId: string;
+    stampIds: string[];
     organizationId: string;
     facilityId?: string;
     reason: string;
@@ -268,8 +275,44 @@ export function createStampReturn(
   });
 }
 
+export function getStampReturn(token: string, id: string) {
+  return apiRequest<StampReturn>(`/stamp-returns/${id}`, { token });
+}
+
+export function cancelStampReturn(token: string, id: string, reason?: string) {
+  return apiRequest<StampReturn>(`/stamp-returns/${id}/cancel`, {
+    method: "POST",
+    token,
+    body: asReasonBody(reason),
+  });
+}
+
+export function rejectStampReturn(token: string, id: string, reason?: string) {
+  return apiRequest<StampReturn>(`/stamp-returns/${id}/reject`, {
+    method: "POST",
+    token,
+    body: asReasonBody(reason),
+  });
+}
+
 export function approveStampReturn(token: string, id: string, reason?: string) {
   return apiRequest<StampReturn>(`/stamp-returns/${id}/approve`, {
+    method: "POST",
+    token,
+    body: asReasonBody(reason),
+  });
+}
+
+export function receiveStampReturn(token: string, id: string, reason?: string) {
+  return apiRequest<StampReturn>(`/stamp-returns/${id}/receive`, {
+    method: "POST",
+    token,
+    body: asReasonBody(reason),
+  });
+}
+
+export function verifyStampReturn(token: string, id: string, reason?: string) {
+  return apiRequest<StampReturn>(`/stamp-returns/${id}/verify`, {
     method: "POST",
     token,
     body: asReasonBody(reason),

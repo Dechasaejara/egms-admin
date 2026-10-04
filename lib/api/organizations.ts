@@ -177,6 +177,10 @@ export function listOrganizationMembers(token: string, organizationId: string) {
   );
 }
 
+export function getOrganizationTypes(token?: string) {
+  return apiRequest<OrganizationType[]>("/organizations/types", { token });
+}
+
 export function inviteOrganizationMember(
   token: string,
   organizationId: string,

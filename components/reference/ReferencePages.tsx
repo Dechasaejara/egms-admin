@@ -4,6 +4,7 @@ import { listAdminReference } from "@/lib/api/admin";
 import {
   getLanguages,
   getMarkingTypes,
+  getPorts,
   getRegions,
   getUnitsOfMeasure,
 } from "@/lib/api/reference";
@@ -11,6 +12,8 @@ import type { AdminReferenceRow } from "@/lib/api/types";
 import {
   CreateKebeleForm,
   CreateLanguageForm,
+  CreateMarkingTypeForm,
+  CreatePortForm,
   CreateRegionForm,
   CreateUnitForm,
   CreateWoredaForm,
@@ -20,12 +23,12 @@ import {
   EditKebeleForm,
   EditLanguageForm,
   EditMarkingTypeForm,
+  EditPortForm,
   EditRegionForm,
   EditUnitForm,
   EditWoredaForm,
   EditZoneForm,
 } from "@/components/forms/reference/EditReferenceForms";
-import { ReferenceImportForm } from "@/components/forms/reference/ReferenceImportForm";
 import { referenceParentId, referenceRowName } from "@/components/reference/reference-display";
 import { BilingualName, geoLabel } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
@@ -68,6 +71,8 @@ function editFormForItem(locale: Locale, slug: ReferenceSlug, item: AdminReferen
       return <EditUnitForm locale={locale} item={item} modal />;
     case "marking-types":
       return <EditMarkingTypeForm locale={locale} item={item} modal />;
+    case "ports":
+      return <EditPortForm locale={locale} item={item} modal />;
   }
 }
 
@@ -142,6 +147,10 @@ function createFormForResource(
       return <CreateKebeleForm locale={locale} woredas={parents ?? emptyParents} modal />;
     case "units":
       return <CreateUnitForm locale={locale} modal />;
+    case "marking-types":
+      return <CreateMarkingTypeForm locale={locale} modal />;
+    case "ports":
+      return <CreatePortForm locale={locale} modal />;
     default:
       return null;
   }
@@ -157,6 +166,8 @@ async function loadPublicList(slug: ReferenceSlug) {
       return queryPublic(() => getMarkingTypes());
     case "units":
       return queryPublic(() => getUnitsOfMeasure());
+    case "ports":
+      return queryPublic(() => getPorts());
     default:
       return null;
   }
@@ -183,7 +194,7 @@ function buildColumns(locale: Locale, slug: ReferenceSlug, hasParent: boolean): 
     columns.push(t(locale, "reference.parent"));
   }
   if (slug === "marking-types") {
-    columns.push(t(locale, "common.descriptionEn"));
+    columns.push(t(locale, "common.description"));
   }
   columns.push(t(locale, "common.status"));
   return columns;
@@ -236,7 +247,11 @@ function buildRowCells(
   }
 
   if (slug === "marking-types") {
-    cells.push(<span key={`${item.id}-d`}>{item.descriptionEn || "—"}</span>);
+    cells.push(
+      <span key={`${item.id}-d`}>
+        {localizedLabel(locale, item.descriptionEn, item.descriptionAm)}
+      </span>,
+    );
   }
 
   cells.push(<StatusBadge key={`${item.id}-s`} status={item.status} locale={locale} />);
@@ -295,14 +310,6 @@ export async function ReferenceListPage({
   );
   const canMutate = admin && (config.canCreate || config.canUpdate);
   const createForm = admin && config.canCreate ? createFormForResource(locale, slug, parents) : null;
-  const importResource =
-    slug === "regions"
-      ? "region"
-      : slug === "units"
-        ? "unit-of-measure"
-        : slug === "languages"
-          ? "language"
-          : null;
 
   return (
     <>
@@ -312,11 +319,6 @@ export async function ReferenceListPage({
         description={t(locale, "reference.listDescription")}
       />
       <div className="detail-list-shell space-y-6">
-        {admin && importResource ? (
-          <DetailPanel title={t(locale, "admin.importTitle")}>
-            <ReferenceImportForm locale={locale} defaultResource={importResource} />
-          </DetailPanel>
-        ) : null}
         <DataGrid
           locale={locale}
           features={{ filters: true, selection: Boolean(canMutate) }}
@@ -490,16 +492,10 @@ export async function ReferenceDetailPage({
                   />
                 ) : null}
                 {slug === "marking-types" ? (
-                  <>
-                    <DetailField
-                      label={t(locale, "common.descriptionEn")}
-                      value={row.descriptionEn}
-                    />
-                    <DetailField
-                      label={t(locale, "common.descriptionAm")}
-                      value={row.descriptionAm}
-                    />
-                  </>
+                  <DetailField
+                    label={t(locale, "common.description")}
+                    value={localizedLabel(locale, row.descriptionEn, row.descriptionAm)}
+                  />
                 ) : null}
                 <DetailField
                   label={t(locale, "reference.effectiveFrom")}

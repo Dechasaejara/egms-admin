@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-export const APP_LOGO_SRC = "/HR-Main.webp";
+export const APP_LOGO_SRC = "/logo.webp";
 
 const SIZES = {
   sm: { width: 32, height: 32, className: "h-8 w-8" },

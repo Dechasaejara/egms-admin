@@ -1,13 +1,14 @@
 const EXACT_LIST_PATHS = new Set([
   "/",
-  "/analytics",
   "/audit",
   "/catalog",
-  "/categories",
+  "/reference/categories",
   "/compliance-rules",
+  "/inspection-templates",
   "/compliance/alerts",
   "/compliance/cases",
   "/compliance/reports",
+  "/designer",
   "/excise-tariffs",
   "/facilities",
   "/feature-flags",
@@ -22,6 +23,7 @@ const EXACT_LIST_PATHS = new Set([
   "/reference/languages",
   "/reference/units",
   "/reference/marking-types",
+  "/reference/ports",
   "/reference/regions",
   "/reference/zones",
   "/reference/woredas",
@@ -38,7 +40,6 @@ const EXACT_LIST_PATHS = new Set([
   "/uid-policies",
   "/users",
   "/verification/analytics",
-  "/verification/risk",
   "/workflows",
 ]);
 

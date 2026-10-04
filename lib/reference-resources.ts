@@ -6,8 +6,10 @@ export const REFERENCE_SLUGS = [
   "zones",
   "woredas",
   "kebeles",
+  "categories",
   "marking-types",
   "units",
+  "ports",
 ] as const;
 
 export type ReferenceSlug = (typeof REFERENCE_SLUGS)[number];
@@ -21,8 +23,10 @@ export type ReferenceResourceConfig = {
     | "reference.zones"
     | "reference.woredas"
     | "reference.kebeles"
+    | "reference.categories"
     | "reference.markingTypes"
-    | "reference.units";
+    | "reference.units"
+    | "reference.ports";
   adminOnly: boolean;
   canCreate: boolean;
   canUpdate: boolean;
@@ -89,12 +93,20 @@ export const REFERENCE_RESOURCE_CONFIG: Record<ReferenceSlug, ReferenceResourceC
     parentIdField: "woredaId",
     parentSlug: "woredas",
   },
+  categories: {
+    slug: "categories",
+    apiResource: "goods-categories",
+    labelKey: "reference.categories",
+    adminOnly: true,
+    canCreate: true,
+    canUpdate: true,
+  },
   "marking-types": {
     slug: "marking-types",
     apiResource: "marking-types",
     labelKey: "reference.markingTypes",
     adminOnly: false,
-    canCreate: false,
+    canCreate: true,
     canUpdate: true,
   },
   units: {
@@ -102,6 +114,14 @@ export const REFERENCE_RESOURCE_CONFIG: Record<ReferenceSlug, ReferenceResourceC
     apiResource: "units-of-measure",
     labelKey: "reference.units",
     adminOnly: false,
+    canCreate: true,
+    canUpdate: true,
+  },
+  ports: {
+    slug: "ports",
+    apiResource: "ports",
+    labelKey: "reference.ports",
+    adminOnly: true,
     canCreate: true,
     canUpdate: true,
   },
@@ -128,8 +148,9 @@ export function referenceRevalidatePaths(slug: ReferenceSlug, id?: string) {
 export function apiResourceToSlug(
   resource: AdminReferenceResource,
 ): ReferenceSlug | null {
-  if (resource === "goods-categories") return null;
+  if (resource === "goods-categories") return "categories";
   if (resource === "units-of-measure") return "units";
+  if (resource === "ports") return "ports";
   if (resource === "marking-types") return "marking-types";
   return resource as ReferenceSlug;
 }

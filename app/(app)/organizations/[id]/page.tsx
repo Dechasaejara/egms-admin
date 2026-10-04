@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   activateMemberAction,
   approveOrgAction,
@@ -11,11 +12,18 @@ import {
   suspendOrgAction,
   verifyKycAction,
 } from "@/lib/actions/organizations";
+import { listFacilities } from "@/lib/api/facilities";
+import {
+  listLicenseApplications,
+  listLicenses,
+} from "@/lib/api/licenses";
 import {
   getOrganization,
   listOrganizationMembers,
 } from "@/lib/api/organizations";
+import { listProducts } from "@/lib/api/products";
 import { BilingualName, Field } from "@/components/ui/Bilingual";
+import { ButtonLink } from "@/components/ui/Button";
 import { DataGrid } from "@/components/ui/DataGrid";
 import {
   DetailField,
@@ -23,6 +31,7 @@ import {
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
+import { GeographyFields } from "@/components/ui/GeographyFields";
 import { LifecycleAside } from "@/components/ui/LifecycleAside";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -32,26 +41,9 @@ import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import { titleCase } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
+import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import { query, queryRecord } from "@/lib/query";
 import { orgActions } from "@/lib/workflow";
-
-const NESTED_GRID_FEATURES = {
-  filters: true,
-  sorting: true,
-  pagination: true,
-  selection: false,
-  columnVisibility: false,
-  density: false,
-  export: false,
-  copy: false,
-  print: false,
-  refresh: true,
-  edit: false,
-} as const;
-
-function geoRef(id?: string) {
-  return id ? id.slice(0, 8) : undefined;
-}
 
 function memberName(member: {
   user?: { firstName?: string; lastName?: string; email?: string };
@@ -59,6 +51,18 @@ function memberName(member: {
 }) {
   const full = [member.user?.firstName, member.user?.lastName].filter(Boolean).join(" ");
   return full || member.user?.email || member.userId;
+}
+
+function categoryLabel(product: {
+  goodsCategory?: { nameEn?: string; nameAm?: string; name?: string; code?: string };
+  goodsCategoryId: string;
+}) {
+  const category = product.goodsCategory;
+  return {
+    en: category?.nameEn || category?.name || category?.code,
+    am: category?.nameAm,
+    id: product.goodsCategoryId,
+  };
 }
 
 export default async function OrganizationDetailPage({
@@ -72,10 +76,22 @@ export default async function OrganizationDetailPage({
   if (!organization.ok) {
     return <PageFailure locale={locale} error={organization.error} />;
   }
-  const members = await query((token) => listOrganizationMembers(token, id));
+
+  const [members, facilities, products, applications, licenses] = await Promise.all([
+    query((token) => listOrganizationMembers(token, id)),
+    query((token) => listFacilities(token, id)),
+    query((token) => listProducts(token, id)),
+    query((token) => listLicenseApplications(token, id)),
+    query((token) => listLicenses(token, id)),
+  ]);
+
   const org = organization.data;
   const actions = orgActions(org.status);
   const memberRows = members.ok ? members.data : [];
+  const facilityRows = facilities.ok ? facilities.data : [];
+  const productRows = products.ok ? products.data : [];
+  const applicationRows = applications.ok ? applications.data : [];
+  const licenseRows = licenses.ok ? licenses.data : [];
 
   return (
     <>
@@ -123,11 +139,233 @@ export default async function OrganizationDetailPage({
                 <DetailField label={t(locale, "common.contact")} value={org.contactEmail} />
                 <DetailField label={t(locale, "orgs.contactPhone")} value={org.contactPhone} />
                 <DetailField label={t(locale, "orgs.website")} value={org.website} />
-                <DetailField label={t(locale, "common.region")} value={geoRef(org.regionId)} mono />
-                <DetailField label={t(locale, "common.zone")} value={geoRef(org.zoneId)} mono />
-                <DetailField label={t(locale, "common.woreda")} value={geoRef(org.woredaId)} mono />
-                <DetailField label={t(locale, "common.kebele")} value={geoRef(org.kebeleId)} mono />
+                <GeographyFields
+                  locale={locale}
+                  regionId={org.regionId}
+                  zoneId={org.zoneId}
+                  woredaId={org.woredaId}
+                  kebeleId={org.kebeleId}
+                />
               </DetailFieldGrid>
+            </DetailPanel>
+
+            <DetailPanel
+              title={t(locale, "nav.facilities")}
+              description={t(locale, "orgs.facilitiesHint")}
+              actions={
+                <ButtonLink
+                  href={`/facilities?organizationId=${id}`}
+                  variant="secondary"
+                  size="sm"
+                >
+                  {t(locale, "orgs.viewAll")}
+                </ButtonLink>
+              }
+            >
+              {facilities.ok ? (
+                <DataGrid
+                  locale={locale}
+                  features={NESTED_GRID_FEATURES}
+                  exportFilename="egms-organization-facilities"
+                  viewHref="/facilities/{id}"
+                  columns={[
+                    t(locale, "common.name"),
+                    t(locale, "common.type"),
+                    t(locale, "common.status"),
+                  ]}
+                  rowIds={facilityRows.map((facility) => facility.id)}
+                  rows={facilityRows.map((facility) => [
+                    <BilingualName
+                      key={facility.id}
+                      en={facility.nameEn}
+                      am={facility.nameAm}
+                      locale={locale}
+                    />,
+                    titleCase(facility.type),
+                    <StatusBadge
+                      key={`${facility.id}-status`}
+                      status={facility.status}
+                      locale={locale}
+                    />,
+                  ])}
+                  searchValues={facilityRows.map((facility) =>
+                    [facility.nameEn, facility.nameAm, facility.type, facility.status, facility.addressLine1]
+                      .filter(Boolean)
+                      .join(" "),
+                  )}
+                  sortValues={facilityRows.map((facility) => ({
+                    name: facility.nameEn,
+                    type: facility.type,
+                    status: facility.status,
+                  }))}
+                  empty={t(locale, "facilities.empty")}
+                />
+              ) : (
+                <SectionFailure locale={locale} error={facilities.error} />
+              )}
+            </DetailPanel>
+
+            <DetailPanel
+              title={t(locale, "nav.products")}
+              description={t(locale, "orgs.productsHint")}
+              actions={
+                <ButtonLink href={`/catalog?organizationId=${id}`} variant="secondary" size="sm">
+                  {t(locale, "orgs.viewAll")}
+                </ButtonLink>
+              }
+            >
+              {products.ok ? (
+                <DataGrid
+                  locale={locale}
+                  features={NESTED_GRID_FEATURES}
+                  exportFilename="egms-organization-products"
+                  viewHref="/catalog/{id}"
+                  columns={[
+                    t(locale, "common.product"),
+                    t(locale, "common.brand"),
+                    t(locale, "catalog.goodsCategory"),
+                    t(locale, "common.status"),
+                  ]}
+                  rowIds={productRows.map((product) => product.id)}
+                  rows={productRows.map((product) => {
+                    const category = categoryLabel(product);
+                    return [
+                      <BilingualName
+                        key={product.id}
+                        en={product.nameEn}
+                        am={product.nameAm}
+                        locale={locale}
+                      />,
+                      <BilingualName
+                        key={`${product.id}-brand`}
+                        en={product.brandNameEn}
+                        am={product.brandNameAm}
+                        locale={locale}
+                      />,
+                      category.en ? (
+                        <Link
+                          key={`${product.id}-category`}
+                          href={`/reference/categories/${category.id}`}
+                          className="page-crumb-link"
+                        >
+                          <BilingualName en={category.en} am={category.am} locale={locale} />
+                        </Link>
+                      ) : (
+                        "—"
+                      ),
+                      <StatusBadge
+                        key={`${product.id}-status`}
+                        status={product.status}
+                        locale={locale}
+                      />,
+                    ];
+                  })}
+                  searchValues={productRows.map((product) => {
+                    const category = categoryLabel(product);
+                    return [
+                      product.nameEn,
+                      product.nameAm,
+                      product.brandNameEn,
+                      product.brandNameAm,
+                      category.en,
+                      category.am,
+                      product.status,
+                    ]
+                      .filter(Boolean)
+                      .join(" ");
+                  })}
+                  sortValues={productRows.map((product) => {
+                    const category = categoryLabel(product);
+                    return {
+                      product: product.nameEn,
+                      brand: product.brandNameEn,
+                      category: category.en,
+                      status: product.status,
+                    };
+                  })}
+                  empty={t(locale, "catalog.empty")}
+                />
+              ) : (
+                <SectionFailure locale={locale} error={products.error} />
+              )}
+            </DetailPanel>
+
+            <DetailPanel
+              title={t(locale, "licenses.applications")}
+              description={t(locale, "orgs.licensesHint")}
+              actions={
+                <ButtonLink href={`/licenses?organizationId=${id}`} variant="secondary" size="sm">
+                  {t(locale, "orgs.viewAll")}
+                </ButtonLink>
+              }
+            >
+              {applications.ok ? (
+                <DataGrid
+                  locale={locale}
+                  features={NESTED_GRID_FEATURES}
+                  exportFilename="egms-organization-license-applications"
+                  viewHref="/licenses/applications/{id}"
+                  columns={[
+                    t(locale, "common.application"),
+                    t(locale, "common.type"),
+                    t(locale, "common.status"),
+                  ]}
+                  rowIds={applicationRows.map((item) => item.id)}
+                  rows={applicationRows.map((item) => [
+                    <span key={item.id} className="font-mono font-medium">
+                      {item.id.slice(0, 8)}
+                    </span>,
+                    item.licenseType ?? "—",
+                    <StatusBadge key={`${item.id}-status`} status={item.status} locale={locale} />,
+                  ])}
+                  searchValues={applicationRows.map((item) =>
+                    [item.id, item.licenseType, item.status].filter(Boolean).join(" "),
+                  )}
+                  sortValues={applicationRows.map((item) => ({
+                    application: item.id,
+                    type: item.licenseType,
+                    status: item.status,
+                  }))}
+                  empty={t(locale, "licenses.emptyApps")}
+                />
+              ) : (
+                <SectionFailure locale={locale} error={applications.error} />
+              )}
+            </DetailPanel>
+
+            <DetailPanel title={t(locale, "licenses.issued")}>
+              {licenses.ok ? (
+                <DataGrid
+                  locale={locale}
+                  features={NESTED_GRID_FEATURES}
+                  exportFilename="egms-organization-licenses"
+                  viewHref="/licenses/{id}"
+                  columns={[
+                    t(locale, "common.license"),
+                    t(locale, "common.number"),
+                    t(locale, "common.status"),
+                  ]}
+                  rowIds={licenseRows.map((item) => item.id)}
+                  rows={licenseRows.map((item) => [
+                    <span key={item.id} className="font-mono font-medium">
+                      {item.licenseNumber ?? item.id.slice(0, 8)}
+                    </span>,
+                    item.licenseNumber ?? "—",
+                    <StatusBadge key={`${item.id}-status`} status={item.status} locale={locale} />,
+                  ])}
+                  searchValues={licenseRows.map((item) =>
+                    [item.id, item.licenseNumber, item.status].filter(Boolean).join(" "),
+                  )}
+                  sortValues={licenseRows.map((item) => ({
+                    license: item.licenseNumber ?? item.id,
+                    number: item.licenseNumber,
+                    status: item.status,
+                  }))}
+                  empty={t(locale, "licenses.emptyIssued")}
+                />
+              ) : (
+                <SectionFailure locale={locale} error={licenses.error} />
+              )}
             </DetailPanel>
 
             <DetailPanel

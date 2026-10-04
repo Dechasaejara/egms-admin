@@ -121,8 +121,10 @@ export function createAdminReference(
     | "woredas"
     | "kebeles"
     | "goods-categories"
+    | "marking-types"
     | "units-of-measure"
-    | "languages",
+    | "languages"
+    | "ports",
   input: Record<string, unknown>,
 ) {
   return apiRequest<AdminReferenceRow>(`/admin/reference/${resource}`, {
@@ -142,7 +144,8 @@ export function updateAdminReference(
     | "goods-categories"
     | "marking-types"
     | "units-of-measure"
-    | "languages",
+    | "languages"
+    | "ports",
   id: string,
   input: Record<string, unknown>,
 ) {
@@ -159,6 +162,14 @@ export function setRegionStatus(
   status: string,
 ) {
   return apiRequest<AdminReferenceRow>(`/admin/reference/regions/${id}/status`, {
+    method: "POST",
+    token,
+    body: { status },
+  });
+}
+
+export function setPortStatus(token: string, id: string, status: string) {
+  return apiRequest<AdminReferenceRow>(`/admin/reference/ports/${id}/status`, {
     method: "POST",
     token,
     body: { status },
@@ -205,6 +216,12 @@ export function importAdminReference(
 
 export function listSystemConfig(token: string) {
   return apiListAll<SystemConfig>("/admin/system-config", { token });
+}
+
+export function getSystemConfig(token: string, key: string) {
+  return apiRequest<SystemConfig>(`/admin/system-config/${encodeURIComponent(key)}`, {
+    token,
+  });
 }
 
 export function upsertSystemConfig(

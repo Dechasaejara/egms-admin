@@ -3,8 +3,9 @@ import type { ApiEnvelope, Paginated } from "@/lib/api/types";
 import { readApiFailure } from "@/lib/api/error-envelope";
 import { writeDebugPayload, writeDebugResponse } from "@/lib/api/debug";
 
-const BASE_URL =
-  process.env.EGMS_API_BASE_URL ?? "https://egms1.onrender.com/api/v1";
+import { getApiBaseUrl } from "@/lib/api/config";
+
+const BASE_URL = getApiBaseUrl();
 
 export class ApiError extends Error {
   readonly status: number;

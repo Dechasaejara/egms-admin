@@ -4,11 +4,14 @@ import {
   commissionProductionLine,
   createProductionLine,
   decommissionProductionLine,
+  listProductionLines,
   reactivateProductionLine,
   suspendProductionLine,
   updateProductionLine,
 } from "@/lib/api/production-lines";
 import { runMutation, runRedirect, type ActionState } from "@/lib/actions/state";
+import type { ProductionLine } from "@/lib/api/types";
+import { withAccessToken } from "@/lib/dal";
 import {
   optionalTextField,
   requireAll,
@@ -99,6 +102,17 @@ export async function reactivateProductionLineAction(
   return runMutation(facilityPaths(facilityId, lineId), (token) =>
     reactivateProductionLine(token, lineId),
   { okKey: "toast.productionLineReactivated" });
+}
+
+export async function loadActiveProductionLines(facilityId: string): Promise<ProductionLine[]> {
+  if (!facilityId) return [];
+  try {
+    return await withAccessToken((token) =>
+      listProductionLines(token, facilityId, { status: "ACTIVE" }),
+    );
+  } catch {
+    return [];
+  }
 }
 
 export async function decommissionProductionLineAction(

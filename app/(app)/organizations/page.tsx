@@ -1,5 +1,5 @@
 import { getRegions } from "@/lib/api/reference";
-import { listOrganizationsPage } from "@/lib/api/organizations";
+import { listOrganizationsPage, getOrganizationTypes } from "@/lib/api/organizations";
 import { CreateOrganizationForm } from "@/components/forms/CreateOrganizationForm";
 import { EditOrganizationForm } from "@/components/forms/EditOrganizationForm";
 import { DataGrid } from "@/components/ui/DataGrid";
@@ -23,7 +23,7 @@ export default async function OrganizationsPage({
   const params = await searchParams;
   const search = params.q?.trim() || undefined;
   const pagination = parseListPagination(params);
-  const [organizations, regions] = await Promise.all([
+  const [organizations, regions, organizationTypes] = await Promise.all([
     query((token) =>
       listOrganizationsPage(token, {
         search,
@@ -32,6 +32,7 @@ export default async function OrganizationsPage({
       }),
     ),
     queryPublic(() => getRegions()),
+    queryPublic(() => getOrganizationTypes()),
   ]);
   if (!organizations.ok) {
     return <PageFailure locale={locale} error={organizations.error} />;
@@ -78,6 +79,9 @@ export default async function OrganizationsPage({
                     <CreateOrganizationForm
                       locale={locale}
                       regions={regions.data}
+                      organizationTypes={
+                        organizationTypes.ok ? organizationTypes.data : undefined
+                      }
                       modal
                     />
                   ),

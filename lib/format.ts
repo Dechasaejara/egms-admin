@@ -70,11 +70,7 @@ export function licenseTypeLabel(type: LicenseType | string, locale: Locale) {
     typeof type === "string" ? "" : type.nameEn ?? type.labelEn ?? type.name ?? "";
   const nameAm = typeof type === "string" ? "" : type.nameAm ?? type.labelAm;
   const primary = locale === "am" ? nameAm || nameEn : nameEn || nameAm;
-  const secondary = locale === "am" ? nameEn : nameAm;
-  let display = primary || titleCase(code);
-  if (secondary && secondary !== primary) {
-    display = `${primary} · ${secondary}`;
-  }
+  const display = primary || titleCase(code);
   if (code && display.toUpperCase() !== code.toUpperCase()) {
     return `${display} (${code})`;
   }

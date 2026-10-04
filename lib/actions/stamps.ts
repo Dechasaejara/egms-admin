@@ -7,22 +7,25 @@ import {
   approveStampOrder,
   approveStampReturn,
   cancelStampOrder,
+  cancelStampReturn,
   createStampOrder,
   createStampReturn,
   deliverStamps,
   destroyStamps,
   markStampsInMarket,
+  receiveStampReturn,
   rejectStampOrder,
+  rejectStampReturn,
   reviewStampOrder,
   revokeStamps,
   submitStampOrder,
+  verifyStampReturn,
 } from "@/lib/api/stamps";
 import { runMutation, runRedirect, type ActionState } from "@/lib/actions/state";
 import { stampOrderPath } from "@/lib/stamp-nav";
 import { revalidateStampHierarchy } from "@/lib/stamp-revalidate";
 import {
   optionalTextField,
-  requireAll,
   requirePositiveNumber,
   requireTextValue,
   textField,
@@ -54,28 +57,51 @@ export async function createStampOrderAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const required = requireAll(formData, [
-    { name: "organizationId", errorKey: "common.selectOrganization" },
-    { name: "facilityId", errorKey: "common.selectFacility" },
-    { name: "productId", errorKey: "common.selectProduct" },
-    { name: "markingTypeId", errorKey: "common.selectType" },
-  ]);
-  if (required) return required;
-
   const organizationId = textField(formData, "organizationId");
-  const facilityId = textField(formData, "facilityId");
+  const facilityId = optionalTextField(formData, "facilityId");
+  const portId = optionalTextField(formData, "portId");
   const productId = textField(formData, "productId");
   const markingTypeId = textField(formData, "markingTypeId");
+
+  if (!organizationId) {
+    return { errorKey: "common.selectOrganization" };
+  }
+  if (facilityId && portId) {
+    return { errorKey: "stamps.locationExclusive" };
+  }
+  if (!facilityId && !portId) {
+    return { errorKey: "stamps.locationRequired" };
+  }
+  if (!productId) return { errorKey: "common.selectProduct" };
+  if (!markingTypeId) return { errorKey: "common.selectType" };
+
+  const productionLineId = optionalTextField(formData, "productionLineId");
+  const productVariantId = optionalTextField(formData, "productVariantId");
+  if (facilityId && !productionLineId) {
+    return { errorKey: "stamps.productionLineRequired" };
+  }
+  if (portId && productionLineId) {
+    return { errorKey: "stamps.importerNoLine" };
+  }
+
   const requestedQty = requirePositiveNumber(formData, "requestedQty", "common.quantity");
   if (typeof requestedQty !== "number") return requestedQty;
   const requestedDeliveryDate = optionalTextField(formData, "requestedDeliveryDate");
   const notes = optionalTextField(formData, "notes");
   const payload = {
     organizationId,
-    facilityId,
+    ...(facilityId ? { facilityId } : { portId: portId! }),
     requestedDeliveryDate,
     notes,
-    items: [{ productId, markingTypeId, requestedQty }],
+    items: [
+      {
+        productId,
+        markingTypeId,
+        requestedQty,
+        ...(productionLineId ? { productionLineId } : {}),
+        ...(productVariantId ? { productVariantId } : {}),
+      },
+    ],
   };
   if (formData.get("_modal") === "1") {
     return runMutation("/stamps", (token) => createStampOrder(token, payload), {
@@ -201,9 +227,9 @@ export async function createStampReturnAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const stampId = textField(formData, "stampId");
+  const ids = stampIds(formData);
   const organizationId = textField(formData, "organizationId");
-  if (!stampId) {
+  if (!ids.length) {
     return { errorKey: "inventory.stampId" };
   }
   if (!organizationId) {
@@ -213,7 +239,7 @@ export async function createStampReturnAction(
   if (typeof reasonText !== "string") return reasonText;
   return runMutation("/inventory", (token) =>
     createStampReturn(token, {
-      stampId,
+      stampIds: ids,
       organizationId,
       facilityId: optionalTextField(formData, "facilityId"),
       reasonCode: optionalTextField(formData, "reasonCode"),
@@ -222,12 +248,70 @@ export async function createStampReturnAction(
   { okKey: "toast.inventoryTransitionComplete" });
 }
 
+async function mutateStampReturn(
+  id: string,
+  fn: (token: string) => Promise<unknown>,
+  okKey: string,
+) {
+  return runMutation("/inventory", (token) => fn(token), { okKey });
+}
+
+export async function cancelStampReturnAction(
+  id: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return mutateStampReturn(
+    id,
+    (token) => cancelStampReturn(token, id, reason(formData) || undefined),
+    "toast.inventoryTransitionComplete",
+  );
+}
+
+export async function rejectStampReturnAction(
+  id: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return mutateStampReturn(
+    id,
+    (token) => rejectStampReturn(token, id, reason(formData) || undefined),
+    "toast.inventoryTransitionComplete",
+  );
+}
+
 export async function approveStampReturnAction(
   id: string,
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  return runMutation("/inventory", (token) =>
-    approveStampReturn(token, id, reason(formData) || undefined),
-  { okKey: "toast.inventoryReturnApproved" });
+  return mutateStampReturn(
+    id,
+    (token) => approveStampReturn(token, id, reason(formData) || undefined),
+    "toast.inventoryReturnApproved",
+  );
+}
+
+export async function receiveStampReturnAction(
+  id: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return mutateStampReturn(
+    id,
+    (token) => receiveStampReturn(token, id, reason(formData) || undefined),
+    "toast.inventoryTransitionComplete",
+  );
+}
+
+export async function verifyStampReturnAction(
+  id: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return mutateStampReturn(
+    id,
+    (token) => verifyStampReturn(token, id, reason(formData) || undefined),
+    "toast.inventoryTransitionComplete",
+  );
 }

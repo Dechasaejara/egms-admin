@@ -102,6 +102,22 @@ export function ReferenceUnitFields({ locale }: { locale: Locale }) {
   );
 }
 
+export function ReferenceMarkingTypeFields({ locale }: { locale: Locale }) {
+  return (
+    <>
+      <ReferenceCodeField locale={locale} />
+      <ReferenceBilingualNames locale={locale} />
+      <Field label={t(locale, "common.descriptionEn")}>
+        <input className="field" name="descriptionEn" autoComplete="off" />
+      </Field>
+      <Field label={t(locale, "common.descriptionAm")}>
+        <input className="field" name="descriptionAm" autoComplete="off" />
+      </Field>
+      <ReferenceEffectiveFields locale={locale} />
+    </>
+  );
+}
+
 export function ReferenceCategoryFields({
   locale,
   categories,

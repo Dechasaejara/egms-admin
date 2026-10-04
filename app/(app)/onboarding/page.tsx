@@ -1,4 +1,5 @@
 import { getRegions } from "@/lib/api/reference";
+import { getOrganizationTypes } from "@/lib/api/organizations";
 import { CreateOrganizationForm } from "@/components/forms/CreateOrganizationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
@@ -10,7 +11,10 @@ import { queryPublic } from "@/lib/query";
 export default async function OnboardingPage() {
   await requireSession();
   const locale = await getLocale();
-  const regions = await queryPublic(() => getRegions());
+  const [regions, organizationTypes] = await Promise.all([
+    queryPublic(() => getRegions()),
+    queryPublic(() => getOrganizationTypes()),
+  ]);
   if (!regions.ok) {
     return <PageFailure locale={locale} error={regions.error} />;
   }
@@ -23,7 +27,11 @@ export default async function OnboardingPage() {
         title={t(locale, "orgs.onboardTitle")}
         description={t(locale, "orgs.onboardBody")}
       />
-      <CreateOrganizationForm locale={locale} regions={regions.data} />
+      <CreateOrganizationForm
+        locale={locale}
+        regions={regions.data}
+        organizationTypes={organizationTypes.ok ? organizationTypes.data : undefined}
+      />
     </>
   );
 }

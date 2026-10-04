@@ -8,6 +8,7 @@ import {
   deleteAdminRole,
   rollbackSystemConfig,
   setRegionStatus,
+  setPortStatus,
   updateAdminReference,
   updateAdminRole,
   upsertExternalCredentials,
@@ -148,8 +149,10 @@ export async function createReferenceAction(
     | "woredas"
     | "kebeles"
     | "goods-categories"
+    | "marking-types"
     | "units-of-measure"
-    | "languages",
+    | "languages"
+    | "ports",
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
@@ -211,14 +214,16 @@ export async function createReferenceAction(
     body.descriptionEn = optionalText(formData, "descriptionEn");
     body.descriptionAm = optionalText(formData, "descriptionAm");
   }
+  if (resource === "marking-types") {
+    body.descriptionEn = optionalText(formData, "descriptionEn");
+    body.descriptionAm = optionalText(formData, "descriptionAm");
+  }
   if (resource === "units-of-measure") {
     body.symbol = optionalText(formData, "symbol");
     body.decimalScale = optionalNumber(formData, "decimalScale");
   }
   const slug = apiResourceToSlug(resource);
-  const paths = slug
-    ? referenceRevalidatePaths(slug)
-    : ["/reference", "/categories"];
+  const paths = slug ? referenceRevalidatePaths(slug) : ["/reference"];
   if (resource === "goods-categories") paths.push("/categories");
   if (resource === "zones" && body.regionId) {
     paths.push(referenceDetailPath("regions", String(body.regionId)));
@@ -247,7 +252,8 @@ export async function updateReferenceAction(
     | "goods-categories"
     | "marking-types"
     | "units-of-measure"
-    | "languages",
+    | "languages"
+    | "ports",
   id: string,
   _prev: ActionState,
   formData: FormData,
@@ -273,9 +279,7 @@ export async function updateReferenceAction(
     body.descriptionAm = optionalText(formData, "descriptionAm");
   }
   const slug = apiResourceToSlug(resource);
-  const paths = slug
-    ? referenceRevalidatePaths(slug, id)
-    : ["/reference", "/categories", `/categories/${id}`];
+  const paths = slug ? referenceRevalidatePaths(slug, id) : ["/reference"];
   if (resource === "goods-categories") paths.push("/categories", `/categories/${id}`);
   return runMutation(
     paths,
@@ -293,6 +297,20 @@ export async function setRegionStatusAction(
 ): Promise<ActionState> {
   return runMutation(referenceRevalidatePaths("regions"), (token) =>
     setRegionStatus(
+      token,
+      text(formData, "id") || id,
+      text(formData, "status") || "INACTIVE",
+    ),
+  { okKey: "toast.referenceSaved" });
+}
+
+export async function setPortStatusAction(
+  id: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return runMutation(referenceRevalidatePaths("ports"), (token) =>
+    setPortStatus(
       token,
       text(formData, "id") || id,
       text(formData, "status") || "INACTIVE",
@@ -351,7 +369,7 @@ export async function importReferenceAction(
 
   const paths =
     resource === "goods-category"
-      ? ["/categories", "/reference"]
+      ? [...referenceRevalidatePaths("categories"), "/categories"]
       : resource === "unit-of-measure"
         ? referenceRevalidatePaths("units")
         : resource === "language"

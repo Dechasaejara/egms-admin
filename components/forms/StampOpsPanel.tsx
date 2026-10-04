@@ -62,6 +62,45 @@ export function StampOpsPanel({
     setResetFiltersNonce((value) => value + 1);
   }
 
+  const returnOrganizationId = selectedStamps[0]?.organizationId;
+  const returnEligible =
+    showReturn &&
+    selectedStamps.length > 0 &&
+    !mixed &&
+    canRequestReturn(status) &&
+    Boolean(returnOrganizationId) &&
+    selectedStamps.every((stamp) => stamp.organizationId === returnOrganizationId);
+
+  const returnCreate: DataGridCreate | undefined = returnEligible
+    ? {
+        label: t(locale, "inventory.returnTitle"),
+        title: t(locale, "inventory.returnTitle"),
+        description: t(locale, "inventory.returnSelectionHint", {
+          count: selectedStamps.length,
+        }),
+        form: (
+          <MutationForm
+            action={createStampReturnAction}
+            locale={locale}
+            className="grid gap-4"
+            onSuccess={afterMutation}
+          >
+            <StampReturnFields
+              locale={locale}
+              stampIds={selectedRowIds}
+              organizationId={returnOrganizationId}
+              facilities={facilities}
+            />
+            <SubmitButton locale={locale} variant="ghost" className="w-full sm:w-fit">
+              {t(locale, "common.create")}
+            </SubmitButton>
+          </MutationForm>
+        ),
+      }
+    : undefined;
+
+  const gridCreate = create ?? returnCreate;
+
   const bulkActions =
     canManage && selectedRowIds.length && !mixed ? (
       <div className="flex flex-wrap items-center gap-2">
@@ -92,14 +131,14 @@ export function StampOpsPanel({
     <div className="space-y-6">
       <DataGrid
         locale={locale}
-        create={create}
+        create={gridCreate}
         columns={[
           { id: "uid", label: t(locale, "common.uid") },
           { id: "status", label: t(locale, "common.status"), filterable: true },
         ]}
         rows={stamps.map((stamp) => [
           <span key={stamp.id} className="font-mono">
-            {stamp.uid ?? stamp.id.slice(0, 8)}
+            {stamp.uid?.trim() ? stamp.uid : t(locale, "stamps.uidHidden")}
           </span>,
           <StatusBadge
             key={`${stamp.id}-status`}
@@ -146,25 +185,6 @@ export function StampOpsPanel({
             {t(locale, "grid.clearSelection")}
           </button>
         </div>
-      ) : null}
-      {showReturn && selectedStamps.length === 1 && canRequestReturn(status) ? (
-        <MutationForm
-          action={createStampReturnAction}
-          locale={locale}
-          className="card max-w-xl space-y-3 p-5"
-          onSuccess={afterMutation}
-        >
-          <h2 className="font-semibold">{t(locale, "inventory.returnTitle")}</h2>
-          <StampReturnFields
-            locale={locale}
-            stampId={selectedStamps[0].id}
-            organizationId={selectedStamps[0].organizationId}
-            facilities={facilities}
-          />
-          <SubmitButton locale={locale} variant="ghost" className="w-full sm:w-fit">
-            {t(locale, "common.create")}
-          </SubmitButton>
-        </MutationForm>
       ) : null}
     </div>
   );

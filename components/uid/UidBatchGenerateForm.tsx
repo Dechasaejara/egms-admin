@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { generateUidBatchAction } from "@/lib/actions/uid";
 import type { UidPolicy } from "@/lib/api/types";
-import { Field } from "@/components/ui/Bilingual";
 import { DropdownField } from "@/components/ui/Dropdown";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -15,8 +14,10 @@ import {
   uidPolicyOptionLabel,
 } from "@/lib/uid-policy";
 import { remainingIssueQty } from "@/lib/workflow";
+import { loadMaxIssueQuantity } from "@/lib/stamp-issue-cap";
+import { UidIssueQuantityField } from "@/components/uid/UidIssueQuantityField";
 
-export function UidBatchGenerateForm({
+export async function UidBatchGenerateForm({
   locale,
   batch,
   policies,
@@ -41,6 +42,11 @@ export function UidBatchGenerateForm({
     defaultPolicyId && options.some((policy) => policy.id === defaultPolicyId)
       ? defaultPolicyId
       : (autoPolicy?.id ?? "");
+  const maxIssueQuantity = await loadMaxIssueQuantity();
+  const picked = options.find((policy) => policy.id === selectedPolicy);
+  const usesFacilityCode = picked?.components?.some(
+    (component) => component.type === "FACILITY_CODE",
+  );
 
   return (
     <MutationForm
@@ -51,17 +57,11 @@ export function UidBatchGenerateForm({
     >
       <input type="hidden" name="stampBatchId" value={batch.id} />
       {returnPath ? <input type="hidden" name="returnPath" value={returnPath} /> : null}
-      <Field label={t(locale, "common.quantityCap")}>
-        <input
-          className="field"
-          name="quantity"
-          type="number"
-          min={1}
-          max={5000}
-          defaultValue={Math.min(remaining, 5000)}
-          required
-        />
-      </Field>
+      <UidIssueQuantityField
+        locale={locale}
+        remaining={remaining}
+        maxIssueQuantity={maxIssueQuantity}
+      />
       <DropdownField
         label={t(locale, "common.policy")}
         locale={locale}
@@ -90,6 +90,11 @@ export function UidBatchGenerateForm({
       {options.length === 0 ? (
         <p className="page-form-grid-span-2 text-sm text-bad">
           {t(locale, "uid.noMatchingPolicy")}
+        </p>
+      ) : null}
+      {usesFacilityCode ? (
+        <p className="page-form-grid-span-2 text-sm text-ink-soft">
+          {t(locale, "uid.facilityCodePolicyHint")}
         </p>
       ) : null}
       {options.length > 0 && options.length < activePolicies.length ? (

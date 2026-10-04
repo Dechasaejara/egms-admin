@@ -203,10 +203,15 @@ export async function generateUidBatchAction(
   const stampBatchId = requireTextValue(formData, "stampBatchId", "validation.requiredBatch");
   if (typeof stampBatchId !== "string") return stampBatchId;
 
-  const quantity = formData.get("quantity")
-    ? requirePositiveNumber(formData, "quantity", "common.quantity")
-    : undefined;
-  if (quantity && typeof quantity !== "number") return quantity;
+  const rawQuantity = String(formData.get("quantity") ?? "").trim();
+  let quantity: number | "max" | undefined;
+  if (!rawQuantity || rawQuantity === "max") {
+    quantity = "max";
+  } else {
+    const parsed = requirePositiveNumber(formData, "quantity", "common.quantity");
+    if (typeof parsed !== "number") return parsed;
+    quantity = parsed;
+  }
 
   const returnPath = optionalTextField(formData, "returnPath");
 
@@ -214,7 +219,7 @@ export async function generateUidBatchAction(
     generateUidBatch(token, {
       stampBatchId,
       serializationRuleId: optionalTextField(formData, "serializationRuleId"),
-      quantity: typeof quantity === "number" ? quantity : undefined,
+      quantity,
     });
 
   if (returnPath) {

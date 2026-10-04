@@ -12,6 +12,7 @@ export function stampOrderCreateGrid({
   facilities,
   products,
   markingTypes,
+  ports,
 }: {
   locale: Locale;
   user: AuthUser;
@@ -19,6 +20,7 @@ export function stampOrderCreateGrid({
   facilities: Facility[];
   products: Product[];
   markingTypes: QueryResult<ReferenceItem[]>;
+  ports: ReferenceItem[];
 }): DataGridCreate | undefined {
   if (!canOrderStamps(user) || !markingTypes.ok) {
     return undefined;
@@ -34,6 +36,7 @@ export function stampOrderCreateGrid({
         facilities={facilities}
         products={products}
         markingTypes={markingTypes}
+        ports={ports}
         modal
       />
     ),

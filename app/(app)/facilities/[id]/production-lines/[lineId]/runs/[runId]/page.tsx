@@ -30,7 +30,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import { canReadProductionRun, canUpdateProductionRun } from "@/lib/auth/permissions";
 import { requireSession } from "@/lib/dal";
-import { formatDate, formatQty } from "@/lib/format";
+import { formatDate, formatQty, localizedLabel } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { query, queryRecord } from "@/lib/query";
@@ -89,7 +89,7 @@ export default async function ProductionRunDetailPage({
         title={item.runNumber ?? t(locale, "productionRuns.run")}
         status={item.status}
         breadcrumbLabels={{
-          [facilityId]: site.nameEn ?? site.nameAm ?? facilityId.slice(0, 8),
+          [facilityId]: localizedLabel(locale, site.nameEn, site.nameAm),
           [lineId]: productionLine.name,
         }}
         meta={

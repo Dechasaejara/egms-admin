@@ -168,6 +168,47 @@ export function SystemConfigValueFields({
                 required
               />
             </Field>
+            <fieldset className={`space-y-2 ${span2}`}>
+              <legend className="label">{t(locale, "admin.maxIssueQuantity")}</legend>
+              <label className="flex min-h-[var(--touch)] items-center gap-3">
+                <input
+                  type="radio"
+                  name="maxIssueQuantityMode"
+                  value="max"
+                  defaultChecked={
+                    businessStampOrderFromValue(value).maxIssueQuantity === "max" ||
+                    businessStampOrderFromValue(value).maxIssueQuantity == null
+                  }
+                />
+                <span>{t(locale, "admin.maxIssueQuantityMax")}</span>
+              </label>
+              <label className="flex min-h-[var(--touch)] items-center gap-3">
+                <input
+                  type="radio"
+                  name="maxIssueQuantityMode"
+                  value="number"
+                  defaultChecked={
+                    typeof businessStampOrderFromValue(value).maxIssueQuantity === "number"
+                  }
+                />
+                <span>{t(locale, "admin.maxIssueQuantityNumber")}</span>
+              </label>
+              <Field label={t(locale, "admin.maxIssueQuantity")}>
+                <input
+                  className="field"
+                  name="maxIssueQuantity"
+                  type="number"
+                  min={1}
+                  step={1}
+                  defaultValue={
+                    typeof businessStampOrderFromValue(value).maxIssueQuantity === "number"
+                      ? businessStampOrderFromValue(value).maxIssueQuantity
+                      : ""
+                  }
+                />
+              </Field>
+              <p className="text-xs text-ink-soft">{t(locale, "admin.maxIssueQuantityHint")}</p>
+            </fieldset>
           </>
         ) : null}
         {kind === "businessLicensing" ? (

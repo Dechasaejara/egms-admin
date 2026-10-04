@@ -139,7 +139,7 @@ export async function generateUidBatch(
   input: {
     stampBatchId: string;
     serializationRuleId?: string;
-    quantity?: number;
+    quantity?: number | "max";
   },
 ) {
   const raw = await apiRequest<unknown>("/admin/uid-batches/generate", {

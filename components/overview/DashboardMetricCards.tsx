@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { NavIcon } from "@/components/layout/NavIcon";
+import { DashboardSection } from "@/components/overview/DashboardSection";
 import type { DashboardMetric } from "@/lib/dashboard";
 import {
   dashboardMetricGroupKey,
@@ -81,12 +82,12 @@ export function DashboardMetricCards({
   return (
     <div className="space-y-6">
       {queueMetrics.length > 0 ? (
-        <section>
-          <div className="mb-3 space-y-1">
-            <h2 className="text-sm font-semibold text-ink">{t(locale, "overview.queues")}</h2>
-            <p className="text-sm text-ink-soft">{t(locale, "overview.queuesDescription")}</p>
-          </div>
-          <div className="dashboard-metric-grid">
+        <section className="card dashboard-section-card p-5 sm:p-6">
+          <DashboardSection
+            title={t(locale, "overview.queues")}
+            description={t(locale, "overview.queuesDescription")}
+          />
+          <div className="dashboard-metric-grid mt-5">
             {queueMetrics.slice(0, 4).map((metric) => (
               <MetricCard key={metric.id} locale={locale} metric={metric} />
             ))}
@@ -94,12 +95,12 @@ export function DashboardMetricCards({
         </section>
       ) : null}
       {totalMetrics.length > 0 ? (
-        <section>
-          <div className="mb-4 space-y-1">
-            <h2 className="text-sm font-semibold text-ink">{t(locale, "overview.totals")}</h2>
-            <p className="text-sm text-ink-soft">{t(locale, "overview.totalsDescription")}</p>
-          </div>
-          <div className="space-y-5">
+        <section className="card dashboard-section-card p-5 sm:p-6">
+          <DashboardSection
+            title={t(locale, "overview.totals")}
+            description={t(locale, "overview.totalsDescription")}
+          />
+          <div className="mt-5 space-y-5">
             {totalGroups.map(([groupKey, groupMetrics]) => (
               <div key={groupKey}>
                 <h3 className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-muted">

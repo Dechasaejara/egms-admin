@@ -4,6 +4,7 @@ import { BilingualName, Field } from "@/components/ui/Bilingual";
 import { DropdownField } from "@/components/ui/Dropdown";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { referenceRowName } from "@/components/reference/reference-display";
+import { localizedLabel } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 
 export function CreateExciseTariffForm({
@@ -34,7 +35,12 @@ export function CreateExciseTariffForm({
           const name = referenceRowName(category);
           return {
             value: category.id,
-            label: `${category.code ?? category.id.slice(0, 8)} · ${name.en ?? name.am ?? ""}`,
+            label: [
+              category.code ?? category.id.slice(0, 8),
+              localizedLabel(locale, name.en, name.am),
+            ]
+              .filter((part) => part && part !== "—")
+              .join(" · "),
             keywords: [category.code, name.en, name.am].filter(Boolean).join(" "),
           };
         })}

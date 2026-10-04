@@ -150,6 +150,32 @@ export function isFieldOfficer(user: AuthUser) {
   return user.userType === "FIELD_OFFICER" || roles.some((role) => role.includes("FIELD_OFFICER"));
 }
 
+export type DashboardPersona = "admin" | "tax" | "org" | "none";
+
+export function dashboardPersona(user: AuthUser): DashboardPersona {
+  const roles = codes(user);
+  if (
+    user.userType === "PLATFORM_ADMIN" ||
+    roles.some((role) => role.includes("SUPER_ADMIN") || role === "SUPERADMIN")
+  ) {
+    return "admin";
+  }
+  if (
+    user.userType === "TAX_AUTHORITY" ||
+    roles.some((role) => role.includes("TAX_AUTHORITY") || role === "TAX_AUTHORITY")
+  ) {
+    return "tax";
+  }
+  if (
+    roles.some((role) => role.includes("ORG_ADMIN") || role === "ORG_ADMIN") ||
+    (user.userType === "ORGANIZATION_USER" &&
+      !roles.some((role) => role.includes("TAX") || role.includes("SUPER")))
+  ) {
+    return "org";
+  }
+  return "none";
+}
+
 export function canConfigureVerification(user: AuthUser) {
   return (
     hasPermission(user, "verification:configure") ||
@@ -176,6 +202,24 @@ export function canReadSearch(user: AuthUser) {
 
 export function canReadReports(user: AuthUser) {
   return hasPermission(user, "report:read") || isTaxAuthority(user) || isPlatformAdmin(user);
+}
+
+export function canReadNotifications(user: AuthUser) {
+  return (
+    hasPermission(user, "notification:read") ||
+    isTaxAuthority(user) ||
+    isPlatformAdmin(user) ||
+    isOrganizationUser(user) ||
+    isFieldOfficer(user)
+  );
+}
+
+export function canManageNotifications(user: AuthUser) {
+  return (
+    hasPermission(user, "notification:manage") ||
+    isTaxAuthority(user) ||
+    isPlatformAdmin(user)
+  );
 }
 
 export function canCreateReports(user: AuthUser) {

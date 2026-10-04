@@ -3,7 +3,7 @@ import { DataGrid } from "@/components/ui/DataGrid";
 import { DetailField, DetailFieldGrid, DetailPanel } from "@/components/ui/DetailLayout";
 import type { AdminDashboardExtras } from "@/lib/admin-dashboard";
 import { dashboardOutcomeLabel } from "@/lib/dashboard-labels";
-import { formatDate, formatQty } from "@/lib/format";
+import { formatDate, formatQty, localizedLabel } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 
 export function AdminDashboardExtrasPanels({
@@ -108,7 +108,7 @@ export function AdminDashboardExtrasPanels({
               <span key={`${item.id}-c`} className="font-mono">
                 {item.code ?? item.id.slice(0, 8)}
               </span>,
-              item.nameEn ?? item.nameAm ?? "—",
+              localizedLabel(locale, item.nameEn, item.nameAm),
               item.status ?? "—",
             ])}
           />

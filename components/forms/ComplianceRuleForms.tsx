@@ -88,13 +88,15 @@ function ComplianceRuleFormBody({
   locale,
   rule,
   modal,
+  defaultCategory = "VERIFICATION",
 }: {
   locale: Locale;
   rule?: ComplianceRule;
   modal?: boolean;
+  defaultCategory?: string;
 }) {
   const span2 = modal ? "sm:col-span-2" : "page-form-grid-span-2";
-  const [category, setCategory] = useState(rule?.category ?? "VERIFICATION");
+  const [category, setCategory] = useState(rule?.category ?? defaultCategory);
 
   return (
     <>
@@ -132,9 +134,11 @@ function ComplianceRuleFormBody({
 export function CreateComplianceRuleForm({
   locale,
   modal = false,
+  defaultCategory = "VERIFICATION",
 }: {
   locale: Locale;
   modal?: boolean;
+  defaultCategory?: string;
 }) {
   return (
     <MutationForm
@@ -142,7 +146,11 @@ export function CreateComplianceRuleForm({
       locale={locale}
       className={modal ? "grid gap-4 sm:grid-cols-2" : "page-form-grid"}
     >
-      <ComplianceRuleFormBody locale={locale} modal={modal} />
+      <ComplianceRuleFormBody
+        locale={locale}
+        modal={modal}
+        defaultCategory={defaultCategory}
+      />
     </MutationForm>
   );
 }

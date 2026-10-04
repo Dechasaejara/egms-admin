@@ -1,12 +1,8 @@
 import type { AuthTokens } from "@/lib/api/types";
+import { getApiBaseUrl } from "@/lib/api/config";
 import { normalizeTokens } from "@/lib/auth-tokens";
 
-export const DEFAULT_API_BASE =
-  process.env.EGMS_API_BASE_URL ?? "https://egms1.onrender.com/api/v1";
-
-export function getApiBaseUrl() {
-  return DEFAULT_API_BASE;
-}
+export { getApiBaseUrl } from "@/lib/api/config";
 
 function decodeJwtPayload(token: string): { exp?: number } | null {
   const parts = token.split(".");

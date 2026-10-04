@@ -22,7 +22,7 @@ export function GeneratedStampsGrid({
       rowIds={stamps.map((stamp) => stamp.id)}
       rows={stamps.map((stamp) => [
         <span key={`${stamp.id}-uid`} className="font-mono">
-          {stamp.uid ?? stamp.id.slice(0, 8)}
+          {stamp.uid?.trim() ? stamp.uid : t(locale, "stamps.uidHidden")}
         </span>,
         <StatusBadge key={`${stamp.id}-status`} status={stamp.status} locale={locale} />,
       ])}

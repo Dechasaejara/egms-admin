@@ -33,6 +33,10 @@ export function getMarkingTypes(token?: string) {
   return apiListAll<ReferenceItem>("/reference/marking-types", { token, ...CACHE });
 }
 
+export function getPorts(token?: string) {
+  return apiListAll<ReferenceItem>("/reference/ports", { token, ...CACHE });
+}
+
 export function getLanguages(token?: string) {
   return apiListAll<ReferenceItem>("/reference/languages", { token, ...CACHE });
 }

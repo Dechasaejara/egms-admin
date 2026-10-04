@@ -1,6 +1,6 @@
 # EGMS Admin
 
-Administration console for the Ethiopian Goods Marking System. It talks to the live gateway at `EGMS_API_BASE_URL` (default `https://egms1.onrender.com/api/v1`).
+Administration console for the Ethiopian Goods Marking System. It talks to the EGMS gateway at `EGMS_API_BASE_URL` (set in `.env.local`).
 
 ## Setup
 
@@ -12,7 +12,7 @@ npm run dev
 
 Environment:
 
-- `EGMS_API_BASE_URL` — API origin including `/api/v1`
+- `EGMS_API_BASE_URL` — API origin including `/api/v1` (required; see `.env.example`)
 
 Sign in with a gateway user. Access and refresh tokens are stored in httpOnly cookies (`egms_at`, `egms_rt`). Organization context is stored in `egms_org` and switched from the header. UI language (English / አማርኛ) is stored in `egms_locale`.
 

@@ -1,14 +1,37 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
-import { Inter, IBM_Plex_Mono, Noto_Sans_Ethiopic } from "next/font/google";
+import { DM_Sans, IBM_Plex_Mono, Inter, Manrope, Noto_Sans_Ethiopic, Nunito, Source_Sans_3 } from "next/font/google";
 import type { ReactNode } from "react";
 import { AppProviders } from "@/components/ui/AppProviders";
 import { getLocale } from "@/lib/i18n/server";
+import { themeColorVars } from "@/lib/theme";
+import { getTheme, getThemeFont, getThemePalette } from "@/lib/theme-server";
 import "./globals.css";
 
 export const dynamic = "force-dynamic";
 
 const sans = Inter({
   variable: "--font-inter",
+  subsets: ["latin"],
+});
+
+const sourceSans = Source_Sans_3({
+  variable: "--font-source",
+  subsets: ["latin"],
+});
+
+const nunito = Nunito({
+  variable: "--font-nunito",
+  subsets: ["latin"],
+});
+
+const manrope = Manrope({
+  variable: "--font-manrope",
+  subsets: ["latin"],
+});
+
+const dmSans = DM_Sans({
+  variable: "--font-dm",
   subsets: ["latin"],
 });
 
@@ -34,10 +57,16 @@ export default async function RootLayout({
   children: ReactNode;
 }) {
   const locale = await getLocale();
+  const theme = await getTheme();
+  const palette = await getThemePalette();
+  const font = await getThemeFont();
   return (
     <html
       lang={locale}
-      className={`${sans.variable} ${ethiopic.variable} ${mono.variable} h-full antialiased`}
+      data-theme={theme}
+      data-font={font}
+      style={themeColorVars(palette) as CSSProperties}
+      className={`${sans.variable} ${sourceSans.variable} ${nunito.variable} ${manrope.variable} ${dmSans.variable} ${ethiopic.variable} ${mono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <AppProviders locale={locale}>{children}</AppProviders>

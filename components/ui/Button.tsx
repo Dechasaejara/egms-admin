@@ -5,8 +5,10 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { Spinner } from "@/components/ui/Feedback";
 import { PlusIcon } from "@/components/ui/PlusIcon";
 
-export type ButtonVariant = "primary" | "ghost" | "danger" | "create";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "accent" | "create";
 export type ButtonLayout = "inline" | "full";
+export type ButtonTone = "default" | "inverse";
+export type ButtonSize = "sm" | "md" | "lg";
 
 function cx(...parts: Array<string | false | undefined>) {
   return parts.filter(Boolean).join(" ");
@@ -23,16 +25,17 @@ function layoutClasses(layout: ButtonLayout) {
   return layout === "full" ? "w-full sm:w-auto" : undefined;
 }
 
-function renderIcon(variant: ButtonVariant, icon: ReactNode) {
-  if (variant === "create") {
-    return <span className="create-btn-icon">{icon}</span>;
-  }
-  return icon;
+function sizeClasses(size: ButtonSize) {
+  if (size === "sm") return "btn-sm";
+  if (size === "lg") return "btn-lg";
+  return undefined;
 }
 
 type SharedProps = {
   variant?: ButtonVariant;
   layout?: ButtonLayout;
+  tone?: ButtonTone;
+  size?: ButtonSize;
   compact?: boolean;
   loading?: boolean;
   loadingLabel?: string;
@@ -43,9 +46,39 @@ type SharedProps = {
 export type ButtonProps = SharedProps &
   Omit<ComponentPropsWithoutRef<"button">, "children">;
 
+function ButtonContent({
+  variant,
+  loading,
+  loadingLabel,
+  icon,
+  children,
+}: Pick<SharedProps, "variant" | "loading" | "loadingLabel" | "icon" | "children">) {
+  if (loading) {
+    return (
+      <>
+        <Spinner className="spinner spinner-inline" />
+        {loadingLabel ? <span className="btn-label">{loadingLabel}</span> : null}
+      </>
+    );
+  }
+
+  return (
+    <>
+      {icon ? (
+        <span className={variant === "create" ? "create-btn-icon" : "btn-icon"} aria-hidden>
+          {icon}
+        </span>
+      ) : null}
+      {children ? <span className="btn-label">{children}</span> : null}
+    </>
+  );
+}
+
 export function Button({
   variant = "primary",
   layout = "inline",
+  tone = "default",
+  size = "md",
   compact = false,
   loading = false,
   loadingLabel,
@@ -59,22 +92,25 @@ export function Button({
   return (
     <button
       type={type}
-      className={cx(variantClasses(variant, compact), layoutClasses(layout), className)}
+      className={cx(
+        variantClasses(variant, compact),
+        layoutClasses(layout),
+        sizeClasses(size),
+        className,
+      )}
+      data-tone={tone === "inverse" ? "inverse" : undefined}
       disabled={disabled || loading}
       aria-busy={loading || props["aria-busy"]}
       {...props}
     >
-      {loading ? (
-        <>
-          <Spinner className="spinner spinner-inline" />
-          {loadingLabel ? <span>{loadingLabel}</span> : null}
-        </>
-      ) : (
-        <>
-          {icon ? renderIcon(variant, icon) : null}
-          {children}
-        </>
-      )}
+      <ButtonContent
+        variant={variant}
+        loading={loading}
+        loadingLabel={loadingLabel}
+        icon={icon}
+      >
+        {children}
+      </ButtonContent>
     </button>
   );
 }
@@ -85,6 +121,8 @@ export type ButtonLinkProps = SharedProps &
 export function ButtonLink({
   variant = "primary",
   layout = "inline",
+  tone = "default",
+  size = "md",
   compact = false,
   icon,
   children,
@@ -93,11 +131,16 @@ export function ButtonLink({
 }: ButtonLinkProps) {
   return (
     <Link
-      className={cx(variantClasses(variant, compact), layoutClasses(layout), className)}
+      className={cx(
+        variantClasses(variant, compact),
+        layoutClasses(layout),
+        sizeClasses(size),
+        className,
+      )}
+      data-tone={tone === "inverse" ? "inverse" : undefined}
       {...props}
     >
-      {icon ? renderIcon(variant, icon) : null}
-      {children}
+      <ButtonContent variant={variant} icon={icon}>{children}</ButtonContent>
     </Link>
   );
 }

@@ -16,6 +16,7 @@ import {
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
+import { GeographyFields } from "@/components/ui/GeographyFields";
 import { LifecycleAside } from "@/components/ui/LifecycleAside";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
@@ -32,10 +33,6 @@ import { getLocale } from "@/lib/i18n/server";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import { query, queryRecord } from "@/lib/query";
 import { facilityActions, normalizeStatus } from "@/lib/workflow";
-
-function geoRef(id?: string) {
-  return id ? id.slice(0, 8) : undefined;
-}
 
 export default async function FacilityDetailPage({
   params,
@@ -119,10 +116,13 @@ export default async function FacilityDetailPage({
                 />
                 <DetailField label={t(locale, "facilities.code")} value={site.code} mono />
                 <DetailField label={t(locale, "common.address")} value={site.addressLine1} />
-                <DetailField label={t(locale, "common.region")} value={geoRef(site.regionId)} mono />
-                <DetailField label={t(locale, "common.zone")} value={geoRef(site.zoneId)} mono />
-                <DetailField label={t(locale, "common.woreda")} value={geoRef(site.woredaId)} mono />
-                <DetailField label={t(locale, "common.kebele")} value={geoRef(site.kebeleId)} mono />
+                <GeographyFields
+                  locale={locale}
+                  regionId={site.regionId}
+                  zoneId={site.zoneId}
+                  woredaId={site.woredaId}
+                  kebeleId={site.kebeleId}
+                />
               </DetailFieldGrid>
             </DetailPanel>
 

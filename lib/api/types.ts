@@ -244,15 +244,6 @@ export type SuspiciousReport = {
   createdAt?: string;
 };
 
-export type VerificationRiskConfig = {
-  scanCountThreshold: number;
-  scanCountWindowMinutes: number;
-  distanceThresholdKm: number;
-  travelWindowMinutes: number;
-  maxTravelSpeedKmh: number;
-  severity: string;
-};
-
 export type VerificationAnalytics = {
   scanCount?: number;
   reportCount?: number;
@@ -372,6 +363,8 @@ export type ProductionLine = {
   commissionedAt?: string;
   createdAt?: string;
   updatedAt?: string;
+  productIds?: string[];
+  products?: { id: string }[];
 };
 
 export type ProductionRun = {
@@ -458,15 +451,20 @@ export type StampOrderItem = {
   productId: string;
   markingTypeId: string;
   requestedQty: number;
+  productionLineId?: string;
+  productVariantId?: string;
   product?: Product;
   markingType?: ReferenceItem;
+  productionLine?: Pick<ProductionLine, "id" | "name" | "lineCode">;
+  productVariant?: Pick<ProductVariant, "id" | "code" | "nameEn" | "nameAm">;
   batches?: StampBatch[];
 };
 
 export type StampOrder = {
   id: string;
   organizationId: string;
-  facilityId: string;
+  facilityId?: string;
+  portId?: string;
   orderNumber?: string;
   status?: string;
   requestedDeliveryDate?: string;
@@ -475,6 +473,7 @@ export type StampOrder = {
   updatedAt?: string;
   items?: StampOrderItem[];
   facility?: Facility;
+  port?: ReferenceItem;
   batches?: StampBatch[];
 };
 
@@ -590,6 +589,37 @@ export type ComplianceRule = {
   severity?: string;
   expression?: Record<string, unknown> | null;
   enabled?: boolean;
+};
+
+export const INSPECTION_TYPES = [
+  "ROUTINE",
+  "FOLLOW_UP",
+  "ENFORCEMENT",
+  "COMPLIANCE",
+  "PRE_LICENSE",
+  "SPECIAL",
+] as const;
+export type InspectionType = (typeof INSPECTION_TYPES)[number];
+
+export type InspectionChecklistItem = {
+  code?: string;
+  labelEn: string;
+  labelAm?: string;
+  required?: boolean;
+  position?: number;
+};
+
+export type InspectionTemplate = {
+  id: string;
+  code?: string;
+  nameEn: string;
+  nameAm?: string;
+  inspectionType: InspectionType | string;
+  version?: number;
+  isDefault?: boolean;
+  status?: string;
+  checklist?: InspectionChecklistItem[];
+  deletedAt?: string | null;
 };
 
 export type SystemConfig = {
@@ -753,6 +783,59 @@ export type NotificationTemplate = {
   status?: string;
 };
 
+export type Notification = {
+  id: string;
+  userId: string;
+  channel?: string;
+  status?: string;
+  subject?: string;
+  body?: string;
+  referenceType?: string;
+  referenceId?: string;
+  organizationId?: string;
+  readAt?: string | null;
+  createdAt?: string;
+};
+
+export type NotificationStreamTicket = {
+  ticket: string;
+  expiresIn: number;
+};
+
+export type NotificationStreamPayload = {
+  id: string;
+  userId: string;
+  subject?: string;
+  body?: string;
+  referenceType?: string;
+  referenceId?: string;
+  organizationId?: string;
+  createdAt?: string;
+};
+
+export const NOTIFICATION_CATEGORIES = [
+  "licensing",
+  "stamps",
+  "compliance",
+  "organization",
+] as const;
+
+export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number];
+
+export type NotificationPreference = {
+  channel: string;
+  category: string;
+  enabled: boolean;
+  quietHoursStart?: string | null;
+  quietHoursEnd?: string | null;
+};
+
+export type AdminNotificationMetrics = {
+  queuedCount?: number;
+  failedCount?: number;
+  oldestQueuedAgeSeconds?: number;
+};
+
 export type AdminReferenceRow = ReferenceItem & {
   name?: string;
   nativeName?: string;
@@ -798,6 +881,7 @@ export const ADMIN_REFERENCE_RESOURCES = [
   "marking-types",
   "units-of-measure",
   "languages",
+  "ports",
 ] as const;
 
 export type AdminReferenceResource = (typeof ADMIN_REFERENCE_RESOURCES)[number];

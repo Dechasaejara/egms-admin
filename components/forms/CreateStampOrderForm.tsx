@@ -1,14 +1,33 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createStampOrderAction } from "@/lib/actions/stamps";
-import type { Facility, Organization, Product, ReferenceItem } from "@/lib/api/types";
+import { loadActiveProductionLines } from "@/lib/actions/production-lines";
+import { loadProductVariants } from "@/lib/actions/products";
+import type { Facility, Organization, Product, ProductVariant, ProductionLine, ReferenceItem } from "@/lib/api/types";
 import { Field, geoLabel } from "@/components/ui/Bilingual";
 import { DropdownField } from "@/components/ui/Dropdown";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
+import { isImporterOrg, stampOrderLocationKind } from "@/lib/org-type";
 import { normalizeStatus } from "@/lib/workflow";
 import type { QueryResult } from "@/lib/query";
 import { t, type Locale } from "@/lib/i18n";
+
+function activeVariants(variants?: Product["variants"]) {
+  return (variants ?? []).filter((variant) => {
+    const status = normalizeStatus(variant.status);
+    return !status || status === "ACTIVE";
+  });
+}
+
+function linkedProductIds(line?: ProductionLine) {
+  if (!line) return [];
+  const ids = [
+    ...(line.productIds ?? []),
+    ...(line.products ?? []).map((product) => product.id),
+  ];
+  return [...new Set(ids.filter(Boolean))];
+}
 
 export function CreateStampOrderForm({
   locale,
@@ -16,6 +35,7 @@ export function CreateStampOrderForm({
   facilities,
   products,
   markingTypes,
+  ports,
   modal = true,
 }: {
   locale: Locale;
@@ -23,9 +43,23 @@ export function CreateStampOrderForm({
   facilities: Facility[];
   products: Product[];
   markingTypes: QueryResult<ReferenceItem[]>;
+  ports: ReferenceItem[];
   modal?: boolean;
 }) {
   const [organizationId, setOrganizationId] = useState("");
+  const [facilityId, setFacilityId] = useState("");
+  const [productionLineId, setProductionLineId] = useState("");
+  const [productId, setProductId] = useState("");
+  const [lines, setLines] = useState<ProductionLine[]>([]);
+  const [loadedVariants, setLoadedVariants] = useState<ProductVariant[] | null>(null);
+  const selectedOrg = useMemo(
+    () =>
+      organizations.ok
+        ? organizations.data.find((org) => org.id === organizationId)
+        : undefined,
+    [organizations, organizationId],
+  );
+  const locationKind = stampOrderLocationKind(selectedOrg);
   const orgFacilities = useMemo(
     () =>
       facilities.filter(
@@ -44,6 +78,51 @@ export function CreateStampOrderForm({
       ),
     [products, organizationId],
   );
+  const activePorts = useMemo(
+    () => ports.filter((port) => normalizeStatus(port.status) === "ACTIVE"),
+    [ports],
+  );
+  const selectedLine = lines.find((line) => line.id === productionLineId);
+  const lineProductIds = linkedProductIds(selectedLine);
+  const selectableProducts = useMemo(() => {
+    if (locationKind !== "facility" || lineProductIds.length === 0) return orgProducts;
+    return orgProducts.filter((product) => lineProductIds.includes(product.id));
+  }, [locationKind, lineProductIds, orgProducts]);
+  const selectedProduct = selectableProducts.find((product) => product.id === productId);
+  const variants = activeVariants(loadedVariants ?? selectedProduct?.variants);
+
+  useEffect(() => {
+    if (!productId) {
+      setLoadedVariants(null);
+      return;
+    }
+    const local = selectableProducts.find((product) => product.id === productId);
+    if (local?.variants) {
+      setLoadedVariants(null);
+      return;
+    }
+    let cancelled = false;
+    void loadProductVariants(productId).then((next) => {
+      if (!cancelled) setLoadedVariants(next);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [productId, selectableProducts]);
+
+  useEffect(() => {
+    if (locationKind !== "facility" || !facilityId) {
+      setLines([]);
+      return;
+    }
+    let cancelled = false;
+    void loadActiveProductionLines(facilityId).then((next) => {
+      if (!cancelled) setLines(next);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [facilityId, locationKind]);
 
   return (
     <MutationForm
@@ -58,8 +137,13 @@ export function CreateStampOrderForm({
         locale={locale}
         name="organizationId"
         required
-        value={organizationId}
-        onValueChange={setOrganizationId}
+          value={organizationId}
+          onValueChange={(next) => {
+            setOrganizationId(next);
+            setFacilityId("");
+            setProductionLineId("");
+            setProductId("");
+          }}
         placeholder={t(locale, "common.selectOrganization")}
         options={
           organizations.ok
@@ -73,32 +157,103 @@ export function CreateStampOrderForm({
             : []
         }
       />
+      {locationKind === "facility" ? (
+        <DropdownField
+          key={`facility-${organizationId}`}
+          label={t(locale, "common.facility")}
+          locale={locale}
+          name="facilityId"
+          required
+          disabled={!organizationId}
+          value={facilityId}
+          onValueChange={(next) => {
+            setFacilityId(next);
+            setProductionLineId("");
+            setProductId("");
+          }}
+          placeholder={t(locale, "common.selectFacility")}
+          options={orgFacilities.map((facility) => ({
+            value: facility.id,
+            label: geoLabel(facility, locale),
+          }))}
+        />
+      ) : organizationId ? (
+        <DropdownField
+          key={`port-${organizationId}`}
+          label={t(locale, "common.port")}
+          locale={locale}
+          name="portId"
+          required
+          disabled={!organizationId}
+          placeholder={t(locale, "common.selectPort")}
+          options={activePorts.map((port) => ({
+            value: port.id,
+            label: geoLabel(port, locale),
+          }))}
+        />
+      ) : (
+        <Field label={t(locale, "common.port")}>
+          <p className="text-sm text-ink-soft">{t(locale, "common.selectOrganization")}</p>
+        </Field>
+      )}
+      {selectedOrg && isImporterOrg(selectedOrg) ? (
+        <p className="text-sm text-ink-soft sm:col-span-2">{t(locale, "stamps.importerPortHint")}</p>
+      ) : null}
+      {locationKind === "facility" ? (
+        <DropdownField
+          key={`line-${facilityId}`}
+          label={t(locale, "stamps.productionLine")}
+          locale={locale}
+          name="productionLineId"
+          required
+          disabled={!facilityId}
+          value={productionLineId}
+          onValueChange={(next) => {
+            setProductionLineId(next);
+            setProductId("");
+          }}
+          placeholder={t(locale, "stamps.selectProductionLine")}
+          options={lines.map((line) => ({
+            value: line.id,
+            label: line.lineCode ? `${line.lineCode} · ${line.name}` : line.name,
+          }))}
+        />
+      ) : null}
       <DropdownField
-        key={`facility-${organizationId}`}
-        label={t(locale, "common.facility")}
-        locale={locale}
-        name="facilityId"
-        required
-        disabled={!organizationId}
-        placeholder={t(locale, "common.selectFacility")}
-        options={orgFacilities.map((facility) => ({
-          value: facility.id,
-          label: geoLabel(facility, locale),
-        }))}
-      />
-      <DropdownField
-        key={`product-${organizationId}`}
+        key={`product-${organizationId}-${productionLineId}`}
         label={t(locale, "common.product")}
         locale={locale}
         name="productId"
         required
-        disabled={!organizationId}
+        disabled={!organizationId || (locationKind === "facility" && !productionLineId)}
+        value={productId}
+        onValueChange={(next) => {
+          setProductId(next);
+          setLoadedVariants(null);
+        }}
         placeholder={t(locale, "common.selectProduct")}
-        options={orgProducts.map((product) => ({
+        options={selectableProducts.map((product) => ({
           value: product.id,
           label: geoLabel(product, locale),
         }))}
       />
+      {variants.length > 0 ? (
+        <DropdownField
+          key={`variant-${productId}`}
+          label={t(locale, "stamps.productVariant")}
+          locale={locale}
+          name="productVariantId"
+          required
+          placeholder={t(locale, "stamps.selectVariant")}
+          options={variants.map((variant) => ({
+            value: variant.id,
+            label: geoLabel(
+              { nameEn: variant.nameEn || variant.code, nameAm: variant.nameAm },
+              locale,
+            ),
+          }))}
+        />
+      ) : null}
       <DropdownField
         label={t(locale, "common.markingType")}
         locale={locale}

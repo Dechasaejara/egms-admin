@@ -1,4 +1,4 @@
-import { getMarkingTypes } from "@/lib/api/reference";
+import { getMarkingTypes, getPorts } from "@/lib/api/reference";
 import { listOrganizations } from "@/lib/api/organizations";
 import {
   listAllFacilities,
@@ -14,12 +14,12 @@ import { canManageStamps } from "@/lib/auth/permissions";
 import { requireSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
-import { query } from "@/lib/query";
+import { query, queryPublic } from "@/lib/query";
 
 export default async function ProductionPage() {
   const locale = await getLocale();
   const { user } = await requireSession();
-  const [delivered, affixed, facilities, organizations, products, markingTypes] =
+  const [delivered, affixed, facilities, organizations, products, markingTypes, portsResult] =
     await Promise.all([
       query((token) => listAllStamps(token, { status: "DELIVERED" })),
       query((token) => listAllStamps(token, { status: "AFFIXED" })),
@@ -27,6 +27,7 @@ export default async function ProductionPage() {
       query((token) => listOrganizations(token)),
       query((token) => listAllProducts(token)),
       query((token) => getMarkingTypes(token)),
+      queryPublic(() => getPorts()),
     ]);
   if (!delivered.ok) {
     return <PageFailure locale={locale} error={delivered.error} />;
@@ -42,6 +43,7 @@ export default async function ProductionPage() {
     facilities: facilities.ok ? facilities.data : [],
     products: products.ok ? products.data : [],
     markingTypes,
+    ports: portsResult.ok ? portsResult.data : [],
   });
 
   return (

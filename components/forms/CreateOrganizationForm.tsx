@@ -1,4 +1,4 @@
-import { ORGANIZATION_TYPES } from "@/lib/api/types";
+import type { OrganizationType } from "@/lib/api/types";
 import { createOrganizationAction } from "@/lib/actions/organizations";
 import type { GeoNode } from "@/lib/api/types";
 import { GeoCascade } from "@/components/forms/GeoCascade";
@@ -8,15 +8,21 @@ import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 
+const DEFAULT_ORGANIZATION_TYPES: OrganizationType[] = ["MANUFACTURER", "IMPORTER"];
+
 export function CreateOrganizationForm({
   locale,
   regions,
+  organizationTypes = DEFAULT_ORGANIZATION_TYPES,
   modal = false,
 }: {
   locale: Locale;
   regions: GeoNode[];
+  organizationTypes?: OrganizationType[];
   modal?: boolean;
 }) {
+  const types = organizationTypes.length ? organizationTypes : DEFAULT_ORGANIZATION_TYPES;
+
   return (
     <MutationForm
       action={createOrganizationAction}
@@ -30,8 +36,8 @@ export function CreateOrganizationForm({
         locale={locale}
         name="organizationType"
         required
-        defaultValue={ORGANIZATION_TYPES[0]}
-        options={ORGANIZATION_TYPES.map((type) => ({
+        defaultValue={types[0]}
+        options={types.map((type) => ({
           value: type,
           label: titleCase(type),
         }))}

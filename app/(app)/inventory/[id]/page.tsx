@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { getStamp } from "@/lib/api/stamps";
+import { getStamp, getStampReturn } from "@/lib/api/stamps";
 import { getOrganization } from "@/lib/api/organizations";
 import { getProduct } from "@/lib/api/products";
 import { getFacility, listFacilities } from "@/lib/api/facilities";
 import { StampLifecyclePanel } from "@/components/stamps/StampLifecyclePanel";
 import {
-  StampReturnApprovePanel,
   StampReturnRequestPanel,
+  StampReturnWorkflowPanel,
 } from "@/components/stamps/StampDetailReturnPanel";
 import { stampOrderItemTitle } from "@/components/stamps/StampOrderGrids";
 import { BilingualName } from "@/components/ui/Bilingual";
@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/DetailLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
-import { canApproveStamps, canManageStamps } from "@/lib/auth/permissions";
+import { canManageStamps, canOrderStamps } from "@/lib/auth/permissions";
 import { requireSession } from "@/lib/dal";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
@@ -46,7 +46,8 @@ export default async function StampDetailPage({
   const orgId = item.organizationId;
   const productId = item.productId;
   const facilityId = item.facilityId;
-  const [organization, product, facility, facilities, batchContext] = await Promise.all([
+  const [organization, product, facility, facilities, batchContext, stampReturn] =
+    await Promise.all([
     orgId ? queryRecord((token) => getOrganization(token, orgId)) : null,
     productId ? queryRecord((token) => getProduct(token, productId)) : null,
     facilityId ? queryRecord((token) => getFacility(token, facilityId)) : null,
@@ -54,6 +55,9 @@ export default async function StampDetailPage({
     item.batchId
       ? query((token) => loadStampBatchContext(token, item.batchId!))
       : Promise.resolve({ ok: true as const, data: null }),
+    item.returnId
+      ? queryRecord((token) => getStampReturn(token, item.returnId!))
+      : null,
   ]);
   const canManage = canManageStamps(user);
   const batchNav = batchContext.ok ? batchContext.data : null;
@@ -63,7 +67,7 @@ export default async function StampDetailPage({
     <>
       <PageHeader
         locale={locale}
-        title={item.uid ?? t(locale, "inventory.stampUid")}
+        title={item.uid?.trim() ? item.uid : t(locale, "stamps.uidHidden")}
         status={item.status}
         meta={
           <>
@@ -87,7 +91,11 @@ export default async function StampDetailPage({
         main={
           <DetailPanel title={t(locale, "detail.profile")}>
             <DetailFieldGrid>
-              <DetailField label={t(locale, "common.uid")} value={item.uid} mono />
+              <DetailField
+                label={t(locale, "common.uid")}
+                value={item.uid?.trim() ? item.uid : t(locale, "stamps.uidHidden")}
+                mono={Boolean(item.uid?.trim())}
+              />
               <DetailField
                 label={t(locale, "common.batch")}
                 value={
@@ -199,7 +207,7 @@ export default async function StampDetailPage({
               status={item.status}
               canManage={canManage}
             />
-            {canRequestReturn(item.status) && orgId ? (
+            {canRequestReturn(item.status) && orgId && canOrderStamps(user) ? (
               <StampReturnRequestPanel
                 locale={locale}
                 stampId={item.id}
@@ -207,10 +215,13 @@ export default async function StampDetailPage({
                 facilities={facilities.ok ? facilities.data : []}
               />
             ) : null}
-            {item.status === "RETURN_REQUESTED" &&
-            canApproveStamps(user) &&
-            item.returnId ? (
-              <StampReturnApprovePanel locale={locale} returnId={item.returnId} />
+            {item.returnId ? (
+              <StampReturnWorkflowPanel
+                locale={locale}
+                user={user}
+                returnId={item.returnId}
+                returnStatus={stampReturn?.ok ? stampReturn.data.status : undefined}
+              />
             ) : null}
           </>
         }

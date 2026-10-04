@@ -130,6 +130,32 @@ export function EditRegionForm({
   );
 }
 
+export function EditPortForm({
+  locale,
+  item,
+  modal = false,
+}: {
+  locale: Locale;
+  item: AdminReferenceRow;
+  modal?: boolean;
+}) {
+  const span2 = modal ? "sm:col-span-2" : "page-form-grid-span-2";
+
+  return (
+    <EditFormShell locale={locale} resource="ports" item={item} modal={modal}>
+      <div className={span2}>
+        <BilingualField
+          locale={locale}
+          enName="nameEn"
+          amName="nameAm"
+          enDefault={item.nameEn || item.name}
+          amDefault={item.nameAm || item.nativeName}
+        />
+      </div>
+    </EditFormShell>
+  );
+}
+
 export function EditZoneForm({
   locale,
   item,

@@ -15,6 +15,7 @@ import {
   DetailFieldGrid,
 } from "@/components/ui/DetailLayout";
 import type { SystemConfig } from "@/lib/api/types";
+import { localizedLabel } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 
 export function SystemConfigValueSummary({
@@ -45,12 +46,8 @@ export function SystemConfigValueSummary({
           value={maintenance.enabled ? t(locale, "admin.enabled") : "—"}
         />
         <DetailField
-          label={t(locale, "common.descriptionEn")}
-          value={maintenance.messageEn || "—"}
-        />
-        <DetailField
-          label={t(locale, "common.descriptionAm")}
-          value={maintenance.messageAm || "—"}
+          label={t(locale, "common.description")}
+          value={localizedLabel(locale, maintenance.messageEn, maintenance.messageAm)}
         />
       </DetailFieldGrid>
     );
@@ -84,6 +81,14 @@ export function SystemConfigValueSummary({
           value={String(business.paymentTimeoutHours ?? 0)}
         />
         <DetailField label={t(locale, "admin.currency")} value={business.currency ?? "ETB"} />
+        <DetailField
+          label={t(locale, "admin.maxIssueQuantity")}
+          value={
+            business.maxIssueQuantity === "max" || business.maxIssueQuantity == null
+              ? t(locale, "admin.maxIssueQuantityMax")
+              : String(business.maxIssueQuantity)
+          }
+        />
       </DetailFieldGrid>
     );
   }
