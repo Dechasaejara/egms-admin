@@ -266,3 +266,39 @@ export function canReadProductionRun(user: AuthUser) {
     isPlatformAdmin(user)
   );
 }
+
+export function isOrgAdmin(user: AuthUser) {
+  return codes(user).some(
+    (role) => role.includes("ORG_ADMIN") || role === "ORGANIZATION_ADMIN",
+  );
+}
+
+export function canReadSchedules(user: AuthUser) {
+  return (
+    hasPermission(user, "cip:read") ||
+    hasPermission(user, "cip:submit") ||
+    isTaxAuthority(user) ||
+    isPlatformAdmin(user) ||
+    isOrgAdmin(user)
+  );
+}
+
+export function canSubmitSchedules(user: AuthUser) {
+  return (
+    hasPermission(user, "cip:submit") ||
+    isPlatformAdmin(user) ||
+    isOrgAdmin(user)
+  );
+}
+
+export function canManageBroadcasts(user: AuthUser) {
+  return hasPermission(user, "broadcast:manage") || isTaxAuthority(user) || isPlatformAdmin(user);
+}
+
+export function canOperateProductionLine(user: AuthUser) {
+  return (
+    hasPermission(user, "production-line:operate") ||
+    isPlatformAdmin(user) ||
+    roleCodes(user).some((role) => role.toUpperCase().includes("ORG_ADMIN"))
+  );
+}

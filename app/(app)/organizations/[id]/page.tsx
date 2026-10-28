@@ -3,7 +3,6 @@ import {
   activateMemberAction,
   approveOrgAction,
   closeOrgAction,
-  inviteMemberAction,
   reactivateOrgAction,
   rejectKycAction,
   removeMemberAction,
@@ -19,10 +18,14 @@ import {
 } from "@/lib/api/licenses";
 import {
   getOrganization,
+  listAssignableMemberRoles,
   listOrganizationMembers,
 } from "@/lib/api/organizations";
 import { listProducts } from "@/lib/api/products";
-import { BilingualName, Field } from "@/components/ui/Bilingual";
+import { NavIcon } from "@/components/layout/NavIcon";
+import { InviteMemberForm } from "@/components/forms/InviteMemberForm";
+import { OrgEditButton } from "@/components/forms/OrgEditButton";
+import { BilingualName } from "@/components/ui/Bilingual";
 import { ButtonLink } from "@/components/ui/Button";
 import { DataGrid } from "@/components/ui/DataGrid";
 import {
@@ -33,17 +36,57 @@ import {
 } from "@/components/ui/DetailLayout";
 import { GeographyFields } from "@/components/ui/GeographyFields";
 import { LifecycleAside } from "@/components/ui/LifecycleAside";
-import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
-import { titleCase } from "@/lib/format";
+import { formatDateTime, titleCase } from "@/lib/format";
+import { isManufacturerOrg } from "@/lib/org-type";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
+import type { Locale } from "@/lib/i18n";
+import type { Organization } from "@/lib/api/types";
 import { query, queryRecord } from "@/lib/query";
 import { orgActions } from "@/lib/workflow";
+
+function OrgTimeline({ locale, org }: { locale: Locale; org: Organization }) {
+  const steps = [
+    org.createdAt
+      ? { label: t(locale, "orgs.stepRegistered"), at: org.createdAt }
+      : null,
+    org.kycVerifiedAt
+      ? { label: t(locale, "orgs.stepVerified"), at: org.kycVerifiedAt }
+      : null,
+    org.approvedAt ? { label: t(locale, "orgs.stepApproved"), at: org.approvedAt } : null,
+  ].filter((step): step is { label: string; at: string } => step !== null);
+
+  return (
+    <ol className="org-timeline">
+      {steps.map((step) => (
+        <li key={step.label} className="org-timeline-item">
+          <span className="org-timeline-mark" aria-hidden>
+            <NavIcon name="check" className="org-timeline-check" />
+          </span>
+          <div className="org-timeline-copy">
+            <p className="org-timeline-title">{step.label}</p>
+            <p className="org-timeline-time">{formatDateTime(step.at, locale)}</p>
+          </div>
+        </li>
+      ))}
+      <li className="org-timeline-item org-timeline-item-current">
+        <p className="lifecycle-current">
+          <StatusBadge status={org.status} locale={locale} />
+          <span>
+            {t(locale, "orgs.statusLive", {
+              status: titleCase(org.status ?? ""),
+            })}
+          </span>
+        </p>
+      </li>
+    </ol>
+  );
+}
 
 function memberName(member: {
   user?: { firstName?: string; lastName?: string; email?: string };
@@ -77,13 +120,15 @@ export default async function OrganizationDetailPage({
     return <PageFailure locale={locale} error={organization.error} />;
   }
 
-  const [members, facilities, products, applications, licenses] = await Promise.all([
-    query((token) => listOrganizationMembers(token, id)),
-    query((token) => listFacilities(token, id)),
-    query((token) => listProducts(token, id)),
-    query((token) => listLicenseApplications(token, id)),
-    query((token) => listLicenses(token, id)),
-  ]);
+  const [members, assignableRoles, facilities, products, applications, licenses] =
+    await Promise.all([
+      query((token) => listOrganizationMembers(token, id)),
+      query((token) => listAssignableMemberRoles(token, id)),
+      query((token) => listFacilities(token, id)),
+      query((token) => listProducts(token, id)),
+      query((token) => listLicenseApplications(token, id)),
+      query((token) => listLicenses(token, id)),
+    ]);
 
   const org = organization.data;
   const actions = orgActions(org.status);
@@ -97,6 +142,7 @@ export default async function OrganizationDetailPage({
     <>
       <PageHeader
         locale={locale}
+        icon="org"
         titleEn={org.legalNameEn}
         titleAm={org.legalNameAm}
         status={org.status}
@@ -107,16 +153,25 @@ export default async function OrganizationDetailPage({
               : org.tradeNameEn || org.tradeNameAm
             : undefined
         }
+        banner={
+          <div className="record-banner">
+            <img src="/MOR.jpg" alt="" className="record-banner-photo" />
+          </div>
+        }
         meta={
           <>
-            <span className="font-mono">
-              {t(locale, "common.tin")} {org.tin}
+            <span className="record-fact">
+              <span className="record-fact-label">{t(locale, "common.tin")}</span>
+              <span className="record-fact-value">{org.tin}</span>
             </span>
-            {org.registrationNumber ? (
-              <span className="font-mono">
-                {t(locale, "orgs.registrationNumber")} {org.registrationNumber}
-              </span>
-            ) : null}
+            <span className="record-fact">
+              <span className="record-fact-label">{t(locale, "orgs.registrationNumber")}</span>
+              <span className="record-fact-value">{org.registrationNumber || "—"}</span>
+            </span>
+            <span className="record-fact">
+              <span className="record-fact-label">{t(locale, "common.organizationType")}</span>
+              <span className="record-fact-value">{titleCase(org.organizationType)}</span>
+            </span>
           </>
         }
       />
@@ -124,21 +179,30 @@ export default async function OrganizationDetailPage({
       <DetailLayout
         main={
           <>
-            <DetailPanel title={t(locale, "detail.profile")}>
+            <DetailPanel
+              title={t(locale, "orgs.overviewTitle")}
+              description={t(locale, "orgs.overviewHint")}
+              tabLabel={t(locale, "detail.profile")}
+              tabIcon="overview"
+              icon={<NavIcon name="overview" />}
+              actions={<OrgEditButton locale={locale} organization={org} />}
+            >
               <DetailFieldGrid>
                 <DetailField
+                  icon="org"
                   label={t(locale, "common.organizationType")}
                   value={titleCase(org.organizationType)}
                 />
-                <DetailField label={t(locale, "common.tin")} value={org.tin} mono />
+                <DetailField icon="record" label={t(locale, "common.tin")} value={org.tin} mono />
                 <DetailField
+                  icon="license"
                   label={t(locale, "orgs.registrationNumber")}
                   value={org.registrationNumber}
                   mono
                 />
-                <DetailField label={t(locale, "common.contact")} value={org.contactEmail} />
-                <DetailField label={t(locale, "orgs.contactPhone")} value={org.contactPhone} />
-                <DetailField label={t(locale, "orgs.website")} value={org.website} />
+                <DetailField icon="mail" label={t(locale, "common.contact")} value={org.contactEmail} />
+                <DetailField icon="phone" label={t(locale, "orgs.contactPhone")} value={org.contactPhone} />
+                <DetailField icon="globe" label={t(locale, "orgs.website")} value={org.website} />
                 <GeographyFields
                   locale={locale}
                   regionId={org.regionId}
@@ -149,65 +213,75 @@ export default async function OrganizationDetailPage({
               </DetailFieldGrid>
             </DetailPanel>
 
-            <DetailPanel
-              title={t(locale, "nav.facilities")}
-              description={t(locale, "orgs.facilitiesHint")}
-              actions={
-                <ButtonLink
-                  href={`/facilities?organizationId=${id}`}
-                  variant="secondary"
-                  size="sm"
-                >
-                  {t(locale, "orgs.viewAll")}
-                </ButtonLink>
-              }
-            >
-              {facilities.ok ? (
-                <DataGrid
-                  locale={locale}
-                  features={NESTED_GRID_FEATURES}
-                  exportFilename="egms-organization-facilities"
-                  viewHref="/facilities/{id}"
-                  columns={[
-                    t(locale, "common.name"),
-                    t(locale, "common.type"),
-                    t(locale, "common.status"),
-                  ]}
-                  rowIds={facilityRows.map((facility) => facility.id)}
-                  rows={facilityRows.map((facility) => [
-                    <BilingualName
-                      key={facility.id}
-                      en={facility.nameEn}
-                      am={facility.nameAm}
-                      locale={locale}
-                    />,
-                    titleCase(facility.type),
-                    <StatusBadge
-                      key={`${facility.id}-status`}
-                      status={facility.status}
-                      locale={locale}
-                    />,
-                  ])}
-                  searchValues={facilityRows.map((facility) =>
-                    [facility.nameEn, facility.nameAm, facility.type, facility.status, facility.addressLine1]
-                      .filter(Boolean)
-                      .join(" "),
-                  )}
-                  sortValues={facilityRows.map((facility) => ({
-                    name: facility.nameEn,
-                    type: facility.type,
-                    status: facility.status,
-                  }))}
-                  empty={t(locale, "facilities.empty")}
-                />
-              ) : (
-                <SectionFailure locale={locale} error={facilities.error} />
-              )}
-            </DetailPanel>
+            {isManufacturerOrg(org) ? (
+              <DetailPanel
+                title={t(locale, "nav.facilities")}
+                description={t(locale, "orgs.facilitiesHint")}
+                tabIcon="facility"
+                actions={
+                  <ButtonLink
+                    href={`/facilities?organizationId=${id}`}
+                    variant="secondary"
+                    size="sm"
+                  >
+                    {t(locale, "orgs.viewAll")}
+                  </ButtonLink>
+                }
+              >
+                {facilities.ok ? (
+                  <DataGrid
+                    locale={locale}
+                    features={NESTED_GRID_FEATURES}
+                    exportFilename="egms-organization-facilities"
+                    viewHref="/facilities/{id}"
+                    columns={[
+                      t(locale, "common.name"),
+                      t(locale, "common.type"),
+                      t(locale, "common.status"),
+                    ]}
+                    rowIds={facilityRows.map((facility) => facility.id)}
+                    rows={facilityRows.map((facility) => [
+                      <BilingualName
+                        key={facility.id}
+                        en={facility.nameEn}
+                        am={facility.nameAm}
+                        locale={locale}
+                      />,
+                      titleCase(facility.type),
+                      <StatusBadge
+                        key={`${facility.id}-status`}
+                        status={facility.status}
+                        locale={locale}
+                      />,
+                    ])}
+                    searchValues={facilityRows.map((facility) =>
+                      [
+                        facility.nameEn,
+                        facility.nameAm,
+                        facility.type,
+                        facility.status,
+                        facility.addressLine1,
+                      ]
+                        .filter(Boolean)
+                        .join(" "),
+                    )}
+                    sortValues={facilityRows.map((facility) => ({
+                      name: facility.nameEn,
+                      type: facility.type,
+                      status: facility.status,
+                    }))}
+                    empty={t(locale, "facilities.empty")}
+                  />
+                ) : (
+                  <SectionFailure locale={locale} error={facilities.error} />
+                )}
+              </DetailPanel>
+            ) : null}
 
             <DetailPanel
               title={t(locale, "nav.products")}
               description={t(locale, "orgs.productsHint")}
+              tabIcon="product"
               actions={
                 <ButtonLink href={`/catalog?organizationId=${id}`} variant="secondary" size="sm">
                   {t(locale, "orgs.viewAll")}
@@ -293,6 +367,7 @@ export default async function OrganizationDetailPage({
             <DetailPanel
               title={t(locale, "licenses.applications")}
               description={t(locale, "orgs.licensesHint")}
+              tabIcon="license"
               actions={
                 <ButtonLink href={`/licenses?organizationId=${id}`} variant="secondary" size="sm">
                   {t(locale, "orgs.viewAll")}
@@ -333,7 +408,7 @@ export default async function OrganizationDetailPage({
               )}
             </DetailPanel>
 
-            <DetailPanel title={t(locale, "licenses.issued")}>
+            <DetailPanel title={t(locale, "licenses.issued")} tabIcon="shield">
               {licenses.ok ? (
                 <DataGrid
                   locale={locale}
@@ -371,6 +446,7 @@ export default async function OrganizationDetailPage({
             <DetailPanel
               title={t(locale, "orgs.members")}
               description={t(locale, "orgs.membersHint")}
+              tabIcon="users"
             >
               {members.ok ? (
                 <DataGrid
@@ -423,21 +499,12 @@ export default async function OrganizationDetailPage({
                     title: t(locale, "orgs.inviteMember"),
                     description: t(locale, "orgs.membersHint"),
                     form: (
-                      <MutationForm
-                        action={inviteMemberAction.bind(null, id)}
+                      <InviteMemberForm
                         locale={locale}
-                        className="page-form-grid"
-                      >
-                        <Field label={t(locale, "orgs.userId")}>
-                          <input className="field font-mono" name="userId" required />
-                        </Field>
-                        <Field label={t(locale, "orgs.roleCode")}>
-                          <input className="field font-mono" name="roleCode" required />
-                        </Field>
-                        <SubmitButton locale={locale} className="page-form-grid-span-2 sm:w-fit">
-                          {t(locale, "orgs.invite")}
-                        </SubmitButton>
-                      </MutationForm>
+                        organizationId={id}
+                        roles={assignableRoles.ok ? assignableRoles.data : null}
+                        rolesError={assignableRoles.ok ? undefined : assignableRoles.error}
+                      />
                     ),
                   }}
                 />
@@ -452,7 +519,9 @@ export default async function OrganizationDetailPage({
             locale={locale}
             title={t(locale, "orgs.lifecycle")}
             description={t(locale, "orgs.lifecycleHint")}
+            icon={<NavIcon name="refresh" />}
           >
+            <OrgTimeline locale={locale} org={org} />
             {actions.submit ? (
               <WorkflowForm
                 locale={locale}
@@ -499,6 +568,7 @@ export default async function OrganizationDetailPage({
                 action={suspendOrgAction.bind(null, id)}
                 label={t(locale, "orgs.suspend")}
                 variant="danger"
+                appearance="outline"
                 needsReason
               />
             ) : null}

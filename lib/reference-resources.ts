@@ -106,7 +106,7 @@ export const REFERENCE_RESOURCE_CONFIG: Record<ReferenceSlug, ReferenceResourceC
     apiResource: "marking-types",
     labelKey: "reference.markingTypes",
     adminOnly: false,
-    canCreate: true,
+    canCreate: false,
     canUpdate: true,
   },
   units: {

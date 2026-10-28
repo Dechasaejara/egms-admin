@@ -67,7 +67,7 @@ export default async function OrganizationMemberPage({
         }}
         meta={
           <>
-            <Link href={`/organizations/${id}`} className="text-brand">
+            <Link href={`/organizations/${id}`} className="ui-link">
               <BilingualName
                 en={org.legalNameEn}
                 am={org.legalNameAm}
@@ -93,7 +93,7 @@ export default async function OrganizationMemberPage({
                 label={t(locale, "orgs.userId")}
                 value={
                   member.userId ? (
-                    <Link href={`/users/${member.userId}`} className="text-brand font-mono">
+                    <Link href={`/users/${member.userId}`} className="ui-link font-mono">
                       {member.userId}
                     </Link>
                   ) : undefined
@@ -104,7 +104,7 @@ export default async function OrganizationMemberPage({
               <DetailField
                 label={t(locale, "common.organization")}
                 value={
-                  <Link href={`/organizations/${id}`} className="text-brand">
+                  <Link href={`/organizations/${id}`} className="ui-link">
                     <BilingualName
                       en={org.legalNameEn}
                       am={org.legalNameAm}

@@ -58,6 +58,22 @@ const ICONS = {
       <path d="M14 4v5h5" />
     </>
   ),
+  excel: (
+    <>
+      <path d="M7 4h7l5 5v11H7V4z" />
+      <path d="M14 4v5h5" />
+      <path d="M9 13.5 11.2 16 9 18.5" />
+      <path d="M15 13.5 12.8 16 15 18.5" />
+    </>
+  ),
+  pdf: (
+    <>
+      <path d="M7 4h7l5 5v11H7V4z" />
+      <path d="M14 4v5h5" />
+      <path d="M9 17.5v-4h1.3a1.3 1.3 0 0 1 0 2.6H9" />
+      <path d="M13 13.5h1.6a1.2 1.2 0 0 1 0 2.4H13v1.6" />
+    </>
+  ),
   check: <path d="M5 12.5 9.5 17 19 7.5" />,
   bell: (
     <>
@@ -142,10 +158,10 @@ export function GridIcon({
   return (
     <svg
       viewBox="0 0 24 24"
-      className={["h-4 w-4 shrink-0", className].filter(Boolean).join(" ")}
+      className={["data-grid-icon", className].filter(Boolean).join(" ")}
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.75"
+      strokeWidth="1.9"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden

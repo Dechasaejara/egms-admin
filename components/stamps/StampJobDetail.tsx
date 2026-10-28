@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { listUidBatchMarks } from "@/lib/api/dotcode";
 import { getStampBatch } from "@/lib/api/stamps";
 import { getUidPolicy } from "@/lib/api/uid";
 import type { UidBatch } from "@/lib/api/types";
 import { GeneratedStampsGrid } from "@/components/stamps/GeneratedStampsGrid";
+import { DataGrid } from "@/components/ui/DataGrid";
 import { stampOrderItemTitle } from "@/components/stamps/StampOrderGrids";
 import {
   StampBreadcrumb,
@@ -14,6 +16,7 @@ import {
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
+import { LifecycleAside, LifecycleNextStep } from "@/components/ui/LifecycleAside";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { formatDate, formatQty } from "@/lib/format";
@@ -54,6 +57,12 @@ export async function StampJobDetail({
       : Promise.resolve({ ok: true as const, data: [] }),
   ]);
 
+  const status = (batch.status ?? "").toUpperCase();
+  const signing = status === "QUEUED" || status === "RESERVED";
+  const generated = status === "GENERATED";
+  const marks = generated
+    ? await query((token) => listUidBatchMarks(token, batch.id))
+    : null;
   const stampOrder = stampHierarchy?.order ?? null;
   const stampLine = stampHierarchy?.line;
   const stampBatchRecord = stampHierarchy?.batch;
@@ -103,6 +112,13 @@ export async function StampJobDetail({
                   label={t(locale, "common.status")}
                   value={<StatusBadge status={batch.status} locale={locale} />}
                 />
+                <DetailField
+                  label={t(locale, "ops.marksReady")}
+                  value={batch.marksReady != null ? String(batch.marksReady) : undefined}
+                />
+                {batch.failureReason ? (
+                  <DetailField label={t(locale, "ops.marksFailed")} value={batch.failureReason} />
+                ) : null}
                 {batch.stampBatchId ? (
                   <DetailField
                     label={t(locale, "common.batch")}
@@ -125,7 +141,7 @@ export async function StampJobDetail({
                     label={t(locale, "common.policy")}
                     value={
                       policy.ok ? (
-                        <Link href={`/uid-policies/${policy.data.id}`} className="text-brand">
+                        <Link href={`/uid-policies/${policy.data.id}`} className="ui-link">
                           {policy.data.code}
                         </Link>
                       ) : (
@@ -158,6 +174,31 @@ export async function StampJobDetail({
               </DetailPanel>
             ) : null}
 
+            {signing ? (
+              <p className="text-sm text-ink-soft">{t(locale, "ops.signingMarks")}</p>
+            ) : null}
+            {status === "FAILED" ? (
+              <p className="text-sm text-bad">{t(locale, "ops.marksFailed")}</p>
+            ) : null}
+            {marks?.ok && marks.data.data.length ? (
+              <DetailPanel title={t(locale, "ops.printMarks")}>
+                <DataGrid
+                  locale={locale}
+                  features={{ filters: true, edit: false }}
+                  rowIds={marks.data.data.map((row, index) => row.uid ?? `mark-${index}`)}
+                  columns={[t(locale, "common.uid"), t(locale, "ops.syncGenerateCap")]}
+                  empty={t(locale, "ops.noMarksYet")}
+                  rows={marks.data.data.map((row) => [
+                    <span key={row.uid ?? row.qrPayload} className="font-mono">
+                      {row.uid ?? "—"}
+                    </span>,
+                    row.pitchMm != null ? String(row.pitchMm) : "—",
+                  ])}
+                />
+              </DetailPanel>
+            ) : generated ? (
+              <p className="text-sm text-ink-soft">{t(locale, "ops.noMarksYet")}</p>
+            ) : null}
             {stamps.ok && stamps.data.length ? (
               <DetailPanel
                 title={t(locale, "inventory.title")}
@@ -167,9 +208,16 @@ export async function StampJobDetail({
               </DetailPanel>
             ) : null}
 
-            <DetailPanel title={t(locale, "uid.nextStep")}>
-              <p className="text-sm text-ink-soft">{t(locale, "uid.batchNextStep")}</p>
-              <div className="mt-3 flex flex-wrap gap-3">
+          </>
+        }
+        aside={
+          <LifecycleAside
+            locale={locale}
+            title={t(locale, "stamps.lifecycle")}
+            description={t(locale, "uid.batchNextStep")}
+          >
+            <LifecycleNextStep>
+              <div className="flex flex-wrap gap-3">
                 <Link href={stampBatchesListPath()} className="btn btn-ghost">
                   {t(locale, "nav.issueUids")}
                 </Link>
@@ -178,12 +226,17 @@ export async function StampJobDetail({
                     {t(locale, "stamps.batch")}
                   </Link>
                 ) : null}
-                <Link href="/inventory" className="btn btn-primary">
+                {generated ? (
+                  <Link href={`/stamps/dot-code?job=${batch.id}`} className="btn btn-primary">
+                    {t(locale, "nav.dotCode")}
+                  </Link>
+                ) : null}
+                <Link href="/inventory" className="btn btn-ghost">
                   {t(locale, "nav.inventory")}
                 </Link>
               </div>
-            </DetailPanel>
-          </>
+            </LifecycleNextStep>
+          </LifecycleAside>
         }
       />
     </>

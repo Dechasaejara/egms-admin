@@ -1,12 +1,15 @@
 "use client";
 
 import {
+  paletteFromPreset,
   themeColorVars,
   THEME_ACCENT_COOKIE,
+  THEME_COLOR_PRESET_COOKIE,
   THEME_COOKIE,
   THEME_FONT_COOKIE,
   THEME_PRIMARY_COOKIE,
   THEME_SECONDARY_COOKIE,
+  type ColorPresetId,
   type Theme,
   type ThemeFont,
   type ThemePalette,
@@ -28,6 +31,11 @@ export function writeThemePaletteCookie(palette: ThemePalette) {
   writeCookie(THEME_ACCENT_COOKIE, palette.accent);
 }
 
+export function writeColorPresetCookie(preset: ColorPresetId, palette?: ThemePalette) {
+  writeCookie(THEME_COLOR_PRESET_COOKIE, preset);
+  writeThemePaletteCookie(palette ?? paletteFromPreset(preset));
+}
+
 export function writeThemeFontCookie(font: ThemeFont) {
   writeCookie(THEME_FONT_COOKIE, font);
 }
@@ -41,6 +49,12 @@ export function applyThemePalette(palette: ThemePalette) {
   for (const [name, value] of Object.entries(vars)) {
     document.documentElement.style.setProperty(name, value);
   }
+}
+
+export function applyColorPreset(preset: ColorPresetId, palette?: ThemePalette) {
+  const next = palette ?? paletteFromPreset(preset);
+  document.documentElement.dataset.colorPreset = preset;
+  applyThemePalette(next);
 }
 
 export function applyThemeFont(font: ThemeFont) {

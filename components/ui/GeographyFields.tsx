@@ -20,10 +20,10 @@ export async function GeographyFields({
   const geo = await resolveGeography({ regionId, zoneId, woredaId, kebeleId });
   return (
     <>
-      <DetailField label={t(locale, "common.region")} value={geoValue(geo.region, locale)} />
-      <DetailField label={t(locale, "common.zone")} value={geoValue(geo.zone, locale)} />
-      <DetailField label={t(locale, "common.woreda")} value={geoValue(geo.woreda, locale)} />
-      <DetailField label={t(locale, "common.kebele")} value={geoValue(geo.kebele, locale)} />
+      <DetailField icon="pin" label={t(locale, "common.region")} value={geoValue(geo.region, locale)} />
+      <DetailField icon="pin" label={t(locale, "common.zone")} value={geoValue(geo.zone, locale)} />
+      <DetailField icon="pin" label={t(locale, "common.woreda")} value={geoValue(geo.woreda, locale)} />
+      <DetailField icon="pin" label={t(locale, "common.kebele")} value={geoValue(geo.kebele, locale)} />
     </>
   );
 }

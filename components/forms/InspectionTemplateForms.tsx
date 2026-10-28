@@ -138,7 +138,7 @@ export function EditInspectionTemplateForm({
           <SubmitButton locale={locale}>{t(locale, "common.save")}</SubmitButton>
         </div>
       </MutationForm>
-      <div className="rounded-xl border border-line p-4">
+      <div className="rounded-[var(--radius-card)] border border-line p-4">
         <p className="font-medium">{t(locale, "common.confirmDestructive")}</p>
         {confirmDelete ? (
           <WorkflowForm

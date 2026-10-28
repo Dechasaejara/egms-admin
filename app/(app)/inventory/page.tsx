@@ -1,15 +1,27 @@
 import type { StampReturn } from "@/lib/api/types";
 import { listOrganizations } from "@/lib/api/organizations";
 import { listStampsPage } from "@/lib/api/stamps";
-import { listAllFacilities, listAllStampReturns, listAllStamps } from "@/lib/platform-lists";
+import {
+  listAllFacilities,
+  listAllProducts,
+  listAllStampReturns,
+  listAllStamps,
+} from "@/lib/platform-lists";
+import { buildStampGridLookups } from "@/lib/stamp-grid";
 import { StampOpsPanel } from "@/components/forms/StampOpsPanel";
+import {
+  InventoryListTabNav,
+  parseInventoryListView,
+} from "@/components/inventory/InventoryListTabNav";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { PageSection } from "@/components/ui/PageSection";
 import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
+import { BilingualName } from "@/components/ui/Bilingual";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { canManageStamps } from "@/lib/auth/permissions";
+import { canApproveStamps, canEnforceCompliance, canManageStamps, canOrderStamps } from "@/lib/auth/permissions";
 import { requireSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
@@ -23,29 +35,37 @@ function returnStampIds(item: StampReturn) {
 export default async function InventoryPage({
   searchParams,
 }: {
-  searchParams: Promise<{ organizationId?: string; page?: string; pageSize?: string }>;
+  searchParams: Promise<{
+    organizationId?: string;
+    page?: string;
+    pageSize?: string;
+    view?: string;
+  }>;
 }) {
   const locale = await getLocale();
   const params = await searchParams;
-  const { organizationId } = params;
+  const { organizationId, view: viewParam } = params;
+  const view = parseInventoryListView(viewParam);
   const pagination = parseListPagination(params);
   const { user } = await requireSession();
   const orgFilters = organizationId ? { organizationId } : undefined;
 
-  const [stampsPage, stampsAll, returns, facilities, organizations] = await Promise.all([
-    organizationId
-      ? query((token) =>
-          listStampsPage(token, organizationId, {
-            page: pagination.page,
-            pageSize: pagination.pageSize,
-          }),
-        )
-      : Promise.resolve(null),
-    organizationId ? Promise.resolve(null) : query((token) => listAllStamps(token)),
-    query((token) => listAllStampReturns(token, orgFilters)),
-    query((token) => listAllFacilities(token, organizationId)),
-    query((token) => listOrganizations(token)),
-  ]);
+  const [stampsPage, stampsAll, returns, facilities, organizations, products] =
+    await Promise.all([
+      organizationId
+        ? query((token) =>
+            listStampsPage(token, organizationId, {
+              page: pagination.page,
+              pageSize: pagination.pageSize,
+            }),
+          )
+        : Promise.resolve(null),
+      organizationId ? Promise.resolve(null) : query((token) => listAllStamps(token)),
+      query((token) => listAllStampReturns(token, orgFilters)),
+      query((token) => listAllFacilities(token, organizationId)),
+      query((token) => listOrganizations(token)),
+      query((token) => listAllProducts(token, organizationId)),
+    ]);
 
   if (stampsPage && !stampsPage.ok) {
     return <PageFailure locale={locale} error={stampsPage.error} />;
@@ -61,6 +81,16 @@ export default async function InventoryPage({
     organizationId && stampsPage?.ok
       ? toServerPagination(stampsPage.data.pageInfo, pagination.pageSize)
       : undefined;
+  const stampCount =
+    organizationId && stampPagination ? stampPagination.totalItems : stampRows.length;
+  const returnCount = returns.ok ? returns.data.length : 0;
+  const stampLookups = buildStampGridLookups({
+    organizations: organizations.ok ? organizations.data : [],
+    products: products.ok ? products.data : [],
+    facilities: facilities.ok ? facilities.data : [],
+  });
+  const orgById = stampLookups.organizations;
+  const facilityById = stampLookups.facilities;
 
   return (
     <>
@@ -69,12 +99,9 @@ export default async function InventoryPage({
         description={t(locale, "inventory.platformDescription")}
         locale={locale}
         meta={
-          <span className="text-sm text-ink-soft">
-            {organizationId && stampPagination
-              ? t(locale, "inventory.recordCount", {
-                  count: stampPagination.totalItems,
-                })
-              : t(locale, "inventory.recordCount", { count: stampRows.length })}
+          <span>
+            {t(locale, "inventory.stamps")}: {stampCount} · {t(locale, "inventory.returns")}:{" "}
+            {returnCount}
           </span>
         }
         actions={
@@ -90,63 +117,131 @@ export default async function InventoryPage({
           )
         }
       />
-      <div className="detail-list-shell space-y-6">
-        <StampOpsPanel
-          locale={locale}
-          stamps={stampRows}
-          facilities={facilities.ok ? facilities.data : []}
-          showReturn
-          canManage={canManageStamps(user)}
-          serverPagination={stampPagination}
-          initialPageSize={pagination.pageSize}
-        />
-        <PageSection title={t(locale, "inventory.returns")}>
-          {returns.ok ? (
-            <DataGrid
-              locale={locale}
-              features={{ filters: true, edit: false }}
-              exportFilename="egms-stamp-returns"
-              rowIds={returns.data.map(
-                (item) => returnStampIds(item)[0] ?? item.id,
-              )}
-              viewHref="/inventory/{id}"
-              columns={[
-                { id: "stampId", label: t(locale, "inventory.stampId") },
-                { id: "reasonCode", label: t(locale, "common.reasonCode"), filterable: true },
-                { id: "status", label: t(locale, "common.status"), filterable: true },
-              ]}
-              empty={t(locale, "inventory.emptyReturns")}
-              rows={returns.data.map((item) => {
-                const stampIds = returnStampIds(item);
-                return [
-                  <span key={`${item.id}-s`} className="font-mono">
-                    {stampIds.length ? stampIds.join(", ") : item.id.slice(0, 8)}
-                  </span>,
-                  item.reasonCode ?? "—",
-                  <StatusBadge key={`${item.id}-st`} status={item.status} locale={locale} />,
-                ];
-              })}
-              searchValues={returns.data.map((item) =>
-                [
-                  item.id,
-                  ...returnStampIds(item),
-                  item.reasonCode,
-                  item.reason,
-                  item.status,
-                ]
-                  .filter(Boolean)
-                  .join(" "),
-              )}
-              sortValues={returns.data.map((item) => ({
-                stampId: returnStampIds(item).join(" "),
-                status: item.status,
-              }))}
-            />
+      <PageListShell>
+        <PageSection>
+          <InventoryListTabNav
+            locale={locale}
+            view={view}
+            organizationId={organizationId}
+            stampCount={stampCount}
+            returnCount={returnCount}
+          />
+          {view === "stamps" ? (
+            <div role="tabpanel" id="inventory-panel-stamps">
+              <StampOpsPanel
+                locale={locale}
+                stamps={stampRows}
+                facilities={facilities.ok ? facilities.data : []}
+                lookups={stampLookups}
+                showReturn
+                canManage={canManageStamps(user)}
+                canApprove={canApproveStamps(user) || canEnforceCompliance(user)}
+                canOrder={canOrderStamps(user)}
+                serverPagination={stampPagination}
+                initialPageSize={pagination.pageSize}
+              />
+            </div>
           ) : (
-            <SectionFailure locale={locale} error={returns.error} />
+            <div role="tabpanel" id="inventory-panel-returns">
+              {returns.ok ? (
+                <DataGrid
+                  locale={locale}
+                  features={{ filters: true, edit: false }}
+                  exportFilename="egms-stamp-returns"
+                  rowIds={returns.data.map(
+                    (item) => returnStampIds(item)[0] ?? item.id,
+                  )}
+                  viewHref="/inventory/{id}"
+                  columns={[
+                    { id: "stampId", label: t(locale, "inventory.stampId") },
+                    { id: "organization", label: t(locale, "common.organization") },
+                    { id: "facility", label: t(locale, "common.facility") },
+                    { id: "reasonCode", label: t(locale, "common.reasonCode"), filterable: true },
+                    { id: "reason", label: t(locale, "common.notes") },
+                    { id: "status", label: t(locale, "common.status"), filterable: true },
+                  ]}
+                  empty={t(locale, "inventory.emptyReturns")}
+                  rows={returns.data.map((item) => {
+                    const stampIds = returnStampIds(item);
+                    const org = item.organizationId
+                      ? orgById[item.organizationId]
+                      : undefined;
+                    const facility = item.facilityId
+                      ? facilityById[item.facilityId]
+                      : undefined;
+                    return [
+                      <span key={`${item.id}-s`} className="font-mono">
+                        {stampIds.length ? stampIds.join(", ") : item.id.slice(0, 8)}
+                      </span>,
+                      item.organizationId ? (
+                        org ? (
+                          <BilingualName
+                            key={`${item.id}-org`}
+                            en={org.legalNameEn}
+                            am={org.legalNameAm}
+                            locale={locale}
+                          />
+                        ) : (
+                          <span key={`${item.id}-org`} className="font-mono">
+                            {item.organizationId.slice(0, 8)}
+                          </span>
+                        )
+                      ) : (
+                        "—"
+                      ),
+                      item.facilityId ? (
+                        facility ? (
+                          <BilingualName
+                            key={`${item.id}-facility`}
+                            en={facility.nameEn}
+                            am={facility.nameAm}
+                            locale={locale}
+                          />
+                        ) : (
+                          <span key={`${item.id}-facility`} className="font-mono">
+                            {item.facilityId.slice(0, 8)}
+                          </span>
+                        )
+                      ) : (
+                        "—"
+                      ),
+                      item.reasonCode ?? "—",
+                      item.reason ?? "—",
+                      <StatusBadge key={`${item.id}-st`} status={item.status} locale={locale} />,
+                    ];
+                  })}
+                  searchValues={returns.data.map((item) =>
+                    [
+                      item.id,
+                      ...returnStampIds(item),
+                      item.organizationId,
+                      orgById[item.organizationId]?.legalNameEn,
+                      orgById[item.organizationId]?.legalNameAm,
+                      item.facilityId,
+                      item.facilityId ? facilityById[item.facilityId]?.nameEn : undefined,
+                      item.reasonCode,
+                      item.reason,
+                      item.status,
+                    ]
+                      .filter(Boolean)
+                      .join(" "),
+                  )}
+                  sortValues={returns.data.map((item) => ({
+                    stampId: returnStampIds(item).join(" "),
+                    organization: orgById[item.organizationId]?.legalNameEn ?? "",
+                    facility: facilityById[item.facilityId ?? ""]?.nameEn ?? "",
+                    reasonCode: item.reasonCode ?? "",
+                    reason: item.reason ?? "",
+                    status: item.status,
+                  }))}
+                />
+              ) : (
+                <SectionFailure locale={locale} error={returns.error} />
+              )}
+            </div>
           )}
         </PageSection>
-      </div>
+      </PageListShell>
     </>
   );
 }

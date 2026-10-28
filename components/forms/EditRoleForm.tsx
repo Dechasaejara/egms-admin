@@ -1,8 +1,9 @@
 import { updateRoleAction } from "@/lib/actions/admin";
 import type { AdminPermission, AdminRole } from "@/lib/api/types";
+import { keepsAdminSystem, organizationalRoleAllowed } from "@/lib/admin-roles";
+import { PermissionChecklist } from "@/components/forms/PermissionChecklist";
 import { Field } from "@/components/ui/Bilingual";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
-import { SectionFailure } from "@/components/ui/QueryState";
 import type { QueryFailure } from "@/lib/query";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -23,6 +24,8 @@ export function EditRoleForm({
     ...(role.permissionIds ?? []),
     ...(role.permissions ?? []).map((permission) => permission.id),
   ]);
+  const organizational = organizationalRoleAllowed(role.code);
+  const lockedCodes = keepsAdminSystem(role.code) ? new Set(["admin:system"]) : undefined;
   const span2 = modal ? "sm:col-span-2" : "page-form-grid-span-2";
 
   return (
@@ -32,6 +35,7 @@ export function EditRoleForm({
       className={modal ? "grid gap-4" : "page-form-grid"}
     >
       {modal ? <input type="hidden" name="_modal" value="1" /> : null}
+      <input type="hidden" name="code" value={role.code} />
       <Field label={t(locale, "common.code")}>
         <input className="field font-mono" value={role.code} readOnly disabled />
       </Field>
@@ -48,33 +52,34 @@ export function EditRoleForm({
           />
         </Field>
       </div>
-      <fieldset className={span2}>
-        <legend className="label">{t(locale, "admin.permissions")}</legend>
-        {permissions ? (
-          <div className="max-h-60 overflow-y-auto rounded-[var(--radius)] border border-hairline">
-            {permissions.map((permission) => (
-              <label
-                key={permission.id}
-                className="flex min-h-[var(--touch)] items-start gap-3 border-b border-hairline px-3 py-2 last:border-0"
-              >
-                <input
-                  type="checkbox"
-                  name="permissionIds"
-                  value={permission.id}
-                  defaultChecked={selected.has(permission.id)}
-                  className="mt-3"
-                />
-                <span>
-                  <span className="font-mono text-sm">{permission.code}</span>
-                  <span className="block text-xs text-muted">{permission.name}</span>
-                </span>
-              </label>
-            ))}
-          </div>
-        ) : permissionsError ? (
-          <SectionFailure locale={locale} error={permissionsError} />
-        ) : null}
-      </fieldset>
+      <div className={span2}>
+        <label className="flex min-h-[var(--touch)] items-start gap-3">
+          <input
+            type="checkbox"
+            name="isOrganizational"
+            className="mt-1"
+            defaultChecked={Boolean(role.isOrganizational) && organizational}
+            disabled={!organizational}
+          />
+          <span>
+            <span className="block text-sm font-medium">{t(locale, "admin.isOrganizational")}</span>
+            <span className="block text-xs text-muted">
+              {organizational
+                ? t(locale, "admin.isOrganizationalHint")
+                : t(locale, "admin.organizationalBlocked")}
+            </span>
+          </span>
+        </label>
+      </div>
+      <div className={span2}>
+        <PermissionChecklist
+          locale={locale}
+          permissions={permissions}
+          permissionsError={permissionsError}
+          selected={selected}
+          lockedCodes={lockedCodes}
+        />
+      </div>
       <SubmitButton
         locale={locale}
         className={

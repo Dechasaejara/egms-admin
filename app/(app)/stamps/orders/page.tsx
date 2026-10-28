@@ -10,12 +10,14 @@ import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { requireSession } from "@/lib/dal";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatQty, localizedLabel } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
+import { stampOrderMetrics } from "@/lib/stamp-grid";
 import { query, queryPublic } from "@/lib/query";
 
 export default async function StampOrdersPage({
@@ -74,7 +76,7 @@ export default async function StampOrdersPage({
           )
         }
       />
-      <div className="detail-list-shell">
+      <PageListShell>
         <DataGrid
           locale={locale}
           features={{ filters: true, selection: true, edit: false }}
@@ -84,6 +86,7 @@ export default async function StampOrdersPage({
           viewHref="/stamps/orders/{id}"
           searchValues={orders.data.map((order) => {
             const org = orgById.get(order.organizationId);
+            const metrics = stampOrderMetrics(order);
             return [
               order.orderNumber,
               order.organizationId,
@@ -92,21 +95,52 @@ export default async function StampOrdersPage({
               order.facility?.nameEn,
               order.facility?.nameAm,
               order.facilityId,
+              order.port?.nameEn,
               order.status,
+              metrics.requestedTotal,
+              metrics.lineCount,
+              metrics.batchCount,
+              order.requestedDeliveryDate,
             ]
               .filter(Boolean)
               .join(" ");
           })}
+          sortValues={orders.data.map((order) => {
+            const org = orgById.get(order.organizationId);
+            const metrics = stampOrderMetrics(order);
+            const port = order.port ?? (order.portId ? portById.get(order.portId) : undefined);
+            return {
+              order: order.orderNumber ?? order.id,
+              organization: org?.legalNameEn ?? order.organizationId,
+              location:
+                order.facility?.nameEn ??
+                port?.nameEn ??
+                order.facilityId ??
+                order.portId ??
+                "",
+              lines: metrics.lineCount,
+              quantity: metrics.requestedTotal,
+              batches: metrics.batchCount,
+              delivery: order.requestedDeliveryDate ?? "",
+              created: order.createdAt ?? "",
+              status: order.status ?? "",
+            };
+          })}
           columns={[
-            t(locale, "common.order"),
-            t(locale, "common.organization"),
-            t(locale, "stamps.location"),
-            t(locale, "common.created"),
-            t(locale, "common.status"),
+            { id: "order", label: t(locale, "common.order") },
+            { id: "organization", label: t(locale, "common.organization"), filterable: true },
+            { id: "location", label: t(locale, "stamps.location"), filterable: true },
+            { id: "lines", label: t(locale, "stamps.items") },
+            { id: "quantity", label: t(locale, "common.quantity"), align: "right" },
+            { id: "batches", label: t(locale, "stamps.batches"), align: "right" },
+            { id: "delivery", label: t(locale, "common.requestedDelivery") },
+            { id: "created", label: t(locale, "common.created") },
+            { id: "status", label: t(locale, "common.status"), filterable: true },
           ]}
           empty={t(locale, "stamps.empty")}
           rows={orders.data.map((order) => {
             const org = orgById.get(order.organizationId);
+            const metrics = stampOrderMetrics(order);
             const port = order.port ?? (order.portId ? portById.get(order.portId) : undefined);
             const locationEn =
               order.facility?.nameEn ??
@@ -130,12 +164,16 @@ export default async function StampOrdersPage({
                 am={locationAm}
                 locale={locale}
               />,
+              metrics.lineCount ? String(metrics.lineCount) : "—",
+              metrics.requestedTotal ? formatQty(metrics.requestedTotal, locale) : "—",
+              metrics.batchCount ? String(metrics.batchCount) : "—",
+              formatDate(order.requestedDeliveryDate, locale),
               formatDate(order.createdAt, locale),
               <StatusBadge key={`${order.id}-s`} status={order.status} locale={locale} />,
             ];
           })}
         />
-      </div>
+      </PageListShell>
     </>
   );
 }

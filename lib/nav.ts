@@ -7,17 +7,40 @@ export type NavNode = {
   href?: string;
   defaultOpen?: boolean;
   adminOnly?: boolean;
+  scheduleOnly?: boolean;
+  broadcastOnly?: boolean;
+  notifyOpsOnly?: boolean;
   children?: NavNode[];
+};
+
+export type NavAccess = {
+  admin: boolean;
+  schedules?: boolean;
+  broadcasts?: boolean;
+  notificationOps?: boolean;
 };
 
 export const NAV_TREE = navData.items as NavNode[];
 
-export function filterNav(nodes: NavNode[], admin: boolean): NavNode[] {
+function navAccess(adminOrAccess: boolean | NavAccess): NavAccess {
+  return typeof adminOrAccess === "boolean" ? { admin: adminOrAccess } : adminOrAccess;
+}
+
+function navVisible(node: NavNode, access: NavAccess) {
+  if (node.adminOnly && !access.admin) return false;
+  if (node.scheduleOnly && !access.schedules) return false;
+  if (node.broadcastOnly && !access.broadcasts) return false;
+  if (node.notifyOpsOnly && !access.notificationOps) return false;
+  return true;
+}
+
+export function filterNav(nodes: NavNode[], adminOrAccess: boolean | NavAccess): NavNode[] {
+  const access = navAccess(adminOrAccess);
   return nodes
-    .filter((node) => !node.adminOnly || admin)
+    .filter((node) => navVisible(node, access))
     .map((node) => ({
       ...node,
-      children: node.children ? filterNav(node.children, admin) : undefined,
+      children: node.children ? filterNav(node.children, access) : undefined,
     }))
     .filter((node) => node.href || Boolean(node.children?.length));
 }

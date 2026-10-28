@@ -1,0 +1,33 @@
+import type { ReactNode } from "react";
+import { NavIcon } from "@/components/layout/NavIcon";
+import { themeSurface } from "@/components/theme";
+
+/** Standard list-page body: PageHeader above, then DataGrid or other card content. */
+export function PageListShell({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return <div className={`page-list-shell ${className}`.trim()}>{children}</div>;
+}
+
+export function PageEmptyState({
+  children,
+  className = "",
+  icon = "overview",
+}: {
+  children: ReactNode;
+  className?: string;
+  icon?: string;
+}) {
+  return (
+    <div className={`${themeSurface.empty} ${className}`.trim()} role="status">
+      <span className="icon-tile ui-empty-state-icon" aria-hidden>
+        <NavIcon name={icon} />
+      </span>
+      <div className="ui-empty-state-copy">{children}</div>
+    </div>
+  );
+}

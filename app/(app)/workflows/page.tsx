@@ -1,7 +1,9 @@
 import { CreateWorkflowForm } from "@/components/forms/CreateWorkflowForm";
 import { listWorkflowInstances, listWorkflows } from "@/lib/api/admin";
 import { DataGrid } from "@/components/ui/DataGrid";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageSection } from "@/components/ui/PageSection";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { requireAdminPage } from "@/lib/dal";
@@ -26,9 +28,11 @@ export default async function WorkflowsPage() {
   return (
     <>
       <PageHeader
+        locale={locale}
         title={t(locale, "admin.workflowsTitle")}
         description={t(locale, "admin.workflowsBody")}
       />
+      <PageListShell>
       <DataGrid
         locale={locale}
         features={{ filters: true }}
@@ -55,8 +59,7 @@ export default async function WorkflowsPage() {
           item.isActive ? t(locale, "admin.active") : "—",
         ])}
       />
-      <section className="space-y-4">
-        <h2 className="font-semibold">{t(locale, "admin.instances")}</h2>
+      <PageSection title={t(locale, "admin.instances")}>
         {instances.ok ? (
           <DataGrid
             locale={locale}
@@ -79,7 +82,8 @@ export default async function WorkflowsPage() {
         ) : (
           <SectionFailure locale={locale} error={instances.error} />
         )}
-      </section>
+      </PageSection>
+      </PageListShell>
     </>
   );
 }

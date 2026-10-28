@@ -1,5 +1,6 @@
 import type { Locale } from "@/lib/i18n";
 import type { SearchHit } from "@/lib/api/types";
+import { stampBatchPath, stampJobPath, stampOrderPath } from "@/lib/stamp-nav";
 
 const DEEP_LINK_REWRITES: Array<[RegExp, string]> = [
   [/^\/products\//, "/catalog/"],
@@ -13,8 +14,10 @@ const CATEGORY_FALLBACK_PATHS: Record<string, (id: string) => string> = {
   license: (id) => `/licenses/${id}`,
   product: (id) => `/catalog/${id}`,
   stamp: (id) => `/inventory/${id}`,
-  batch: (id) => `/stamps/batches/${id}`,
-  stamp_order: (id) => `/stamps/orders/${id}`,
+  batch: (id) => stampBatchPath(id),
+  stamp_batch: (id) => stampBatchPath(id),
+  stamp_order: (id) => stampOrderPath(id),
+  uid_batch: (id) => stampJobPath(id),
   compliance_case: (id) => `/compliance/cases/${id}`,
   compliance_alert: (id) => `/compliance/alerts/${id}`,
   field_officer: (id) => `/users/${id}`,

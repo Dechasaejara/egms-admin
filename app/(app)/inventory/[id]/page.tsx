@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { getStamp, getStampReturn } from "@/lib/api/stamps";
+import { getStampEvents, getStampTimeline } from "@/lib/api/trace";
+import type { StampTimelineEntry } from "@/lib/api/types";
 import { getOrganization } from "@/lib/api/organizations";
 import { getProduct } from "@/lib/api/products";
 import { getFacility, listFacilities } from "@/lib/api/facilities";
@@ -18,7 +20,7 @@ import {
 } from "@/components/ui/DetailLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
-import { canManageStamps, canOrderStamps } from "@/lib/auth/permissions";
+import { canApproveStamps, canEnforceCompliance, canManageStamps, canOrderStamps } from "@/lib/auth/permissions";
 import { requireSession } from "@/lib/dal";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
@@ -60,6 +62,12 @@ export default async function StampDetailPage({
       : null,
   ]);
   const canManage = canManageStamps(user);
+  const [timeline, events] = await Promise.all([
+    query((token) => getStampTimeline(token, item.id)),
+    canApproveStamps(user)
+      ? query((token) => getStampEvents(token, item.id))
+      : Promise.resolve(null),
+  ]);
   const batchNav = batchContext.ok ? batchContext.data : null;
   const batchHref = item.batchId ? stampBatchPath(item.batchId) : undefined;
 
@@ -89,6 +97,7 @@ export default async function StampDetailPage({
 
       <DetailLayout
         main={
+          <>
           <DetailPanel title={t(locale, "detail.profile")}>
             <DetailFieldGrid>
               <DetailField
@@ -132,7 +141,7 @@ export default async function StampDetailPage({
                 value={
                   item.productId ? (
                     product?.ok ? (
-                      <Link href={`/catalog/${item.productId}`} className="text-brand">
+                      <Link href={`/catalog/${item.productId}`} className="ui-link">
                         <BilingualName
                           en={product.data.nameEn}
                           am={product.data.nameAm}
@@ -151,7 +160,7 @@ export default async function StampDetailPage({
                 value={
                   orgId ? (
                     organization?.ok ? (
-                      <Link href={`/organizations/${orgId}`} className="text-brand">
+                      <Link href={`/organizations/${orgId}`} className="ui-link">
                         <BilingualName
                           en={organization.data.legalNameEn}
                           am={organization.data.legalNameAm}
@@ -170,7 +179,7 @@ export default async function StampDetailPage({
                 value={
                   item.facilityId ? (
                     facility?.ok ? (
-                      <Link href={`/facilities/${item.facilityId}`} className="text-brand">
+                      <Link href={`/facilities/${item.facilityId}`} className="ui-link">
                         <BilingualName
                           en={facility.data.nameEn}
                           am={facility.data.nameAm}
@@ -198,6 +207,31 @@ export default async function StampDetailPage({
               />
             </DetailFieldGrid>
           </DetailPanel>
+          <DetailPanel title={t(locale, "ops.timeline")}>
+            <TimelineList
+              locale={locale}
+              rows={timeline.ok ? asTimeline(timeline.data) : []}
+              empty={timeline.ok ? t(locale, "ops.emptyTimeline") : timeline.error.message}
+            />
+          </DetailPanel>
+          {events ? (
+            <DetailPanel title={t(locale, "ops.events")}>
+              {events.ok ? (
+                <TimelineList
+                  locale={locale}
+                  rows={asTimeline(events.data)}
+                  empty={t(locale, "ops.emptyTimeline")}
+                />
+              ) : (
+                <p className="text-sm text-ink-soft">
+                  {events.error.code === "SCYLLA_NOT_CONFIGURED"
+                    ? t(locale, "apiError.SCYLLA_NOT_CONFIGURED")
+                    : events.error.message}
+                </p>
+              )}
+            </DetailPanel>
+          ) : null}
+          </>
         }
         aside={
           <>
@@ -206,6 +240,8 @@ export default async function StampDetailPage({
               stampId={item.id}
               status={item.status}
               canManage={canManage}
+              canApprove={canApproveStamps(user) || canEnforceCompliance(user)}
+              canOrder={canOrderStamps(user)}
             />
             {canRequestReturn(item.status) && orgId && canOrderStamps(user) ? (
               <StampReturnRequestPanel
@@ -227,5 +263,36 @@ export default async function StampDetailPage({
         }
       />
     </>
+  );
+}
+
+function asTimeline(
+  value: StampTimelineEntry[] | { data?: StampTimelineEntry[] },
+): StampTimelineEntry[] {
+  if (Array.isArray(value)) return value;
+  return value.data ?? [];
+}
+
+function TimelineList({
+  locale,
+  rows,
+  empty,
+}: {
+  locale: Awaited<ReturnType<typeof getLocale>>;
+  rows: StampTimelineEntry[];
+  empty: string;
+}) {
+  if (!rows.length) return <p className="text-sm text-ink-soft">{empty}</p>;
+  return (
+    <ul className="space-y-2 text-sm">
+      {rows.map((row, index) => (
+        <li key={row.id ?? `${row.eventType ?? row.type ?? "event"}-${index}`}>
+          <span className="font-medium">{row.eventType ?? row.type ?? row.status ?? "—"}</span>
+          {" · "}
+          {formatDate(row.occurredAt ?? row.at ?? row.createdAt, locale)}
+          {row.summary || row.note ? ` · ${row.summary ?? row.note}` : ""}
+        </li>
+      ))}
+    </ul>
   );
 }

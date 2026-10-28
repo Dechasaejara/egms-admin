@@ -6,11 +6,13 @@ import {
 } from "@/components/forms/ComplianceRuleForms";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { requireAdminPage } from "@/lib/dal";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
+import { complianceRuleGridSummary } from "@/lib/stamp-grid";
 import { query } from "@/lib/query";
 
 const RULE_CATEGORIES = ["VERIFICATION", "LICENSING", "STAMPS", "GENERAL"] as const;
@@ -66,7 +68,7 @@ export default async function ComplianceRulesPage({
           </div>
         }
       />
-      <div className="detail-list-shell">
+      <PageListShell>
         <DataGrid
           locale={locale}
           features={{ filters: true }}
@@ -96,11 +98,12 @@ export default async function ComplianceRulesPage({
           }}
           rowIds={rows.map((rule) => rule.code)}
           columns={[
-            t(locale, "common.code"),
-            t(locale, "common.name"),
-            t(locale, "admin.ruleCategory"),
-            t(locale, "verification.severity"),
-            t(locale, "admin.enabled"),
+            { id: "code", label: t(locale, "common.code") },
+            { id: "name", label: t(locale, "common.name") },
+            { id: "category", label: t(locale, "admin.ruleCategory"), filterable: true },
+            { id: "summary", label: t(locale, "admin.ruleExpression") },
+            { id: "severity", label: t(locale, "verification.severity"), filterable: true },
+            { id: "enabled", label: t(locale, "admin.enabled"), filterable: true },
           ]}
           empty={t(locale, "admin.emptyComplianceRules")}
           rows={rows.map((rule) => [
@@ -109,18 +112,39 @@ export default async function ComplianceRulesPage({
             </span>,
             rule.name ?? "—",
             rule.category ?? "—",
+            complianceRuleGridSummary(locale, rule),
             rule.severity ? (
               <StatusBadge key={`${rule.code}-s`} status={rule.severity} locale={locale} />
             ) : (
               "—"
             ),
-            rule.enabled !== false ? t(locale, "admin.enabled") : "—",
+            rule.enabled !== false ? (
+              <StatusBadge key={`${rule.code}-e`} status="ACTIVE" locale={locale} />
+            ) : (
+              <StatusBadge key={`${rule.code}-e`} status="RETIRED" locale={locale} />
+            ),
           ])}
           searchValues={rows.map((rule) =>
-            [rule.code, rule.name, rule.category, rule.severity].filter(Boolean).join(" "),
+            [
+              rule.code,
+              rule.name,
+              rule.category,
+              rule.severity,
+              complianceRuleGridSummary(locale, rule),
+            ]
+              .filter(Boolean)
+              .join(" "),
           )}
+          sortValues={rows.map((rule) => ({
+            code: rule.code,
+            name: rule.name ?? "",
+            category: rule.category ?? "",
+            summary: complianceRuleGridSummary(locale, rule),
+            severity: rule.severity ?? "",
+            enabled: rule.enabled !== false ? "1" : "0",
+          }))}
         />
-      </div>
+      </PageListShell>
     </>
   );
 }

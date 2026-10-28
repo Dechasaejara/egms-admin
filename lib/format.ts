@@ -36,6 +36,23 @@ export function formatDate(iso?: string | null, _locale: Locale = "en") {
   return `${dd}/${mm}/${year}`;
 }
 
+export function formatDateTime(iso?: string | null, locale: Locale = "en") {
+  if (!iso) return "—";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  const tag = locale === "am" ? "am-ET" : "en-US";
+  const day = new Intl.DateTimeFormat(tag, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(date);
+  const time = new Intl.DateTimeFormat(tag, {
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+  return `${day} · ${time}`;
+}
+
 export function localizedLabel(
   locale: Locale,
   en?: string | null,

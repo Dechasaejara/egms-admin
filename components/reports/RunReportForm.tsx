@@ -1,6 +1,7 @@
 "use client";
 
 import { Field } from "@/components/ui/Bilingual";
+import { DateField } from "@/components/ui/DateField";
 import { DropdownField } from "@/components/ui/Dropdown";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { runReportAction } from "@/lib/actions/reports";
@@ -35,10 +36,10 @@ export function RunReportForm({
         }))}
       />
       <Field label={t(locale, "reports.from")}>
-        <input className="field" name="from" type="date" autoComplete="off" />
+        <DateField locale={locale} name="from" />
       </Field>
       <Field label={t(locale, "reports.to")}>
-        <input className="field" name="to" type="date" autoComplete="off" />
+        <DateField locale={locale} name="to" />
       </Field>
       <Field label={t(locale, "reports.organizationId")}>
         <input

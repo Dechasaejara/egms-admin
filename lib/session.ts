@@ -5,11 +5,14 @@ import {
   ACCESS_COOKIE,
   ACCESS_HEADER,
   ALL_ORGS_VALUE,
+  AUTH_PROVIDER_COOKIE,
   ORG_COOKIE,
   REFRESH_COOKIE,
   REFRESH_MAX_AGE,
   accessCookieMaxAge,
+  authProviderCookieOptions,
   tokenCookieOptions,
+  type AuthProviderKind,
 } from "@/lib/auth-cookies";
 
 export {
@@ -20,7 +23,10 @@ export {
   REFRESH_COOKIE,
 };
 
-export async function storeTokens(tokens: AuthTokens) {
+export async function storeTokens(
+  tokens: AuthTokens,
+  provider: AuthProviderKind = "local",
+) {
   const store = await cookies();
   store.set(ACCESS_COOKIE, tokens.accessToken, {
     ...tokenCookieOptions(accessCookieMaxAge(tokens.expiresIn)),
@@ -30,13 +36,20 @@ export async function storeTokens(tokens: AuthTokens) {
       ...tokenCookieOptions(REFRESH_MAX_AGE),
     });
   }
+  store.set(AUTH_PROVIDER_COOKIE, provider, authProviderCookieOptions());
 }
 
 export async function clearSession() {
   const store = await cookies();
   store.delete(ACCESS_COOKIE);
   store.delete(REFRESH_COOKIE);
+  store.delete(AUTH_PROVIDER_COOKIE);
   store.delete(ORG_COOKIE);
+}
+
+export async function getAuthProvider(): Promise<AuthProviderKind | undefined> {
+  const value = (await cookies()).get(AUTH_PROVIDER_COOKIE)?.value;
+  return value === "oidc" || value === "local" ? value : undefined;
 }
 
 export async function getAccessToken() {

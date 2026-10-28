@@ -5,6 +5,7 @@ import {
 } from "@/lib/api/compliance";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import {
@@ -47,7 +48,7 @@ export default async function ComplianceCasesPage({
         title={officerView ? t(locale, "compliance.officerCases") : t(locale, "compliance.cases")}
         description={t(locale, "compliance.description")}
       />
-      <div className="detail-list-shell">
+      <PageListShell>
         <DataGrid
           locale={locale}
           features={{ filters: true, edit: false }}
@@ -65,7 +66,7 @@ export default async function ComplianceCasesPage({
             formatDate(item.createdAt, locale),
             <StatusBadge key={`${item.id}-s`} status={item.status} locale={locale} />,
             item.assignedOfficerUserId ? (
-              <Link key={`${item.id}-o`} href={`/users/${item.assignedOfficerUserId}`} className="font-mono text-brand">
+              <Link key={`${item.id}-o`} href={`/users/${item.assignedOfficerUserId}`} className="font-mono ui-link">
                 {item.assignedOfficerUserId.slice(0, 8)}
               </Link>
             ) : (
@@ -79,7 +80,7 @@ export default async function ComplianceCasesPage({
               .join(" "),
           )}
         />
-      </div>
+      </PageListShell>
     </>
   );
 }

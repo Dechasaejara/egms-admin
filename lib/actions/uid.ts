@@ -1,5 +1,6 @@
 "use server";
 
+import { randomUUID } from "crypto";
 import {
   activateUidPolicy,
   approveUidPolicy,
@@ -215,12 +216,17 @@ export async function generateUidBatchAction(
 
   const returnPath = optionalTextField(formData, "returnPath");
 
+  const idempotencyKey = randomUUID();
   const run = (token: string) =>
-    generateUidBatch(token, {
-      stampBatchId,
-      serializationRuleId: optionalTextField(formData, "serializationRuleId"),
-      quantity,
-    });
+    generateUidBatch(
+      token,
+      {
+        stampBatchId,
+        serializationRuleId: optionalTextField(formData, "serializationRuleId"),
+        quantity,
+      },
+      idempotencyKey,
+    );
 
   if (returnPath) {
     try {

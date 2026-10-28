@@ -38,6 +38,10 @@ The UI exposes all live workflows. The gateway still enforces permissions. Typic
 - License applications and issued licenses
 - Stamp orders, inventory transitions, UID lookup, returns
 - UID serialization policies (validate, preview, activate)
+
+Stamp order 404s, batch vs order ids, and UID generate are documented in [docs/STAMPS_AND_UID.md](docs/STAMPS_AND_UID.md).
+
+Remote deploy: **[QUICK-DEPLOY.md](QUICK-DEPLOY.md)** — `source scripts/deploy-config.sh && ./scripts/deploy-remote.sh`
 - Users, roles, sessions
 - Audit events and reference data browsers
 

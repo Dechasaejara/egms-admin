@@ -19,7 +19,7 @@ export function EntityCheckboxList({
       {options.length === 0 ? (
         <p className="text-sm text-ink-soft">{t(locale, emptyKey)}</p>
       ) : (
-        <ul className="max-h-48 space-y-2 overflow-y-auto rounded-xl border border-line p-3">
+        <ul className="max-h-48 space-y-2 overflow-y-auto rounded-[var(--radius-card)] border border-line p-3">
           {options.map((option) => (
             <li key={option.value}>
               <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">

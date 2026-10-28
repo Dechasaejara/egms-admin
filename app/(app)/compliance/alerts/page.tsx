@@ -2,6 +2,7 @@ import Link from "next/link";
 import { listComplianceAlerts } from "@/lib/api/compliance";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { canReadCompliance } from "@/lib/auth/permissions";
@@ -35,7 +36,7 @@ export default async function ComplianceAlertsPage({
         title={t(locale, "compliance.alerts")}
         description={t(locale, "compliance.description")}
       />
-      <div className="detail-list-shell">
+      <PageListShell>
         <DataGrid
           locale={locale}
           features={{ filters: true, edit: false }}
@@ -65,7 +66,7 @@ export default async function ComplianceAlertsPage({
               .join(" "),
           )}
         />
-      </div>
+      </PageListShell>
     </>
   );
 }

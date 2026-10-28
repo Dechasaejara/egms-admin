@@ -37,6 +37,29 @@ export class ApiError extends Error {
   get isUnauthorized() {
     return this.status === 401;
   }
+
+  get isGatewayUnreachable() {
+    return (
+      this.status === 503 &&
+      (this.code === "ECONNREFUSED" ||
+        this.code === "NETWORK_ERROR" ||
+        this.code === "ETIMEDOUT" ||
+        this.code === "ENOTFOUND")
+    );
+  }
+
+  /** Wrong host/port or EGMS Nest routes not mounted (e.g. health OK but no `/auth/me`). */
+  get isGatewayMisconfigured() {
+    return this.status === 404 || this.code === "EGMS_ROUTES_MISSING";
+  }
+
+  get isEgmsRoutesMissing() {
+    return this.code === "EGMS_ROUTES_MISSING";
+  }
+
+  get isGatewayError() {
+    return this.isGatewayUnreachable || this.isGatewayMisconfigured;
+  }
 }
 
 export type RequestOptions = {
@@ -46,6 +69,7 @@ export type RequestOptions = {
   query?: Record<string, string | number | undefined | null>;
   cache?: RequestCache;
   next?: { revalidate?: number | false; tags?: string[] };
+  idempotencyKey?: string;
 };
 
 function buildUrl(path: string, query?: RequestOptions["query"]) {
@@ -64,11 +88,20 @@ export async function apiRequest<T>(
   path: string,
   options: RequestOptions = {},
 ): Promise<T> {
-  const { method = "GET", body, token, query, cache = "no-store", next } = options;
+  const {
+    method = "GET",
+    body,
+    token,
+    query,
+    cache = "no-store",
+    next,
+    idempotencyKey,
+  } = options;
 
   const headers: Record<string, string> = { Accept: "application/json" };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (token) headers.Authorization = `Bearer ${token}`;
+  if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
 
   const url = buildUrl(path, query);
   await writeDebugPayload({
@@ -148,6 +181,23 @@ export async function apiRequest<T>(
         failure.error.traceId,
         failure.correlationId,
         failure.timestamp,
+      );
+    }
+    const nestMessage =
+      payload &&
+      typeof payload === "object" &&
+      "message" in payload &&
+      typeof (payload as { message: unknown }).message === "string"
+        ? (payload as { message: string }).message
+        : "";
+    if (
+      response.status === 404 &&
+      (path.includes("/auth/me") || nestMessage.includes("/auth/me"))
+    ) {
+      throw new ApiError(
+        404,
+        "EGMS_ROUTES_MISSING",
+        nestMessage || "EGMS auth routes are not available at this API base URL.",
       );
     }
     throw new ApiError(

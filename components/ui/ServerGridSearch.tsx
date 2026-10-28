@@ -43,7 +43,6 @@ function ServerGridSearchInner({
   return (
     <label className="data-grid-search">
       <span className="sr-only">{placeholder ?? t(locale, "grid.search")}</span>
-      <GridIcon name="search" className="data-grid-search-icon" />
       <input
         className="data-grid-search-input"
         type="search"

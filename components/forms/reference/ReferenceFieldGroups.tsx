@@ -1,5 +1,6 @@
 import type { AdminReferenceRow } from "@/lib/api/types";
 import { BilingualField, Field, geoLabel } from "@/components/ui/Bilingual";
+import { DateField } from "@/components/ui/DateField";
 import { DropdownField } from "@/components/ui/Dropdown";
 import { SwitchField } from "@/components/ui/SwitchField";
 import type { QueryResult } from "@/lib/query";
@@ -32,10 +33,10 @@ export function ReferenceEffectiveFields({ locale }: { locale: Locale }) {
         }))}
       />
       <Field label={t(locale, "reference.effectiveFrom")}>
-        <input className="field" type="datetime-local" name="effectiveFrom" />
+        <DateField locale={locale} mode="datetime" name="effectiveFrom" />
       </Field>
       <Field label={t(locale, "reference.effectiveTo")}>
-        <input className="field" type="datetime-local" name="effectiveTo" />
+        <DateField locale={locale} mode="datetime" name="effectiveTo" />
       </Field>
     </>
   );

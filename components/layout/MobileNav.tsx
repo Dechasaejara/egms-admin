@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ShellToggleButton } from "@/components/layout/ShellToggleButton";
 import { NavMenu } from "@/components/layout/NavMenu";
 import { AppLogo } from "@/components/ui/AppLogo";
@@ -17,6 +17,20 @@ export function MobileNav({
   user: AuthUser;
 }) {
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   return (
     <>
@@ -35,7 +49,12 @@ export function MobileNav({
             aria-label={t(locale, "app.closeMenu")}
             onClick={() => setOpen(false)}
           />
-          <div className="mobile-nav-drawer">
+          <div
+            className="mobile-nav-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t(locale, "app.menu")}
+          >
             <div className="mobile-nav-drawer-head">
               <div className="mobile-nav-drawer-brand">
                 <span className="brand-mark">

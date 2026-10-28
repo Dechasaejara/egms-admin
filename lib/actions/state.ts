@@ -17,6 +17,8 @@ export type ActionState = {
   ok?: boolean;
   okKey?: string;
   okVars?: Record<string, string | number>;
+  /** One-time secret (device key). Shown once; never logged. */
+  reveal?: string;
 };
 
 export type MutationOptions = {

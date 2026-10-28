@@ -3,8 +3,34 @@ import fs from "node:fs";
 import path from "node:path";
 
 const ROOT = process.cwd();
-const PORT = String(process.env.PORT ?? 3000);
 const LOCK = path.join(ROOT, ".next", "dev", "lock");
+
+function loadEnvFile(filename) {
+  const filePath = path.join(ROOT, filename);
+  if (!fs.existsSync(filePath)) return;
+  const text = fs.readFileSync(filePath, "utf8");
+  for (const line of text.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const eq = trimmed.indexOf("=");
+    if (eq === -1) continue;
+    const key = trimmed.slice(0, eq).trim();
+    let val = trimmed.slice(eq + 1).trim();
+    if (
+      (val.startsWith('"') && val.endsWith('"')) ||
+      (val.startsWith("'") && val.endsWith("'"))
+    ) {
+      val = val.slice(1, -1);
+    }
+    if (process.env[key] === undefined) process.env[key] = val;
+  }
+}
+
+loadEnvFile(".env");
+loadEnvFile(".env.local");
+
+/** Admin UI only — EGMS API is :3000, Keycloak is :8082 (see .env.local). */
+const PORT = String(process.env.PORT ?? 3001);
 
 function killPortWindows(port) {
   let output = "";

@@ -13,6 +13,7 @@ import type {
   NotificationPreference,
   NotificationStreamTicket,
 } from "@/lib/api/types";
+import { runMutation, type ActionState } from "@/lib/actions/state";
 import { countUnreadNotifications } from "@/lib/notifications";
 import { query, type QueryResult } from "@/lib/query";
 
@@ -85,4 +86,21 @@ export async function upsertNotificationPreferenceAction(
   input: NotificationPreference,
 ): Promise<QueryResult<NotificationPreference>> {
   return query((token) => upsertNotificationPreference(token, input));
+}
+
+export async function saveNotificationPreferenceAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const start = String(formData.get("quietHoursStart") ?? "").trim();
+  const end = String(formData.get("quietHoursEnd") ?? "").trim();
+  return runMutation("/notifications/preferences", (token) =>
+    upsertNotificationPreference(token, {
+      channel: "IN_APP",
+      category: String(formData.get("category") ?? ""),
+      enabled: formData.getAll("enabled").includes("true"),
+      quietHoursStart: start || null,
+      quietHoursEnd: end || null,
+    }),
+  );
 }

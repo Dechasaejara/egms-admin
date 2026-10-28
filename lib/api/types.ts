@@ -61,6 +61,7 @@ export type AuthUser = {
   organizationId?: string;
   organizations?: { id: string; organizationId?: string; name?: string }[];
   preferredLanguageId?: string;
+  mustChangePassword?: boolean;
 };
 
 export type UnlockUserLoginResult = {
@@ -71,6 +72,29 @@ export type UnlockUserLoginResult = {
   lockedUntil: string | null;
   updatedAt: string;
   wasLocked: boolean;
+};
+
+export type StorageUploadInit = {
+  objectId: string;
+  status: string;
+  provider?: string;
+  upload: {
+    url: string;
+    method: string;
+    headers: Record<string, string>;
+    expiresAt?: string;
+  };
+};
+
+export type StorageObject = {
+  id: string;
+  objectId?: string;
+  fileName?: string;
+  contentType?: string;
+  status?: string;
+  resourceType?: string;
+  resourceId?: string;
+  createdAt?: string;
 };
 
 export type UserSessionInfo = {
@@ -183,7 +207,285 @@ export type UidBatch = {
   serializationRuleId?: string;
   quantity?: number;
   generatedCount?: number;
+  marksReady?: number;
+  failureReason?: string | null;
+  queued?: boolean;
   createdAt?: string;
+};
+
+export type StampMarkRow = {
+  uid?: string | null;
+  qrPayload?: string | null;
+  dotBitsBase64?: string | null;
+  pitchMm?: number;
+};
+
+export type StampMark = StampMarkRow & {
+  id?: string;
+  stampId?: string;
+  profile?: string;
+  keyVersion?: number;
+  generatedAt?: string;
+  svg?: string | null;
+};
+
+export type DotcodeStatus = {
+  mode?: string;
+  issuance?: string;
+  nodeEnv?: string;
+  labAllowed?: boolean;
+  hsmReady?: boolean;
+  keysFromEnv?: boolean;
+  syncGenerateCap?: number;
+};
+
+export type PaymentLine = {
+  productId?: string;
+  stampCount?: number;
+  unitPrice?: number | string;
+  amount?: number | string;
+};
+
+export type PaymentIntent = {
+  id: string;
+  organizationId?: string;
+  amount?: number | string;
+  currency?: string;
+  status?: string;
+  provider?: string;
+  providerReference?: string | null;
+  notes?: string | null;
+  createdAt?: string;
+  metadata?: {
+    stampCount?: number;
+    periodKey?: string;
+    periodStart?: string;
+    periodEnd?: string;
+    cadence?: string;
+    lines?: PaymentLine[];
+  };
+};
+
+export type UsageInvoiceRun = {
+  periodKey?: string;
+  cadence?: string;
+  created?: number;
+  skipped?: number;
+};
+
+export type StampReconciliation = {
+  id: string;
+  organizationId?: string;
+  status?: string;
+  periodKey?: string;
+  cadence?: string;
+  declaredIssued?: number | string;
+  used?: number | string;
+  returned?: number | string;
+  destroyed?: number | string;
+  outstanding?: number | string;
+  variance?: number | string;
+  notes?: string | null;
+};
+
+export type EdgeGateway = {
+  id: string;
+  organizationId?: string;
+  facilityId?: string;
+  gatewayCode?: string;
+  hardwareSerial?: string;
+  status?: string;
+  lastSeenAt?: string | null;
+  operatingMode?: string | null;
+  deviceKey?: string;
+};
+
+export type EdgeDevice = {
+  id: string;
+  organizationId?: string;
+  facilityId?: string;
+  edgeGatewayId?: string | null;
+  deviceCode?: string;
+  type?: string;
+  status?: string;
+  lastSeenAt?: string | null;
+  deviceKey?: string;
+};
+
+export type IntegrationRequest = {
+  id: string;
+  operation?: string;
+  status?: string;
+  correlationId?: string;
+  idempotencyKey?: string;
+  systemCode?: string;
+  createdAt?: string;
+  error?: string | null;
+};
+
+export type FactoryDevice = {
+  id: string;
+  facilityId?: string;
+  deviceCode?: string;
+  printerClass?: "LINE" | "HANDHELD" | string;
+  status?: string;
+  deviceKey?: string;
+};
+
+export type PrintReconciliation = {
+  inPool?: number | string;
+  pulledPending?: number | string;
+  acceptedByClass?: Record<string, number | string>;
+  rejected?: number | string;
+  leftover?: number | string;
+};
+
+export type DistributionPartner = {
+  id: string;
+  organizationId?: string;
+  code?: string;
+  nameEn?: string;
+  nameAm?: string;
+  type?: string;
+  status?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  distributionRadiusKm?: number | null;
+};
+
+export type ProductionLineBoardRow = {
+  id?: string;
+  productionLineId?: string;
+  nameEn?: string;
+  nameAm?: string;
+  operationalStatus?: string;
+  lastHeartbeatAt?: string | null;
+  remainingPrintable?: string | number;
+  faultMessage?: string | null;
+  facility?: { id?: string; nameEn?: string; nameAm?: string };
+  currentRun?: { id?: string; status?: string } | null;
+  pendingSwitch?: {
+    id?: string;
+    mode?: string;
+    status?: string;
+    afterCount?: string;
+  } | null;
+  changeoverTag?: ChangeoverTag | null;
+};
+
+export type ChangeoverTag = {
+  alignment?: "WITHIN" | "OUTSIDE" | "NONE" | string;
+  window?: {
+    id?: string;
+    scope?: "LINE" | "FACILITY" | "ORGANIZATION" | string;
+    startsAt?: string;
+    endsAt?: string;
+    durationMinutes?: number;
+  } | null;
+};
+
+export type PlatformMode = "NORMAL" | "NOTICE" | "DEGRADED" | "READ_ONLY" | "MAINTENANCE" | string;
+
+export type PlatformNotice = {
+  mode?: PlatformMode;
+  title?: string;
+  message?: string;
+  endsAt?: string | null;
+};
+
+export type PlatformStatus = {
+  mode: PlatformMode;
+  title?: string;
+  message?: string;
+  restrictsWrites?: boolean;
+  endsAt?: string | null;
+  notices?: PlatformNotice[];
+};
+
+export type ScheduleWindow = {
+  id: string;
+  kind?: "CIP" | "CHANGEOVER" | string;
+  organizationId?: string;
+  facilityId?: string | null;
+  productionLineId?: string | null;
+  startsAt: string;
+  endsAt?: string | null;
+  durationMinutes?: number;
+  notes?: string | null;
+  status?: string;
+  scope?: string;
+  organization?: { id?: string; legalNameEn?: string; legalNameAm?: string };
+  facility?: { id?: string; nameEn?: string; nameAm?: string };
+  productionLine?: { id?: string; name?: string; nameEn?: string; nameAm?: string };
+  _count?: { broadcasts?: number };
+};
+
+export type BroadcastModeOption = {
+  mode?: string;
+  code?: string;
+  value?: string;
+  summary?: string;
+  description?: string;
+  requiresEnd?: boolean;
+};
+
+export type BroadcastAudienceOption = {
+  audience?: string;
+  code?: string;
+  value?: string;
+  summary?: string;
+  description?: string;
+};
+
+export type BroadcastOptions = {
+  modes?: Array<BroadcastModeOption | string>;
+  audiences?: Array<BroadcastAudienceOption | string>;
+  upcomingCipWindows?: ScheduleWindow[];
+  upcomingChangeoverWindows?: ScheduleWindow[];
+};
+
+export type Broadcast = {
+  id: string;
+  title: string;
+  message: string;
+  mode: string;
+  audience: string;
+  status?: string;
+  startsAt: string;
+  endsAt?: string | null;
+  durationMinutes?: number | null;
+  cipWindowId?: string | null;
+  changeoverWindowId?: string | null;
+  organizationIds?: string[];
+  notifiedCount?: number;
+};
+
+export type TraceEntity = {
+  id: string;
+  entityType?: string;
+  externalIdentifier?: string;
+  status?: string;
+  facilityId?: string | null;
+};
+
+export type Shipment = {
+  id: string;
+  status?: string;
+  reference?: string;
+  sourceFacilityId?: string | null;
+  destinationFacilityId?: string | null;
+};
+
+export type StampTimelineEntry = {
+  id?: string;
+  eventType?: string;
+  type?: string;
+  status?: string;
+  at?: string;
+  createdAt?: string;
+  occurredAt?: string;
+  note?: string;
+  summary?: string;
 };
 
 export type AuditEvent = {
@@ -333,6 +635,9 @@ export type Organization = {
   zoneId?: string;
   woredaId?: string;
   kebeleId?: string;
+  createdAt?: string;
+  kycVerifiedAt?: string;
+  approvedAt?: string;
 };
 
 export type Facility = {
@@ -543,6 +848,7 @@ export type AdminRole = {
   name: string;
   description?: string;
   isSystem?: boolean;
+  isOrganizational?: boolean;
   status?: string;
   permissions?: AdminPermission[];
   permissionIds?: string[];
@@ -795,6 +1101,8 @@ export type Notification = {
   organizationId?: string;
   readAt?: string | null;
   createdAt?: string;
+  templateCode?: string;
+  category?: string;
 };
 
 export type NotificationStreamTicket = {

@@ -16,7 +16,7 @@ export function DashboardAttentionList({
   if (items.length === 0) return null;
 
   return (
-    <section className="card dashboard-section-card p-5 sm:p-6">
+    <section className="card ui-surface-pad">
       <DashboardSection
         title={t(locale, "overview.attentionTitle")}
         description={t(locale, "overview.attentionDescription")}
@@ -25,12 +25,12 @@ export function DashboardAttentionList({
         {items.map((item) => (
           <li key={item.key}>
             {item.href ? (
-              <Link href={item.href} className="card-interactive block rounded-xl border border-line p-4">
-                <p className="font-medium">{item.message}</p>
+              <Link href={item.href} className="ui-list-row card-interactive">
+                <p className="ui-section-title">{item.message}</p>
               </Link>
             ) : (
-              <div className="rounded-xl border border-line p-4">
-                <p className="font-medium">{item.message}</p>
+              <div className="ui-list-row">
+                <p className="ui-section-title">{item.message}</p>
               </div>
             )}
           </li>
@@ -50,7 +50,7 @@ export function DashboardQueueCards({
   if (queues.length === 0) return null;
 
   return (
-    <section className="card dashboard-section-card p-5 sm:p-6">
+    <section className="card ui-surface-pad">
       <DashboardSection
         title={t(locale, "overview.queues")}
         description={t(locale, "overview.queuesDescription")}
@@ -60,11 +60,11 @@ export function DashboardQueueCards({
           <Link
             key={queue.key}
             href={queue.href}
-            className="card card-interactive card-queue p-5"
+            className="card ui-surface-pad card-interactive card-queue"
           >
-            <p className="text-sm text-ink-soft">{t(locale, queue.labelKey)}</p>
-            <p className="mt-2 text-3xl font-semibold tabular-nums">{queue.count}</p>
-            <p className="mt-2 text-sm text-ink-soft">{t(locale, "overview.queueHint")}</p>
+            <p className="ui-section-desc">{t(locale, queue.labelKey)}</p>
+            <p className="ui-metric-value">{queue.count}</p>
+            <p className="ui-section-desc">{t(locale, "overview.queueHint")}</p>
           </Link>
         ))}
       </div>
@@ -82,15 +82,15 @@ export function DashboardRecentOrdersTable({
   if (rows.length === 0) return null;
 
   return (
-    <section className="card dashboard-section-card p-5 sm:p-6">
+    <section className="card ui-surface-pad">
       <DashboardSection title={t(locale, "overview.recentOrders")} />
-      <div className="mt-5 overflow-x-auto">
-        <table className="min-w-full text-sm">
+      <div className="mt-5 table-scroll">
+        <table className="ui-table dashboard-lome-table">
           <thead>
-            <tr className="text-left text-ink-soft">
-              <th className="pb-2 pr-4">{t(locale, "common.order")}</th>
-              <th className="pb-2 pr-4">{t(locale, "common.status")}</th>
-              <th className="pb-2">{t(locale, "common.created")}</th>
+            <tr>
+              <th>{t(locale, "common.order")}</th>
+              <th>{t(locale, "common.status")}</th>
+              <th>{t(locale, "common.created")}</th>
             </tr>
           </thead>
           <tbody>
@@ -101,20 +101,20 @@ export function DashboardRecentOrdersTable({
               const createdAt = typeof row.createdAt === "string" ? row.createdAt : undefined;
               const href = row.id ? `/stamps/orders/${row.id}` : undefined;
               return (
-                <tr key={id} className="border-t border-line">
-                  <td className="py-3 pr-4 font-mono">
+                <tr key={id}>
+                  <td className="font-mono">
                     {href ? (
-                      <Link href={href} className="page-crumb-link">
+                      <Link href={href} className="ui-link">
                         {orderNumber}
                       </Link>
                     ) : (
                       orderNumber
                     )}
                   </td>
-                  <td className="py-3 pr-4">
+                  <td>
                     <StatusBadge status={status} locale={locale} />
                   </td>
-                  <td className="py-3">{formatDate(createdAt, locale)}</td>
+                  <td>{formatDate(createdAt, locale)}</td>
                 </tr>
               );
             })}
@@ -142,7 +142,7 @@ export function DashboardMembershipSummary({
   if (!legalNameEn && !legalNameAm) return null;
 
   return (
-    <section className="card dashboard-section-card p-5 sm:p-6">
+    <section className="card ui-surface-pad">
       <DashboardSection title={t(locale, "overview.membershipTitle")} />
       <dl className="mt-5 grid gap-3 sm:grid-cols-2">
         <div>

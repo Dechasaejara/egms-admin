@@ -39,6 +39,7 @@ import {
   DetailPanel,
 } from "@/components/ui/DetailLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { formatDate, localizedLabel } from "@/lib/format";
@@ -318,7 +319,7 @@ export async function ReferenceListPage({
         title={t(locale, config.labelKey)}
         description={t(locale, "reference.listDescription")}
       />
-      <div className="detail-list-shell space-y-6">
+      <PageListShell className="space-y-6">
         <DataGrid
           locale={locale}
           features={{ filters: true, selection: Boolean(canMutate) }}
@@ -354,7 +355,7 @@ export async function ReferenceListPage({
           )}
         />
 
-      </div>
+      </PageListShell>
     </>
   );
 }

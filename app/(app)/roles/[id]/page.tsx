@@ -67,6 +67,14 @@ export default async function RoleDetailPage({
                   label={t(locale, "admin.systemRole")}
                   value={role.data.isSystem ? t(locale, "admin.systemRole") : undefined}
                 />
+                <DetailField
+                  label={t(locale, "admin.isOrganizational")}
+                  value={
+                    role.data.isOrganizational
+                      ? t(locale, "admin.organizationalYes")
+                      : t(locale, "admin.organizationalNo")
+                  }
+                />
               </DetailFieldGrid>
             </DetailPanel>
 
@@ -83,18 +91,24 @@ export default async function RoleDetailPage({
                   rowIds={assigned.map((permission) => permission.id)}
                   columns={[
                     t(locale, "common.code"),
-                    t(locale, "common.name"),
+                    t(locale, "admin.permissionAllows"),
                     t(locale, "admin.resource"),
                   ]}
                   rows={assigned.map((permission) => [
                     <span key={`${permission.id}-code`} className="font-mono font-medium">
                       {permission.code}
                     </span>,
-                    permission.name,
+                    permission.description || permission.name,
                     permission.resource ?? "—",
                   ])}
                   searchValues={assigned.map((permission) =>
-                    [permission.code, permission.name, permission.resource, permission.action]
+                    [
+                      permission.code,
+                      permission.name,
+                      permission.description,
+                      permission.resource,
+                      permission.action,
+                    ]
                       .filter(Boolean)
                       .join(" "),
                   )}

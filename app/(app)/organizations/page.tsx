@@ -3,6 +3,7 @@ import { listOrganizationsPage, getOrganizationTypes } from "@/lib/api/organizat
 import { CreateOrganizationForm } from "@/components/forms/CreateOrganizationForm";
 import { EditOrganizationForm } from "@/components/forms/EditOrganizationForm";
 import { DataGrid } from "@/components/ui/DataGrid";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
 import { ServerGridSearch } from "@/components/ui/ServerGridSearch";
@@ -11,6 +12,8 @@ import { BilingualName } from "@/components/ui/Bilingual";
 import { titleCase } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
+import { isPlatformAdmin } from "@/lib/auth/permissions";
+import { requireSession } from "@/lib/dal";
 import { parseListPagination, toServerPagination } from "@/lib/list-pagination";
 import { query, queryPublic } from "@/lib/query";
 
@@ -20,7 +23,9 @@ export default async function OrganizationsPage({
   searchParams: Promise<{ q?: string; page?: string; pageSize?: string }>;
 }) {
   const locale = await getLocale();
+  const { user } = await requireSession();
   const params = await searchParams;
+  const canRegisterOrganization = !isPlatformAdmin(user);
   const search = params.q?.trim() || undefined;
   const pagination = parseListPagination(params);
   const [organizations, regions, organizationTypes] = await Promise.all([
@@ -51,12 +56,10 @@ export default async function OrganizationsPage({
         description={t(locale, "orgs.description")}
         locale={locale}
         meta={
-          <span className="text-sm text-ink-soft">
-            {t(locale, "grid.recordCount", { count: serverPagination.totalItems })}
-          </span>
+          <span>{t(locale, "grid.recordCount", { count: serverPagination.totalItems })}</span>
         }
       />
-      <div className="detail-list-shell">
+      <PageListShell>
         <DataGrid
           locale={locale}
           features={{ search: false, filters: true }}
@@ -70,7 +73,7 @@ export default async function OrganizationsPage({
           }
           exportFilename="egms-organizations"
           create={
-            regions.ok
+            canRegisterOrganization && regions.ok
               ? {
                   label: t(locale, "orgs.register"),
                   title: t(locale, "orgs.onboardTitle"),
@@ -125,7 +128,7 @@ export default async function OrganizationsPage({
             <StatusBadge key={`${org.id}-s`} status={org.status} locale={locale} />,
           ])}
         />
-      </div>
+      </PageListShell>
     </>
   );
 }

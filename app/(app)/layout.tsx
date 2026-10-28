@@ -1,10 +1,14 @@
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/layout/AppShell";
+import { GatewayUnreachableScreen } from "@/components/layout/GatewayUnreachableScreen";
+import { getApiBaseUrl } from "@/lib/api/config";
+import { ApiError } from "@/lib/api/client";
+import { readSystemStatus } from "@/lib/api/platform";
 import { getLanguages } from "@/lib/api/reference";
 import { requireSession } from "@/lib/dal";
 import { getLocale } from "@/lib/i18n/server";
-import { getTheme, getThemeFont, getThemePalette } from "@/lib/theme-server";
 import { query } from "@/lib/query";
 
 export default async function AppLayout({
@@ -12,25 +16,45 @@ export default async function AppLayout({
 }: {
   children: ReactNode;
 }) {
-  const [{ user }, locale, theme, palette, font, languages] = await Promise.all([
-    requireSession(),
-    getLocale(),
-    getTheme(),
-    getThemePalette(),
-    getThemeFont(),
-    query((token) => getLanguages(token)),
-  ]);
+  const locale = await getLocale();
+  let user;
+  try {
+    ({ user } = await requireSession());
+  } catch (error) {
+    if (error instanceof ApiError && error.isGatewayError) {
+      return (
+        <GatewayUnreachableScreen
+          locale={locale}
+          apiBaseUrl={getApiBaseUrl()}
+          routesMissing={error.isEgmsRoutesMissing}
+        />
+      );
+    }
+    throw error;
+  }
+
   const pathname = (await headers()).get("x-pathname") ?? "/";
+
+  if (
+    user.mustChangePassword &&
+    user.accountProvider !== "OIDC" &&
+    !pathname.startsWith("/login/change-password")
+  ) {
+    redirect("/login/change-password");
+  }
+
+  const [languages, platform] = await Promise.all([
+    query((token) => getLanguages(token)),
+    readSystemStatus(),
+  ]);
 
   return (
     <AppShell
       user={user}
       pathname={pathname}
       locale={locale}
-      theme={theme}
-      palette={palette}
-      font={font}
       languages={languages.ok ? languages.data : []}
+      platform={platform}
     >
       {children}
     </AppShell>

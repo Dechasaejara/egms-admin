@@ -1,0 +1,66 @@
+import { saveNotificationPreferenceAction } from "@/lib/actions/notifications";
+import { listNotificationPreferences } from "@/lib/api/notifications";
+import { NOTIFICATION_CATEGORIES } from "@/lib/api/types";
+import { Field } from "@/components/ui/Bilingual";
+import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { PageListShell } from "@/components/ui/PageListShell";
+import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
+import { canReadNotifications } from "@/lib/auth/permissions";
+import { requireSession } from "@/lib/dal";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n/server";
+import { query } from "@/lib/query";
+
+export default async function NotificationPreferencesPage() {
+  const locale = await getLocale();
+  const { user } = await requireSession();
+  if (!canReadNotifications(user)) return <ForbiddenState locale={locale} />;
+
+  const preferences = await query((token) => listNotificationPreferences(token));
+  if (!preferences.ok) return <PageFailure locale={locale} error={preferences.error} />;
+  const saved = Array.isArray(preferences.data) ? preferences.data : [];
+
+  return (
+    <>
+      <PageHeader
+        locale={locale}
+        title={t(locale, "notifications.preferences")}
+        description={t(locale, "platform.preferencesBody")}
+      />
+      <PageListShell>
+        <div className="grid gap-4">
+          {NOTIFICATION_CATEGORIES.map((category) => {
+            const current = saved.find(
+              (row) => row.category === category && row.channel === "IN_APP",
+            );
+            return (
+              <MutationForm
+                key={category}
+                action={saveNotificationPreferenceAction}
+                locale={locale}
+                className="card grid gap-3 p-5"
+                successKey="platform.preferenceSaved"
+              >
+                <h2 className="ui-section-title">{t(locale, `notifications.categories.${category}`)}</h2>
+                <input type="hidden" name="category" value={category} />
+                <input type="hidden" name="enabled" value="false" />
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" name="enabled" value="true" defaultChecked={current?.enabled !== false} />
+                  {t(locale, "platform.inAppEnabled")}
+                </label>
+                <Field label={t(locale, "platform.quietStart")}>
+                  <input className="field" type="time" name="quietHoursStart" defaultValue={current?.quietHoursStart ?? ""} />
+                </Field>
+                <Field label={t(locale, "platform.quietEnd")}>
+                  <input className="field" type="time" name="quietHoursEnd" defaultValue={current?.quietHoursEnd ?? ""} />
+                </Field>
+                <SubmitButton locale={locale}>{t(locale, "common.save")}</SubmitButton>
+              </MutationForm>
+            );
+          })}
+        </div>
+      </PageListShell>
+    </>
+  );
+}

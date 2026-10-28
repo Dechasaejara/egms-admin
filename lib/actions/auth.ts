@@ -1,14 +1,19 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { login, loginWithMfa, logout } from "@/lib/api/auth";
+import { changePassword, login, loginWithMfa, logout } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import { safeRedirectPath } from "@/lib/auth-refresh";
 import { normalizeLoginTokens } from "@/lib/auth-tokens";
 import { getAccessTokenForLogout, getSession } from "@/lib/dal";
 import { rethrowIfNext } from "@/lib/query";
 import { apiErrorState } from "@/lib/validation/api-errors";
-import { clearSession, storeTokens } from "@/lib/session";
+import { assertEgmsBearerToken } from "@/lib/auth/oidc-access-token";
+import {
+  buildKeycloakLogoutUrl,
+  getOidcPostLogoutRedirectUrl,
+} from "@/lib/auth/oidc-config";
+import { getAuthProvider, clearSession, storeTokens } from "@/lib/session";
 
 export type AuthState = {
   error?: string;
@@ -39,7 +44,12 @@ export async function loginAction(
     });
   } catch (error) {
     rethrowIfNext(error);
-    if (error instanceof ApiError) return apiErrorState(error);
+    if (error instanceof ApiError) {
+      if (error.message.includes("Local authentication is disabled")) {
+        return { errorKey: "login.localAuthDisabled" };
+      }
+      return apiErrorState(error);
+    }
     return { errorKey: "login.failed" };
   }
   if (result.mfaRequired && result.mfaToken) {
@@ -47,7 +57,7 @@ export async function loginAction(
   }
   const tokens = normalizeLoginTokens(result.tokens ?? result);
   if (!tokens) return { errorKey: "login.noTokens" };
-  await storeTokens(tokens);
+  await storeTokens(tokens, "local");
   redirectAfterLogin(formData);
 }
 
@@ -75,13 +85,95 @@ export async function mfaAction(
   }
   const tokens = normalizeLoginTokens(result.tokens ?? result);
   if (!tokens) return { errorKey: "login.mfaNoTokens" };
-  await storeTokens(tokens);
+  await storeTokens(tokens, "local");
   redirectAfterLogin(formData);
+}
+
+export async function changePasswordAction(
+  _prev: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const currentPassword = String(formData.get("currentPassword") ?? "");
+  const newPassword = String(formData.get("newPassword") ?? "");
+  const confirmPassword = String(formData.get("confirmPassword") ?? "");
+  if (!currentPassword || !newPassword) {
+    return { errorKey: "login.changePasswordMissing" };
+  }
+  if (newPassword !== confirmPassword) {
+    return { errorKey: "login.changePasswordMismatch" };
+  }
+  const token = await getAccessTokenForLogout();
+  if (!token) return { errorKey: "login.sessionExpired" };
+  try {
+    await changePassword(token, { currentPassword, newPassword });
+  } catch (error) {
+    rethrowIfNext(error);
+    if (error instanceof ApiError) return apiErrorState(error);
+    return { errorKey: "login.changePasswordFailed" };
+  }
+  redirect("/");
+}
+
+export async function storeOidcSessionAction(input: {
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+  nextPath?: string;
+}): Promise<{ nextPath?: string; errorKey?: string }> {
+  try {
+    assertEgmsBearerToken(input.accessToken);
+  } catch (error) {
+    if (error instanceof Error && error.message === "ID_TOKEN_NOT_ALLOWED") {
+      return { errorKey: "login.oidcIdTokenRejected" };
+    }
+    if (error instanceof Error && error.message === "INVALID_EGMS_ACCESS_TOKEN") {
+      return { errorKey: "login.oidcInvalidAccessToken" };
+    }
+    return { errorKey: "login.oidcNoAccessToken" };
+  }
+  const tokens = {
+    accessToken: input.accessToken,
+    refreshToken: input.refreshToken,
+    expiresIn: input.expiresIn,
+    tokenType: "Bearer",
+  };
+  await storeTokens(tokens, "oidc");
+  return { nextPath: safeRedirectPath(input.nextPath) };
+}
+
+/** Silent renew iframe — update httpOnly cookies after Keycloak refresh (auth.md). */
+export async function syncOidcSessionAction(input: {
+  accessToken: string;
+  refreshToken?: string;
+  expiresIn: number;
+}): Promise<{ ok: boolean; errorKey?: string }> {
+  try {
+    assertEgmsBearerToken(input.accessToken);
+  } catch (error) {
+    if (error instanceof Error && error.message === "ID_TOKEN_NOT_ALLOWED") {
+      return { ok: false, errorKey: "login.oidcIdTokenRejected" };
+    }
+    if (error instanceof Error && error.message === "INVALID_EGMS_ACCESS_TOKEN") {
+      return { ok: false, errorKey: "login.oidcInvalidAccessToken" };
+    }
+    return { ok: false, errorKey: "login.oidcNoAccessToken" };
+  }
+  await storeTokens(
+    {
+      accessToken: input.accessToken,
+      refreshToken: input.refreshToken ?? "",
+      expiresIn: input.expiresIn,
+      tokenType: "Bearer",
+    },
+    "oidc",
+  );
+  return { ok: true };
 }
 
 export async function logoutAction() {
   const session = await getSession();
   const token = session?.token ?? (await getAccessTokenForLogout());
+  const provider = await getAuthProvider();
   if (token) {
     try {
       await logout(token);
@@ -90,5 +182,8 @@ export async function logoutAction() {
     }
   }
   await clearSession();
+  if (provider === "oidc") {
+    redirect(buildKeycloakLogoutUrl(getOidcPostLogoutRedirectUrl()));
+  }
   redirect("/login");
 }

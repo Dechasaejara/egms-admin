@@ -31,6 +31,7 @@ import { buildFeatureFlagTargeting } from "@/lib/feature-flag-form";
 import { buildReferenceImportRow } from "@/lib/reference-form";
 import { buildWorkflowDefinition } from "@/lib/workflow-form";
 import { requireAll } from "@/lib/validation/form-data";
+import { organizationalRoleAllowed } from "@/lib/admin-roles";
 import { parseSystemConfigValueFromForm } from "@/lib/validation/system-config";
 
 function text(formData: FormData, name: string) {
@@ -72,11 +73,18 @@ export async function createRoleAction(
   ]);
   if (required) return required;
 
+  const code = text(formData, "code");
+  const isOrganizational = formData.get("isOrganizational") === "on";
+  if (isOrganizational && !organizationalRoleAllowed(code)) {
+    return { errorKey: "admin.organizationalBlocked" };
+  }
+
   const input = {
-    code: text(formData, "code"),
+    code,
     name: text(formData, "name"),
     description: optionalText(formData, "description"),
     permissionIds: ids(formData, "permissionIds"),
+    isOrganizational,
   };
   if (formData.get("_modal") === "1") {
     return runMutation("/roles", (token) => createAdminRole(token, input), {
@@ -94,6 +102,12 @@ export async function updateRoleAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const code = text(formData, "code");
+  const isOrganizational = formData.get("isOrganizational") === "on";
+  if (code && isOrganizational && !organizationalRoleAllowed(code)) {
+    return { errorKey: "admin.organizationalBlocked" };
+  }
+
   return runMutation(
     `/roles/${id}`,
     (token) =>
@@ -101,6 +115,7 @@ export async function updateRoleAction(
         name: optionalText(formData, "name"),
         description: optionalText(formData, "description"),
         permissionIds: ids(formData, "permissionIds"),
+        isOrganizational: code && !organizationalRoleAllowed(code) ? false : isOrganizational,
       }),
     formData.get("_modal") === "1"
       ? { layout: true, okKey: "toast.roleUpdated" }

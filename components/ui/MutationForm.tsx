@@ -11,6 +11,7 @@ import {
   runClientFormValidation,
   type ClientFormValidatorKey,
 } from "@/lib/validation/client-forms";
+import { useWritesFrozen } from "@/components/platform/PlatformMode";
 import { t, type Locale, type MessageKey } from "@/lib/i18n";
 
 export function MutationForm({
@@ -23,6 +24,8 @@ export function MutationForm({
   pendingMessage,
   validateKey,
   onSuccess,
+  allowDuringFreeze = false,
+  blockDuringFreeze = false,
 }: {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
   locale: Locale;
@@ -33,19 +36,24 @@ export function MutationForm({
   pendingMessage?: string;
   validateKey?: ClientFormValidatorKey;
   onSuccess?: () => void;
+  /** Broadcast and other calls that stay open during a write freeze. */
+  allowDuringFreeze?: boolean;
+  /** CIP and changeover stay blocked even for a super admin. */
+  blockDuringFreeze?: boolean;
 }) {
+  const frozen = useWritesFrozen({ allow: allowDuringFreeze, always: blockDuringFreeze });
   const [state, formAction, pending] = useActionState(action, {});
   const [clientErrors, setClientErrors] = useState<string[]>([]);
   const onModalSuccess = useCreateModalSuccess();
   const wasPending = useRef(false);
 
   useEffect(() => {
-    if (wasPending.current && !pending && state.ok) {
+    if (wasPending.current && !pending && state.ok && !state.reveal) {
       onSuccess?.();
       onModalSuccess?.();
     }
     wasPending.current = pending;
-  }, [pending, state.ok, onSuccess, onModalSuccess]);
+  }, [pending, state.ok, state.reveal, onSuccess, onModalSuccess]);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     const form = event.currentTarget;
@@ -67,7 +75,8 @@ export function MutationForm({
 
   return (
     <form action={formAction} className={className} aria-busy={pending} onSubmit={onSubmit}>
-      <fieldset disabled={pending} className="contents">
+      {frozen ? <p className="platform-freeze-note">{t(locale, "platform.writesPaused")}</p> : null}
+      <fieldset disabled={pending || frozen} className="contents">
         {children}
       </fieldset>
       <FormErrors locale={locale} messages={clientErrors} />
@@ -80,6 +89,11 @@ export function MutationForm({
         }
         pendingMessage={pendingMessage}
       />
+      {state.reveal ? (
+        <p className="mt-3 break-all rounded-[var(--radius-card)] border border-line bg-surface-2 p-3 font-mono text-sm">
+          {state.reveal}
+        </p>
+      ) : null}
     </form>
   );
 }

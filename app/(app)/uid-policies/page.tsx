@@ -7,6 +7,7 @@ import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { canApproveUid, canCreateUid, canReadUid } from "@/lib/auth/permissions";
@@ -79,7 +80,7 @@ export default async function UidPoliciesPage({
         }
         locale={locale}
         meta={
-          <span className="text-sm text-ink-soft">
+          <span>
             {t(locale, "grid.recordCount", { count: serverPagination.totalItems })}
           </span>
         }
@@ -96,7 +97,7 @@ export default async function UidPoliciesPage({
           )
         }
       />
-      <div className="detail-list-shell">
+      <PageListShell>
         <DataGrid
           locale={locale}
           features={{ filters: true }}
@@ -173,7 +174,7 @@ export default async function UidPoliciesPage({
             policy.priority ?? "—",
           ])}
         />
-      </div>
+      </PageListShell>
     </>
   );
 }

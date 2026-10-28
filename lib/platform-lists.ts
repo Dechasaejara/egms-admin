@@ -25,6 +25,10 @@ export type IssuableStampBatch = StampBatch & {
   organizationId?: string;
   stampOrderId?: string;
   orderNumber?: string;
+  productNameEn?: string;
+  productNameAm?: string;
+  markingNameEn?: string;
+  markingNameAm?: string;
 };
 
 function batchesFromOrder(order: StampOrder) {

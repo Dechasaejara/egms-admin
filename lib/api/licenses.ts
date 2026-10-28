@@ -170,6 +170,20 @@ export function withdrawLicenseApplication(
   );
 }
 
+export function attachLicenseApplicationDocuments(
+  token: string,
+  id: string,
+  input: {
+    documents: Array<{ objectId: string; documentType: string }>;
+  },
+) {
+  return apiRequest<LicenseApplication>(`/license-applications/${id}/documents`, {
+    method: "POST",
+    token,
+    body: input,
+  });
+}
+
 const NO_LICENSE_FILTERS: { status?: string } = {};
 
 export function listLicenses(

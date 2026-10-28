@@ -3,6 +3,7 @@ import { getStampBatch, listStamps } from "@/lib/api/stamps";
 import { listOrganizations } from "@/lib/api/organizations";
 import { listAllProducts } from "@/lib/platform-lists";
 import { CapDesigner } from "@/components/designer/CapDesigner";
+import { PageEmptyState, PageListShell } from "@/components/ui/PageListShell";
 import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import {
   capDesignFromRegistry,
@@ -62,9 +63,9 @@ export default async function DesignerPage({
   );
 
   return (
-    <div className="detail-list-shell space-y-4">
+    <PageListShell>
       {!organizationId ? (
-        <p className="card p-4 text-sm text-ink-soft">{t(locale, "designer.selectOrgHint")}</p>
+        <PageEmptyState>{t(locale, "designer.selectOrgHint")}</PageEmptyState>
       ) : null}
       {productsResult && !productsResult.ok ? (
         <SectionFailure locale={locale} error={productsResult.error} />
@@ -87,6 +88,6 @@ export default async function DesignerPage({
           products={products}
           productId={product?.id ?? productId ?? ""}
       />
-    </div>
+    </PageListShell>
   );
 }

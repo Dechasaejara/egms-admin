@@ -82,10 +82,9 @@ export function UidPolicyWizard({
               <DetailPanel title={t(locale, "uid.components")}>
                 <DataGrid
                   locale={locale}
-                  features={{ ...NESTED_GRID_FEATURES, edit: canCreate }}
+                  features={{ ...NESTED_GRID_FEATURES, edit: false }}
                   exportFilename="egms-uid-policy-components"
                   viewHref={`/uid-policies/${policy.id}/components/{id}`}
-                  editHref={canCreate ? `/uid-policies/${policy.id}` : undefined}
                   rowIds={components.map((component) => String(component.position))}
                   columns={[
                     t(locale, "common.number"),

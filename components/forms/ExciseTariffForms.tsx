@@ -1,6 +1,7 @@
 import { createExciseTariffAction, updateExciseTariffAction } from "@/lib/actions/excise-tariffs";
 import type { AdminReferenceRow } from "@/lib/api/types";
 import { BilingualName, Field } from "@/components/ui/Bilingual";
+import { DateField } from "@/components/ui/DateField";
 import { DropdownField } from "@/components/ui/Dropdown";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { referenceRowName } from "@/components/reference/reference-display";
@@ -57,10 +58,10 @@ export function CreateExciseTariffForm({
         />
       </Field>
       <Field label={t(locale, "reference.effectiveFrom")}>
-        <input className="field" name="effectiveFrom" type="datetime-local" />
+        <DateField locale={locale} mode="datetime" name="effectiveFrom" />
       </Field>
       <Field label={t(locale, "reference.effectiveTo")}>
-        <input className="field" name="effectiveTo" type="datetime-local" />
+        <DateField locale={locale} mode="datetime" name="effectiveTo" />
       </Field>
       <DropdownField
         label={t(locale, "common.status")}
@@ -135,18 +136,18 @@ export function EditExciseTariffForm({
         />
       </Field>
       <Field label={t(locale, "reference.effectiveFrom")}>
-        <input
-          className="field"
+        <DateField
+          locale={locale}
+          mode="datetime"
           name="effectiveFrom"
-          type="datetime-local"
           defaultValue={toLocalInput(tariff.effectiveFrom)}
         />
       </Field>
       <Field label={t(locale, "reference.effectiveTo")}>
-        <input
-          className="field"
+        <DateField
+          locale={locale}
+          mode="datetime"
           name="effectiveTo"
-          type="datetime-local"
           defaultValue={toLocalInput(tariff.effectiveTo)}
         />
       </Field>

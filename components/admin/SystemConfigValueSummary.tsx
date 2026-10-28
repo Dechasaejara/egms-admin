@@ -1,11 +1,14 @@
 import {
   businessComplianceFromValue,
   businessLicensingFromValue,
+  businessStampAccountingFromValue,
   businessStampOrderFromValue,
   formatConfigValue,
+  formatProductUnitPrices,
   inferScalarValueType,
   isConfigRedacted,
   maintenanceFromValue,
+  opsDotcodeFromValue,
   retentionDaysFromValue,
   scalarDisplayValue,
   systemConfigValueKind,
@@ -89,7 +92,45 @@ export function SystemConfigValueSummary({
               : String(business.maxIssueQuantity)
           }
         />
+        <DetailField
+          label={t(locale, "admin.billingCadence")}
+          value={t(locale, `ops.cadence.${business.billingCadence ?? "MONTHLY"}`)}
+        />
+        <DetailField
+          label={t(locale, "admin.unitPriceDefault")}
+          value={String(business.amountPerActivatedStamp ?? 0)}
+        />
+        <DetailField
+          label={t(locale, "admin.productPrices")}
+          value={formatProductUnitPrices(business.productUnitPrices) || "—"}
+          mono
+        />
       </DetailFieldGrid>
+    );
+  }
+
+  if (kind === "businessStampAccounting") {
+    const accounting = businessStampAccountingFromValue(value);
+    return (
+      <DetailFieldGrid>
+        <DetailField
+          label={t(locale, "admin.billingCadence")}
+          value={t(locale, `ops.cadence.${accounting.cadence ?? "MONTHLY"}`)}
+        />
+        <DetailField
+          label={t(locale, "admin.varianceAlertEnabled")}
+          value={accounting.varianceAlertEnabled ? t(locale, "admin.enabled") : "—"}
+        />
+      </DetailFieldGrid>
+    );
+  }
+
+  if (kind === "opsDotcode") {
+    return (
+      <DetailField
+        label={t(locale, "admin.syncGenerateCap")}
+        value={String(opsDotcodeFromValue(value).syncGenerateCap ?? 500)}
+      />
     );
   }
 

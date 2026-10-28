@@ -1,10 +1,38 @@
 import type { ReactNode } from "react";
-
-function cx(...parts: Array<string | false | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
+import { cx, themeSurface } from "@/components/theme";
 
 export function Card({
+  children,
+  className,
+  interactive = false,
+  tone = "default",
+  pad = false,
+}: {
+  children: ReactNode;
+  className?: string;
+  interactive?: boolean;
+  tone?: "default" | "ledger" | "queue";
+  /** Standard body padding when the card has no CardHeader. */
+  pad?: boolean;
+}) {
+  return (
+    <section
+      className={cx(
+        themeSurface.card,
+        pad && "ui-surface-pad",
+        interactive && "card-interactive ui-lift",
+        tone === "ledger" && "card-ledger",
+        tone === "queue" && "card-queue",
+        className,
+      )}
+    >
+      {children}
+    </section>
+  );
+}
+
+/** Card shell with standard padding — prefer over `card p-5`. */
+export function Surface({
   children,
   className,
   interactive = false,
@@ -16,29 +44,23 @@ export function Card({
   tone?: "default" | "ledger" | "queue";
 }) {
   return (
-    <section
-      className={cx(
-        "card",
-        interactive && "card-interactive",
-        tone === "ledger" && "card-ledger",
-        tone === "queue" && "card-queue",
-        className,
-      )}
-    >
+    <Card pad interactive={interactive} tone={tone} className={className}>
       {children}
-    </section>
+    </Card>
   );
 }
 
 export function CardHeader({
   title,
   description,
+  icon,
   actions,
   children,
   className,
 }: {
   title?: ReactNode;
   description?: ReactNode;
+  icon?: ReactNode;
   actions?: ReactNode;
   children?: ReactNode;
   className?: string;
@@ -47,9 +69,12 @@ export function CardHeader({
     <div className={cx("card-header", className)}>
       {children ?? (
         <>
-          <div className="min-w-0">
-            {title ? <h2 className="card-title">{title}</h2> : null}
-            {description ? <p className="card-description">{description}</p> : null}
+          <div className="card-heading">
+            {icon ? <span className="icon-tile">{icon}</span> : null}
+            <div className="min-w-0">
+              {title ? <h2 className="ui-section-title card-title">{title}</h2> : null}
+              {description ? <p className="ui-section-desc card-description">{description}</p> : null}
+            </div>
           </div>
           {actions ? <div className="card-actions">{actions}</div> : null}
         </>

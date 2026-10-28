@@ -20,6 +20,7 @@ function categoryLabel(locale: Locale, category: string) {
 export function GlobalSearch({ locale }: { locale: Locale }) {
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -57,6 +58,18 @@ export function GlobalSearch({ locale }: { locale: Locale }) {
   }, [query]);
 
   useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        inputRef.current?.focus();
+        setOpen(true);
+      }
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
     function onPointerDown(event: MouseEvent) {
       if (!rootRef.current?.contains(event.target as Node)) {
         setOpen(false);
@@ -76,6 +89,7 @@ export function GlobalSearch({ locale }: { locale: Locale }) {
         <span className="sr-only">{t(locale, "search.placeholder")}</span>
         <GridIcon name="search" className="app-global-search-icon" />
         <input
+          ref={inputRef}
           className="app-global-search-input"
           type="search"
           value={query}
@@ -106,7 +120,9 @@ export function GlobalSearch({ locale }: { locale: Locale }) {
           >
             <GridIcon name="close" />
           </button>
-        ) : null}
+        ) : (
+          <kbd className="app-global-search-kbd">{t(locale, "search.shortcut")}</kbd>
+        )}
       </label>
 
       {showPanel ? (

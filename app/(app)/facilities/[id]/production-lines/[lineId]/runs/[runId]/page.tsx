@@ -96,12 +96,12 @@ export default async function ProductionRunDetailPage({
           <>
             <Link
               href={`/facilities/${facilityId}/production-lines/${lineId}`}
-              className="text-brand"
+              className="ui-link"
             >
               {productionLine.lineCode}
             </Link>
             {product.ok ? (
-              <Link href={`/catalog/${item.productId}`} className="text-brand">
+              <Link href={`/catalog/${item.productId}`} className="ui-link">
                 {productionRunProductLabel(locale, { ...item, product: product.data })}
               </Link>
             ) : (
@@ -125,7 +125,7 @@ export default async function ProductionRunDetailPage({
                   label={t(locale, "common.product")}
                   value={
                     product.ok ? (
-                      <Link href={`/catalog/${item.productId}`} className="text-brand">
+                      <Link href={`/catalog/${item.productId}`} className="ui-link">
                         <BilingualName
                           en={product.data.nameEn}
                           am={product.data.nameAm}
@@ -143,7 +143,7 @@ export default async function ProductionRunDetailPage({
                   value={
                     <Link
                       href={`/facilities/${facilityId}/production-lines/${lineId}`}
-                      className="text-brand"
+                      className="ui-link"
                     >
                       {productionLine.name}
                     </Link>
@@ -152,7 +152,7 @@ export default async function ProductionRunDetailPage({
                 <DetailField
                   label={t(locale, "common.facility")}
                   value={
-                    <Link href={`/facilities/${facilityId}`} className="text-brand">
+                    <Link href={`/facilities/${facilityId}`} className="ui-link">
                       <BilingualName en={site.nameEn} am={site.nameAm} locale={locale} />
                     </Link>
                   }

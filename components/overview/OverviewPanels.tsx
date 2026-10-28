@@ -1,8 +1,12 @@
-import { AdminDashboardExtrasPanels } from "@/components/overview/AdminDashboardExtrasPanels";
+import { AdminDashboardActivityAside } from "@/components/overview/AdminDashboardExtrasPanels";
+import { DashboardPersonaLayout } from "@/components/layout/DashboardPersonaLayout";
+import { DashboardLomeAdmin } from "@/components/overview/DashboardLomeAdmin";
+import { DashboardLomeMetricStrip } from "@/components/overview/DashboardLomeMetricStrip";
+import { DashboardLomeChartsRow } from "@/components/overview/DashboardLomeChartsRow";
+import { DashboardPlatformCta } from "@/components/overview/DashboardPlatformCta";
+import { DashboardSystemStatusCard } from "@/components/overview/DashboardSystemStatusCard";
+import { DashboardQuickActions } from "@/components/overview/DashboardQuickActions";
 import { DashboardChartTabs } from "@/components/overview/DashboardCharts";
-import { DashboardHealthBanner } from "@/components/overview/DashboardHealthBanner";
-import { DashboardMetricCards } from "@/components/overview/DashboardMetricCards";
-import { OverviewTrendCharts } from "@/components/overview/OverviewTrendCharts";
 import {
   DashboardAttentionList,
   DashboardMembershipSummary,
@@ -34,17 +38,19 @@ import {
   loadOverviewAnalyticsTrends,
   trendsFromTaxAnalyticsPayload,
 } from "@/lib/overview-analytics";
-import type { AnalyticsTrend } from "@/lib/api/types";
+import type { AnalyticsTrend, AuthUser } from "@/lib/api/types";
 import { query, queryPublic } from "@/lib/query";
 import { t, type Locale } from "@/lib/i18n";
 
 function AdminOverviewDashboard({
   locale,
+  user,
   dashboard,
   health,
   trends,
 }: Awaited<ReturnType<typeof loadAdminDashboard>> & {
   locale: Locale;
+  user: AuthUser;
   trends: AnalyticsTrend[];
 }) {
   if (!dashboard.ok) {
@@ -69,34 +75,30 @@ function AdminOverviewDashboard({
 
   if (empty) {
     return (
-      <section className="card p-5 sm:p-6">
-        <p className="text-sm text-ink-soft">{t(locale, "overview.empty")}</p>
+      <section className="card ui-surface-pad">
+        <p className="ui-section-desc">{t(locale, "overview.empty")}</p>
       </section>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <DashboardHealthBanner
-        locale={locale}
-        healthStatus={model.healthStatus}
-        healthItems={model.healthItems}
-        generatedAt={model.generatedAt}
-      />
-      <DashboardMetricCards locale={locale} metrics={model.metrics} />
-      <OverviewTrendCharts locale={locale} trends={trends} />
-      <DashboardChartTabs locale={locale} series={model.series} />
-      <AdminDashboardExtrasPanels locale={locale} extras={extras} />
-    </div>
+    <DashboardLomeAdmin
+      locale={locale}
+      user={user}
+      model={model}
+      extras={extras}
+      trends={trends}
+    />
   );
 }
 
 function TaxOverviewDashboard({
   locale,
+  user,
   dashboard,
   analytics,
   health,
-}: Awaited<ReturnType<typeof loadTaxDashboard>> & { locale: Locale }) {
+}: Awaited<ReturnType<typeof loadTaxDashboard>> & { locale: Locale; user: AuthUser }) {
   if (!dashboard.ok) {
     return <PageFailure locale={locale} error={dashboard.error} />;
   }
@@ -108,27 +110,44 @@ function TaxOverviewDashboard({
     health.ok ? health.data : undefined,
   );
 
+  const metrics = model.metrics;
+
   return (
-    <div className="space-y-6">
-      <DashboardHealthBanner
-        locale={locale}
-        healthStatus={model.healthStatus}
-        healthItems={model.healthItems}
-        generatedAt={model.generatedAt}
-      />
-      <DashboardQueueCards locale={locale} queues={queues} />
-      <OverviewTrendCharts locale={locale} trends={trends} />
-      <DashboardMetricCards locale={locale} metrics={model.metrics} />
-      <DashboardChartTabs locale={locale} series={model.series} />
-    </div>
+    <DashboardPersonaLayout
+      main={
+        <>
+          <DashboardQueueCards locale={locale} queues={queues} />
+          <DashboardLomeMetricStrip locale={locale} metrics={metrics} />
+          <DashboardLomeChartsRow locale={locale} trends={trends} series={model.series} />
+          {model.series.length > 1 ? (
+            <DashboardChartTabs locale={locale} series={model.series} />
+          ) : null}
+        </>
+      }
+      aside={
+        <>
+          <DashboardQuickActions locale={locale} user={user} />
+          <DashboardSystemStatusCard
+            locale={locale}
+            healthStatus={model.healthStatus}
+            healthItems={model.healthItems}
+          />
+          <DashboardPlatformCta locale={locale} />
+        </>
+      }
+    />
   );
 }
 
 function OrganizationOverviewDashboard({
   locale,
+  user,
   dashboard,
   health,
-}: Awaited<ReturnType<typeof loadOrganizationDashboard>> & { locale: Locale }) {
+}: Awaited<ReturnType<typeof loadOrganizationDashboard>> & {
+  locale: Locale;
+  user: AuthUser;
+}) {
   if (!dashboard.ok) {
     return <PageFailure locale={locale} error={dashboard.error} />;
   }
@@ -145,13 +164,29 @@ function OrganizationOverviewDashboard({
       : dashboard.data;
 
   return (
-    <div className="space-y-6">
-      <DashboardAttentionList locale={locale} items={attention} />
-      <DashboardMembershipSummary locale={locale} payload={membership} />
-      <DashboardMetricCards locale={locale} metrics={model.metrics} />
-      <DashboardChartTabs locale={locale} series={model.series} />
-      <DashboardRecentOrdersTable locale={locale} rows={orders as Array<Record<string, unknown>>} />
-    </div>
+    <DashboardPersonaLayout
+      main={
+        <>
+          <DashboardAttentionList locale={locale} items={attention} />
+          <DashboardLomeMetricStrip locale={locale} metrics={model.metrics} />
+          <div className="dashboard-lome-split">
+            <DashboardRecentOrdersTable locale={locale} rows={orders as Array<Record<string, unknown>>} />
+            <DashboardMembershipSummary locale={locale} payload={membership} />
+          </div>
+          <DashboardChartTabs locale={locale} series={model.series} />
+        </>
+      }
+      aside={
+        <>
+          <DashboardQuickActions locale={locale} user={user} />
+          <DashboardSystemStatusCard
+            locale={locale}
+            healthStatus={model.healthStatus}
+            healthItems={model.healthItems}
+          />
+        </>
+      }
+    />
   );
 }
 
@@ -186,12 +221,12 @@ export async function OverviewDashboard({ locale }: { locale: Locale }) {
 
   if (persona === "tax") {
     const data = await loadTaxDashboard();
-    return <TaxOverviewDashboard locale={locale} {...data} />;
+    return <TaxOverviewDashboard locale={locale} user={user} {...data} />;
   }
 
   if (persona === "org") {
     const data = await loadOrganizationDashboard();
-    return <OrganizationOverviewDashboard locale={locale} {...data} />;
+    return <OrganizationOverviewDashboard locale={locale} user={user} {...data} />;
   }
 
   if (persona === "admin") {
@@ -199,12 +234,14 @@ export async function OverviewDashboard({ locale }: { locale: Locale }) {
       loadAdminDashboard(),
       canReadAnalytics(user) ? loadOverviewAnalyticsTrends() : Promise.resolve([]),
     ]);
-    return <AdminOverviewDashboard locale={locale} {...data} trends={trends} />;
+    return (
+      <AdminOverviewDashboard locale={locale} user={user} {...data} trends={trends} />
+    );
   }
 
   return (
-    <section className="card p-5 sm:p-6">
-      <p className="text-sm text-ink-soft">{t(locale, "overview.noDashboard")}</p>
+    <section className="card ui-surface-pad">
+      <p className="ui-section-desc">{t(locale, "overview.noDashboard")}</p>
     </section>
   );
 }

@@ -29,15 +29,15 @@ export async function UidGeneratePanel({
   const activePolicies = policies.ok ? policies.data : [];
   const shellClass = embedded
     ? "uid-generate-panel space-y-4"
-    : "card space-y-4 p-5 sm:p-6";
+    : "card ui-surface-pad space-y-4";
 
   return (
     <section className={shellClass}>
       <div>
         {!embedded ? (
-          <h2 className="font-semibold text-ink">{t(locale, "uid.generateTitle")}</h2>
+          <h2 className="ui-section-title">{t(locale, "uid.generateTitle")}</h2>
         ) : null}
-        <p className={`text-sm text-ink-soft ${embedded ? "" : "mt-1"}`}>
+        <p className={`ui-section-desc ${embedded ? "" : "mt-1"}`}>
           {t(locale, "stamps.generateHint")}
         </p>
       </div>

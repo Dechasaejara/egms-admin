@@ -10,9 +10,9 @@ export function EmptyState({
   body: string;
 }) {
   return (
-    <div className="card px-6 py-12 text-center">
-      <p className="font-semibold text-ink">{title}</p>
-      <p className="mt-1 text-sm text-ink-soft">{body}</p>
+    <div className="card ui-surface-pad ui-empty-state">
+      <p className="ui-section-title">{title}</p>
+      <p className="ui-section-desc">{body}</p>
     </div>
   );
 }

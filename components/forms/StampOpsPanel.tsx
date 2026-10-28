@@ -1,19 +1,30 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { createStampReturnAction } from "@/lib/actions/stamps";
 import { StampTransitionBulkForm } from "@/components/stamps/StampTransitionForm";
 import { StampReturnFields } from "@/components/forms/StampReturnFields";
+import { BilingualName } from "@/components/ui/Bilingual";
 import type { DataGridCreate, DataGridServerPagination } from "@/components/ui/DataGrid";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useGridSelection } from "@/components/ui/useGridSelection";
+import { formatDate } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import type { Facility, Stamp } from "@/lib/api/types";
 import {
+  buildStampGridLookups,
+  stampGridSearchText,
+  stampGridSortValues,
+  type StampGridLookups,
+} from "@/lib/stamp-grid";
+import { stampBatchPath } from "@/lib/stamp-nav";
+import {
   canRequestReturn,
-  legalStampTransitions,
+  isControlStampTransition,
+  visibleStampTransitions,
   type StampTransitionKind,
 } from "@/lib/workflow";
 
@@ -24,9 +35,12 @@ export function StampOpsPanel({
   allowedKinds,
   showReturn,
   canManage,
+  canApprove = false,
+  canOrder = false,
   serverPagination,
   initialPageSize,
   create,
+  lookups: lookupsInput,
 }: {
   locale: Locale;
   stamps: Stamp[];
@@ -34,10 +48,21 @@ export function StampOpsPanel({
   allowedKinds?: StampTransitionKind[];
   showReturn?: boolean;
   canManage: boolean;
+  canApprove?: boolean;
+  canOrder?: boolean;
   create?: DataGridCreate;
   serverPagination?: DataGridServerPagination;
   initialPageSize?: number;
+  lookups?: StampGridLookups;
 }) {
+  const lookups = useMemo(
+    () =>
+      lookupsInput ??
+      buildStampGridLookups({
+        facilities,
+      }),
+    [facilities, lookupsInput],
+  );
   const rowIds = useMemo(() => stamps.map((stamp) => stamp.id), [stamps]);
   const {
     selectedRowIds,
@@ -51,11 +76,13 @@ export function StampOpsPanel({
   const statuses = [...new Set(selectedStamps.map((stamp) => stamp.status ?? ""))];
   const mixed = statuses.length > 1;
   const status = statuses[0];
-  const legal = legalStampTransitions(status).filter((kind) =>
-    allowedKinds ? allowedKinds.includes(kind) : true,
-  );
-  const forward = legal.filter((kind) => kind !== "destroy" && kind !== "revoke");
-  const control = legal.filter((kind) => kind === "destroy" || kind === "revoke");
+  const legal = visibleStampTransitions(status, {
+    canManage,
+    canApprove,
+    canOrder,
+  }).filter((kind) => (allowedKinds ? allowedKinds.includes(kind) : true));
+  const forward = legal.filter((kind) => !isControlStampTransition(kind));
+  const control = legal.filter((kind) => isControlStampTransition(kind));
 
   function onTransitionSuccess() {
     afterMutation();
@@ -102,7 +129,7 @@ export function StampOpsPanel({
   const gridCreate = create ?? returnCreate;
 
   const bulkActions =
-    canManage && selectedRowIds.length && !mixed ? (
+    selectedRowIds.length && !mixed && (canManage || canApprove || canOrder) ? (
       <div className="flex flex-wrap items-center gap-2">
         {forward.map((kind) => (
           <StampTransitionBulkForm
@@ -134,27 +161,113 @@ export function StampOpsPanel({
         create={gridCreate}
         columns={[
           { id: "uid", label: t(locale, "common.uid") },
+          { id: "organization", label: t(locale, "common.organization"), filterable: true },
+          { id: "product", label: t(locale, "common.product"), filterable: true },
+          { id: "batch", label: t(locale, "common.batch") },
+          { id: "facility", label: t(locale, "common.facility"), filterable: true },
+          { id: "created", label: t(locale, "common.created") },
           { id: "status", label: t(locale, "common.status"), filterable: true },
         ]}
-        rows={stamps.map((stamp) => [
-          <span key={stamp.id} className="font-mono">
-            {stamp.uid?.trim() ? stamp.uid : t(locale, "stamps.uidHidden")}
-          </span>,
-          <StatusBadge
-            key={`${stamp.id}-status`}
-            status={stamp.status}
-            locale={locale}
-          />,
-        ])}
+        rows={stamps.map((stamp) => {
+          const org = stamp.organizationId
+            ? lookups.organizations[stamp.organizationId]
+            : undefined;
+          const product = stamp.productId
+            ? lookups.products[stamp.productId]
+            : undefined;
+          const facility = stamp.facilityId
+            ? lookups.facilities[stamp.facilityId]
+            : undefined;
+          return [
+            <span key={`${stamp.id}-uid`} className="font-mono">
+              {stamp.uid?.trim() ? stamp.uid : t(locale, "stamps.uidHidden")}
+            </span>,
+            stamp.organizationId ? (
+              org ? (
+                <Link
+                  key={`${stamp.id}-org`}
+                  href={`/organizations/${stamp.organizationId}`}
+                  className="ui-link"
+                >
+                  <BilingualName
+                    en={org.legalNameEn}
+                    am={org.legalNameAm}
+                    locale={locale}
+                  />
+                </Link>
+              ) : (
+                <span key={`${stamp.id}-org`} className="font-mono">
+                  {stamp.organizationId.slice(0, 8)}
+                </span>
+              )
+            ) : (
+              "—"
+            ),
+            stamp.productId ? (
+              product ? (
+                <Link
+                  key={`${stamp.id}-product`}
+                  href={`/catalog/${stamp.productId}`}
+                  className="ui-link"
+                >
+                  <BilingualName
+                    en={product.nameEn}
+                    am={product.nameAm}
+                    locale={locale}
+                  />
+                </Link>
+              ) : (
+                <span key={`${stamp.id}-product`} className="font-mono">
+                  {stamp.productId.slice(0, 8)}
+                </span>
+              )
+            ) : (
+              "—"
+            ),
+            stamp.batchId ? (
+              <Link
+                key={`${stamp.id}-batch`}
+                href={stampBatchPath(stamp.batchId)}
+                className="page-crumb-link font-mono"
+              >
+                {stamp.batchId.slice(0, 8)}
+              </Link>
+            ) : (
+              "—"
+            ),
+            stamp.facilityId ? (
+              facility ? (
+                <Link
+                  key={`${stamp.id}-facility`}
+                  href={`/facilities/${stamp.facilityId}`}
+                  className="ui-link"
+                >
+                  <BilingualName
+                    en={facility.nameEn}
+                    am={facility.nameAm}
+                    locale={locale}
+                  />
+                </Link>
+              ) : (
+                <span key={`${stamp.id}-facility`} className="font-mono">
+                  {stamp.facilityId.slice(0, 8)}
+                </span>
+              )
+            ) : (
+              "—"
+            ),
+            formatDate(stamp.createdAt, locale),
+            <StatusBadge
+              key={`${stamp.id}-status`}
+              status={stamp.status}
+              locale={locale}
+            />,
+          ];
+        })}
         rowIds={rowIds}
         viewHref="/inventory/{id}"
-        searchValues={stamps.map((stamp) =>
-          [stamp.uid, stamp.id, stamp.status].filter(Boolean).join(" "),
-        )}
-        sortValues={stamps.map((stamp) => ({
-          uid: stamp.uid ?? stamp.id,
-          status: stamp.status,
-        }))}
+        searchValues={stamps.map((stamp) => stampGridSearchText(stamp, lookups))}
+        sortValues={stamps.map((stamp) => stampGridSortValues(stamp, lookups))}
         empty={t(locale, "inventory.empty")}
         features={{
           filters: true,
@@ -171,7 +284,7 @@ export function StampOpsPanel({
         serverPagination={serverPagination}
         initialPageSize={initialPageSize}
       />
-      {canManage && selectedRowIds.length ? (
+      {selectedRowIds.length && (canManage || canApprove || canOrder) ? (
         <div className="card space-y-3 p-5 text-sm">
           <p className="font-semibold">
             {t(locale, "inventory.staged", { count: selectedRowIds.length })}

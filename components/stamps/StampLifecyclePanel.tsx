@@ -4,30 +4,50 @@ import { useRouter } from "next/navigation";
 import { StampTransitionBulkForm } from "@/components/stamps/StampTransitionForm";
 import { LifecycleAside } from "@/components/ui/LifecycleAside";
 import { t, type Locale } from "@/lib/i18n";
-import { legalStampTransitions, type StampTransitionKind } from "@/lib/workflow";
+import {
+  isControlStampTransition,
+  normalizeStatus,
+  visibleStampTransitions,
+  type StampTransitionKind,
+} from "@/lib/workflow";
 
 export function StampLifecyclePanel({
   locale,
   stampId,
   status,
   canManage,
+  canApprove = false,
+  canOrder = false,
   allowedKinds,
 }: {
   locale: Locale;
   stampId: string;
   status?: string | null;
   canManage: boolean;
+  canApprove?: boolean;
+  canOrder?: boolean;
   allowedKinds?: StampTransitionKind[];
 }) {
   const router = useRouter();
+  const legal = visibleStampTransitions(status, {
+    canManage,
+    canApprove,
+    canOrder,
+  }).filter((kind) => (allowedKinds ? allowedKinds.includes(kind) : true));
 
-  if (!canManage) return null;
+  if (!legal.length) {
+    if (normalizeStatus(status) === "PULLED") {
+      return (
+        <LifecycleAside locale={locale} title={t(locale, "inventory.lifecycle")}>
+          <p className="text-sm text-ink-soft">{t(locale, "inventory.pulledHint")}</p>
+        </LifecycleAside>
+      );
+    }
+    return null;
+  }
 
-  const legal = legalStampTransitions(status).filter((kind) =>
-    allowedKinds ? allowedKinds.includes(kind) : true,
-  );
-  const forward = legal.filter((kind) => kind !== "destroy" && kind !== "revoke");
-  const control = legal.filter((kind) => kind === "destroy" || kind === "revoke");
+  const forward = legal.filter((kind) => !isControlStampTransition(kind));
+  const control = legal.filter((kind) => isControlStampTransition(kind));
 
   function onSuccess() {
     router.refresh();

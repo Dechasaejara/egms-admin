@@ -170,6 +170,21 @@ export function getOrganizationByTin(token: string, tin: string) {
   );
 }
 
+export type AssignableRole = {
+  id: string;
+  code: string;
+  name: string;
+  description?: string;
+  isOrganizational?: boolean;
+};
+
+export function listAssignableMemberRoles(token: string, organizationId: string) {
+  return apiListAll<AssignableRole>(
+    `/organizations/${organizationId}/members/assignable-roles`,
+    { token },
+  );
+}
+
 export function listOrganizationMembers(token: string, organizationId: string) {
   return apiListAll<OrganizationMember>(
     `/organizations/${organizationId}/members`,

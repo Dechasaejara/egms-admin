@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { updateReferenceAction } from "@/lib/actions/admin";
 import type { AdminReferenceRow } from "@/lib/api/types";
 import { BilingualField, Field } from "@/components/ui/Bilingual";
+import { DateField } from "@/components/ui/DateField";
 import { DropdownField } from "@/components/ui/Dropdown";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { t, type Locale } from "@/lib/i18n";
@@ -45,19 +46,17 @@ function EditFormShell({
       />
       {children}
       <Field label={t(locale, "reference.effectiveFrom")}>
-        <input
-          className="field"
-          type="datetime-local"
+        <DateField
+          locale={locale}
+          mode="datetime"
           name="effectiveFrom"
-          defaultValue={
-            item.effectiveFrom ? item.effectiveFrom.slice(0, 16) : undefined
-          }
+          defaultValue={item.effectiveFrom ? item.effectiveFrom.slice(0, 16) : undefined}
         />
       </Field>
       <Field label={t(locale, "reference.effectiveTo")}>
-        <input
-          className="field"
-          type="datetime-local"
+        <DateField
+          locale={locale}
+          mode="datetime"
           name="effectiveTo"
           defaultValue={item.effectiveTo ? item.effectiveTo.slice(0, 16) : undefined}
         />

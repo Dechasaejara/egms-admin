@@ -84,12 +84,12 @@ function resolveActionSummary(
     errorCode?: string;
   },
 ) {
-  if (state.error && !isInternalErrorMessage(state.error)) {
-    return state.error;
-  }
   if (state.errorKey) return t(locale, state.errorKey);
   const codeLabel = apiErrorLabel(locale, state.errorCode);
   if (codeLabel) return codeLabel;
+  if (state.error && !isInternalErrorMessage(state.error)) {
+    return state.error;
+  }
   if (state.errorCode) return t(locale, "apiError.generic");
   return undefined;
 }

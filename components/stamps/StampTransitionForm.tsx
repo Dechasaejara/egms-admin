@@ -14,6 +14,11 @@ const LABELS: Record<StampTransitionKind, string> = {
   affix: "inventory.affix",
   activate: "inventory.activate",
   "in-market": "inventory.inMarket",
+  cancel: "inventory.cancel",
+  quarantine: "inventory.quarantine",
+  "release-quarantine": "inventory.releaseQuarantine",
+  recall: "inventory.recall",
+  seize: "inventory.seize",
   destroy: "inventory.destroy",
   revoke: "inventory.revoke",
 };

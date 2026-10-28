@@ -1,5 +1,7 @@
 import type { AuthTokens } from "@/lib/api/types";
 import { getApiBaseUrl } from "@/lib/api/config";
+import type { AuthProviderKind } from "@/lib/auth-cookies";
+import { fetchOidcRefreshedTokens } from "@/lib/auth/oidc-refresh";
 import { normalizeTokens } from "@/lib/auth-tokens";
 
 export { getApiBaseUrl } from "@/lib/api/config";
@@ -35,8 +37,13 @@ function unwrapRefreshBody(payload: unknown): unknown {
 
 export async function fetchRefreshedTokens(
   refreshToken: string,
-  baseUrl = getApiBaseUrl(),
+  options: { baseUrl?: string; provider?: AuthProviderKind } = {},
 ): Promise<AuthTokens | null> {
+  if (options.provider === "oidc") {
+    return fetchOidcRefreshedTokens(refreshToken);
+  }
+
+  const baseUrl = options.baseUrl ?? getApiBaseUrl();
   let response: Response;
   try {
     response = await fetch(`${baseUrl}/auth/refresh`, {

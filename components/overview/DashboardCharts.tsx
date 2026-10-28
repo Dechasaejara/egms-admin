@@ -369,7 +369,7 @@ function DashboardChartCard({
   const presentation = dashboardSeriesPresentation(locale, entry);
 
   return (
-    <article className="card dashboard-chart-card p-5">
+    <article className="card dashboard-chart-card ui-surface-pad">
       <h3 className="font-semibold text-ink">{presentation.title}</h3>
       {presentation.description ? (
         <p className="mt-1 text-sm text-ink-soft">{presentation.description}</p>
@@ -401,14 +401,14 @@ export function DashboardChartTabs({
 
   if (series.length === 0) {
     return (
-      <section className="card p-5 sm:p-6">
+      <section className="card ui-surface-pad">
         <p className="text-sm text-ink-soft">{t(locale, "overview.noChart")}</p>
       </section>
     );
   }
 
   return (
-    <section className="card dashboard-section-card p-5 sm:p-6">
+    <section className="card ui-surface-pad">
       <DashboardSection
         title={t(locale, "overview.chartsTitle")}
         description={t(locale, "overview.chartsDescription")}

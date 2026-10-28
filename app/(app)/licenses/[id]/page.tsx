@@ -54,7 +54,7 @@ export default async function LicenseDetailPage({
         meta={
           <>
             {organization?.ok ? (
-              <Link href={`/organizations/${item.organizationId}`} className="text-brand">
+              <Link href={`/organizations/${item.organizationId}`} className="ui-link">
                 <BilingualName
                   en={organization.data.legalNameEn}
                   am={organization.data.legalNameAm}
@@ -93,7 +93,7 @@ export default async function LicenseDetailPage({
                 label={t(locale, "common.organization")}
                 value={
                   organization?.ok ? (
-                    <Link href={`/organizations/${item.organizationId}`} className="text-brand">
+                    <Link href={`/organizations/${item.organizationId}`} className="ui-link">
                       <BilingualName
                         en={organization.data.legalNameEn}
                         am={organization.data.legalNameAm}
@@ -110,7 +110,7 @@ export default async function LicenseDetailPage({
                 label={t(locale, "licenses.applicationId")}
                 value={
                   item.applicationId ? (
-                    <Link href={`/licenses/applications/${item.applicationId}`} className="text-brand font-mono">
+                    <Link href={`/licenses/applications/${item.applicationId}`} className="ui-link font-mono">
                       {item.applicationId.slice(0, 8)}
                     </Link>
                   ) : undefined

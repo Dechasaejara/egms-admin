@@ -105,7 +105,7 @@ export default async function ProductDetailPage({
                   label={t(locale, "common.organization")}
                   value={
                     organization?.ok ? (
-                      <Link href={`/organizations/${item.organizationId}`} className="text-brand">
+                      <Link href={`/organizations/${item.organizationId}`} className="ui-link">
                         <BilingualName
                           en={organization.data.legalNameEn}
                           am={organization.data.legalNameAm}

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { listLicenseTypes } from "@/lib/api/licenses";
 import { listOrganizations } from "@/lib/api/organizations";
 import {
@@ -7,43 +8,64 @@ import {
   listAllProducts,
 } from "@/lib/platform-lists";
 import { CreateLicenseApplicationForm } from "@/components/forms/CreateLicenseApplicationForm";
+import {
+  LicensesListTabNav,
+  parseLicensesListView,
+} from "@/components/licenses/LicensesListTabNav";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { PageSection } from "@/components/ui/PageSection";
 import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { t } from "@/lib/i18n";
+import { formatDate } from "@/lib/format";
+import {
+  issuedLicenseSearch,
+  issuedLicenseSort,
+  licenseApplicationSearch,
+  licenseApplicationSort,
+  linkedRecordCount,
+  uniqueLicenseTypes,
+} from "@/lib/licenses-grid";
+import { licenseTypeLabel, t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { query } from "@/lib/query";
 
 export default async function LicensesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ organizationId?: string }>;
+  searchParams: Promise<{ organizationId?: string; view?: string }>;
 }) {
   const locale = await getLocale();
-  const { organizationId } = await searchParams;
+  const { organizationId, view: viewParam } = await searchParams;
+  const view = parseLicensesListView(viewParam);
   const orgFilters = organizationId ? { organizationId } : undefined;
 
   const [types, applications, licenses, organizations, facilities, products] =
     await Promise.all([
-    query((token) => listLicenseTypes(token)),
-    query((token) => listAllLicenseApplications(token, orgFilters)),
-    query((token) => listAllLicenses(token, orgFilters)),
-    query((token) => listOrganizations(token)),
-    query((token) => listAllFacilities(token, organizationId)),
-    query((token) => listAllProducts(token, organizationId)),
-  ]);
+      query((token) => listLicenseTypes(token)),
+      query((token) => listAllLicenseApplications(token, orgFilters)),
+      query((token) => listAllLicenses(token, orgFilters)),
+      query((token) => listOrganizations(token)),
+      query((token) => listAllFacilities(token, organizationId)),
+      query((token) => listAllProducts(token, organizationId)),
+    ]);
   if (!applications.ok) {
     return <PageFailure locale={locale} error={applications.error} />;
   }
   if (!licenses.ok) {
     return <PageFailure locale={locale} error={licenses.error} />;
   }
+
+  const applicationRows = applications.data;
+  const licenseRows = licenses.data;
   const orgById = new Map(
     (organizations.ok ? organizations.data : []).map((org) => [org.id, org]),
+  );
+  const typeOptions = uniqueLicenseTypes(applicationRows, licenseRows).map((code) =>
+    licenseTypeLabel(locale, code),
   );
 
   return (
@@ -52,6 +74,12 @@ export default async function LicensesPage({
         locale={locale}
         title={t(locale, "licenses.title")}
         description={t(locale, "licenses.platformDescription")}
+        meta={
+          <span>
+            {t(locale, "licenses.applications")}: {applicationRows.length} ·{" "}
+            {t(locale, "licenses.issued")}: {licenseRows.length}
+          </span>
+        }
         actions={
           organizations.ok ? (
             <OrganizationScopeFilter
@@ -65,87 +93,181 @@ export default async function LicensesPage({
           )
         }
       />
-      <div className="detail-list-shell space-y-6">
-        <PageSection title={t(locale, "licenses.applications")}>
-          <DataGrid
+      <PageListShell>
+        <PageSection>
+          <LicensesListTabNav
             locale={locale}
-            features={{ filters: true, edit: false }}
-            exportFilename="egms-license-applications"
-            create={{
-              label: t(locale, "licenses.newApplication"),
-              title: t(locale, "licenses.newApplication"),
-              description: t(locale, "licenses.createApplicationBody"),
-              form: (
-                <CreateLicenseApplicationForm
-                  locale={locale}
-                  organizations={organizations}
-                  licenseTypes={types}
-                  facilities={facilities.ok ? facilities.data : []}
-                  products={products.ok ? products.data : []}
-                  modal
-                />
-              ),
-            }}
-            rowIds={applications.data.map((item) => item.id)}
-            viewHref="/licenses/applications/{id}"
-            columns={[
-              t(locale, "common.application"),
-              t(locale, "common.organization"),
-              t(locale, "common.type"),
-              t(locale, "common.status"),
-            ]}
-            empty={t(locale, "licenses.emptyApps")}
-            rows={applications.data.map((item) => {
-              const org = orgById.get(item.organizationId);
-              return [
-                <span key={item.id} className="font-mono font-medium">
-                  {item.id.slice(0, 8)}
-                </span>,
-                <BilingualName
-                  key={`${item.id}-o`}
-                  en={org?.legalNameEn ?? item.organizationId}
-                  am={org?.legalNameAm}
-                  locale={locale}
-                />,
-                item.licenseType ?? "—",
-                <StatusBadge key={`${item.id}-s`} status={item.status} locale={locale} />,
-              ];
-            })}
+            view={view}
+            organizationId={organizationId}
+            applicationCount={applicationRows.length}
+            issuedCount={licenseRows.length}
           />
+          {view === "applications" ? (
+            <div role="tabpanel" id="licenses-panel-applications">
+              <DataGrid
+                locale={locale}
+                features={{ filters: true, edit: false }}
+                exportFilename="egms-license-applications"
+                create={{
+                  label: t(locale, "licenses.newApplication"),
+                  title: t(locale, "licenses.newApplication"),
+                  description: t(locale, "licenses.createApplicationBody"),
+                  form: (
+                    <CreateLicenseApplicationForm
+                      locale={locale}
+                      organizations={organizations}
+                      licenseTypes={types}
+                      facilities={facilities.ok ? facilities.data : []}
+                      products={products.ok ? products.data : []}
+                      modal
+                    />
+                  ),
+                }}
+                rowIds={applicationRows.map((item) => item.id)}
+                viewHref="/licenses/applications/{id}"
+                columns={[
+                  { id: "application", label: t(locale, "common.application") },
+                  { id: "organization", label: t(locale, "common.organization") },
+                  {
+                    id: "type",
+                    label: t(locale, "licenses.licenseType"),
+                    filterable: true,
+                    filter: "select",
+                    filterOptions: typeOptions,
+                  },
+                  {
+                    id: "facilities",
+                    label: t(locale, "licenses.linkedFacilities"),
+                    align: "right",
+                  },
+                  {
+                    id: "products",
+                    label: t(locale, "licenses.linkedProducts"),
+                    align: "right",
+                  },
+                  { id: "created", label: t(locale, "common.created") },
+                  { id: "updated", label: t(locale, "common.updated") },
+                  {
+                    id: "status",
+                    label: t(locale, "common.status"),
+                    filterable: true,
+                    filter: "select",
+                  },
+                ]}
+                empty={t(locale, "licenses.emptyApps")}
+                rows={applicationRows.map((item) => {
+                  const org = orgById.get(item.organizationId);
+                  const typeLabel = item.licenseType
+                    ? licenseTypeLabel(locale, item.licenseType)
+                    : "—";
+                  return [
+                    <span key={item.id} className="font-mono font-medium">
+                      {item.id.slice(0, 8)}
+                    </span>,
+                    <BilingualName
+                      key={`${item.id}-o`}
+                      en={org?.legalNameEn ?? item.organizationId}
+                      am={org?.legalNameAm}
+                      locale={locale}
+                    />,
+                    typeLabel,
+                    linkedRecordCount(item.facilityIds),
+                    linkedRecordCount(item.productIds),
+                    formatDate(item.createdAt, locale),
+                    formatDate(item.updatedAt, locale),
+                    <StatusBadge key={`${item.id}-s`} status={item.status} locale={locale} />,
+                  ];
+                })}
+                searchValues={applicationRows.map((item) => {
+                  const org = orgById.get(item.organizationId);
+                  return licenseApplicationSearch(locale, item, {
+                    en: org?.legalNameEn,
+                    am: org?.legalNameAm,
+                  });
+                })}
+                sortValues={applicationRows.map((item) => {
+                  const org = orgById.get(item.organizationId);
+                  return licenseApplicationSort(locale, item, org?.legalNameEn);
+                })}
+              />
+            </div>
+          ) : (
+            <div role="tabpanel" id="licenses-panel-issued">
+              <DataGrid
+                locale={locale}
+                features={{ filters: true, edit: false }}
+                exportFilename="egms-licenses"
+                rowIds={licenseRows.map((item) => item.id)}
+                viewHref="/licenses/{id}"
+                columns={[
+                  { id: "license", label: t(locale, "licenses.licenseNumber") },
+                  { id: "organization", label: t(locale, "common.organization") },
+                  {
+                    id: "type",
+                    label: t(locale, "licenses.licenseType"),
+                    filterable: true,
+                    filter: "select",
+                    filterOptions: typeOptions,
+                  },
+                  { id: "application", label: t(locale, "licenses.applicationId") },
+                  { id: "issued", label: t(locale, "common.issued") },
+                  { id: "expires", label: t(locale, "common.expires") },
+                  {
+                    id: "status",
+                    label: t(locale, "common.status"),
+                    filterable: true,
+                    filter: "select",
+                  },
+                ]}
+                empty={t(locale, "licenses.emptyIssued")}
+                rows={licenseRows.map((item) => {
+                  const org = orgById.get(item.organizationId);
+                  const typeLabel = item.licenseType
+                    ? licenseTypeLabel(locale, item.licenseType)
+                    : "—";
+                  return [
+                    <span key={item.id} className="font-mono font-medium">
+                      {item.licenseNumber ?? item.id.slice(0, 8)}
+                    </span>,
+                    <BilingualName
+                      key={`${item.id}-o`}
+                      en={org?.legalNameEn ?? item.organizationId}
+                      am={org?.legalNameAm}
+                      locale={locale}
+                    />,
+                    typeLabel,
+                    item.applicationId ? (
+                      <Link
+                        key={`${item.id}-app`}
+                        href={`/licenses/applications/${item.applicationId}`}
+                        className="page-crumb-link font-mono"
+                      >
+                        {item.applicationId.slice(0, 8)}
+                      </Link>
+                    ) : (
+                      "—"
+                    ),
+                    formatDate(item.issuedAt, locale),
+                    formatDate(item.expiresAt, locale),
+                    <StatusBadge key={`${item.id}-s`} status={item.status} locale={locale} />,
+                  ];
+                })}
+                searchValues={licenseRows.map((item) => {
+                  const org = orgById.get(item.organizationId);
+                  return issuedLicenseSearch(locale, item, {
+                    en: org?.legalNameEn,
+                    am: org?.legalNameAm,
+                  });
+                })}
+                sortValues={licenseRows.map((item) => {
+                  const org = orgById.get(item.organizationId);
+                  return issuedLicenseSort(locale, item, org?.legalNameEn);
+                })}
+              />
+            </div>
+          )}
         </PageSection>
-        <PageSection title={t(locale, "licenses.issued")}>
-          <DataGrid
-            locale={locale}
-            features={{ filters: true, edit: false }}
-            exportFilename="egms-licenses"
-            rowIds={licenses.data.map((item) => item.id)}
-            viewHref="/licenses/{id}"
-            columns={[
-              t(locale, "common.license"),
-              t(locale, "common.organization"),
-              t(locale, "common.number"),
-              t(locale, "common.status"),
-            ]}
-            empty={t(locale, "licenses.emptyIssued")}
-            rows={licenses.data.map((item) => {
-              const org = orgById.get(item.organizationId);
-              return [
-                <span key={item.id} className="font-mono font-medium">
-                  {item.licenseNumber ?? item.id.slice(0, 8)}
-                </span>,
-                <BilingualName
-                  key={`${item.id}-o`}
-                  en={org?.legalNameEn ?? item.organizationId}
-                  am={org?.legalNameAm}
-                  locale={locale}
-                />,
-                item.licenseNumber ?? "—",
-                <StatusBadge key={`${item.id}-s`} status={item.status} locale={locale} />,
-              ];
-            })}
-          />
-        </PageSection>
-      </div>
+      </PageListShell>
     </>
   );
 }

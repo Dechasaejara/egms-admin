@@ -72,7 +72,7 @@ export default async function RolePermissionPage({
               <DetailField
                 label={t(locale, "admin.rolesTitle")}
                 value={
-                  <Link href={`/roles/${id}`} className="text-brand">
+                  <Link href={`/roles/${id}`} className="ui-link">
                     {role.data.name}
                   </Link>
                 }

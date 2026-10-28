@@ -1,6 +1,7 @@
 import { getRegions } from "@/lib/api/reference";
 import { getOrganizationTypes } from "@/lib/api/organizations";
 import { CreateOrganizationForm } from "@/components/forms/CreateOrganizationForm";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
 import { requireSession } from "@/lib/dal";
@@ -27,11 +28,13 @@ export default async function OnboardingPage() {
         title={t(locale, "orgs.onboardTitle")}
         description={t(locale, "orgs.onboardBody")}
       />
+      <PageListShell>
       <CreateOrganizationForm
         locale={locale}
         regions={regions.data}
         organizationTypes={organizationTypes.ok ? organizationTypes.data : undefined}
       />
+      </PageListShell>
     </>
   );
 }

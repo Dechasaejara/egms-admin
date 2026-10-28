@@ -119,10 +119,9 @@ export function StampOrderBatchesGrid({
   return (
     <DataGrid
       locale={locale}
-      features={{ ...NESTED_GRID_FEATURES, edit: true }}
+      features={{ ...NESTED_GRID_FEATURES, edit: false }}
       exportFilename="egms-stamp-order-batches"
       viewHref="/stamps/batches/{id}"
-      editHref="/stamps/batches/{id}"
       columns={batchGridColumns(locale)}
       rowIds={batches.map((batch) => batch.id)}
       rows={batches.map((batch) => batchGridRow(locale, batch))}
@@ -154,10 +153,9 @@ export function StampOrderAllBatchesGrid({
   return (
     <DataGrid
       locale={locale}
-      features={{ ...NESTED_GRID_FEATURES, edit: true }}
+      features={{ ...NESTED_GRID_FEATURES, edit: false }}
       exportFilename="egms-stamp-order-all-batches"
       viewHref="/stamps/batches/{id}"
-      editHref="/stamps/batches/{id}"
       columns={[
         t(locale, "common.batch"),
         t(locale, "stamps.line"),

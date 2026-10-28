@@ -6,6 +6,7 @@ import {
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { requireAdminPage } from "@/lib/dal";
@@ -31,7 +32,7 @@ export default async function InspectionTemplatesPage() {
         title={t(locale, "admin.inspectionTemplatesTitle")}
         description={t(locale, "admin.inspectionTemplatesBody")}
       />
-      <div className="detail-list-shell">
+      <PageListShell>
         <DataGrid
           locale={locale}
           features={{ filters: true }}
@@ -92,7 +93,7 @@ export default async function InspectionTemplatesPage() {
               .join(" "),
           )}
         />
-      </div>
+      </PageListShell>
     </>
   );
 }

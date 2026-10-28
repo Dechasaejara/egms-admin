@@ -7,6 +7,7 @@ import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { titleCase } from "@/lib/format";
@@ -52,7 +53,7 @@ export default async function FacilitiesPage({
           )
         }
       />
-      <div className="detail-list-shell">
+      <PageListShell>
         <DataGrid
           locale={locale}
           features={{ filters: true }}
@@ -134,7 +135,7 @@ export default async function FacilitiesPage({
             ];
           })}
         />
-      </div>
+      </PageListShell>
     </>
   );
 }

@@ -6,6 +6,7 @@ import {
   StampBreadcrumb,
   StampHierarchyRail,
 } from "@/components/stamps/StampHierarchyRail";
+import { PrintPoolPanel } from "@/components/stamps/PrintPoolPanel";
 import { UidBatchGenerateForm } from "@/components/uid/UidBatchGenerateForm";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
@@ -15,6 +16,7 @@ import {
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
+import { LifecycleAside, LifecycleNextStep } from "@/components/ui/LifecycleAside";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -219,10 +221,36 @@ export async function StampBatchHub({
               </DetailPanel>
             ) : null}
 
-            {remaining <= 0 ? (
-              <DetailPanel title={t(locale, "uid.nextStep")}>
+            {approved ? <PrintPoolPanel locale={locale} stampBatchId={batch.id} /> : null}
+
+          </>
+        }
+        aside={
+          <LifecycleAside
+            locale={locale}
+            title={t(locale, "stamps.lifecycle")}
+            description={t(locale, "stamps.workflowAside")}
+          >
+            {!approved ? (
+              <LifecycleNextStep>
+                <p className="text-sm text-ink-soft">{t(locale, "stamps.generateAfterApprove")}</p>
+                <Link href={stampOrderPath(order.id)} className="btn btn-ghost">
+                  {t(locale, "stamps.backToOrder")}
+                </Link>
+              </LifecycleNextStep>
+            ) : null}
+            {approved && remaining > 0 && generator ? (
+              <LifecycleNextStep>
+                <p className="text-sm text-ink-soft">{t(locale, "uid.batchesGenerateHint")}</p>
+                <Link href={stampBatchesListPath()} className="btn btn-ghost">
+                  {t(locale, "nav.issueUids")}
+                </Link>
+              </LifecycleNextStep>
+            ) : null}
+            {approved && remaining <= 0 ? (
+              <LifecycleNextStep>
                 <p className="text-sm text-ink-soft">{t(locale, "stamps.batchFullyIssued")}</p>
-                <div className="mt-3 flex flex-wrap gap-3">
+                <div className="flex flex-wrap gap-3">
                   <Link href="/inventory" className="btn btn-primary">
                     {t(locale, "nav.inventory")}
                   </Link>
@@ -232,28 +260,9 @@ export async function StampBatchHub({
                     </Link>
                   ) : null}
                 </div>
-              </DetailPanel>
+              </LifecycleNextStep>
             ) : null}
-
-            {!approved ? (
-              <DetailPanel title={t(locale, "uid.nextStep")}>
-                <p className="text-sm text-ink-soft">{t(locale, "stamps.generateAfterApprove")}</p>
-                <Link href={stampOrderPath(order.id)} className="btn btn-ghost mt-3">
-                  {t(locale, "stamps.backToOrder")}
-                </Link>
-              </DetailPanel>
-            ) : null}
-          </>
-        }
-        aside={
-          remaining > 0 && approved && generator ? (
-            <DetailPanel title={t(locale, "uid.nextStep")} tone="aside">
-              <p className="text-sm text-ink-soft">{t(locale, "uid.batchesGenerateHint")}</p>
-              <Link href={stampBatchesListPath()} className="btn btn-ghost mt-3">
-                {t(locale, "nav.issueUids")}
-              </Link>
-            </DetailPanel>
-          ) : null
+          </LifecycleAside>
         }
       />
     </>

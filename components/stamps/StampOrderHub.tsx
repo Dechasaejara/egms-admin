@@ -11,6 +11,12 @@ import { getOrganization } from "@/lib/api/organizations";
 import type { StampOrder } from "@/lib/api/types";
 import { GeneratedStampsGrid } from "@/components/stamps/GeneratedStampsGrid";
 import {
+  StampOrderAllBatchesGrid,
+  StampOrderItemsGrid,
+} from "@/components/stamps/StampOrderGrids";
+import { UidBatchCard } from "@/components/uid/UidBatchGenerateForm";
+import { listUidPolicies } from "@/lib/api/uid";
+import {
   StampBreadcrumb,
   StampHierarchyRail,
 } from "@/components/stamps/StampHierarchyRail";
@@ -21,12 +27,13 @@ import {
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { LifecycleAside } from "@/components/ui/LifecycleAside";
+import { LifecycleAside, LifecycleNextStep } from "@/components/ui/LifecycleAside";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionFailure } from "@/components/ui/QueryState";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import {
   canApproveStamps,
+  canCreateUid,
   canOrderStamps,
 } from "@/lib/auth/permissions";
 import type { AuthUser } from "@/lib/api/types";
@@ -34,8 +41,11 @@ import { formatDate, formatQty } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { query, queryRecord } from "@/lib/query";
 import { filterStampsForOrder } from "@/lib/stamp-order";
-import { stampBatchesListPath, stampHierarchyCrumbs } from "@/lib/stamp-nav";
-import { batchesFromStampOrder } from "@/lib/uid-batch";
+import { stampBatchesListPath, stampHierarchyCrumbs, stampOrderPath } from "@/lib/stamp-nav";
+import { findStampOrderLineForBatch } from "@/lib/stamp-order";
+import type { IssuableStampBatch } from "@/lib/platform-lists";
+import { batchesFromStampOrder, enrichStampBatchForMatching } from "@/lib/uid-batch";
+import { matchingUidPolicies, pickUidPolicy } from "@/lib/uid-policy";
 import {
   normalizeStatus,
   remainingIssueQty,
@@ -57,7 +67,17 @@ export async function StampOrderHub({
   const actions = stampOrderActions(order.status);
   const orderer = canOrderStamps(user);
   const approver = canApproveStamps(user);
+  const generator = canCreateUid(user);
+  const items = order.items ?? [];
   const batches = batchesFromStampOrder(order);
+  const policies = await query((token) => listUidPolicies(token, { status: "ACTIVE" }));
+  const activePolicies = policies.ok ? policies.data : [];
+  const issuableBatches: IssuableStampBatch[] = batches
+    .filter((batch) => remainingIssueQty(batch) > 0)
+    .map((batch) => {
+      const line = findStampOrderLineForBatch(order, batch);
+      return enrichStampBatchForMatching(batch, order, line);
+    });
   const stamps = order.organizationId
     ? await query((token) =>
         listStamps(token, order.organizationId).then((rows) =>
@@ -85,7 +105,7 @@ export async function StampOrderHub({
         meta={
           <>
             {organization?.ok ? (
-              <Link href={`/organizations/${order.organizationId}`} className="text-brand">
+              <Link href={`/organizations/${order.organizationId}`} className="ui-link">
                 <BilingualName
                   en={organization.data.legalNameEn}
                   am={organization.data.legalNameAm}
@@ -96,7 +116,7 @@ export async function StampOrderHub({
               <span className="font-mono">{order.organizationId.slice(0, 8)}</span>
             )}
             {order.facility ? (
-              <Link href={`/facilities/${order.facilityId}`} className="text-brand">
+              <Link href={`/facilities/${order.facilityId}`} className="ui-link">
                 <BilingualName
                   en={order.facility.nameEn}
                   am={order.facility.nameAm}
@@ -120,7 +140,7 @@ export async function StampOrderHub({
                   label={t(locale, "common.organization")}
                   value={
                     organization?.ok ? (
-                      <Link href={`/organizations/${order.organizationId}`} className="text-brand">
+                      <Link href={`/organizations/${order.organizationId}`} className="ui-link">
                         <BilingualName
                           en={organization.data.legalNameEn}
                           am={organization.data.legalNameAm}
@@ -137,7 +157,7 @@ export async function StampOrderHub({
                   label={t(locale, "common.facility")}
                   value={
                     order.facility ? (
-                      <Link href={`/facilities/${order.facilityId}`} className="text-brand">
+                      <Link href={`/facilities/${order.facilityId}`} className="ui-link">
                         <BilingualName
                           en={order.facility.nameEn}
                           am={order.facility.nameAm}
@@ -173,6 +193,52 @@ export async function StampOrderHub({
             </DetailPanel>
 
             <DetailPanel
+              title={t(locale, "stamps.items")}
+              description={t(locale, "stamps.itemsHint")}
+            >
+              <StampOrderItemsGrid locale={locale} items={items} />
+            </DetailPanel>
+
+            <DetailPanel
+              title={t(locale, "stamps.batches")}
+              description={t(locale, "stamps.childGridHint")}
+            >
+              {approved && batches.length === 0 ? (
+                <p className="text-sm text-ink-soft">{t(locale, "stamps.batchesPending")}</p>
+              ) : null}
+              <StampOrderAllBatchesGrid locale={locale} order={order} batches={batches} />
+            </DetailPanel>
+
+            {approved && generator && issuableBatches.length > 0 ? (
+              <DetailPanel
+                title={t(locale, "stamps.generateUids")}
+                description={t(locale, "stamps.generateHint")}
+              >
+                {!policies.ok ? (
+                  <SectionFailure locale={locale} error={policies.error} />
+                ) : (
+                  <ul className="space-y-4">
+                    {issuableBatches.map((batch) => {
+                      const matched = matchingUidPolicies(batch, activePolicies);
+                      const defaultPolicyId = pickUidPolicy(matched)?.id;
+                      return (
+                        <UidBatchCard
+                          key={batch.id}
+                          locale={locale}
+                          batch={batch}
+                          policies={activePolicies}
+                          defaultPolicyId={defaultPolicyId}
+                          canGenerate={generator}
+                          returnPath={stampOrderPath(order.id)}
+                        />
+                      );
+                    })}
+                  </ul>
+                )}
+              </DetailPanel>
+            ) : null}
+
+            <DetailPanel
               title={t(locale, "inventory.title")}
               description={t(locale, "stamps.orderInventoryHint")}
             >
@@ -183,19 +249,6 @@ export async function StampOrderHub({
               )}
             </DetailPanel>
 
-            {approved && remainingTotal <= 0 && batches.length > 0 ? (
-              <DetailPanel title={t(locale, "uid.nextStep")}>
-                <p className="text-sm text-ink-soft">{t(locale, "stamps.allBatchesIssued")}</p>
-                <div className="mt-3 flex flex-wrap gap-3">
-                  <Link href="/inventory" className="btn btn-primary">
-                    {t(locale, "nav.inventory")}
-                  </Link>
-                  <Link href={stampBatchesListPath()} className="btn btn-ghost">
-                    {t(locale, "nav.issueUids")}
-                  </Link>
-                </div>
-              </DetailPanel>
-            ) : null}
           </>
         }
         aside={
@@ -245,6 +298,29 @@ export async function StampOrderHub({
                 variant="danger"
                 needsReason
               />
+            ) : null}
+            {!approved && generator ? (
+              <LifecycleNextStep>
+                <p className="text-sm text-ink-soft">{t(locale, "stamps.generateAfterApprove")}</p>
+              </LifecycleNextStep>
+            ) : null}
+            {approved && generator && issuableBatches.length > 0 ? (
+              <LifecycleNextStep>
+                <p className="text-sm text-ink-soft">{t(locale, "uid.batchesGenerateHint")}</p>
+              </LifecycleNextStep>
+            ) : null}
+            {approved && remainingTotal <= 0 && batches.length > 0 ? (
+              <LifecycleNextStep>
+                <p className="text-sm text-ink-soft">{t(locale, "stamps.allBatchesIssued")}</p>
+                <div className="flex flex-wrap gap-3">
+                  <Link href="/inventory" className="btn btn-primary">
+                    {t(locale, "nav.inventory")}
+                  </Link>
+                  <Link href={stampBatchesListPath()} className="btn btn-ghost">
+                    {t(locale, "nav.issueUids")}
+                  </Link>
+                </div>
+              </LifecycleNextStep>
             ) : null}
           </LifecycleAside>
         }

@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ActionState } from "@/lib/actions/state";
 import { ActionFeedback } from "@/components/ui/ActionFeedback";
-import { Button, type ButtonVariant } from "@/components/ui/Button";
+import { Button, type ButtonAppearance, type ButtonVariant } from "@/components/ui/Button";
 import { t, type Locale } from "@/lib/i18n";
 
 export function WorkflowForm({
@@ -12,6 +12,7 @@ export function WorkflowForm({
   label,
   locale,
   variant = "primary",
+  appearance,
   needsReason = false,
   successMessage,
   pendingMessage,
@@ -21,6 +22,7 @@ export function WorkflowForm({
   label: string;
   locale: Locale;
   variant?: ButtonVariant;
+  appearance?: ButtonAppearance;
   needsReason?: boolean;
   successMessage?: string;
   pendingMessage?: string;
@@ -67,6 +69,7 @@ export function WorkflowForm({
         <Button
           type="submit"
           variant={variant}
+          appearance={appearance}
           layout="full"
           loading={pending}
           loadingLabel={t(locale, "common.working")}

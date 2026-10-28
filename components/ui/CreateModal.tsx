@@ -83,11 +83,11 @@ export function FormModal({
         <div className="modal-panel">
           <header className="modal-header">
             <div className="min-w-0 flex-1">
-              <h2 id={titleId} className="text-lg font-semibold text-ink">
+              <h2 id={titleId} className="ui-section-title">
                 {title}
               </h2>
               {description ? (
-                <p id={descriptionId} className="mt-1 text-sm text-ink-soft">
+                <p id={descriptionId} className="ui-section-desc mt-1">
                   {description}
                 </p>
               ) : null}

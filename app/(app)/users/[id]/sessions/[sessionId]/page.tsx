@@ -61,7 +61,7 @@ export default async function UserSessionPage({
               <DetailField
                 label={t(locale, "common.user")}
                 value={
-                  <Link href={`/users/${id}`} className="text-brand">
+                  <Link href={`/users/${id}`} className="ui-link">
                     {displayName(user.data)}
                   </Link>
                 }

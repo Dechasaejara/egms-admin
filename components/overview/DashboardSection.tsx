@@ -10,14 +10,10 @@ export function DashboardSection({
   className?: string;
 }) {
   return (
-    <div className={`dashboard-section-head ${className}`.trim()}>
-      {eyebrow ? (
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">{eyebrow}</p>
-      ) : null}
-      <h2 className={`font-semibold text-ink ${eyebrow ? "mt-1" : ""} text-base sm:text-lg`}>
-        {title}
-      </h2>
-      {description ? <p className="mt-1 max-w-3xl text-sm text-ink-soft">{description}</p> : null}
+    <div className={`ui-section-head dashboard-section-head ${className}`.trim()}>
+      {eyebrow ? <p className="ui-section-eyebrow">{eyebrow}</p> : null}
+      <h2 className="ui-section-title">{title}</h2>
+      {description ? <p className="ui-section-desc">{description}</p> : null}
     </div>
   );
 }

@@ -1,10 +1,11 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { StampOrderHub } from "@/components/stamps/StampOrderHub";
 import { PageFailure } from "@/components/ui/QueryState";
 import { getStampOrder } from "@/lib/api/stamps";
-import { requireSession } from "@/lib/dal";
+import { requireSession, withAccessToken } from "@/lib/dal";
 import { getLocale } from "@/lib/i18n/server";
 import { queryRecord } from "@/lib/query";
+import { alternatePathForStampOrderId } from "@/lib/stamp-entity-resolve";
 
 export default async function StampOrderDetailPage({
   params,
@@ -16,7 +17,13 @@ export default async function StampOrderDetailPage({
   const { orderId } = await params;
   const order = await queryRecord((token) => getStampOrder(token, orderId));
   if (!order.ok) {
-    if (order.error.status === 404) notFound();
+    if (order.error.status === 404) {
+      const alternate = await withAccessToken((token) =>
+        alternatePathForStampOrderId(token, orderId),
+      );
+      if (alternate) redirect(alternate);
+      notFound();
+    }
     return <PageFailure locale={locale} error={order.error} />;
   }
 

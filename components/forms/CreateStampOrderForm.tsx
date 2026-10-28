@@ -6,6 +6,7 @@ import { loadActiveProductionLines } from "@/lib/actions/production-lines";
 import { loadProductVariants } from "@/lib/actions/products";
 import type { Facility, Organization, Product, ProductVariant, ProductionLine, ReferenceItem } from "@/lib/api/types";
 import { Field, geoLabel } from "@/components/ui/Bilingual";
+import { DateField } from "@/components/ui/DateField";
 import { DropdownField } from "@/components/ui/Dropdown";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { isImporterOrg, stampOrderLocationKind } from "@/lib/org-type";
@@ -273,7 +274,7 @@ export function CreateStampOrderForm({
         <input className="field" name="requestedQty" type="number" min={1} required />
       </Field>
       <Field label={t(locale, "common.requestedDelivery")}>
-        <input className="field" name="requestedDeliveryDate" type="date" />
+        <DateField locale={locale} name="requestedDeliveryDate" />
       </Field>
       <div className={modal ? "sm:col-span-2" : "page-form-grid-span-2"}>
         <Field label={t(locale, "common.notes")}>

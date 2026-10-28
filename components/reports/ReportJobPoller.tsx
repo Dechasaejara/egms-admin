@@ -40,7 +40,7 @@ export function ReportJobPoller({
   const completed = status === "COMPLETED";
 
   return (
-    <div className="card p-5 sm:p-6">
+    <div className="card ui-surface-pad">
       <div className="flex flex-wrap items-center gap-3">
         <StatusBadge status={status} locale={locale} />
         {reportCode ? <span className="font-mono text-sm">{reportCode}</span> : null}
@@ -68,7 +68,7 @@ export function ReportJobPoller({
         </div>
       ) : null}
       <div className="mt-4">
-        <Link href="/reports" className="text-sm text-brand">
+        <Link href="/reports" className="text-sm ui-link">
           {t(locale, "reports.backToReports")}
         </Link>
       </div>

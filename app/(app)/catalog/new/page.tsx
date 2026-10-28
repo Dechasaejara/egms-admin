@@ -1,6 +1,7 @@
 import { getGoodsCategories, getUnitsOfMeasure } from "@/lib/api/reference";
 import { listOrganizations } from "@/lib/api/organizations";
 import { CreateProductForm } from "@/components/forms/CreateProductForm";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
 import { t } from "@/lib/i18n";
@@ -28,12 +29,14 @@ export default async function NewProductPage() {
         title={t(locale, "catalog.register")}
         description={t(locale, "catalog.platformDescription")}
       />
+      <PageListShell>
       <CreateProductForm
         locale={locale}
         organizations={organizations}
         categories={categories.data}
         units={units.data}
       />
+      </PageListShell>
     </>
   );
 }

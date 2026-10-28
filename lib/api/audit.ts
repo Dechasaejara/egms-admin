@@ -1,5 +1,5 @@
 import "server-only";
-import { apiPage } from "@/lib/api/client";
+import { apiPage, apiRequest } from "@/lib/api/client";
 import type { AuditEvent } from "@/lib/api/types";
 
 export function listAuditEventsPage(
@@ -13,6 +13,16 @@ export function listAuditEventsPage(
   },
 ) {
   return apiPage<AuditEvent>("/admin/audit-events", {
+    token,
+    query: filters,
+  });
+}
+
+export function exportAuditEvents(
+  token: string,
+  filters: { from: string; to: string; organizationId?: string },
+) {
+  return apiRequest<unknown>("/admin/audit-events/export", {
     token,
     query: filters,
   });

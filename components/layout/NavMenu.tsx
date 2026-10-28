@@ -1,11 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NavIcon } from "@/components/layout/NavIcon";
 import type { AuthUser } from "@/lib/api/types";
-import { hasAdminSystem } from "@/lib/auth/permissions";
+import {
+  canManageBroadcasts,
+  canManageNotifications,
+  canReadSchedules,
+  hasAdminSystem,
+} from "@/lib/auth/permissions";
 import {
   NAV_TREE,
   ancestorIds,
@@ -19,13 +24,11 @@ import { t, type Locale } from "@/lib/i18n";
 
 function itemClass(
   state: "idle" | "current" | "current-sub" | "section",
-  collapsed: boolean,
   nested = false,
 ) {
   return [
     "nav-item",
     nested ? "nav-item-child" : null,
-    collapsed ? "justify-center px-2" : "gap-2.5 px-3",
     state === "current"
       ? "nav-item-current"
       : state === "current-sub"
@@ -55,7 +58,7 @@ function NavLink({
 }) {
   const label = t(locale, node.labelKey);
   const current = isCurrentNavItem(node.href, pathname);
-  const state = current ? (nested ? "current-sub" : "current") : "idle";
+  const state = current ? "current" : "idle";
 
   return (
     <Link
@@ -63,12 +66,12 @@ function NavLink({
       onClick={onNavigate}
       title={collapsed ? label : undefined}
       aria-current={current ? "page" : undefined}
-      className={itemClass(state, collapsed, nested)}
+      className={itemClass(state, nested)}
     >
       <span className="nav-item-icon">
-        <NavIcon name={node.icon} className="h-[1.125rem] w-[1.125rem]" />
+        <NavIcon name={node.icon} />
       </span>
-      {collapsed ? <span className="sr-only">{label}</span> : label}
+      <span className="nav-item-label">{label}</span>
     </Link>
   );
 }
@@ -127,7 +130,7 @@ function NavBranch({
         aria-current={inSection ? "true" : undefined}
         aria-label={collapsed ? toggleLabel : undefined}
         title={collapsed ? label : undefined}
-        className={itemClass(inSection ? "section" : "idle", collapsed, nested)}
+        className={itemClass(inSection ? "section" : "idle", nested)}
         onClick={() => {
           if (collapsed) {
             onRequestExpand?.();
@@ -138,17 +141,13 @@ function NavBranch({
         }}
       >
         <span className="nav-item-icon">
-          <NavIcon name={node.icon} className="h-[1.125rem] w-[1.125rem]" />
+          <NavIcon name={node.icon} />
         </span>
-        {collapsed ? null : (
-          <>
-            <span className="min-w-0 flex-1 truncate text-left">{label}</span>
-            <NavIcon
-              name="chevron"
-              className={`h-4 w-4 shrink-0 opacity-70 transition-transform duration-200 ${open ? "rotate-90" : ""}`}
-            />
-          </>
-        )}
+        <span className="nav-item-label">{label}</span>
+        <NavIcon
+          name="chevron"
+          className={`nav-item-chevron ${open ? "is-open" : ""}`}
+        />
       </button>
       {open && !collapsed ? (
         <div className="nav-subtree">
@@ -190,19 +189,27 @@ export function NavMenu({
   onRequestExpand?: () => void;
 }) {
   const admin = hasAdminSystem(user);
-  const items = useMemo(() => filterNav(NAV_TREE, admin), [admin]);
+  const schedules = canReadSchedules(user);
+  const broadcasts = canManageBroadcasts(user);
+  const notificationOps = canManageNotifications(user);
+  const items = useMemo(
+    () => filterNav(NAV_TREE, { admin, schedules, broadcasts, notificationOps }),
+    [admin, schedules, broadcasts, notificationOps],
+  );
   const livePath = usePathname() || pathname;
   const [openIds, setOpenIds] = useState(
     () => new Set(collectOpenIds(items, livePath)),
   );
+  const [trackedPath, setTrackedPath] = useState(livePath);
 
-  useEffect(() => {
+  if (trackedPath !== livePath) {
+    setTrackedPath(livePath);
     setOpenIds((prev) => {
       const next = new Set(prev);
       for (const id of ancestorIds(items, livePath)) next.add(id);
       return next;
     });
-  }, [livePath, items]);
+  }
 
   function toggle(id: string, next?: boolean) {
     setOpenIds((prev) => {

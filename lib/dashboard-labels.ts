@@ -26,6 +26,8 @@ const DOMAIN_LABEL: Record<string, string> = {
   batches: "overview.uidBatches",
   activesessions: "overview.activeSessions",
   auditevents: "overview.audit24h",
+  auditlast24hours: "overview.audit24h",
+  bystatus: "common.status",
   failedbatches: "overview.failedBatches",
   products: "overview.products",
   facilities: "overview.facilities",
@@ -100,9 +102,11 @@ function translateKey(locale: Locale, key: string) {
 }
 
 function leafLabel(locale: Locale, leaf: string) {
+  const mapped = translateKey(locale, DOMAIN_LABEL[compactKey(leaf)] ?? "");
+  if (mapped) return mapped;
   const labeled = statusLabel(locale, leaf);
   if (labeled !== leaf) return labeled;
-  return titleCase(leaf.replace(/[._-]+/g, " "));
+  return titleCase(leaf.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[._-]+/g, " "));
 }
 
 export function dashboardDomainLabel(locale: Locale, path: string) {
@@ -118,8 +122,17 @@ export function dashboardMetricTitle(
   const parts = path.split(".").filter(Boolean);
 
   if (parts.length >= 2) {
+    if (compactKey(parts[0]) === "platform") {
+      const metricParts = parts.slice(1);
+      const leaf = compactKey(metricParts[metricParts.length - 1] ?? "");
+      const displayParts =
+        metricParts.length > 1 && ["total", "count", "value"].includes(leaf)
+          ? metricParts.slice(0, -1)
+          : metricParts;
+      return displayParts.map((part) => leafLabel(locale, part)).join(" · ");
+    }
     const domain = dashboardDomainLabel(locale, parts[0]);
-    return `${domain} · ${leafLabel(locale, parts[parts.length - 1])}`;
+    return `${domain} · ${parts.slice(1).map((part) => leafLabel(locale, part)).join(" · ")}`;
   }
 
   const compact = compactKey(path);

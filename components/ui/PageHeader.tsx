@@ -1,11 +1,9 @@
 import type { ReactNode } from "react";
-import { headers } from "next/headers";
 import { NavIcon } from "@/components/layout/NavIcon";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { CreateLink } from "@/components/ui/Button";
 import { PageBreadcrumb } from "@/components/ui/PageBreadcrumb";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { navIconForPath } from "@/lib/nav";
 import type { Locale } from "@/lib/i18n";
 
 export type PageNewButton = {
@@ -26,6 +24,7 @@ export async function PageHeader({
   createAction,
   action,
   actions,
+  banner,
   breadcrumb = true,
   breadcrumbLabels,
 }: {
@@ -41,38 +40,49 @@ export async function PageHeader({
   createAction?: ReactNode;
   action?: PageNewButton;
   actions?: ReactNode;
+  banner?: ReactNode;
   breadcrumb?: boolean;
   breadcrumbLabels?: Record<string, string>;
 }) {
-  const pathname = (await headers()).get("x-pathname") ?? "/";
-  const resolvedIcon = icon ?? navIconForPath(pathname);
   const createLink = !createAction ? newButton || action : null;
+  const mark = icon ?? (status ? "record" : undefined);
   const currentCrumb =
     titleEn || titleAm
       ? locale === "am"
         ? titleAm || titleEn
         : titleEn || titleAm
       : title;
+  const hasActions = Boolean(createAction || createLink || actions);
+  const actionCluster = hasActions ? (
+    <div className="page-header-actions">
+      {actions}
+      {createAction}
+      {createLink ? (
+        <CreateLink href={createLink.href} layout="full">
+          {createLink.label}
+        </CreateLink>
+      ) : null}
+    </div>
+  ) : null;
 
-  return (
-    <header className="page-header page-title flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
-      <div className="min-w-0 flex-1">
-        {breadcrumb ? (
-          <PageBreadcrumb
-            locale={locale}
-            current={currentCrumb}
-            segmentLabels={breadcrumbLabels}
-          />
-        ) : null}
-        <div className="flex items-start gap-3">
-          {resolvedIcon ? (
-            <span className="page-header-icon" aria-hidden>
-              <NavIcon name={resolvedIcon} />
-            </span>
-          ) : null}
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-[1.375rem] font-semibold tracking-tight text-ink sm:text-2xl">
+  const crumb = breadcrumb ? (
+    <PageBreadcrumb locale={locale} current={currentCrumb} segmentLabels={breadcrumbLabels} />
+  ) : null;
+
+  const header = (
+    <header
+      className={`page-header ${status ? "page-header-record" : "page-header-list"}${banner ? " page-header-hero" : ""}`}
+    >
+      {banner ? (
+        <div className="page-header-hero-main">
+          <div className="page-header-heading">
+            {mark ? (
+              <span className="icon-tile page-header-icon" aria-hidden>
+                <NavIcon name={mark} />
+              </span>
+            ) : null}
+            <div className="page-header-heading-copy">
+              <h1 className="page-header-title">
                 {titleEn || titleAm ? (
                   <BilingualName en={titleEn} am={titleAm} locale={locale} />
                 ) : (
@@ -81,29 +91,51 @@ export async function PageHeader({
               </h1>
               {status ? <StatusBadge status={status} locale={locale} /> : null}
             </div>
-            {description ? (
-              <p className="mt-1 text-sm text-ink-soft">{description}</p>
-            ) : null}
-            {meta ? (
-              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-soft">
-                {meta}
-              </div>
-            ) : null}
           </div>
+          {description ? <p className="page-header-description">{description}</p> : null}
+          {status && meta ? <div className="page-header-meta ui-page-meta">{meta}</div> : null}
         </div>
-      </div>
-      {createAction || createLink || actions ? (
-        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-end">
-          {actions}
-          {createAction}
-          {createLink ? (
-            <CreateLink href={createLink.href} layout="full">
-              {createLink.label}
-            </CreateLink>
-          ) : null}
+      ) : (
+        <div className="page-header-copy">
+          {crumb}
+          <div className="page-header-heading">
+            {mark ? (
+              <span className="icon-tile page-header-icon" aria-hidden>
+                <NavIcon name={mark} />
+              </span>
+            ) : null}
+            <h1 className="page-header-title">
+              {titleEn || titleAm ? (
+                <BilingualName en={titleEn} am={titleAm} locale={locale} />
+              ) : (
+                title
+              )}
+            </h1>
+            {status ? <StatusBadge status={status} locale={locale} /> : null}
+          </div>
+          {description ? <p className="page-header-description">{description}</p> : null}
+          {status && meta ? <div className="page-header-meta ui-page-meta">{meta}</div> : null}
         </div>
-      ) : null}
+      )}
+      {banner}
+      {!status && (meta || actionCluster) ? (
+        <div className="page-header-side">
+          {meta ? <div className="page-header-meta ui-page-meta">{meta}</div> : null}
+          {actionCluster}
+        </div>
+      ) : (
+        actionCluster
+      )}
     </header>
+  );
+
+  if (!banner) return header;
+
+  return (
+    <div className="page-header-stack">
+      {crumb}
+      {header}
+    </div>
   );
 }
 

@@ -1,6 +1,7 @@
 import "server-only";
 import { apiRequest, ApiError } from "@/lib/api/client";
 import type { AuthUser, LoginResult } from "@/lib/api/types";
+import type { AuthProviderKind } from "@/lib/auth-cookies";
 import { fetchRefreshedTokens } from "@/lib/auth-refresh";
 
 export type LoginInput = {
@@ -21,6 +22,8 @@ export type RegisterInput = {
   organizationId?: string;
 };
 
+const PROFILE_RETRY_MS = [0, 800, 2000, 4000] as const;
+
 export function login(input: LoginInput) {
   return apiRequest<LoginResult>("/auth/login", { method: "POST", body: input });
 }
@@ -39,16 +42,49 @@ export function register(input: RegisterInput) {
   });
 }
 
-export async function refreshTokens(refreshToken: string) {
-  const tokens = await fetchRefreshedTokens(refreshToken);
+export async function refreshTokens(
+  refreshToken: string,
+  provider?: AuthProviderKind,
+) {
+  const tokens = await fetchRefreshedTokens(refreshToken, { provider });
   if (!tokens) {
     throw new ApiError(401, "REFRESH_FAILED", "Unable to refresh session.");
   }
   return tokens;
 }
 
-export function getProfile(token: string) {
-  return apiRequest<AuthUser>("/auth/me", { method: "POST", token });
+/** Profile load — GET /auth/me (auth.md); fall back to POST if the gateway only mounts POST (FRONTEND_AUTH.md). */
+export async function getProfile(token: string) {
+  try {
+    return await apiRequest<AuthUser>("/auth/me", { method: "GET", token });
+  } catch (error) {
+    if (
+      error instanceof ApiError &&
+      (error.status === 404 || error.status === 405)
+    ) {
+      return apiRequest<AuthUser>("/auth/me", { method: "POST", token });
+    }
+    throw error;
+  }
+}
+
+export async function getProfileWithRetry(token: string): Promise<AuthUser> {
+  let lastError: unknown;
+  for (const delayMs of PROFILE_RETRY_MS) {
+    if (delayMs > 0) {
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+    try {
+      return await getProfile(token);
+    } catch (error) {
+      lastError = error;
+      if (error instanceof ApiError && error.status >= 500 && error.status < 600) {
+        continue;
+      }
+      throw error;
+    }
+  }
+  throw lastError;
 }
 
 export function logout(token: string) {

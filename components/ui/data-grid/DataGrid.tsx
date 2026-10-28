@@ -19,8 +19,9 @@ import { GridIcon } from "./icons";
 import {
   compareValues,
   downloadFile,
-  escapeCsv,
   nodeText,
+  openPdfExport,
+  toExcelWorkbook,
   normalizeColumns,
   pageNumbers,
   resolveRowHref,
@@ -595,28 +596,29 @@ export function DataGrid({
     return { exportColumns, data };
   }
 
-  function exportRows(kind: "csv" | "json") {
+  function exportTable() {
     const { exportColumns, data } = exportPayload();
-    if (kind === "json") {
-      downloadFile(
-        JSON.stringify(data, null, 2),
-        "application/json",
-        `${exportFilename}.json`,
-      );
-      showToast(t(locale, "grid.exportedJson"));
+    const columns = exportColumns.map((column) => column.label);
+    const rows = data.map((record) =>
+      columns.map((column) => String(record[column] ?? "")),
+    );
+    return { columns, rows };
+  }
+
+  function exportRows(kind: "excel" | "pdf") {
+    const { columns, rows } = exportTable();
+    if (kind === "pdf") {
+      const opened = openPdfExport(exportFilename, columns, rows);
+      showToast(t(locale, opened ? "grid.exportedPdf" : "grid.exportFailed"));
       setPanel(null);
       return;
     }
-    const csv = [
-      exportColumns.map((column) => escapeCsv(column.label)).join(","),
-      ...data.map((record) =>
-        exportColumns
-          .map((column) => escapeCsv(String(record[column.label] ?? "")))
-          .join(","),
-      ),
-    ].join("\n");
-    downloadFile(csv, "text/csv;charset=utf-8", `${exportFilename}.csv`);
-    showToast(t(locale, "grid.exportedCsv"));
+    downloadFile(
+      toExcelWorkbook(columns, rows),
+      "application/vnd.ms-excel;charset=utf-8",
+      `${exportFilename}.xls`,
+    );
+    showToast(t(locale, "grid.exportedExcel"));
     setPanel(null);
   }
 
@@ -645,7 +647,7 @@ export function DataGrid({
     setSort(null);
     setPage(1);
     setPageSize(initialPageSize);
-    setDensity("comfortable");
+    setDensity("compact");
     setVisible(defaultVisible);
     setPanel(null);
     clearSelection();
@@ -673,7 +675,7 @@ export function DataGrid({
     ? serverPagination!.hasNextPage
     : safePage < totalPages;
   const fillerCount =
-    enabled.pagination && !loading
+    enabled.pagination && !serverMode && !loading
       ? Math.max(0, viewportPageSize - (displayed.length || 0))
       : 0;
   const gridStyle = enabled.pagination
@@ -687,18 +689,18 @@ export function DataGrid({
         data-density={density}
         data-paginated={enabled.pagination || undefined}
         data-loading={loading || undefined}
+        data-total={serverMode ? serverTotalItems : rows.length}
         style={gridStyle}
       >
       {toast ? <GridToast message={toast} /> : null}
 
-      <div className="data-grid-shell card card-ledger">
+      <div className="data-grid-shell card">
         {toolbarEnabled ? (
           <div className="data-grid-toolbar no-print">
             <div className="data-grid-toolbar-start">
               {enabled.search ? (
                 <label className="data-grid-search">
                   <span className="sr-only">{t(locale, "grid.search")}</span>
-                  <GridIcon name="search" className="data-grid-search-icon" />
                   <input
                     className="data-grid-search-input"
                     type="search"
@@ -740,7 +742,7 @@ export function DataGrid({
                   {create.form}
                 </CreateModal>
               ) : null}
-              <p className="data-grid-meta" aria-live="polite">
+              <p className="data-grid-meta sr-only" aria-live="polite">
                 {loading
                   ? t(locale, "common.loading")
                   : isFiltered
@@ -840,18 +842,18 @@ export function DataGrid({
                         <button
                           type="button"
                           className="data-grid-menu-item"
-                          onClick={() => exportRows("csv")}
+                          onClick={() => exportRows("excel")}
                         >
-                          <GridIcon name="file" />
-                          {t(locale, "grid.exportCsv")}
+                          <GridIcon name="excel" />
+                          {t(locale, "grid.exportExcel")}
                         </button>
                         <button
                           type="button"
                           className="data-grid-menu-item"
-                          onClick={() => exportRows("json")}
+                          onClick={() => exportRows("pdf")}
                         >
-                          <GridIcon name="file" />
-                          {t(locale, "grid.exportJson")}
+                          <GridIcon name="pdf" />
+                          {t(locale, "grid.exportPdf")}
                         </button>
                       </DropdownPanel>
                     ) : null}
@@ -1224,7 +1226,9 @@ export function DataGrid({
                               <Link
                                 href={resolveRowHref(resolvedViewHref, record.id)}
                                 className="data-grid-action"
+                                data-action="view"
                                 aria-label={t(locale, "grid.view")}
+                                title={t(locale, "grid.view")}
                               >
                                 <GridIcon name="view" />
                               </Link>
@@ -1233,7 +1237,9 @@ export function DataGrid({
                               <button
                                 type="button"
                                 className="data-grid-action"
+                                data-action="edit"
                                 aria-label={t(locale, "grid.edit")}
+                                title={t(locale, "grid.edit")}
                                 onClick={() => setEditId(record.id)}
                               >
                                 <GridIcon name="edit" />
@@ -1242,7 +1248,9 @@ export function DataGrid({
                               <Link
                                 href={resolveRowHref(editHref, record.id)}
                                 className="data-grid-action"
+                                data-action="edit"
                                 aria-label={t(locale, "grid.edit")}
+                                title={t(locale, "grid.edit")}
                               >
                                 <GridIcon name="edit" />
                               </Link>

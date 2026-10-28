@@ -3,6 +3,7 @@ import { CreateSystemConfigForm } from "@/components/forms/CreateSystemConfigFor
 import { EditSystemConfigForm } from "@/components/forms/EditSystemConfigForm";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { requireAdminPage } from "@/lib/dal";
 import { t } from "@/lib/i18n";
@@ -27,7 +28,7 @@ export default async function SystemConfigPage() {
         title={t(locale, "admin.configTitle")}
         description={t(locale, "admin.configBody")}
       />
-      <div className="detail-list-shell">
+      <PageListShell>
         <DataGrid
           locale={locale}
           features={{ filters: true }}
@@ -77,7 +78,7 @@ export default async function SystemConfigPage() {
             item.isSensitive ? t(locale, "admin.sensitive") : "—",
           ])}
         />
-      </div>
+      </PageListShell>
     </>
   );
 }

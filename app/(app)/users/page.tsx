@@ -7,6 +7,7 @@ import { CreateUserForm } from "@/components/forms/CreateUserForm";
 import { EditUserForm } from "@/components/forms/EditUserForm";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { requireSession } from "@/lib/dal";
@@ -57,12 +58,12 @@ export default async function UsersPage() {
         description={t(locale, "users.description")}
         locale={locale}
         meta={
-          <span className="text-sm text-ink-soft">
+          <span>
             {t(locale, "grid.recordCount", { count: rows.length })}
           </span>
         }
       />
-      <div className="detail-list-shell">
+      <PageListShell>
         {!organizations.ok ? (
           <SectionFailure locale={locale} error={organizations.error} />
         ) : null}
@@ -161,7 +162,7 @@ export default async function UsersPage() {
             <StatusBadge key={`${user.id}-s`} status={user.status} locale={locale} />,
           ])}
         />
-      </div>
+      </PageListShell>
     </>
   );
 }

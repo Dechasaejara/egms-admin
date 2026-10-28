@@ -8,8 +8,12 @@ import { t, type Locale } from "@/lib/i18n";
 import {
   businessComplianceFromValue,
   businessLicensingFromValue,
+  businessStampAccountingFromValue,
   businessStampOrderFromValue,
+  BILLING_CADENCES,
+  formatProductUnitPrices,
   maintenanceFromValue,
+  opsDotcodeFromValue,
   retentionDaysFromValue,
   systemConfigValueKind,
   type ScalarValueType,
@@ -209,6 +213,45 @@ export function SystemConfigValueFields({
               </Field>
               <p className="text-xs text-ink-soft">{t(locale, "admin.maxIssueQuantityHint")}</p>
             </fieldset>
+            <Field label={t(locale, "admin.billingMode")}>
+              <input className="field" name="billingMode" value="POST_ACTIVATION" readOnly />
+            </Field>
+            <Field label={t(locale, "admin.billingCadence")}>
+              <select
+                className="field"
+                name="billingCadence"
+                defaultValue={businessStampOrderFromValue(value).billingCadence ?? "MONTHLY"}
+              >
+                {BILLING_CADENCES.map((cadence) => (
+                  <option key={cadence} value={cadence}>
+                    {t(locale, `ops.cadence.${cadence}`)}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label={t(locale, "admin.unitPriceDefault")}>
+              <input
+                className="field"
+                name="amountPerActivatedStamp"
+                type="number"
+                min={0}
+                step="any"
+                defaultValue={businessStampOrderFromValue(value).amountPerActivatedStamp ?? 0}
+              />
+            </Field>
+            <div className={span2}>
+              <Field label={t(locale, "admin.productPrices")}>
+                <textarea
+                  className="field min-h-24 font-mono"
+                  name="productUnitPrices"
+                  defaultValue={formatProductUnitPrices(
+                    businessStampOrderFromValue(value).productUnitPrices,
+                  )}
+                />
+              </Field>
+              <p className="text-xs text-ink-soft">{t(locale, "admin.productPricesHint")}</p>
+              <p className="text-xs text-ink-soft">{t(locale, "admin.paymentRequiredHint")}</p>
+            </div>
           </>
         ) : null}
         {kind === "businessLicensing" ? (
@@ -271,6 +314,45 @@ export function SystemConfigValueFields({
             </label>
           </>
         ) : null}
+        {kind === "businessStampAccounting" ? (
+          <>
+            <Field label={t(locale, "admin.billingCadence")}>
+              <select
+                className="field"
+                name="cadence"
+                defaultValue={businessStampAccountingFromValue(value).cadence ?? "MONTHLY"}
+              >
+                {BILLING_CADENCES.map((cadence) => (
+                  <option key={cadence} value={cadence}>
+                    {t(locale, `ops.cadence.${cadence}`)}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <label className={`flex min-h-[var(--touch)] items-center gap-3 ${span2}`}>
+              <input
+                type="checkbox"
+                name="varianceAlertEnabled"
+                defaultChecked={businessStampAccountingFromValue(value).varianceAlertEnabled}
+              />
+              <span>{t(locale, "admin.varianceAlertEnabled")}</span>
+            </label>
+          </>
+        ) : null}
+        {kind === "opsDotcode" ? (
+          <Field label={t(locale, "admin.syncGenerateCap")}>
+            <input
+              className="field"
+              name="syncGenerateCap"
+              type="number"
+              min={1}
+              max={5000}
+              step={1}
+              defaultValue={opsDotcodeFromValue(value).syncGenerateCap ?? 500}
+              required
+            />
+          </Field>
+        ) : null}
         {kind === "scalar" ? (
           <>
             <input type="hidden" name="valueType" value={valueType} />
@@ -305,6 +387,9 @@ export function SystemConfigValueFields({
           <option value="business.stampOrder" />
           <option value="business.licensing" />
           <option value="business.compliance" />
+          <option value="business.stampAccounting" />
+          <option value="ops.dotcode" />
+          <option value="retention.notificationDays" />
         </datalist>
       </Field>
       {kind === "maintenance" ? (
@@ -330,6 +415,31 @@ export function SystemConfigValueFields({
             type="number"
             min={1}
             defaultValue={1}
+            required
+          />
+        </Field>
+      ) : null}
+      {kind === "businessStampAccounting" ? (
+        <Field label={t(locale, "admin.billingCadence")}>
+          <select className="field" name="cadence" defaultValue="MONTHLY">
+            {BILLING_CADENCES.map((cadence) => (
+              <option key={cadence} value={cadence}>
+                {t(locale, `ops.cadence.${cadence}`)}
+              </option>
+            ))}
+          </select>
+        </Field>
+      ) : null}
+      {kind === "opsDotcode" ? (
+        <Field label={t(locale, "admin.syncGenerateCap")}>
+          <input
+            className="field"
+            name="syncGenerateCap"
+            type="number"
+            min={1}
+            max={5000}
+            step={1}
+            defaultValue={500}
             required
           />
         </Field>

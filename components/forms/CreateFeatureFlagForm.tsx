@@ -21,13 +21,13 @@ export function CreateFeatureFlagForm({
       <Field label={t(locale, "admin.flagKey")}>
         <input
           className="field font-mono"
-          name="key"
+          name={flag ? undefined : "key"}
           defaultValue={flag?.key}
           readOnly={Boolean(flag)}
-          disabled={Boolean(flag)}
-          required
+          required={!flag}
           autoComplete="off"
         />
+        {flag ? <input type="hidden" name="key" value={flag.key} /> : null}
       </Field>
       <DropdownField
         label={t(locale, "common.status")}

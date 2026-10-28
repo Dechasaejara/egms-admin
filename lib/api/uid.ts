@@ -141,11 +141,13 @@ export async function generateUidBatch(
     serializationRuleId?: string;
     quantity?: number | "max";
   },
+  idempotencyKey?: string,
 ) {
   const raw = await apiRequest<unknown>("/admin/uid-batches/generate", {
     method: "POST",
     token,
     body: input,
+    idempotencyKey,
   });
   return normalizeUidBatch(raw);
 }

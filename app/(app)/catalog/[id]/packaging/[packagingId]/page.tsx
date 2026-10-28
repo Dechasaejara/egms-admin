@@ -46,7 +46,7 @@ export default async function ProductPackagingPage({
           [id]: localizedLabel(locale, item.nameEn, item.nameAm, id.slice(0, 8)),
         }}
         meta={
-          <Link href={`/catalog/${id}`} className="text-brand">
+          <Link href={`/catalog/${id}`} className="ui-link">
             <BilingualName en={item.nameEn} am={item.nameAm} locale={locale} />
           </Link>
         }
@@ -72,7 +72,7 @@ export default async function ProductPackagingPage({
               <DetailField
                 label={t(locale, "common.product")}
                 value={
-                  <Link href={`/catalog/${id}`} className="text-brand">
+                  <Link href={`/catalog/${id}`} className="ui-link">
                     <BilingualName en={item.nameEn} am={item.nameAm} locale={locale} />
                   </Link>
                 }

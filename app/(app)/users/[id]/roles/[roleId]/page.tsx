@@ -64,7 +64,7 @@ export default async function UserRolePage({
               <DetailField
                 label={t(locale, "common.user")}
                 value={
-                  <Link href={`/users/${id}`} className="text-brand">
+                  <Link href={`/users/${id}`} className="ui-link">
                     {displayName(user.data)}
                   </Link>
                 }
@@ -72,7 +72,7 @@ export default async function UserRolePage({
               <DetailField
                 label={t(locale, "admin.rolesTitle")}
                 value={
-                  <Link href={`/roles/${role.id}`} className="text-brand">
+                  <Link href={`/roles/${role.id}`} className="ui-link">
                     {role.name}
                   </Link>
                 }

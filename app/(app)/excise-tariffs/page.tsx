@@ -7,6 +7,7 @@ import {
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { requireAdminPage } from "@/lib/dal";
@@ -39,7 +40,7 @@ export default async function ExciseTariffsPage() {
         title={t(locale, "admin.exciseTariffsTitle")}
         description={t(locale, "admin.exciseTariffsBody")}
       />
-      <div className="detail-list-shell">
+      <PageListShell>
         <DataGrid
           locale={locale}
           features={{ filters: true }}
@@ -103,7 +104,7 @@ export default async function ExciseTariffsPage() {
               .join(" "),
           )}
         />
-      </div>
+      </PageListShell>
     </>
   );
 }

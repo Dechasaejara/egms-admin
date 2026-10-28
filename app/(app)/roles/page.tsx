@@ -3,6 +3,7 @@ import { CreateRoleForm } from "@/components/forms/CreateRoleForm";
 import { EditRoleForm } from "@/components/forms/EditRoleForm";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { requireAdminPage } from "@/lib/dal";
@@ -47,12 +48,12 @@ export default async function RolesPage({
         description={t(locale, "admin.rolesBody")}
         locale={locale}
         meta={
-          <span className="text-sm text-ink-soft">
+          <span>
             {t(locale, "grid.recordCount", { count: serverPagination.totalItems })}
           </span>
         }
       />
-      <div className="detail-list-shell space-y-6">
+      <PageListShell className="space-y-6">
         <DataGrid
           locale={locale}
           features={{ filters: true }}
@@ -91,6 +92,7 @@ export default async function RolesPage({
             t(locale, "common.code"),
             t(locale, "common.name"),
             t(locale, "common.status"),
+            t(locale, "admin.organizationalColumn"),
             t(locale, "admin.systemRole"),
           ]}
           empty={t(locale, "admin.emptyRoles")}
@@ -100,10 +102,13 @@ export default async function RolesPage({
             </span>,
             role.name,
             <StatusBadge key={`${role.id}-s`} status={role.status} locale={locale} />,
+            role.isOrganizational
+              ? t(locale, "admin.organizationalYes")
+              : t(locale, "admin.organizationalNo"),
             role.isSystem ? t(locale, "admin.systemRole") : "—",
           ])}
         />
-      </div>
+      </PageListShell>
     </>
   );
 }

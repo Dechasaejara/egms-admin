@@ -15,7 +15,11 @@ import {
 } from "@/lib/uid-policy";
 import { remainingIssueQty } from "@/lib/workflow";
 import { loadMaxIssueQuantity } from "@/lib/stamp-issue-cap";
+import { getDotcodeStatus } from "@/lib/api/dotcode";
+import { query } from "@/lib/query";
 import { UidIssueQuantityField } from "@/components/uid/UidIssueQuantityField";
+import { DotcodeIssuanceNotice } from "@/components/uid/DotcodeIssuanceNotice";
+import { isDotcodeIssuanceEnabled } from "@/lib/dotcode-issuance";
 
 export async function UidBatchGenerateForm({
   locale,
@@ -43,6 +47,10 @@ export async function UidBatchGenerateForm({
       ? defaultPolicyId
       : (autoPolicy?.id ?? "");
   const maxIssueQuantity = await loadMaxIssueQuantity();
+  const dotcode = await query((token) => getDotcodeStatus(token));
+  const syncCap = dotcode.ok ? dotcode.data.syncGenerateCap : undefined;
+  const issuanceReady =
+    dotcode.ok && isDotcodeIssuanceEnabled(dotcode.data);
   const picked = options.find((policy) => policy.id === selectedPolicy);
   const usesFacilityCode = picked?.components?.some(
     (component) => component.type === "FACILITY_CODE",
@@ -97,14 +105,24 @@ export async function UidBatchGenerateForm({
           {t(locale, "uid.facilityCodePolicyHint")}
         </p>
       ) : null}
+      {typeof syncCap === "number" ? (
+        <p className="page-form-grid-span-2 text-sm text-ink-soft">
+          {t(locale, "ops.syncCapHint", { cap: syncCap })}
+        </p>
+      ) : null}
       {options.length > 0 && options.length < activePolicies.length ? (
         <p className="page-form-grid-span-2 text-sm text-ink-soft">
           {t(locale, "uid.policyScopeHint")}
         </p>
       ) : null}
-      <SubmitButton locale={locale} className="page-form-grid-span-2 sm:w-fit">
-        {t(locale, "common.generate")}
-      </SubmitButton>
+      {dotcode.ok && !issuanceReady ? (
+        <DotcodeIssuanceNotice locale={locale} status={dotcode.data} />
+      ) : null}
+      {issuanceReady && options.length > 0 ? (
+        <SubmitButton locale={locale} className="page-form-grid-span-2 sm:w-fit">
+          {t(locale, "common.generate")}
+        </SubmitButton>
+      ) : null}
     </MutationForm>
   );
 }
@@ -115,12 +133,14 @@ export function UidBatchCard({
   policies,
   defaultPolicyId,
   canGenerate,
+  returnPath,
 }: {
   locale: Locale;
   batch: IssuableStampBatch;
   policies: UidPolicy[];
   defaultPolicyId?: string;
   canGenerate: boolean;
+  returnPath?: string;
 }) {
   const remaining = remainingIssueQty(batch);
   if (!batch.id) return null;
@@ -138,7 +158,7 @@ export function UidBatchCard({
               {batch.stampOrderId ? (
                 <>
                   {batch.orderNumber ? " · " : null}
-                  <Link href={stampOrderPath(batch.stampOrderId)} className="text-brand">
+                  <Link href={stampOrderPath(batch.stampOrderId)} className="ui-link">
                     {t(locale, "uid.viewOrder")}
                   </Link>
                 </>
@@ -186,6 +206,7 @@ export function UidBatchCard({
           batch={batch}
           policies={policies}
           defaultPolicyId={defaultPolicyId}
+          returnPath={returnPath}
         />
       ) : null}
     </li>

@@ -32,7 +32,7 @@ export function AnalyticsTrendPanel({
   const hasData = data.some((row) => row.value > 0);
 
   return (
-    <article className="card dashboard-chart-card p-5">
+    <article className="card dashboard-chart-card ui-surface-pad">
       <h3 className="font-semibold text-ink">{metricLabel}</h3>
       <p className="mt-1 text-sm text-ink-soft">{t(locale, "overview.trendsWindow")}</p>
       {hasData ? (

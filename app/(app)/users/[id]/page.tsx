@@ -8,6 +8,7 @@ import {
   unlockUserLoginAction,
 } from "@/lib/actions/users";
 import { listAdminRoles } from "@/lib/api/admin";
+import { listOrganizations } from "@/lib/api/organizations";
 import { getUser, listUserSessions } from "@/lib/api/users";
 import { displayName, hasAdminSystem, canManageUsers, canReadUsers, roleCodes } from "@/lib/auth/permissions";
 import { Field } from "@/components/ui/Bilingual";
@@ -63,6 +64,9 @@ export default async function UserDetailPage({
   }
   const sessions = await query((token) => listUserSessions(token, id));
   const catalog = admin ? await query((token) => listAdminRoles(token)) : null;
+  const organizations = canManage
+    ? await query((token) => listOrganizations(token))
+    : null;
   const profile = user.data;
   const roleRows = assignedRoles(profile, catalog?.ok ? catalog.data : []);
   const assignedIds = new Set(
@@ -204,6 +208,21 @@ export default async function UserDetailPage({
                       <input className="field" name="roleIds" required />
                     </Field>
                   )}
+                  {organizations?.ok ? (
+                    <Field label={t(locale, "users.roleOrganization")}>
+                      <select className="field" name="organizationId" defaultValue="">
+                        <option value="">{t(locale, "users.roleOrganizationNone")}</option>
+                        {organizations.data.map((organization) => (
+                          <option key={organization.id} value={organization.id}>
+                            {organization.legalNameEn}
+                          </option>
+                        ))}
+                      </select>
+                      <p className="mt-1 text-xs text-muted">
+                        {t(locale, "users.roleOrganizationHint")}
+                      </p>
+                    </Field>
+                  ) : null}
                   <SubmitButton locale={locale} className="page-form-grid-span-2 sm:w-fit">
                     {t(locale, "common.assign")}
                   </SubmitButton>

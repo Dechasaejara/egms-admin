@@ -25,7 +25,7 @@ export function StampOrderItemsForm({
   return (
     <div className="space-y-3">
       {lines.map((line, index) => (
-        <div key={index} className="card card-ledger grid gap-3 p-4 sm:grid-cols-3">
+        <div key={index} className="card ui-surface-pad grid gap-3 sm:grid-cols-3">
           <input type="hidden" name={`items[${index}].productId`} value={line.productId} />
           <input type="hidden" name={`items[${index}].markingTypeId`} value={line.markingTypeId} />
           <input type="hidden" name={`items[${index}].requestedQty`} value={line.requestedQty} />

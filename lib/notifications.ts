@@ -1,9 +1,14 @@
 import type { Notification } from "@/lib/api/types";
+import { stampBatchPath, stampJobPath, stampOrderPath } from "@/lib/stamp-nav";
 
 const REFERENCE_PATHS: Record<string, (id: string) => string> = {
   license: (id) => `/licenses/${id}`,
   license_application: (id) => `/licenses/applications/${id}`,
-  stamp_order: (id) => `/stamps/orders/${id}`,
+  stamp_order: (id) => stampOrderPath(id),
+  stamp_batch: (id) => stampBatchPath(id),
+  stampbatch: (id) => stampBatchPath(id),
+  uid_batch: (id) => stampJobPath(id),
+  uid_generation_batch: (id) => stampJobPath(id),
   stamp: (id) => `/inventory/${id}`,
   compliance_case: (id) => `/compliance/cases/${id}`,
   compliance_alert: (id) => `/compliance/alerts/${id}`,

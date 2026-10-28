@@ -3,6 +3,7 @@
 import { getOrganization } from "@/lib/api/organizations";
 import {
   approveLicenseApplication,
+  attachLicenseApplicationDocuments,
   createLicenseApplication,
   rejectLicenseApplication,
   renewLicense,
@@ -148,3 +149,22 @@ export async function renewLicenseAction(
   });
 }
 
+export async function attachLicenseApplicationDocumentsAction(
+  applicationId: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const objectId = String(formData.get("objectId") ?? "").trim();
+  const documentType = String(formData.get("documentType") ?? "").trim();
+  if (!objectId) return { errorKey: "storage.objectIdRequired" };
+  if (!documentType) return { errorKey: "licenses.documentTypeRequired" };
+
+  return runMutation(
+    [`/licenses/applications/${applicationId}`, "/licenses"],
+    (token) =>
+      attachLicenseApplicationDocuments(token, applicationId, {
+        documents: [{ objectId, documentType }],
+      }),
+    { okKey: "licenses.documentAttached" },
+  );
+}

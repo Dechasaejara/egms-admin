@@ -1,8 +1,8 @@
 import { createRoleAction } from "@/lib/actions/admin";
 import type { AdminPermission } from "@/lib/api/types";
+import { PermissionChecklist } from "@/components/forms/PermissionChecklist";
 import { Field } from "@/components/ui/Bilingual";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
-import { SectionFailure } from "@/components/ui/QueryState";
 import type { QueryFailure } from "@/lib/query";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -34,32 +34,18 @@ export function CreateRoleForm({
       <Field label={t(locale, "common.notes")}>
         <textarea className="field" name="description" rows={3} />
       </Field>
-      <fieldset className="space-y-2">
-        <legend className="label">{t(locale, "admin.permissions")}</legend>
-        {permissions ? (
-          <div className="max-h-60 overflow-y-auto rounded-[var(--radius)] border border-hairline">
-            {permissions.map((permission) => (
-              <label
-                key={permission.id}
-                className="flex min-h-[var(--touch)] items-start gap-3 border-b border-hairline px-3 py-2 last:border-0"
-              >
-                <input
-                  type="checkbox"
-                  name="permissionIds"
-                  value={permission.id}
-                  className="mt-3"
-                />
-                <span>
-                  <span className="font-mono text-sm">{permission.code}</span>
-                  <span className="block text-xs text-muted">{permission.name}</span>
-                </span>
-              </label>
-            ))}
-          </div>
-        ) : permissionsError ? (
-          <SectionFailure locale={locale} error={permissionsError} />
-        ) : null}
-      </fieldset>
+      <label className="flex min-h-[var(--touch)] items-start gap-3">
+        <input type="checkbox" name="isOrganizational" className="mt-1" />
+        <span>
+          <span className="block text-sm font-medium">{t(locale, "admin.isOrganizational")}</span>
+          <span className="block text-xs text-muted">{t(locale, "admin.isOrganizationalHint")}</span>
+        </span>
+      </label>
+      <PermissionChecklist
+        locale={locale}
+        permissions={permissions}
+        permissionsError={permissionsError}
+      />
       <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
         <SubmitButton locale={locale}>{t(locale, "common.create")}</SubmitButton>
       </div>

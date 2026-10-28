@@ -2,12 +2,18 @@ import "server-only";
 
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { getProfile, refreshTokens } from "@/lib/api/auth";
+import { getProfileWithRetry, refreshTokens } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import type { AuthUser } from "@/lib/api/types";
 import { hasAdminSystem } from "@/lib/auth/permissions";
 import { normalizeTokens } from "@/lib/auth-tokens";
-import { getAccessToken, getRefreshToken, storeTokens } from "@/lib/session";
+import { resolveRefreshProvider } from "@/lib/auth/token-kind";
+import {
+  getAccessToken,
+  getAuthProvider,
+  getRefreshToken,
+  storeTokens,
+} from "@/lib/session";
 
 export type Session = {
   token: string;
@@ -21,10 +27,12 @@ export type AccessOptions = {
 const ensureFreshAccessToken = cache(async (): Promise<string | null> => {
   const refreshToken = await getRefreshToken();
   if (!refreshToken) return null;
+  const accessToken = await getAccessToken();
+  const provider = resolveRefreshProvider(await getAuthProvider(), accessToken);
   try {
-    const tokens = normalizeTokens(await refreshTokens(refreshToken));
+    const tokens = normalizeTokens(await refreshTokens(refreshToken, provider));
     if (!tokens) return null;
-    await storeTokens(tokens);
+    await storeTokens(tokens, provider);
     return tokens.accessToken;
   } catch {
     return null;
@@ -66,14 +74,14 @@ export const getSession = cache(async (): Promise<Session | null> => {
   if (!token) return null;
 
   try {
-    const user = await getProfile(token);
+    const user = await getProfileWithRetry(token);
     return user ? { token, user } : null;
   } catch (error) {
     if (!(error instanceof ApiError && error.isUnauthorized)) throw error;
     token = await refreshAndStoreAccessToken();
     if (!token) return null;
     try {
-      const user = await getProfile(token);
+      const user = await getProfileWithRetry(token);
       return user ? { token, user } : null;
     } catch (retryError) {
       if (retryError instanceof ApiError && retryError.isUnauthorized) return null;

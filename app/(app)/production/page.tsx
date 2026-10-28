@@ -8,12 +8,14 @@ import {
 import { StampOpsPanel } from "@/components/forms/StampOpsPanel";
 import { stampOrderCreateGrid } from "@/components/forms/stampOrderCreateGrid";
 import { CreateModal } from "@/components/ui/CreateModal";
+import { PageEmptyState, PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
 import { canManageStamps } from "@/lib/auth/permissions";
 import { requireSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
+import { buildStampGridLookups } from "@/lib/stamp-grid";
 import { query, queryPublic } from "@/lib/query";
 
 export default async function ProductionPage() {
@@ -36,6 +38,11 @@ export default async function ProductionPage() {
     return <PageFailure locale={locale} error={affixed.error} />;
   }
   const stamps = [...delivered.data, ...affixed.data];
+  const stampLookups = buildStampGridLookups({
+    organizations: organizations.ok ? organizations.data : [],
+    products: products.ok ? products.data : [],
+    facilities: facilities.ok ? facilities.data : [],
+  });
   const stampOrderCreate = stampOrderCreateGrid({
     locale,
     user,
@@ -65,20 +72,21 @@ export default async function ProductionPage() {
           ) : undefined
         }
       />
+      <PageListShell>
       {stamps.length ? (
         <StampOpsPanel
           locale={locale}
           stamps={stamps}
           facilities={facilities.ok ? facilities.data : []}
+          lookups={stampLookups}
           allowedKinds={["affix", "activate"]}
           canManage={canManageStamps(user)}
           create={stampOrderCreate}
         />
       ) : (
-        <p className="card card-ledger px-4 py-10 text-center text-sm text-ink-soft">
-          {t(locale, "production.empty")}
-        </p>
+        <PageEmptyState icon="stamp">{t(locale, "production.empty")}</PageEmptyState>
       )}
+      </PageListShell>
     </>
   );
 }

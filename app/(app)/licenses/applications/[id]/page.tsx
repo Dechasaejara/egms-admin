@@ -8,6 +8,8 @@ import {
 } from "@/lib/actions/licenses";
 import { getLicenseApplication } from "@/lib/api/licenses";
 import { getOrganization } from "@/lib/api/organizations";
+import { listStorageObjects } from "@/lib/api/storage";
+import { LicenseApplicationDocumentsPanel } from "@/components/licenses/LicenseApplicationDocumentsPanel";
 import { BilingualName } from "@/components/ui/Bilingual";
 import {
   DetailField,
@@ -17,13 +19,14 @@ import {
 } from "@/components/ui/DetailLayout";
 import { LifecycleAside } from "@/components/ui/LifecycleAside";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { PageFailure } from "@/components/ui/QueryState";
+import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import { formatDate } from "@/lib/format";
 import { licenseTypeLabel, t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
-import { queryRecord } from "@/lib/query";
-import { licenseApplicationActions } from "@/lib/workflow";
+import { isImporterOrg } from "@/lib/org-type";
+import { query, queryRecord } from "@/lib/query";
+import { licenseApplicationActions, normalizeStatus } from "@/lib/workflow";
 
 function idList(ids?: string[]) {
   if (!ids?.length) return undefined;
@@ -48,6 +51,17 @@ export default async function LicenseApplicationPage({
   const organization = item.organizationId
     ? await queryRecord((token) => getOrganization(token, item.organizationId))
     : null;
+  const importer = organization?.ok ? isImporterOrg(organization.data) : false;
+  const status = normalizeStatus(item.status);
+  const canAttachDocuments = status === "DRAFT" || status === "SUBMITTED";
+  const documents = item.organizationId
+    ? await query((token) =>
+        listStorageObjects(token, {
+          resourceType: "LICENSE_APPLICATION",
+          resourceId: item.id,
+        }),
+      )
+    : null;
   const actions = licenseApplicationActions(item.status);
 
   return (
@@ -61,7 +75,7 @@ export default async function LicenseApplicationPage({
         status={item.status}
         meta={
           organization?.ok ? (
-            <Link href={`/organizations/${item.organizationId}`} className="text-brand">
+            <Link href={`/organizations/${item.organizationId}`} className="ui-link">
               <BilingualName
                 en={organization.data.legalNameEn}
                 am={organization.data.legalNameAm}
@@ -76,6 +90,7 @@ export default async function LicenseApplicationPage({
 
       <DetailLayout
         main={
+          <>
           <DetailPanel title={t(locale, "detail.profile")}>
             <DetailFieldGrid>
               <DetailField
@@ -93,7 +108,7 @@ export default async function LicenseApplicationPage({
                 label={t(locale, "common.organization")}
                 value={
                   organization?.ok ? (
-                    <Link href={`/organizations/${item.organizationId}`} className="text-brand">
+                    <Link href={`/organizations/${item.organizationId}`} className="ui-link">
                       <BilingualName
                         en={organization.data.legalNameEn}
                         am={organization.data.legalNameAm}
@@ -106,11 +121,13 @@ export default async function LicenseApplicationPage({
                 }
                 mono={!organization?.ok}
               />
-              <DetailField
-                label={t(locale, "licenses.linkedFacilities")}
-                value={idList(item.facilityIds)}
-                mono
-              />
+              {!importer ? (
+                <DetailField
+                  label={t(locale, "licenses.linkedFacilities")}
+                  value={idList(item.facilityIds)}
+                  mono
+                />
+              ) : null}
               <DetailField
                 label={t(locale, "licenses.linkedProducts")}
                 value={idList(item.productIds)}
@@ -127,6 +144,23 @@ export default async function LicenseApplicationPage({
               <DetailField label={t(locale, "common.reason")} value={item.reason} />
             </DetailFieldGrid>
           </DetailPanel>
+          <DetailPanel
+            title={t(locale, "licenses.documents")}
+            description={t(locale, "licenses.documentsSectionHint")}
+          >
+            {documents?.ok ? (
+              <LicenseApplicationDocumentsPanel
+                locale={locale}
+                applicationId={item.id}
+                organizationId={item.organizationId}
+                canAttach={canAttachDocuments}
+                objects={documents.data}
+              />
+            ) : documents && !documents.ok ? (
+              <SectionFailure locale={locale} error={documents.error} />
+            ) : null}
+          </DetailPanel>
+          </>
         }
         aside={
           <LifecycleAside

@@ -4,6 +4,7 @@ import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { DetailPanel } from "@/components/ui/DetailLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { listReportDefinitions, listReportJobs } from "@/lib/api/reports";
@@ -51,7 +52,7 @@ export default async function ReportsPage({
         title={t(locale, "reports.title")}
         description={t(locale, "reports.description")}
       />
-      <div className="detail-list-shell space-y-6">
+      <PageListShell className="space-y-6">
         {canRun && definitions.data.length > 0 ? (
           <DetailPanel title={t(locale, "reports.runTitle")}>
             <RunReportPanel locale={locale} definitions={definitions.data} initialCode={run} />
@@ -86,7 +87,7 @@ export default async function ReportsPage({
                 <Link
                   key={`${definition.code}-run`}
                   href={`/reports?run=${encodeURIComponent(definition.code)}`}
-                  className="text-sm text-brand"
+                  className="text-sm ui-link"
                 >
                   {t(locale, "reports.run")}
                 </Link>
@@ -123,7 +124,7 @@ export default async function ReportsPage({
             <SectionFailure locale={locale} error={jobs.error} />
           )}
         </section>
-      </div>
+      </PageListShell>
     </>
   );
 }

@@ -1,6 +1,6 @@
 import { useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
-function cx(...parts: Array<string | false | undefined>) {
+function cx(...parts: Array<string | false | 0 | 0n | null | undefined>) {
   return parts.filter(Boolean).join(" ");
 }
 

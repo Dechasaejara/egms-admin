@@ -5,6 +5,7 @@ import {
   DetailPanel,
 } from "@/components/ui/DetailLayout";
 import { DataGrid } from "@/components/ui/DataGrid";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { canReadVerificationAnalytics } from "@/lib/auth/permissions";
@@ -49,7 +50,7 @@ export default async function VerificationAnalyticsPage({
         }
       />
 
-      <div className="grid gap-4">
+      <PageListShell>
         <DetailPanel title={t(locale, "verification.scanDetection")}>
           <DetailFieldGrid>
             <DetailField
@@ -74,7 +75,7 @@ export default async function VerificationAnalyticsPage({
             empty={t(locale, "verification.emptyChannels")}
           />
         </DetailPanel>
-      </div>
+      </PageListShell>
     </>
   );
 }

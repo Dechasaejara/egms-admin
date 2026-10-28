@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { NavIcon } from "@/components/layout/NavIcon";
+import { iconTileToneAttrs, type ThemeTone } from "@/components/theme";
 import { DashboardSection } from "@/components/overview/DashboardSection";
 import type { DashboardMetric } from "@/lib/dashboard";
 import {
@@ -11,19 +12,28 @@ import {
 import { formatQty } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 
+const METRIC_TONES: ThemeTone[] = ["primary", "info", "success", "warn", "accent"];
+
+function metricTone(index: number): ThemeTone {
+  return METRIC_TONES[index % METRIC_TONES.length];
+}
+
 function MetricCard({
   locale,
   metric,
+  toneIndex,
 }: {
   locale: Locale;
   metric: DashboardMetric;
+  toneIndex: number;
 }) {
   const title = dashboardMetricTitle(locale, metric);
   const hint = dashboardMetricHint(locale, metric);
+  const tone = metricTone(toneIndex);
   const cardClass = [
     "card",
     "dashboard-metric-card",
-    "p-5",
+    "ui-surface-pad",
     metric.href ? "card-interactive" : "",
     metric.queue ? "card-queue" : "",
   ]
@@ -32,15 +42,29 @@ function MetricCard({
 
   const body = (
     <>
-      <div className="dashboard-metric-icon" aria-hidden>
-        <NavIcon name={metric.icon} />
+      <div className="dashboard-metric-head">
+        <div className="icon-tile dashboard-metric-icon" {...iconTileToneAttrs(tone)} aria-hidden>
+          <NavIcon name={metric.icon} />
+        </div>
+        {metric.href ? (
+          <NavIcon name="chevron" className="ui-icon-sm dashboard-metric-chevron" aria-hidden />
+        ) : null}
       </div>
-      <p className="dashboard-metric-label">{title}</p>
-      <p className="dashboard-metric-value">{formatQty(metric.value, locale)}</p>
+      <p className="ui-section-desc dashboard-metric-label">{title}</p>
+      <p className="ui-metric-value dashboard-metric-value">{formatQty(metric.value, locale)}</p>
       {hint ? <p className="dashboard-metric-hint">{hint}</p> : null}
       {metric.queue && !hint ? (
         <p className="dashboard-metric-hint">{t(locale, "overview.queueHint")}</p>
       ) : null}
+      <svg className="dashboard-metric-accent" viewBox="0 0 120 24" aria-hidden>
+        <path
+          d="M0 16 Q28 6 56 13 T112 8"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+      </svg>
     </>
   );
 
@@ -78,43 +102,55 @@ export function DashboardMetricCards({
   const queueMetrics = metrics.filter((metric) => metric.queue);
   const totalMetrics = metrics.filter((metric) => !metric.queue);
   const totalGroups = groupMetrics(totalMetrics);
+  let toneCursor = 0;
 
   return (
     <div className="space-y-6">
       {queueMetrics.length > 0 ? (
-        <section className="card dashboard-section-card p-5 sm:p-6">
+        <div className="dashboard-block">
           <DashboardSection
             title={t(locale, "overview.queues")}
             description={t(locale, "overview.queuesDescription")}
           />
-          <div className="dashboard-metric-grid mt-5">
-            {queueMetrics.slice(0, 4).map((metric) => (
-              <MetricCard key={metric.id} locale={locale} metric={metric} />
-            ))}
+          <div className="dashboard-kpi-row">
+            {queueMetrics.slice(0, 4).map((metric) => {
+              const index = toneCursor++;
+              return (
+                <MetricCard key={metric.id} locale={locale} metric={metric} toneIndex={index} />
+              );
+            })}
           </div>
-        </section>
+        </div>
       ) : null}
       {totalMetrics.length > 0 ? (
-        <section className="card dashboard-section-card p-5 sm:p-6">
+        <div className="dashboard-block">
           <DashboardSection
             title={t(locale, "overview.totals")}
             description={t(locale, "overview.totalsDescription")}
           />
-          <div className="mt-5 space-y-5">
+          <div className="space-y-5">
             {totalGroups.map(([groupKey, groupMetrics]) => (
               <div key={groupKey}>
-                <h3 className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+                <h3 className="ui-section-eyebrow mb-3">
                   {dashboardMetricGroupLabel(locale, groupKey)}
                 </h3>
-                <div className="dashboard-metric-grid">
-                  {groupMetrics.map((metric) => (
-                    <MetricCard key={metric.id} locale={locale} metric={metric} />
-                  ))}
+                <div className="dashboard-kpi-row">
+                  {groupMetrics.map((metric) => {
+                    const index = toneCursor++;
+                    return (
+                      <MetricCard
+                        key={metric.id}
+                        locale={locale}
+                        metric={metric}
+                        toneIndex={index}
+                      />
+                    );
+                  })}
                 </div>
               </div>
             ))}
           </div>
-        </section>
+        </div>
       ) : null}
     </div>
   );

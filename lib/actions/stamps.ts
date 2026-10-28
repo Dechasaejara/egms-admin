@@ -11,13 +11,18 @@ import {
   createStampOrder,
   createStampReturn,
   deliverStamps,
+  cancelStamps,
   destroyStamps,
   markStampsInMarket,
+  quarantineStamps,
+  recallStamps,
   receiveStampReturn,
   rejectStampOrder,
   rejectStampReturn,
+  releaseQuarantineStamps,
   reviewStampOrder,
   revokeStamps,
+  seizeStamps,
   submitStampOrder,
   verifyStampReturn,
 } from "@/lib/api/stamps";
@@ -178,7 +183,12 @@ export async function transitionStampsAction(
     | "activate"
     | "in-market"
     | "destroy"
-    | "revoke",
+    | "revoke"
+    | "cancel"
+    | "quarantine"
+    | "release-quarantine"
+    | "recall"
+    | "seize",
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
@@ -195,6 +205,11 @@ export async function transitionStampsAction(
     "in-market": markStampsInMarket,
     destroy: destroyStamps,
     revoke: revokeStamps,
+    cancel: cancelStamps,
+    quarantine: quarantineStamps,
+    "release-quarantine": releaseQuarantineStamps,
+    recall: recallStamps,
+    seize: seizeStamps,
   }[kind];
   return runMutation(
     ["/inventory", ...ids.map((stampId) => `/inventory/${stampId}`)],
@@ -211,7 +226,12 @@ export async function transitionStampAction(
     | "activate"
     | "in-market"
     | "destroy"
-    | "revoke",
+    | "revoke"
+    | "cancel"
+    | "quarantine"
+    | "release-quarantine"
+    | "recall"
+    | "seize",
   stampId: string,
   _prev: ActionState,
   formData: FormData,

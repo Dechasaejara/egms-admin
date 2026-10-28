@@ -14,10 +14,9 @@ export function GeneratedStampsGrid({
   return (
     <DataGrid
       locale={locale}
-      features={{ ...NESTED_GRID_FEATURES, edit: true }}
+      features={{ ...NESTED_GRID_FEATURES, edit: false }}
       exportFilename="egms-generated-stamps"
       viewHref="/inventory/{id}"
-      editHref="/inventory/{id}"
       columns={[t(locale, "common.uid"), t(locale, "common.status")]}
       rowIds={stamps.map((stamp) => stamp.id)}
       rows={stamps.map((stamp) => [

@@ -1,8 +1,10 @@
 import { upsertJobScheduleAction } from "@/lib/actions/admin";
+import { cleanupUploadsAction } from "@/lib/actions/operations";
 import { listJobSchedules } from "@/lib/api/admin";
 import { Field } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { requireAdminPage } from "@/lib/dal";
@@ -27,12 +29,18 @@ export default async function JobsPage() {
         title={t(locale, "admin.jobsTitle")}
         description={t(locale, "admin.jobsBody")}
       />
-      <p className="mb-4 text-sm text-ink-soft">
+      <PageListShell>
+      <p className="ui-section-desc">
         {t(locale, "admin.jobsReportsHint")}{" "}
-        <Link href="/reports" className="text-brand">
+        <Link href="/reports" className="ui-link">
           {t(locale, "nav.exports")}
         </Link>
       </p>
+      <MutationForm action={cleanupUploadsAction} locale={locale} className="mb-4">
+        <SubmitButton locale={locale} variant="ghost">
+          {t(locale, "ops.cleanupUploads")}
+        </SubmitButton>
+      </MutationForm>
       <DataGrid
         locale={locale}
         features={{ filters: true }}
@@ -80,6 +88,7 @@ export default async function JobsPage() {
           item.enabled ? t(locale, "admin.enabled") : "—",
         ])}
       />
+      </PageListShell>
     </>
   );
 

@@ -7,6 +7,7 @@ import {
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
+import { LifecycleAside, LifecycleNextStep } from "@/components/ui/LifecycleAside";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { StampOrder, StampOrderItem, UidPolicy } from "@/lib/api/types";
@@ -149,25 +150,44 @@ export function UidStampBatchDetail({
               </DetailPanel>
             ) : null}
 
-            {remaining <= 0 ? (
-              <DetailPanel title={t(locale, "uid.nextStep")}>
-                <p className="text-sm text-ink-soft">{t(locale, "stamps.batchFullyIssued")}</p>
-                <div className="mt-3 flex flex-wrap gap-3">
-                  <Link href="/inventory" className="btn btn-primary">
-                    {t(locale, "nav.inventory")}
-                  </Link>
+          </>
+        }
+        aside={
+          remaining <= 0 || (canGenerate && remaining > 0) ? (
+            <LifecycleAside
+              locale={locale}
+              title={t(locale, "stamps.lifecycle")}
+              description={
+                remaining <= 0
+                  ? t(locale, "stamps.batchFullyIssued")
+                  : t(locale, "uid.batchesGenerateHint")
+              }
+            >
+              {remaining <= 0 ? (
+                <LifecycleNextStep>
+                  <div className="flex flex-wrap gap-3">
+                    <Link href="/inventory" className="btn btn-primary">
+                      {t(locale, "nav.inventory")}
+                    </Link>
+                    <Link href={stampBatchesListPath()} className="btn btn-ghost">
+                      {t(locale, "nav.issueUids")}
+                    </Link>
+                    {nestedBatchPath ? (
+                      <Link href={nestedBatchPath} className="btn btn-ghost">
+                        {t(locale, "stamps.batch")}
+                      </Link>
+                    ) : null}
+                  </div>
+                </LifecycleNextStep>
+              ) : (
+                <LifecycleNextStep>
                   <Link href={stampBatchesListPath()} className="btn btn-ghost">
                     {t(locale, "nav.issueUids")}
                   </Link>
-                  {nestedBatchPath ? (
-                    <Link href={nestedBatchPath} className="btn btn-ghost">
-                      {t(locale, "stamps.batch")}
-                    </Link>
-                  ) : null}
-                </div>
-              </DetailPanel>
-            ) : null}
-          </>
+                </LifecycleNextStep>
+              )}
+            </LifecycleAside>
+          ) : null
         }
       />
     </>

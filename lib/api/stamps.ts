@@ -243,6 +243,46 @@ export function revokeStamps(
   return transitionStamps("/stamps/revoke", token, stampIds, reason);
 }
 
+export function cancelStamps(
+  token: string,
+  stampIds: string[],
+  reason?: string,
+) {
+  return transitionStamps("/stamps/cancel", token, stampIds, reason);
+}
+
+export function quarantineStamps(
+  token: string,
+  stampIds: string[],
+  reason?: string,
+) {
+  return transitionStamps("/stamps/quarantine", token, stampIds, reason);
+}
+
+export function releaseQuarantineStamps(
+  token: string,
+  stampIds: string[],
+  reason?: string,
+) {
+  return transitionStamps("/stamps/release-quarantine", token, stampIds, reason);
+}
+
+export function recallStamps(
+  token: string,
+  stampIds: string[],
+  reason?: string,
+) {
+  return transitionStamps("/stamps/recall", token, stampIds, reason);
+}
+
+export function seizeStamps(
+  token: string,
+  stampIds: string[],
+  reason?: string,
+) {
+  return transitionStamps("/stamps/seize", token, stampIds, reason);
+}
+
 export function getStamp(token: string, id: string) {
   return apiRequest<Stamp>(`/stamps/${id}`, { token });
 }

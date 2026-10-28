@@ -11,11 +11,9 @@ export function PageFailure({
   error: QueryFailure;
 }) {
   return (
-    <div className="card p-6 sm:p-8" role="alert">
-      <h1 className="text-lg font-semibold text-ink">
-        {t(locale, "error.title")}
-      </h1>
-      <p className="mt-2 text-sm text-ink-soft">{queryFailureMessage(locale, error)}</p>
+    <div className="card ui-surface-pad" role="alert">
+      <h1 className="ui-state-title">{t(locale, "error.title")}</h1>
+      <p className="ui-state-body">{queryFailureMessage(locale, error)}</p>
       {error.details?.length ? (
         <ul className="form-errors-list mt-3">
           {error.details.map((detail, index) => (
@@ -37,7 +35,7 @@ export function SectionFailure({
   message?: string;
 }) {
   return (
-    <div className="rounded-lg bg-bad-soft px-3 py-2 text-sm text-bad" role="status">
+    <div className="ui-alert" role="status">
       <p>{message || (error ? queryFailureMessage(locale, error) : undefined) || t(locale, "error.unavailable")}</p>
       {error?.details?.length ? (
         <ul className="form-errors-list mt-2">
@@ -78,8 +76,8 @@ function PageHeaderSkeleton() {
         </div>
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
-        <SkeletonBar className="h-6 w-20 rounded-full" />
-        <SkeletonBar className="h-6 w-24 rounded-full" />
+        <SkeletonBar className="h-6 w-20 rounded-[var(--radius-card)]" />
+        <SkeletonBar className="h-6 w-24 rounded-[var(--radius-card)]" />
       </div>
     </div>
   );
@@ -197,7 +195,7 @@ export function MetricsSkeleton() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {Array.from({ length: 4 }, (_, index) => (
-        <div key={index} className="card p-5">
+        <div key={index} className="card ui-surface-pad">
           <SkeletonBar className="h-4 w-24" />
           <SkeletonBar className="mt-3 h-8 w-16" />
           <SkeletonBar className="mt-2 h-3 w-32 max-w-full" />
@@ -210,26 +208,26 @@ export function MetricsSkeleton() {
 export function DashboardSkeleton() {
   return (
     <div className="page-stack" aria-busy="true">
-      <div className="card p-5 sm:p-6">
+      <div className="card ui-surface-pad">
         <SkeletonBar className="h-4 w-28" />
         <SkeletonBar className="mt-3 h-6 w-40" />
         <SkeletonBar className="mt-4 h-10 w-full max-w-md" />
       </div>
       <MetricsSkeleton />
-      <div className="card p-5 sm:p-6">
+      <div className="card ui-surface-pad">
         <SkeletonBar className="h-4 w-24" />
         <SkeletonBar className="mt-3 h-6 w-40" />
         <div className="mt-4 flex flex-wrap gap-2">
           {Array.from({ length: 4 }, (_, index) => (
-            <SkeletonBar key={index} className="h-10 w-24 rounded-full" />
+            <SkeletonBar key={index} className="h-10 w-24 rounded-[var(--radius-card)]" />
           ))}
         </div>
         <div className="mt-6 grid gap-4 lg:grid-cols-2">
-          <div className="card p-5">
+          <div className="card ui-surface-pad">
             <SkeletonBar className="h-5 w-32" />
             <SkeletonBar className="mt-4 h-56 w-full" />
           </div>
-          <div className="card p-5">
+          <div className="card ui-surface-pad">
             <SkeletonBar className="h-5 w-32" />
             <SkeletonBar className="mt-4 h-56 w-full" />
           </div>
@@ -241,7 +239,7 @@ export function DashboardSkeleton() {
 
 export function CardSkeleton() {
   return (
-    <div className="card p-5">
+    <div className="card ui-surface-pad">
       <SkeletonBar className="h-5 w-32" />
       <SkeletonBar className="mt-3 h-4 w-full max-w-md" />
     </div>
@@ -250,13 +248,9 @@ export function CardSkeleton() {
 
 export function ForbiddenState({ locale }: { locale: Locale }) {
   return (
-    <div className="card p-6 sm:p-8">
-      <h1 className="text-lg font-semibold text-ink">
-        {t(locale, "error.forbiddenTitle")}
-      </h1>
-      <p className="mt-2 text-sm text-ink-soft">
-        {t(locale, "error.forbiddenBody")}
-      </p>
+    <div className="card ui-surface-pad">
+      <h1 className="ui-state-title">{t(locale, "error.forbiddenTitle")}</h1>
+      <p className="ui-state-body">{t(locale, "error.forbiddenBody")}</p>
       <ButtonLink href="/" layout="full" className="mt-4">
         {t(locale, "error.home")}
       </ButtonLink>
@@ -266,13 +260,9 @@ export function ForbiddenState({ locale }: { locale: Locale }) {
 
 export function NotFoundState({ locale }: { locale: Locale }) {
   return (
-    <div className="card p-6 sm:p-8">
-      <h1 className="text-lg font-semibold text-ink">
-        {t(locale, "error.notFoundTitle")}
-      </h1>
-      <p className="mt-2 text-sm text-ink-soft">
-        {t(locale, "error.notFoundBody")}
-      </p>
+    <div className="card ui-surface-pad">
+      <h1 className="ui-state-title">{t(locale, "error.notFoundTitle")}</h1>
+      <p className="ui-state-body">{t(locale, "error.notFoundBody")}</p>
       <ButtonLink href="/" layout="full" className="mt-4">
         {t(locale, "error.home")}
       </ButtonLink>

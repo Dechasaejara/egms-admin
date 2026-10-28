@@ -3,6 +3,7 @@ import { getLanguages } from "@/lib/api/reference";
 import { CreateTemplateForm } from "@/components/forms/CreateTemplateForm";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { requireAdminPage } from "@/lib/dal";
@@ -34,7 +35,7 @@ export default async function TemplatesPage() {
         description={t(locale, "admin.templatesBody")}
         locale={locale}
       />
-      <div className="detail-list-shell">
+      <PageListShell>
       <DataGrid
         locale={locale}
         features={{ filters: true }}
@@ -63,7 +64,7 @@ export default async function TemplatesPage() {
           <StatusBadge key={`${item.code}-s`} status={item.status} locale={locale} />,
         ])}
       />
-      </div>
+      </PageListShell>
     </>
   );
 

@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import type { AuthUser, ReferenceItem } from "@/lib/api/types";
-import { canReadNotifications, canReadSearch } from "@/lib/auth/permissions";
-import { AppFooter } from "@/components/layout/AppFooter";
+import type { AuthUser, PlatformStatus, ReferenceItem } from "@/lib/api/types";
+import { canReadNotifications, canReadSearch, isPlatformAdmin } from "@/lib/auth/permissions";
+import { RoutePage } from "@/components/layout/RoutePage";
 import { GlobalSearch } from "@/components/layout/GlobalSearch";
 import { HeaderChromeCluster } from "@/components/layout/HeaderChrome";
 import { HeaderProfileMenu } from "@/components/layout/HeaderProfileMenu";
 import { LocaleSwitcher } from "@/components/layout/LocaleSwitcher";
 import { ThemeSwitcher } from "@/components/layout/ThemeSwitcher";
-import type { Theme, ThemeFont, ThemePalette } from "@/lib/theme";
 import { NotificationBell } from "@/components/layout/NotificationBell";
+import { PlatformBanner, PlatformModeProvider } from "@/components/platform/PlatformMode";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { AppLogo } from "@/components/ui/AppLogo";
@@ -21,19 +21,15 @@ export function AppShell({
   user,
   pathname,
   locale,
-  theme,
-  palette,
-  font,
   languages,
+  platform,
   children,
 }: {
   user: AuthUser;
   pathname: string;
   locale: Locale;
-  theme: Theme;
-  palette: ThemePalette;
-  font: ThemeFont;
   languages: ReferenceItem[];
+  platform: PlatformStatus | null;
   children: ReactNode;
 }) {
   const isDesktop = useMediaQuery("(min-width: 768px)");
@@ -47,61 +43,87 @@ export function AppShell({
   const showNotifications = canReadNotifications(user);
 
   useEffect(() => {
-    if (!isDesktop) setCollapsed(false);
-  }, [isDesktop]);
+    const frame = window.requestAnimationFrame(() => {
+      const stored = window.localStorage.getItem("egms_sidebar_collapsed");
+      if (stored === "1" || stored === "0") {
+        setCollapsed(stored === "1");
+        return;
+      }
+      setCollapsed(window.matchMedia("(max-width: 1100px)").matches);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
+  function toggleCollapsed() {
+    setCollapsed((current) => {
+      const next = !current;
+      window.localStorage.setItem("egms_sidebar_collapsed", next ? "1" : "0");
+      return next;
+    });
+  }
 
   return (
     <div className="app-shell">
-      <header className="app-topbar">
-        <div className="app-chrome-bar">
-          <div className="app-header-start">
-            <MobileNav pathname={pathname} locale={locale} user={user} />
-            <div className="app-header-brand">
-              <span className="brand-mark app-header-logo">
-                <AppLogo alt={product} size="sm" />
-              </span>
-              <div className="app-header-brand-copy">
-                <p className="app-header-product">{product}</p>
-                <p className="app-header-title">{t(locale, "app.name")}</p>
+      <Sidebar
+        pathname={pathname}
+        locale={locale}
+        user={user}
+        collapsed={isDesktop && collapsed}
+        toggleLabel={toggleLabel}
+        onToggleCollapse={toggleCollapsed}
+        onRequestExpand={() => {
+          window.localStorage.setItem("egms_sidebar_collapsed", "0");
+          setCollapsed(false);
+        }}
+      />
+      <div className="app-frame">
+        <header className="app-topbar">
+          <div className="app-chrome-bar">
+            <div className="app-header-start">
+              <MobileNav pathname={pathname} locale={locale} user={user} />
+              <div className="app-header-brand">
+                <span className="brand-mark app-header-logo">
+                  <AppLogo alt={product} size="sm" />
+                </span>
+                <div className="app-header-brand-copy">
+                  <p className="app-header-product">{product}</p>
+                  <p className="app-header-title">{t(locale, "app.name")}</p>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="app-header-search">
-            {showSearch ? <GlobalSearch locale={locale} /> : null}
-          </div>
+            <div className="app-header-search">
+              {showSearch ? <GlobalSearch locale={locale} /> : null}
+            </div>
 
-          <div className="app-header-actions">
-            <HeaderChromeCluster>
-              {showNotifications ? <NotificationBell locale={locale} /> : null}
-              <ThemeSwitcher locale={locale} theme={theme} palette={palette} font={font} />
-              <LocaleSwitcher locale={locale} languages={languages} />
-              <HeaderProfileMenu locale={locale} user={user} />
-            </HeaderChromeCluster>
-          </div>
-        </div>
-      </header>
-
-      <div className="app-body">
-        <Sidebar
-          pathname={pathname}
-          locale={locale}
-          user={user}
-          collapsed={isDesktop && collapsed}
-          toggleLabel={toggleLabel}
-          onToggleCollapse={() => setCollapsed((current) => !current)}
-          onRequestExpand={() => setCollapsed(false)}
-        />
-        <main className="app-main">
-          <div className="app-workspace">
-            <div className="page-shell">
-              <div className="page-stack">{children}</div>
+            <div className="app-header-actions">
+              <HeaderChromeCluster>
+                {showNotifications ? <NotificationBell locale={locale} /> : null}
+                <ThemeSwitcher locale={locale} />
+                <LocaleSwitcher locale={locale} languages={languages} />
+                <HeaderProfileMenu locale={locale} user={user} />
+              </HeaderChromeCluster>
             </div>
           </div>
-        </main>
-      </div>
+        </header>
 
-      <AppFooter locale={locale} />
+        <main className="app-main">
+          <PlatformModeProvider
+            restrictsWrites={Boolean(platform?.restrictsWrites)}
+            adminBypass={isPlatformAdmin(user)}
+          >
+            <div className="app-workspace">
+              <div className="page-shell">
+                <div className="page-stack">
+                  <PlatformBanner locale={locale} status={platform} />
+                  <RoutePage>{children}</RoutePage>
+                </div>
+              </div>
+            </div>
+          </PlatformModeProvider>
+        </main>
+
+      </div>
     </div>
   );
 }

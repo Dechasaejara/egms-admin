@@ -1,7 +1,9 @@
 import { listAuditEventsPage } from "@/lib/api/audit";
 import { listOrganizations } from "@/lib/api/organizations";
 import { DataGrid } from "@/components/ui/DataGrid";
+import { DateField } from "@/components/ui/DateField";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
+import { PageEmptyState, PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -56,9 +58,7 @@ export default async function AuditPage({
         locale={locale}
         meta={
           serverPagination ? (
-            <span className="text-sm text-ink-soft">
-              {t(locale, "grid.recordCount", { count: serverPagination.totalItems })}
-            </span>
+            <span>{t(locale, "grid.recordCount", { count: serverPagination.totalItems })}</span>
           ) : null
         }
         actions={
@@ -73,7 +73,24 @@ export default async function AuditPage({
           )
         }
       />
-      <div className="detail-list-shell">
+      <PageListShell>
+        <form action="/api/audit-export" className="mb-4 flex flex-wrap items-end gap-3">
+          {organizationId ? (
+            <input type="hidden" name="organizationId" value={organizationId} />
+          ) : null}
+          <label className="grid gap-1 text-sm">
+            <span>{t(locale, "ops.auditFrom")}</span>
+            <DateField locale={locale} name="from" required />
+          </label>
+          <label className="grid gap-1 text-sm">
+            <span>{t(locale, "ops.auditTo")}</span>
+            <DateField locale={locale} name="to" required />
+          </label>
+          <button className="btn btn-ghost" type="submit">
+            {t(locale, "ops.auditExport")}
+          </button>
+        </form>
+        <p className="ui-section-desc">{t(locale, "ops.auditExportHint")}</p>
         {organizationId && serverPagination ? (
           <DataGrid
             locale={locale}
@@ -113,11 +130,9 @@ export default async function AuditPage({
             ])}
           />
         ) : (
-          <p className="card card-ledger px-4 py-8 text-center text-sm text-ink-soft">
-            {t(locale, "audit.filtersRequired")}
-          </p>
+          <PageEmptyState>{t(locale, "audit.filtersRequired")}</PageEmptyState>
         )}
-      </div>
+      </PageListShell>
     </>
   );
 }

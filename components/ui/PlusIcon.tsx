@@ -2,7 +2,7 @@ export function PlusIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="h-4 w-4 shrink-0"
+      className="ui-icon-sm"
       fill="none"
       stroke="currentColor"
       strokeWidth="2"

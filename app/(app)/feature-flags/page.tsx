@@ -1,11 +1,12 @@
 import { listFeatureFlags } from "@/lib/api/admin";
 import { CreateFeatureFlagForm } from "@/components/forms/CreateFeatureFlagForm";
-import { FeatureFlagStatusForm } from "@/components/forms/FeatureFlagStatusForm";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { requireAdminPage } from "@/lib/dal";
+import { featureFlagEffectKey } from "@/lib/feature-flag-effects";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { query } from "@/lib/query";
@@ -20,6 +21,8 @@ export default async function FeatureFlagsPage() {
     return <PageFailure locale={locale} error={flags.error} />;
   }
 
+  const rows = flags.data.filter((flag) => flag.id);
+
   return (
     <>
       <PageHeader
@@ -27,41 +30,62 @@ export default async function FeatureFlagsPage() {
         description={t(locale, "admin.flagsBody")}
         locale={locale}
       />
-      <div className="detail-list-shell">
-      <DataGrid
-        locale={locale}
-        features={{ filters: true }}
-        create={{
-          label: t(locale, "admin.newFlag"),
-          title: t(locale, "admin.newFlag"),
-          description: t(locale, "admin.flagsBody"),
-          form: <CreateFeatureFlagForm locale={locale} />,
-        }}
-        rowIds={flags.data.map((flag) => flag.id ?? flag.key)}
-        columns={[
-          t(locale, "admin.flagKey"),
-          t(locale, "common.status"),
-          t(locale, "admin.rollout"),
-          t(locale, "admin.environment"),
-          t(locale, "grid.actions"),
-        ]}
-        empty={t(locale, "admin.emptyFlags")}
-        rows={flags.data.map((flag) => [
-          <span key={`${flag.key}-k`} className="font-mono">
-            {flag.key}
-          </span>,
-          <StatusBadge key={`${flag.key}-s`} status={flag.status} locale={locale} />,
-          String(flag.rolloutPercent ?? 0),
-          flag.environment ?? "default",
-          flag.id ? (
-            <FeatureFlagStatusForm key={`${flag.key}-a`} locale={locale} flag={flag} />
-          ) : (
-            "—"
-          ),
-        ])}
-      />
-      </div>
+      <PageListShell>
+        <DataGrid
+          locale={locale}
+          features={{ filters: true }}
+          create={{
+            label: t(locale, "admin.newFlag"),
+            title: t(locale, "admin.newFlag"),
+            description: t(locale, "admin.flagsBody"),
+            form: <CreateFeatureFlagForm locale={locale} />,
+          }}
+          edit={{
+            title: t(locale, "common.update"),
+            description: t(locale, "admin.flagsBody"),
+            forms: Object.fromEntries(
+              rows.map((flag) => [
+                flag.id!,
+                <CreateFeatureFlagForm key={flag.id} locale={locale} flag={flag} />,
+              ]),
+            ),
+          }}
+          viewHref="/feature-flags/{id}"
+          rowIds={rows.map((flag) => flag.id!)}
+          searchValues={rows.map((flag) =>
+            [flag.key, flag.status, flag.environment, flag.rolloutPercent]
+              .filter((value) => value != null && value !== "")
+              .join(" "),
+          )}
+          sortValues={rows.map((flag) => ({
+            key: flag.key,
+            effect: featureFlagEffectKey(flag.key) ?? "",
+            status: flag.status,
+            rollout: flag.rolloutPercent ?? 0,
+            environment: flag.environment ?? "",
+          }))}
+          columns={[
+            { id: "key", label: t(locale, "admin.flagKey") },
+            { id: "effect", label: t(locale, "admin.flagEffect") },
+            { id: "status", label: t(locale, "common.status") },
+            { id: "rollout", label: t(locale, "admin.rollout") },
+            { id: "environment", label: t(locale, "admin.environment") },
+          ]}
+          empty={t(locale, "admin.emptyFlags")}
+          rows={rows.map((flag) => {
+            const effectKey = featureFlagEffectKey(flag.key);
+            return [
+              <span key={`${flag.id}-k`} className="font-mono">
+                {flag.key}
+              </span>,
+              effectKey ? t(locale, effectKey) : "—",
+              <StatusBadge key={`${flag.id}-s`} status={flag.status} locale={locale} />,
+              String(flag.rolloutPercent ?? 0),
+              flag.environment ?? "default",
+            ];
+          })}
+        />
+      </PageListShell>
     </>
   );
-
 }

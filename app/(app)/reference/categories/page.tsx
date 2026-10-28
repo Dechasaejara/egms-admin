@@ -7,6 +7,7 @@ import { EditCategoryForm } from "@/components/forms/EditCategoryForm";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { AdminReferenceRow } from "@/lib/api/types";
@@ -63,12 +64,12 @@ export default async function ReferenceCategoriesPage({
         title={t(locale, "categories.title")}
         description={t(locale, "categories.description")}
         meta={
-          <span className="text-sm text-ink-soft">
+          <span>
             {t(locale, "grid.recordCount", { count: serverPagination.totalItems })}
           </span>
         }
       />
-      <div className="detail-list-shell space-y-6">
+      <PageListShell className="space-y-6">
         <DataGrid
           locale={locale}
           features={{ filters: true, selection: true }}
@@ -147,7 +148,7 @@ export default async function ReferenceCategoriesPage({
             ];
           })}
         />
-      </div>
+      </PageListShell>
     </>
   );
 }

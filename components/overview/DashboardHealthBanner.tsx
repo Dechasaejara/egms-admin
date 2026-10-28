@@ -18,7 +18,7 @@ export function DashboardHealthBanner({
   if (!healthStatus && healthItems.length === 0 && !generatedAt) return null;
 
   return (
-    <section className="card dashboard-section-card p-5 sm:p-6">
+    <section className="card ui-surface-pad">
       <div className="dashboard-health-layout">
         <div>
           <DashboardSection
@@ -29,11 +29,11 @@ export function DashboardHealthBanner({
             {healthStatus ? (
               <StatusBadge status={healthStatus} locale={locale} />
             ) : (
-              <span className="text-sm text-ink-soft">—</span>
+              <span className="ui-section-desc">—</span>
             )}
           </div>
           {generatedAt ? (
-            <p className="mt-2 text-sm text-ink-soft">
+            <p className="ui-section-desc mt-2">
               {t(locale, "overview.asOf", { when: formatDate(generatedAt, locale) })}
             </p>
           ) : null}
@@ -41,13 +41,11 @@ export function DashboardHealthBanner({
 
         {healthItems.length > 0 ? (
           <div className="dashboard-health-services">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
-              {t(locale, "overview.services")}
-            </p>
+            <p className="ui-section-eyebrow">{t(locale, "overview.services")}</p>
             <ul className="dashboard-services">
               {healthItems.map((item) => (
                 <li key={item.name}>
-                  <span>{item.name}</span>
+                  <span className="dashboard-service-name">{item.name}</span>
                   <StatusBadge status={item.status} locale={locale} />
                 </li>
               ))}

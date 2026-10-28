@@ -2,6 +2,7 @@ import Link from "next/link";
 import { listSuspiciousReports } from "@/lib/api/compliance";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { canReadCompliance } from "@/lib/auth/permissions";
@@ -35,7 +36,7 @@ export default async function SuspiciousReportsPage({
         title={t(locale, "verification.reports")}
         description={t(locale, "verification.reporting")}
       />
-      <div className="detail-list-shell">
+      <PageListShell>
         <DataGrid
           locale={locale}
           features={{ filters: true, edit: false }}
@@ -81,7 +82,7 @@ export default async function SuspiciousReportsPage({
               .join(" "),
           )}
         />
-      </div>
+      </PageListShell>
     </>
   );
 }

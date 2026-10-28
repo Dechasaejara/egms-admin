@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { NavIcon } from "@/components/layout/NavIcon";
+import { DetailSectionTabs } from "@/components/ui/DetailSectionTabs";
 
 export function DetailLayout({
   main,
@@ -8,9 +10,14 @@ export function DetailLayout({
   aside?: ReactNode;
 }) {
   return (
-    <div className="detail-layout">
-      <div className="detail-layout-main">{main}</div>
-      {aside ? <aside className="detail-layout-aside">{aside}</aside> : null}
+    <div className="detail-layout detail-layout--record">
+      <DetailSectionTabs />
+      <div className="detail-layout-body">
+        <div className="detail-layout-main">
+          <div className="detail-stage">{main}</div>
+        </div>
+        {aside ? <aside className="detail-layout-aside">{aside}</aside> : null}
+      </div>
     </div>
   );
 }
@@ -20,10 +27,16 @@ export function DetailSummary({ children }: { children: ReactNode }) {
 }
 
 export function DetailMeta({ label, value }: { label: string; value: ReactNode }) {
+  const pill =
+    typeof value === "string" || typeof value === "number" ? (
+      <span className="detail-value-pill">{value}</span>
+    ) : (
+      value
+    );
   return (
     <div className="detail-meta">
       <dt className="detail-meta-label">{label}</dt>
-      <dd className="detail-meta-value">{value}</dd>
+      <dd className="detail-meta-value">{pill}</dd>
     </div>
   );
 }
@@ -32,27 +45,47 @@ export function DetailPanel({
   id,
   title,
   description,
+  icon,
   children,
   actions,
   className = "",
   tone = "main",
+  tabLabel,
+  tabIcon,
 }: {
   id?: string;
   title?: string;
   description?: string;
+  icon?: ReactNode;
   children: ReactNode;
   actions?: ReactNode;
   className?: string;
   tone?: "main" | "aside";
+  tabLabel?: string;
+  tabIcon?: string;
 }) {
   const toneClass = tone === "aside" ? "detail-panel-aside" : "";
   return (
-    <section id={id} className={`detail-panel ${toneClass} ${className}`.trim()}>
-      {title || description || actions ? (
+    <section
+      id={id}
+      className={`detail-panel ${toneClass} ${className}`.trim()}
+      data-tab-label={tabLabel}
+      data-tab-icon={tabIcon}
+    >
+      {title || description || icon || actions ? (
         <div className="detail-panel-head">
-          <div className="min-w-0">
-            {title ? <h2 className="detail-panel-title">{title}</h2> : null}
-            {description ? <p className="detail-panel-desc">{description}</p> : null}
+          <div className="detail-panel-heading">
+            {icon ? (
+              <span className="icon-tile">{icon}</span>
+            ) : title ? (
+              <span className="icon-tile detail-panel-mark" aria-hidden>
+                <NavIcon name="record" />
+              </span>
+            ) : null}
+            <div className="min-w-0">
+              {title ? <h2 className="ui-section-title detail-panel-title">{title}</h2> : null}
+              {description ? <p className="ui-section-desc detail-panel-desc">{description}</p> : null}
+            </div>
           </div>
           {actions ? <div className="detail-panel-actions">{actions}</div> : null}
         </div>
@@ -70,26 +103,35 @@ export function DetailField({
   label,
   value,
   mono = false,
+  icon,
 }: {
   label: string;
   value: ReactNode;
   mono?: boolean;
+  icon?: string;
 }) {
   const empty = value === undefined || value === null || value === "";
   return (
-    <div className="detail-field">
-      <dt className="detail-field-label">{label}</dt>
-      <dd
-        className={[
-          "detail-field-value",
-          mono ? "detail-field-value-mono" : "",
-          empty ? "detail-field-value-empty" : "",
-        ]
-          .filter(Boolean)
-          .join(" ")}
-      >
-        {empty ? "—" : value}
-      </dd>
+    <div className={`detail-field${icon ? " detail-field-with-icon" : ""}`}>
+      {icon ? (
+        <span className="detail-field-icon" aria-hidden>
+          <NavIcon name={icon} />
+        </span>
+      ) : null}
+      <div className="detail-field-copy">
+        <dt className="detail-field-label">{label}</dt>
+        <dd
+          className={[
+            "detail-field-value",
+            mono ? "detail-field-value-mono" : "",
+            empty ? "detail-field-value-empty" : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        >
+          {empty ? "—" : value}
+        </dd>
+      </div>
     </div>
   );
 }

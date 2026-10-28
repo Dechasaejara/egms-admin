@@ -41,8 +41,21 @@ function readReferenceItem(value: unknown): ReferenceItem | undefined {
 export function resolveStampBatchId(
   batch: Partial<StampBatch> & Record<string, unknown>,
 ): string | undefined {
-  for (const candidate of [batch.id, batch.batchId, batch.stampBatchId]) {
-    if (typeof candidate === "string" && isUuid(candidate)) return candidate;
+  const record = batch as Record<string, unknown>;
+  const orderItem =
+    record.orderItem && typeof record.orderItem === "object"
+      ? (record.orderItem as Record<string, unknown>)
+      : undefined;
+  const orderId =
+    readString(record, "stampOrderId") ??
+    readString(record, "orderId") ??
+    readString(orderItem ?? {}, "orderId");
+
+  for (const key of ["stampBatchId", "batchId", "id"] as const) {
+    const candidate = readString(record, key);
+    if (!candidate || !isUuid(candidate)) continue;
+    if (orderId && candidate === orderId) continue;
+    return candidate;
   }
   return undefined;
 }
@@ -156,6 +169,10 @@ export type StampBatchMatchingContext = StampBatch & {
   organizationId?: string;
   stampOrderId?: string;
   orderNumber?: string;
+  productNameEn?: string;
+  productNameAm?: string;
+  markingNameEn?: string;
+  markingNameAm?: string;
 };
 
 export function enrichStampBatchForMatching(
@@ -172,6 +189,10 @@ export function enrichStampBatchForMatching(
     stampOrderItemId: batch.stampOrderItemId ?? resolvedLine?.id,
     stampOrderId: batch.stampOrderId ?? order?.id,
     orderNumber: order?.orderNumber,
+    productNameEn: resolvedLine?.product?.nameEn,
+    productNameAm: resolvedLine?.product?.nameAm,
+    markingNameEn: resolvedLine?.markingType?.nameEn,
+    markingNameAm: resolvedLine?.markingType?.nameAm,
   };
 }
 

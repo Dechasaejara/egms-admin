@@ -6,7 +6,8 @@ import { canReadUid } from "@/lib/auth/permissions";
 import { requireSession } from "@/lib/dal";
 import { getLocale } from "@/lib/i18n/server";
 import { query } from "@/lib/query";
-import { stampBatchPath, stampJobPath } from "@/lib/stamp-nav";
+import { getStampOrder } from "@/lib/api/stamps";
+import { stampBatchPath, stampJobPath, stampOrderPath } from "@/lib/stamp-nav";
 import { isUuid } from "@/lib/uid-batch";
 
 export default async function LegacyUidBatchDetailRedirectPage({
@@ -31,6 +32,11 @@ export default async function LegacyUidBatchDetailRedirectPage({
   const stampBatch = await query((token) => getStampBatch(token, id));
   if (stampBatch.ok) {
     redirect(stampBatchPath(id));
+  }
+
+  const stampOrder = await query((token) => getStampOrder(token, id));
+  if (stampOrder.ok) {
+    redirect(stampOrderPath(id));
   }
 
   notFound();

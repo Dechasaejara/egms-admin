@@ -4,8 +4,11 @@ import {
 import { listExternalSystems } from "@/lib/api/admin";
 import { CreateProviderForm } from "@/components/forms/CreateProviderForm";
 import { Field } from "@/components/ui/Bilingual";
+import { DateField } from "@/components/ui/DateField";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
+import { SectionPanel } from "@/components/layout/primitives/SectionPanel";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -32,6 +35,7 @@ export default async function ProvidersPage() {
         description={t(locale, "admin.providersBody")}
         locale={locale}
       />
+      <PageListShell>
       <DataGrid
         locale={locale}
         features={{ filters: true }}
@@ -65,12 +69,8 @@ export default async function ProvidersPage() {
         ])}
       />
       {systems.data.map((system) => (
-        <section key={system.id} className="card space-y-4 p-5">
-          <div>
-            <h2 className="font-semibold">{system.name}</h2>
-            <p className="text-sm text-ink-soft">{t(locale, "admin.credentialMeta")}</p>
-          </div>
-          <ul className="text-sm text-ink-soft">
+        <SectionPanel key={system.id} title={system.name} description={t(locale, "admin.credentialMeta")}>
+          <ul className="ui-section-desc space-y-2">
             {(system.credentials ?? []).map((credential, index) => (
               <li key={`${system.id}-${index}`}>
                 {credential.credentialType ?? "—"}
@@ -95,10 +95,10 @@ export default async function ProvidersPage() {
               <input className="field font-mono" name="secretRef" autoComplete="off" required />
             </Field>
             <Field label={t(locale, "reference.effectiveFrom")}>
-              <input className="field" type="datetime-local" name="validFrom" />
+              <DateField locale={locale} mode="datetime" name="validFrom" />
             </Field>
             <Field label={t(locale, "reference.effectiveTo")}>
-              <input className="field" type="datetime-local" name="validTo" />
+              <DateField locale={locale} mode="datetime" name="validTo" />
             </Field>
             <label className="flex min-h-[var(--touch)] items-center gap-3">
               <input type="checkbox" name="active" defaultChecked />
@@ -106,8 +106,9 @@ export default async function ProvidersPage() {
             </label>
             <SubmitButton locale={locale}>{t(locale, "admin.credentials")}</SubmitButton>
           </MutationForm>
-        </section>
+        </SectionPanel>
       ))}
+      </PageListShell>
     </>
   );
 

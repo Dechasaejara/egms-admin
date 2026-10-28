@@ -91,7 +91,7 @@ export default async function ProductionLineDetailPage({
         }}
         meta={
           <>
-            <Link href={`/facilities/${facilityId}`} className="text-brand">
+            <Link href={`/facilities/${facilityId}`} className="ui-link">
               <BilingualName en={site.nameEn} am={site.nameAm} locale={locale} />
             </Link>
             <span className="font-mono">{item.lineCode}</span>
@@ -114,7 +114,7 @@ export default async function ProductionLineDetailPage({
                 <DetailField
                   label={t(locale, "common.facility")}
                   value={
-                    <Link href={`/facilities/${facilityId}`} className="text-brand">
+                    <Link href={`/facilities/${facilityId}`} className="ui-link">
                       <BilingualName en={site.nameEn} am={site.nameAm} locale={locale} />
                     </Link>
                   }

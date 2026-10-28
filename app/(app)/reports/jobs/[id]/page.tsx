@@ -1,6 +1,7 @@
 import { ReportJobPoller } from "@/components/reports/ReportJobPoller";
 import { DetailField, DetailFieldGrid, DetailPanel } from "@/components/ui/DetailLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { getReportJob } from "@/lib/api/reports";
@@ -39,7 +40,7 @@ export default async function ReportJobPage({
         title={t(locale, "reports.jobTitle")}
         description={data.reportCode ?? data.jobCode ?? id}
       />
-      <div className="detail-list-shell space-y-6">
+      <PageListShell className="space-y-6">
         <ReportJobPoller
           locale={locale}
           initialStatus={status}
@@ -72,7 +73,7 @@ export default async function ReportJobPage({
             ) : null}
           </DetailFieldGrid>
         </DetailPanel>
-      </div>
+      </PageListShell>
     </>
   );
 }

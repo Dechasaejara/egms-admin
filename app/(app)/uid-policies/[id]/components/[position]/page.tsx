@@ -82,7 +82,7 @@ export default async function UidPolicyComponentPage({
               <DetailField
                 label={t(locale, "common.policy")}
                 value={
-                  <Link href={`/uid-policies/${id}`} className="text-brand">
+                  <Link href={`/uid-policies/${id}`} className="ui-link">
                     {site.code}
                   </Link>
                 }

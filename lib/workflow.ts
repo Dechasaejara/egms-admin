@@ -163,18 +163,63 @@ export type StampTransitionKind =
   | "affix"
   | "activate"
   | "in-market"
+  | "cancel"
+  | "quarantine"
+  | "release-quarantine"
+  | "recall"
+  | "seize"
   | "destroy"
   | "revoke";
 
+const CONTROL_TRANSITIONS = new Set<StampTransitionKind>([
+  "cancel",
+  "quarantine",
+  "release-quarantine",
+  "recall",
+  "seize",
+  "destroy",
+  "revoke",
+]);
+
+export function isControlStampTransition(kind: StampTransitionKind) {
+  return CONTROL_TRANSITIONS.has(kind);
+}
+
 export function legalStampTransitions(status?: string | null): StampTransitionKind[] {
   const value = normalizeStatus(status);
+  if (value === "PULLED") return [];
   const next = STAMP_FORWARD[value] as StampTransitionKind | undefined;
   const allowed: StampTransitionKind[] = next ? [next] : [];
+  if (value === "ISSUED") allowed.push("cancel");
+  if (value === "ACTIVATED" || value === "IN_MARKET") {
+    allowed.push("quarantine", "recall", "seize");
+  }
+  if (value === "QUARANTINED") allowed.push("release-quarantine");
   if (["ISSUED", "ALLOCATED", "DELIVERED", "AFFIXED", "ACTIVATED"].includes(value)) {
     allowed.push("destroy", "revoke");
   }
-  if (value === "IN_MARKET") allowed.push("revoke");
+  if (value === "IN_MARKET" || value === "QUARANTINED") {
+    allowed.push("destroy", "revoke");
+  }
   return allowed;
+}
+
+export function visibleStampTransitions(
+  status: string | null | undefined,
+  access: { canManage: boolean; canApprove: boolean; canOrder: boolean },
+): StampTransitionKind[] {
+  return legalStampTransitions(status).filter((kind) => {
+    if (kind === "cancel") return access.canManage || access.canApprove || access.canOrder;
+    if (
+      kind === "quarantine" ||
+      kind === "release-quarantine" ||
+      kind === "recall" ||
+      kind === "seize"
+    ) {
+      return access.canManage || access.canApprove;
+    }
+    return access.canManage;
+  });
 }
 
 export function canRequestReturn(status?: string | null) {

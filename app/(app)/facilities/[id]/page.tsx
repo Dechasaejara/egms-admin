@@ -73,7 +73,7 @@ export default async function FacilityDetailPage({
             <span>{titleCase(site.type)}</span>
             {site.code ? <span className="font-mono">{site.code}</span> : null}
             {organization?.ok ? (
-              <Link href={`/organizations/${site.organizationId}`} className="text-brand">
+              <Link href={`/organizations/${site.organizationId}`} className="ui-link">
                 <BilingualName
                   en={organization.data.legalNameEn}
                   am={organization.data.legalNameAm}
@@ -101,7 +101,7 @@ export default async function FacilityDetailPage({
                   label={t(locale, "common.organization")}
                   value={
                     organization?.ok ? (
-                      <Link href={`/organizations/${site.organizationId}`} className="text-brand">
+                      <Link href={`/organizations/${site.organizationId}`} className="ui-link">
                         <BilingualName
                           en={organization.data.legalNameEn}
                           am={organization.data.legalNameAm}

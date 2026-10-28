@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import Link from "next/link";
+import { NavIcon } from "@/components/layout/NavIcon";
 import {
   formatBreadcrumbSegment,
   isBreadcrumbIdSegment,
@@ -43,6 +44,14 @@ export async function PageBreadcrumb({
   return (
     <nav className="page-crumb" aria-label={t(resolved, "common.breadcrumb")}>
       <ol>
+        <li>
+          <Link href="/" className="page-crumb-home" aria-label={t(resolved, "nav.overview")}>
+            <NavIcon name="overview" />
+          </Link>
+          <span className="page-crumb-sep" aria-hidden>
+            /
+          </span>
+        </li>
         {parents.map((crumb, index) => (
           <li key={`${crumb.href ?? crumb.labelKey}-${index}`}>
             {crumb.href ? (

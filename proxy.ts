@@ -3,15 +3,27 @@ import type { NextRequest } from "next/server";
 import {
   ACCESS_COOKIE,
   ACCESS_HEADER,
+  AUTH_PROVIDER_COOKIE,
   ORG_COOKIE,
   REFRESH_COOKIE,
   REFRESH_MAX_AGE,
   accessCookieMaxAge,
+  authProviderCookieOptions,
   tokenCookieOptions,
+  type AuthProviderKind,
 } from "@/lib/auth-cookies";
 import { fetchRefreshedTokens, isAccessTokenExpired } from "@/lib/auth-refresh";
+import { resolveRefreshProvider } from "@/lib/auth/token-kind";
 
-const PUBLIC_PATHS = ["/login"];
+const PUBLIC_PATHS = ["/login", "/callback", "/auth/callback", "/silent-renew"];
+
+function redirectLoopbackToLocalhost(request: NextRequest) {
+  const host = request.headers.get("host") ?? "";
+  if (!host.startsWith("127.0.0.1:")) return null;
+  const url = request.nextUrl.clone();
+  url.hostname = "localhost";
+  return NextResponse.redirect(url, 308);
+}
 
 function isPublicPath(pathname: string) {
   return PUBLIC_PATHS.some(
@@ -26,6 +38,7 @@ function nextWithHeaders(requestHeaders: Headers) {
 function clearSessionCookies(response: NextResponse) {
   response.cookies.delete(ACCESS_COOKIE);
   response.cookies.delete(REFRESH_COOKIE);
+  response.cookies.delete(AUTH_PROVIDER_COOKIE);
   response.cookies.delete(ORG_COOKIE);
 }
 
@@ -36,6 +49,7 @@ function applyTokens(
     refreshToken?: string;
     expiresIn: number;
   },
+  provider: AuthProviderKind,
 ) {
   response.cookies.set(
     ACCESS_COOKIE,
@@ -49,6 +63,7 @@ function applyTokens(
       tokenCookieOptions(REFRESH_MAX_AGE),
     );
   }
+  response.cookies.set(AUTH_PROVIDER_COOKIE, provider, authProviderCookieOptions());
 }
 
 function loginRedirect(request: NextRequest, reset = false) {
@@ -67,10 +82,18 @@ function shouldRefreshAccess(access: string | undefined, refresh: string | undef
 }
 
 export async function proxy(request: NextRequest) {
+  const loopback = redirectLoopbackToLocalhost(request);
+  if (loopback) return loopback;
+
   const { pathname, searchParams } = request.nextUrl;
   const isPublic = isPublicPath(pathname);
   const access = request.cookies.get(ACCESS_COOKIE)?.value;
   const refresh = request.cookies.get(REFRESH_COOKIE)?.value;
+  const authProvider = request.cookies.get(AUTH_PROVIDER_COOKIE)?.value;
+  const provider = resolveRefreshProvider(
+    authProvider === "oidc" || authProvider === "local" ? authProvider : undefined,
+    access,
+  );
   const requestHeaders = new Headers(request.headers);
   requestHeaders.delete(ACCESS_HEADER);
   requestHeaders.set("x-pathname", pathname);
@@ -83,11 +106,11 @@ export async function proxy(request: NextRequest) {
 
   if (!isPublic && shouldRefreshAccess(access, refresh)) {
     try {
-      const tokens = await fetchRefreshedTokens(refresh!);
+      const tokens = await fetchRefreshedTokens(refresh!, { provider });
       if (tokens) {
         requestHeaders.set(ACCESS_HEADER, tokens.accessToken);
         const response = nextWithHeaders(requestHeaders);
-        applyTokens(response, tokens);
+        applyTokens(response, tokens, provider);
         return response;
       }
     } catch {

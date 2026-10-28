@@ -38,6 +38,7 @@ export function createAdminRole(
     name: string;
     description?: string;
     permissionIds?: string[];
+    isOrganizational?: boolean;
   },
 ) {
   return apiRequest<AdminRole>("/admin/roles", {
@@ -50,7 +51,12 @@ export function createAdminRole(
 export function updateAdminRole(
   token: string,
   id: string,
-  input: { name?: string; description?: string; permissionIds?: string[] },
+  input: {
+    name?: string;
+    description?: string;
+    permissionIds?: string[];
+    isOrganizational?: boolean;
+  },
 ) {
   return apiRequest<AdminRole>(`/admin/roles/${id}`, {
     method: "PUT",

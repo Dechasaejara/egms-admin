@@ -1,6 +1,7 @@
 import { updateReferenceAction } from "@/lib/actions/admin";
 import type { AdminReferenceRow } from "@/lib/api/types";
 import { BilingualField, Field } from "@/components/ui/Bilingual";
+import { DateField } from "@/components/ui/DateField";
 import { DropdownField } from "@/components/ui/Dropdown";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { t, type Locale } from "@/lib/i18n";
@@ -62,23 +63,19 @@ export function EditCategoryForm({
         />
       </Field>
       <Field label={t(locale, "reference.effectiveFrom")}>
-        <input
-          className="field"
-          type="datetime-local"
+        <DateField
+          locale={locale}
+          mode="datetime"
           name="effectiveFrom"
-          defaultValue={
-            category.effectiveFrom ? category.effectiveFrom.slice(0, 16) : undefined
-          }
+          defaultValue={category.effectiveFrom ? category.effectiveFrom.slice(0, 16) : undefined}
         />
       </Field>
       <Field label={t(locale, "reference.effectiveTo")}>
-        <input
-          className="field"
-          type="datetime-local"
+        <DateField
+          locale={locale}
+          mode="datetime"
           name="effectiveTo"
-          defaultValue={
-            category.effectiveTo ? category.effectiveTo.slice(0, 16) : undefined
-          }
+          defaultValue={category.effectiveTo ? category.effectiveTo.slice(0, 16) : undefined}
         />
       </Field>
       <SubmitButton

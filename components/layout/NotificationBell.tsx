@@ -268,6 +268,11 @@ export function NotificationBell({ locale }: { locale: Locale }) {
                 })}
               </ul>
             ) : null}
+            <p className="app-notification-panel-meta">
+              <Link href="/notifications/preferences" onClick={() => setOpen(false)}>
+                {t(locale, "notifications.preferences")}
+              </Link>
+            </p>
           </HeaderChromePanel>
         ) : null}
       </div>

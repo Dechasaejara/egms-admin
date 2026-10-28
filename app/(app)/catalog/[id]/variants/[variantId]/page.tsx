@@ -47,7 +47,7 @@ export default async function ProductVariantPage({
         }}
         meta={
           <>
-            <Link href={`/catalog/${id}`} className="text-brand">
+            <Link href={`/catalog/${id}`} className="ui-link">
               <BilingualName en={item.nameEn} am={item.nameAm} locale={locale} />
             </Link>
             <span className="font-mono">{variant.code}</span>
@@ -76,7 +76,7 @@ export default async function ProductVariantPage({
               <DetailField
                 label={t(locale, "common.product")}
                 value={
-                  <Link href={`/catalog/${id}`} className="text-brand">
+                  <Link href={`/catalog/${id}`} className="ui-link">
                     <BilingualName en={item.nameEn} am={item.nameAm} locale={locale} />
                   </Link>
                 }

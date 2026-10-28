@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { DetailField, DetailFieldGrid, DetailPanel } from "@/components/ui/DetailLayout";
+import { DashboardSection } from "@/components/overview/DashboardSection";
 import type { AdminDashboardExtras } from "@/lib/admin-dashboard";
 import { dashboardOutcomeLabel } from "@/lib/dashboard-labels";
 import { formatDate, formatQty, localizedLabel } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 
-export function AdminDashboardExtrasPanels({
+export function AdminDashboardActivityAside({
   locale,
   extras,
 }: {
@@ -21,39 +22,43 @@ export function AdminDashboardExtrasPanels({
   const hasActivityCards =
     extras.activeSessions !== undefined || auditTotal !== undefined;
 
+  if (!hasActivityCards) return null;
+
+  return (
+    <section className="card ui-surface-pad">
+      <DashboardSection
+        title={t(locale, "overview.activityTitle")}
+        description={t(locale, "overview.activityDescription")}
+      />
+      <div className="mt-4 grid gap-3">
+        {extras.activeSessions !== undefined ? (
+          <article className="ui-list-row">
+            <p className="ui-section-desc">{t(locale, "overview.activeSessions")}</p>
+            <p className="ui-metric-value">{formatQty(extras.activeSessions, locale)}</p>
+            <p className="ui-section-desc">{t(locale, "overview.metricHint.activeSessions")}</p>
+          </article>
+        ) : null}
+        {auditTotal !== undefined ? (
+          <Link href="/audit" className="ui-list-row card-interactive">
+            <p className="ui-section-desc">{t(locale, "overview.audit24h")}</p>
+            <p className="ui-metric-value">{formatQty(auditTotal, locale)}</p>
+            <p className="ui-section-desc">{t(locale, "overview.auditDrillDown")}</p>
+          </Link>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+export function AdminDashboardExtrasPanels({
+  locale,
+  extras,
+}: {
+  locale: Locale;
+  extras: AdminDashboardExtras;
+}) {
   return (
     <>
-      {hasActivityCards ? (
-        <section>
-          <div className="mb-4 space-y-1">
-            <h2 className="text-sm font-semibold text-ink">
-              {t(locale, "overview.activityTitle")}
-            </h2>
-            <p className="text-sm text-ink-soft">{t(locale, "overview.activityDescription")}</p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {extras.activeSessions !== undefined ? (
-              <article className="card dashboard-metric-card p-5">
-                <p className="dashboard-metric-label">{t(locale, "overview.activeSessions")}</p>
-                <p className="dashboard-metric-value">
-                  {formatQty(extras.activeSessions, locale)}
-                </p>
-                <p className="dashboard-metric-hint">
-                  {t(locale, "overview.metricHint.activeSessions")}
-                </p>
-              </article>
-            ) : null}
-            {auditTotal !== undefined ? (
-              <Link href="/audit" className="card dashboard-metric-card card-interactive p-5">
-                <p className="dashboard-metric-label">{t(locale, "overview.audit24h")}</p>
-                <p className="dashboard-metric-value">{formatQty(auditTotal, locale)}</p>
-                <p className="dashboard-metric-hint">{t(locale, "overview.auditDrillDown")}</p>
-              </Link>
-            ) : null}
-          </div>
-        </section>
-      ) : null}
-
       {extras.failedBatches && extras.failedBatches.length > 0 ? (
         <DetailPanel
           title={t(locale, "overview.failedBatches")}

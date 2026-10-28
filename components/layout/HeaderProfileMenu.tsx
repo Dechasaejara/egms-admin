@@ -16,6 +16,7 @@ import {
 } from "@/components/layout/HeaderChrome";
 import { NavIcon } from "@/components/layout/NavIcon";
 import { SubmitButton } from "@/components/ui/MutationForm";
+import { titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 
 export function HeaderProfileMenu({
@@ -30,6 +31,11 @@ export function HeaderProfileMenu({
   const [open, setOpen] = useState(false);
   const name = displayName(user);
   const showSettings = hasAdminSystem(user);
+  const primaryRole = user.roles?.[0];
+  const role =
+    typeof primaryRole === "string"
+      ? titleCase(primaryRole)
+      : titleCase(primaryRole?.name || primaryRole?.code || user.userType);
 
   useEffect(() => {
     function onPointerDown(event: MouseEvent) {
@@ -48,10 +54,17 @@ export function HeaderProfileMenu({
           label={t(locale, "app.accountMenu")}
           expanded={open}
           aria-controls={panelId}
+          className="header-chrome-btn-profile"
           onClick={() => setOpen((current) => !current)}
         >
           <span className="avatar header-chrome-avatar" aria-hidden>
             {initials(user)}
+          </span>
+          <span className="header-profile-copy">
+            <span className="header-profile-name">{name}</span>
+            {role && role !== "—" ? (
+              <span className="header-profile-role">{role}</span>
+            ) : null}
           </span>
         </HeaderChromeButton>
 
