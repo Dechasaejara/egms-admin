@@ -1,26 +1,26 @@
 #!/usr/bin/env bash
-# Run ON THE ADMIN SERVER (needs sudo). Terminates TLS for the admin UI and patches .env.local.
+# Domain + Let's Encrypt HTTPS (nginx → Next.js on localhost).
+# Replaces self-signed egms-admin-tls on :5001 when you use admin.myportalbase.com.
 #
 #   cd ~/EGMS-Admin
-#   bash scripts/setup-https.sh
+#   CERTBOT_EMAIL=you@example.com bash scripts/setup-https.sh
 #
 # Optional env:
 #   DOMAIN=admin.myportalbase.com   (default)
-#   APP_ROOT=$PWD                   (default: repo root when run from scripts/..)
-#   UPSTREAM_PORT=5001              (Next.js / pm2 listen port)
-#   CERTBOT_EMAIL=you@example.com   (for non-interactive Let's Encrypt)
-#   SKIP_CERTBOT=1                  (nginx HTTP only — run certbot yourself later)
-#   SKIP_ENV=1                      (do not patch .env.local)
-#   SKIP_BUILD=1                    (do not npm run build / pm2 restart)
+#   UPSTREAM_PORT=5004              (Next.js on 127.0.0.1 only — not public)
+#   CERTBOT_EMAIL=…                 (recommended)
+#   SKIP_CERTBOT=1                  (nginx HTTP only)
+#   SKIP_ENV=1 | SKIP_BUILD=1
 set -euo pipefail
 
 DOMAIN="${DOMAIN:-admin.myportalbase.com}"
-UPSTREAM_PORT="${UPSTREAM_PORT:-5001}"
+UPSTREAM_PORT="${UPSTREAM_PORT:-5004}"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 APP_ROOT="${APP_ROOT:-$(cd "${SCRIPT_DIR}/.." && pwd)}"
 CONF_NAME=egms-admin
 TEMPLATE="${SCRIPT_DIR}/nginx-egms-admin-https.conf.template"
 ORIGIN="https://${DOMAIN}"
+DISABLED_DIR="/etc/nginx/sites-disabled-by-egms-admin"
 
 if [[ ! -f "${TEMPLATE}" ]]; then
   echo "Missing ${TEMPLATE}" >&2
@@ -33,7 +33,7 @@ if ! command -v curl >/dev/null 2>&1; then
 fi
 
 echo "=============================================="
-echo " EGMS Admin HTTPS setup"
+echo " EGMS Admin — domain HTTPS (nginx + Let's Encrypt)"
 echo " Domain:    ${DOMAIN}"
 echo " Public:    ${ORIGIN}"
 echo " Upstream:  http://127.0.0.1:${UPSTREAM_PORT}"
@@ -41,11 +41,31 @@ echo " App root:  ${APP_ROOT}"
 echo "=============================================="
 echo ""
 
-if ! curl -sfI --connect-timeout 3 "http://127.0.0.1:${UPSTREAM_PORT}" >/dev/null; then
-  echo "WARN: Nothing responded on http://127.0.0.1:${UPSTREAM_PORT}" >&2
-  echo "      Start the app first: npx pm2 start ecosystem.config.cjs" >&2
+PUBLIC_IP="$(curl -sf --connect-timeout 5 ifconfig.me 2>/dev/null || true)"
+DOMAIN_IP="$(getent ahostsv4 "${DOMAIN}" 2>/dev/null | awk '{print $1; exit}' || true)"
+if [[ -n "${PUBLIC_IP}" && -n "${DOMAIN_IP}" && "${PUBLIC_IP}" != "${DOMAIN_IP}" ]]; then
+  echo "WARN: ${DOMAIN} → ${DOMAIN_IP} but this server is ${PUBLIC_IP}. Fix DNS first." >&2
   read -r -p "Continue anyway? [y/N] " ans
   [[ "${ans,,}" == "y" ]] || exit 1
+fi
+
+PM2=(pm2)
+if ! command -v pm2 >/dev/null 2>&1; then
+  PM2=(npx pm2)
+fi
+
+echo "→ Stopping self-signed TLS proxy (egms-admin-tls on :5001) if present…"
+(cd "${APP_ROOT}" && "${PM2[@]}" delete egms-admin-tls 2>/dev/null) || true
+
+echo "→ Starting Next.js on 127.0.0.1:${UPSTREAM_PORT} (no USE_TLS_PROXY)…"
+(cd "${APP_ROOT}" && ADMIN_INTERNAL_PORT="${UPSTREAM_PORT}" "${PM2[@]}" delete egms-admin 2>/dev/null) || true
+(cd "${APP_ROOT}" && BIND_LOCALHOST=1 ADMIN_INTERNAL_PORT="${UPSTREAM_PORT}" \
+  "${PM2[@]}" start ecosystem.config.cjs --update-env)
+sleep 2
+
+if ! curl -sfI --connect-timeout 5 "http://127.0.0.1:${UPSTREAM_PORT}" >/dev/null; then
+  echo "ERROR: Next.js did not respond on http://127.0.0.1:${UPSTREAM_PORT}" >&2
+  exit 1
 fi
 
 if command -v apt-get >/dev/null 2>&1; then
@@ -69,7 +89,16 @@ sudo mkdir -p /var/www/certbot/.well-known/acme-challenge
 sudo chown -R www-data:www-data /var/www/certbot 2>/dev/null || \
   sudo chown -R nginx:nginx /var/www/certbot 2>/dev/null || true
 
-echo "→ Installing nginx site ${CONF_NAME}…"
+echo "→ Installing nginx site ${CONF_NAME} (disable other port-80 sites)…"
+sudo mkdir -p "${DISABLED_DIR}"
+for f in /etc/nginx/sites-enabled/*; do
+  [[ -e "${f}" ]] || continue
+  base="$(basename "${f}")"
+  [[ "${base}" == "${CONF_NAME}" ]] && continue
+  echo "   disable ${base}"
+  sudo mv "${f}" "${DISABLED_DIR}/${base}"
+done
+
 sudo cp "${RENDERED}" "/etc/nginx/sites-available/${CONF_NAME}"
 rm -f "${RENDERED}"
 sudo ln -sf "/etc/nginx/sites-available/${CONF_NAME}" "/etc/nginx/sites-enabled/${CONF_NAME}"
@@ -77,24 +106,32 @@ sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t
 sudo systemctl reload nginx
 
-echo "→ HTTP proxy ready. Test: http://${DOMAIN}"
+echo "→ ACME path check (must print: test)…"
+echo test | sudo tee /var/www/certbot/.well-known/acme-challenge/ping >/dev/null
+if ! curl -sf "http://${DOMAIN}/.well-known/acme-challenge/ping" | grep -q '^test$'; then
+  echo "ERROR: http://${DOMAIN}/.well-known/acme-challenge/ is not served from /var/www/certbot." >&2
+  echo "       Fix nginx/DNS/firewall, then re-run this script." >&2
+  exit 1
+fi
+
+echo "→ HTTP proxy OK: http://${DOMAIN}"
 echo ""
 
 if [[ "${SKIP_CERTBOT:-}" != "1" ]]; then
   echo "→ Let's Encrypt (webroot, then nginx install)…"
-  CERTBOT_ARGS=(--webroot -w /var/www/certbot -d "${DOMAIN}" --non-interactive --agree-tos)
+  CERTBOT_ARGS=(certonly --webroot -w /var/www/certbot -d "${DOMAIN}" --non-interactive --agree-tos)
   if [[ -n "${CERTBOT_EMAIL:-}" ]]; then
     CERTBOT_ARGS+=(-m "${CERTBOT_EMAIL}")
   else
     CERTBOT_ARGS+=(--register-unsafely-without-email)
   fi
-  if sudo certbot certonly "${CERTBOT_ARGS[@]}"; then
+  if sudo certbot "${CERTBOT_ARGS[@]}"; then
     sudo certbot install --nginx -d "${DOMAIN}" --redirect
     echo "→ HTTPS: ${ORIGIN}"
   else
-    echo "WARN: certbot failed. Check DNS points ${DOMAIN} → this server and port 80 is open." >&2
-    echo "      Test: curl -I http://${DOMAIN}/" >&2
+    echo "WARN: certbot failed." >&2
     echo "      Re-run: sudo certbot certonly --webroot -w /var/www/certbot -d ${DOMAIN}" >&2
+    exit 1
   fi
 else
   echo "SKIP_CERTBOT=1 — run later: sudo certbot certonly --webroot -w /var/www/certbot -d ${DOMAIN}"
@@ -105,11 +142,7 @@ upsert_env() {
   local value="$2"
   local file="$3"
   if grep -q "^${key}=" "${file}" 2>/dev/null; then
-    if [[ "$(uname)" == Darwin ]]; then
-      sed -i '' "s|^${key}=.*|${key}=${value}|" "${file}"
-    else
-      sed -i "s|^${key}=.*|${key}=${value}|" "${file}"
-    fi
+    sed -i "s|^${key}=.*|${key}=${value}|" "${file}"
   else
     printf '%s=%s\n' "${key}" "${value}" >> "${file}"
   fi
@@ -118,12 +151,7 @@ upsert_env() {
 ENV_FILE="${APP_ROOT}/.env.local"
 if [[ "${SKIP_ENV:-}" != "1" ]]; then
   if [[ ! -f "${ENV_FILE}" ]]; then
-    if [[ -f "${APP_ROOT}/.env.example" ]]; then
-      cp "${APP_ROOT}/.env.example" "${ENV_FILE}"
-    else
-      echo "Missing ${ENV_FILE}. Create it first (see .env.example)." >&2
-      exit 1
-    fi
+    cp "${APP_ROOT}/.env.example" "${ENV_FILE}"
   fi
   BACKUP="${ENV_FILE}.bak.$(date +%Y%m%d%H%M%S)"
   cp "${ENV_FILE}" "${BACKUP}"
@@ -137,30 +165,18 @@ fi
 if [[ "${SKIP_BUILD:-}" != "1" ]] && [[ -f "${APP_ROOT}/package.json" ]]; then
   echo "→ Building admin (NEXT_PUBLIC_* baked in)…"
   (cd "${APP_ROOT}" && npm run build)
-  if command -v pm2 >/dev/null 2>&1; then
-    (cd "${APP_ROOT}" && pm2 restart egms-admin --update-env 2>/dev/null) || \
-      (cd "${APP_ROOT}" && pm2 start ecosystem.config.cjs)
-    pm2 save 2>/dev/null || true
-  elif [[ -x "${APP_ROOT}/node_modules/.bin/pm2" ]]; then
-    (cd "${APP_ROOT}" && npx pm2 restart egms-admin --update-env 2>/dev/null) || \
-      (cd "${APP_ROOT}" && npx pm2 start ecosystem.config.cjs)
-    npx pm2 save 2>/dev/null || true
-  else
-    echo "   pm2 not found — restart the app manually after build."
-  fi
+  (cd "${APP_ROOT}" && BIND_LOCALHOST=1 ADMIN_INTERNAL_PORT="${UPSTREAM_PORT}" \
+    "${PM2[@]}" restart egms-admin --update-env)
+  "${PM2[@]}" save 2>/dev/null || true
 fi
 
 echo ""
 echo "=============================================="
-echo " Done"
-echo " Open: ${ORIGIN}"
+echo " Done — trusted HTTPS (Let's Encrypt)"
+echo " Open: ${ORIGIN}/login"
 echo ""
-echo " Keycloak client egms-admin (realm egms):"
-echo "   Valid redirect URIs:"
-echo "     ${ORIGIN}/callback"
-echo "     ${ORIGIN}/silent-renew"
+echo " Keycloak client egms-admin:"
+echo "   ${ORIGIN}/callback"
+echo "   ${ORIGIN}/silent-renew"
 echo "   Web origins: ${ORIGIN}"
-echo ""
-echo " DNS must point ${DOMAIN} → this server's public IP."
-echo " Login needs window.isSecureContext === true on ${ORIGIN}/login"
 echo "=============================================="

@@ -1,8 +1,12 @@
 /** pm2 start ecosystem.config.cjs — used by scripts/deploy-remote.sh */
 const useTlsProxy = process.env.USE_TLS_PROXY === "1";
-const internalPort = process.env.ADMIN_INTERNAL_PORT || (useTlsProxy ? "5004" : "5001");
+const internalPort =
+  process.env.ADMIN_INTERNAL_PORT ||
+  process.env.PORT ||
+  (useTlsProxy ? "5004" : "5001");
 const tlsPort = process.env.ADMIN_TLS_PORT || "5001";
-const bindHost = useTlsProxy ? "127.0.0.1" : "0.0.0.0";
+const bindLocalhost = useTlsProxy || process.env.BIND_LOCALHOST === "1";
+const bindHost = bindLocalhost ? "127.0.0.1" : "0.0.0.0";
 
 /** @type {import("pm2").StartOptions[]} */
 const apps = [
