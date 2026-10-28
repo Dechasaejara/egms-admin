@@ -35,6 +35,11 @@ echo " TLS:      0.0.0.0:${TLS_PORT}"
 echo "=============================================="
 echo ""
 
+if command -v ufw >/dev/null 2>&1; then
+  echo "→ Opening firewall TCP ${TLS_PORT} (if ufw is active)…"
+  sudo ufw allow "${TLS_PORT}/tcp" >/dev/null 2>&1 || true
+fi
+
 mkdir -p "${CERT_DIR}"
 if [[ ! -f "${CERT_DIR}/key.pem" ]]; then
   echo "→ Generating self-signed certificate (10 years)…"

@@ -18,6 +18,7 @@ import { resolveRefreshProvider } from "@/lib/auth/token-kind";
 const PUBLIC_PATHS = ["/login", "/callback", "/auth/callback", "/silent-renew"];
 
 function redirectLoopbackToLocalhost(request: NextRequest) {
+  if (request.headers.get("x-forwarded-proto") === "https") return null;
   const host = request.headers.get("host") ?? "";
   if (!host.startsWith("127.0.0.1:")) return null;
   const url = request.nextUrl.clone();

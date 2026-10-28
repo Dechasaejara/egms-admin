@@ -26,7 +26,13 @@ const certPath = path.join(certDir, "cert.pem");
 
 function forward(clientReq, clientRes) {
   const headers = { ...clientReq.headers };
-  headers.host = upstream.host;
+  delete headers.connection;
+  // Keep the browser Host (e.g. 102.213.70.114:5001). Overwriting with 127.0.0.1 triggers
+  // redirectLoopbackToLocalhost in proxy.ts and breaks login behind this TLS terminator.
+  headers["x-forwarded-proto"] = "https";
+  if (headers.host) {
+    headers["x-forwarded-host"] = headers.host;
+  }
 
   const proxyReq = http.request(
     {
@@ -43,11 +49,14 @@ function forward(clientReq, clientRes) {
   );
 
   proxyReq.on("error", (err) => {
-    clientRes.writeHead(502, { "Content-Type": "text/plain" });
-    clientRes.end(`Bad gateway: ${err.message}`);
+    if (!clientRes.headersSent) {
+      clientRes.writeHead(502, { "Content-Type": "text/plain" });
+      clientRes.end(`Bad gateway: ${err.message}`);
+    }
   });
 
-  clientReq.pipe(proxyReq);
+  clientReq.on("error", () => proxyReq.destroy());
+  clientReq.pipe(proxyReq, { end: true });
 }
 
 const server = https.createServer(
