@@ -106,12 +106,12 @@ echo "→ Install, build, restart (1 SSH login)"
     HOSTNAME=0.0.0.0 nohup npm start >> egms-admin.log 2>&1 &
   fi
   sleep 2
-  if curl -sfI --connect-timeout 5 http://127.0.0.1:3001 >/dev/null; then
-    echo 'App responds on http://127.0.0.1:3001 on the server.'
+  if curl -sfI --connect-timeout 5 http://127.0.0.1:5001 >/dev/null; then
+    echo 'App responds on http://127.0.0.1:5001 on the server.'
   else
-    echo 'WARN: nothing responded on port 3001 — check: pm2 logs egms-admin' >&2
+    echo 'WARN: nothing responded on port 5001 — check: pm2 logs egms-admin' >&2
   fi
 "
 
 echo ""
-echo "Done. Open http://${HOST}:3001 (or your NEXT_PUBLIC_APP_ORIGIN)."
+echo "Done. Open http://${HOST}:5001 (or your NEXT_PUBLIC_APP_ORIGIN)."

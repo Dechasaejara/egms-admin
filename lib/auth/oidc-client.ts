@@ -4,9 +4,9 @@ import { UserManager, WebStorageStateStore } from "oidc-client-ts";
 import {
   getOidcClientId,
   getOidcIssuer,
-  getOidcPostLogoutRedirectUrl,
-  getOidcRedirectUrl,
-  getOidcSilentRenewUrl,
+  getOidcPostLogoutRedirectUrlForBrowser,
+  getOidcRedirectUrlForBrowser,
+  getOidcSilentRenewUrlForBrowser,
 } from "@/lib/auth/oidc-config";
 
 let userManager: UserManager | null = null;
@@ -16,9 +16,9 @@ function oidcSettingsKey() {
   return [
     getOidcIssuer(),
     getOidcClientId(),
-    getOidcRedirectUrl(),
-    getOidcSilentRenewUrl(),
-    getOidcPostLogoutRedirectUrl(),
+    getOidcRedirectUrlForBrowser(),
+    getOidcSilentRenewUrlForBrowser(),
+    getOidcPostLogoutRedirectUrlForBrowser(),
   ].join("|");
 }
 
@@ -37,9 +37,9 @@ export function getOidcUserManager() {
     userManager = new UserManager({
       authority: getOidcIssuer(),
       client_id: getOidcClientId(),
-      redirect_uri: getOidcRedirectUrl(),
-      silent_redirect_uri: getOidcSilentRenewUrl(),
-      post_logout_redirect_uri: getOidcPostLogoutRedirectUrl(),
+      redirect_uri: getOidcRedirectUrlForBrowser(),
+      silent_redirect_uri: getOidcSilentRenewUrlForBrowser(),
+      post_logout_redirect_uri: getOidcPostLogoutRedirectUrlForBrowser(),
       response_type: "code",
       scope: "openid profile email",
       automaticSilentRenew: true,

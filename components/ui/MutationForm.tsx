@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
 import type { ActionState } from "@/lib/actions/state";
 import { useCreateModalSuccess } from "@/components/ui/CreateModal";
@@ -26,6 +27,7 @@ export function MutationForm({
   onSuccess,
   allowDuringFreeze = false,
   blockDuringFreeze = false,
+  refreshOnSettle = false,
 }: {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
   locale: Locale;
@@ -40,20 +42,26 @@ export function MutationForm({
   allowDuringFreeze?: boolean;
   /** CIP and changeover stay blocked even for a super admin. */
   blockDuringFreeze?: boolean;
+  /** Reload server data after the action, including when the gateway saved the batch but failed the response. */
+  refreshOnSettle?: boolean;
 }) {
   const frozen = useWritesFrozen({ allow: allowDuringFreeze, always: blockDuringFreeze });
+  const router = useRouter();
   const [state, formAction, pending] = useActionState(action, {});
   const [clientErrors, setClientErrors] = useState<string[]>([]);
   const onModalSuccess = useCreateModalSuccess();
   const wasPending = useRef(false);
 
   useEffect(() => {
-    if (wasPending.current && !pending && state.ok && !state.reveal) {
-      onSuccess?.();
-      onModalSuccess?.();
+    if (wasPending.current && !pending) {
+      if (state.ok && !state.reveal) {
+        onSuccess?.();
+        onModalSuccess?.();
+      }
+      if (refreshOnSettle) router.refresh();
     }
     wasPending.current = pending;
-  }, [pending, state.ok, state.reveal, onSuccess, onModalSuccess]);
+  }, [pending, state.ok, state.reveal, onSuccess, onModalSuccess, refreshOnSettle, router]);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     const form = event.currentTarget;

@@ -38,7 +38,7 @@ try {
   const body = await response.json();
   const clientId =
     process.env.NEXT_PUBLIC_OIDC_CLIENT_ID?.trim() || "egms-admin";
-  const origin = (process.env.NEXT_PUBLIC_APP_ORIGIN || "http://localhost:3001").replace(
+  const origin = (process.env.NEXT_PUBLIC_APP_ORIGIN || "http://localhost:5001").replace(
     /\/$/,
     "",
   );

@@ -50,11 +50,6 @@ export default async function ComplianceAlertDetailPage({
         locale={locale}
         title={item.title ?? t(locale, "compliance.alerts")}
         status={item.status}
-        meta={
-          item.severity ? (
-            <StatusBadge status={item.severity} locale={locale} />
-          ) : undefined
-        }
       />
 
       <DetailLayout
@@ -62,7 +57,14 @@ export default async function ComplianceAlertDetailPage({
           <DetailPanel title={t(locale, "detail.profile")}>
             <DetailFieldGrid>
               <DetailField label={t(locale, "common.status")} value={<StatusBadge status={item.status} locale={locale} />} />
-              <DetailField label={t(locale, "verification.severity")} value={item.severity} />
+              <DetailField
+                label={t(locale, "verification.severity")}
+                value={
+                  item.severity ? (
+                    <StatusBadge status={item.severity} locale={locale} />
+                  ) : undefined
+                }
+              />
               <DetailField label={t(locale, "common.title")} value={item.title} />
               <DetailField label={t(locale, "common.message")} value={item.message} />
               <DetailField label={t(locale, "compliance.ruleCode")} value={item.ruleCode} mono />

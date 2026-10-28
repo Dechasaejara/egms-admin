@@ -3,6 +3,10 @@ import type { Locale } from "@/lib/i18n/config";
 
 export function coerceQty(value: unknown): number | undefined {
   if (value === undefined || value === null || value === "") return undefined;
+  if (typeof value === "bigint") {
+    const parsed = Number(value);
+    return Number.isSafeInteger(parsed) ? parsed : undefined;
+  }
   if (typeof value === "number" && Number.isFinite(value)) return value;
   if (typeof value === "string") {
     const parsed = Number(value);

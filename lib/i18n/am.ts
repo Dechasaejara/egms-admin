@@ -542,6 +542,8 @@ export const am: Messages = {
     oidcSignIn: "በ Keycloak ይግቡ",
     oidcRedirecting: "በመሄድ…",
     oidcRedirectFailed: "የ Keycloak መግቢያ ሊጀመር አልተሳካም።",
+    oidcInsecureContext:
+      "የ Keycloak መግቢያ ደህንነቱ የተጠበቀ ብሮውዘር ይፈልጋል። አስተዳደሩን በ HTTPS ይክፈቱ፣ ወይም ለልማት http://localhost ይጠቀሙ። በ LAN ወይም የህዝብ IP ላይ ብቻ HTTP OIDC (PKCE) አይሰራም።",
     oidcCallbackTitle: "መግቢያን በመጠናቀቅ",
     oidcCompleting: "መግቢያን በመጠናቀቅ…",
     oidcCallbackFailed: "የመግቢያ callback አልተሳካም። ከlogin ገጽ እንደገና ይሞክሩ።",

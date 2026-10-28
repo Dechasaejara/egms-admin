@@ -4,7 +4,7 @@ import { BilingualName } from "@/components/ui/Bilingual";
 import { CreateLink } from "@/components/ui/Button";
 import { PageBreadcrumb } from "@/components/ui/PageBreadcrumb";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import type { Locale } from "@/lib/i18n";
+import { t, type Locale } from "@/lib/i18n";
 
 export type PageNewButton = {
   href: string;
@@ -89,8 +89,8 @@ export async function PageHeader({
                   title
                 )}
               </h1>
-              {status ? <StatusBadge status={status} locale={locale} /> : null}
             </div>
+            {status ? <HeaderStatus status={status} locale={locale} /> : null}
           </div>
           {description ? <p className="page-header-description">{description}</p> : null}
           {status && meta ? <div className="page-header-meta ui-page-meta">{meta}</div> : null}
@@ -111,21 +111,28 @@ export async function PageHeader({
                 title
               )}
             </h1>
-            {status ? <StatusBadge status={status} locale={locale} /> : null}
           </div>
           {description ? <p className="page-header-description">{description}</p> : null}
-          {status && meta ? <div className="page-header-meta ui-page-meta">{meta}</div> : null}
         </div>
       )}
       {banner}
+      {!banner && status ? (
+        <div className="page-header-side">
+          <div className="page-header-pills">
+            <HeaderStatus status={status} locale={locale} />
+            {meta}
+          </div>
+          {actionCluster}
+        </div>
+      ) : null}
       {!status && (meta || actionCluster) ? (
         <div className="page-header-side">
           {meta ? <div className="page-header-meta ui-page-meta">{meta}</div> : null}
           {actionCluster}
         </div>
-      ) : (
+      ) : banner ? (
         actionCluster
-      )}
+      ) : null}
     </header>
   );
 
@@ -135,6 +142,37 @@ export async function PageHeader({
     <div className="page-header-stack">
       {crumb}
       {header}
+    </div>
+  );
+}
+
+export function HeaderFact({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="page-header-fact">
+      <span className="page-header-fact-label">{label}</span>
+      <span className="page-header-fact-value">{children}</span>
+    </div>
+  );
+}
+
+function HeaderStatus({
+  status,
+  locale,
+}: {
+  status: string;
+  locale?: Locale;
+}) {
+  const lang = locale ?? "en";
+  return (
+    <div className="page-header-status">
+      <span className="page-header-status-label">{t(lang, "common.status")}</span>
+      <StatusBadge status={status} locale={lang} />
     </div>
   );
 }

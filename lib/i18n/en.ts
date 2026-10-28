@@ -540,6 +540,8 @@ export const en = {
     oidcSignIn: "Sign in with Keycloak",
     oidcRedirecting: "Redirecting…",
     oidcRedirectFailed: "Could not start Keycloak sign-in.",
+    oidcInsecureContext:
+      "Keycloak sign-in needs a secure browser context. Open the admin over HTTPS, or use http://localhost for development. Plain HTTP on a LAN or public IP cannot run OIDC (PKCE).",
     oidcCallbackTitle: "Completing sign-in",
     oidcCompleting: "Finishing sign-in…",
     oidcCallbackFailed: "Sign-in callback failed. Try again from the login page.",

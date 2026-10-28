@@ -1,7 +1,7 @@
 import "server-only";
 import type { ApiEnvelope, Paginated } from "@/lib/api/types";
 import { readApiFailure } from "@/lib/api/error-envelope";
-import { writeDebugPayload, writeDebugResponse } from "@/lib/api/debug";
+import { stringifyJson, writeDebugPayload, writeDebugResponse } from "@/lib/api/debug";
 
 import { getApiBaseUrl } from "@/lib/api/config";
 
@@ -72,6 +72,18 @@ export type RequestOptions = {
   idempotencyKey?: string;
 };
 
+function readPayloadMessage(payload: unknown) {
+  if (!payload || typeof payload !== "object") return "";
+  const message = (payload as { message?: unknown }).message;
+  if (typeof message === "string") return message.trim();
+  if (Array.isArray(message)) {
+    return message
+      .filter((item): item is string => typeof item === "string" && item.trim().length > 0)
+      .join(", ");
+  }
+  return "";
+}
+
 function buildUrl(path: string, query?: RequestOptions["query"]) {
   const url = new URL(`${BASE_URL}${path}`);
   if (query) {
@@ -125,7 +137,7 @@ export async function apiRequest<T>(
     response = await fetch(url, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : stringifyJson(body),
       cache,
       next,
     });
@@ -183,13 +195,7 @@ export async function apiRequest<T>(
         failure.timestamp,
       );
     }
-    const nestMessage =
-      payload &&
-      typeof payload === "object" &&
-      "message" in payload &&
-      typeof (payload as { message: unknown }).message === "string"
-        ? (payload as { message: string }).message
-        : "";
+    const nestMessage = readPayloadMessage(payload);
     if (
       response.status === 404 &&
       (path.includes("/auth/me") || nestMessage.includes("/auth/me"))
@@ -203,7 +209,7 @@ export async function apiRequest<T>(
     throw new ApiError(
       response.status,
       "REQUEST_FAILED",
-      `Request failed with status ${response.status}`,
+      nestMessage || `Request failed with status ${response.status}`,
     );
   }
 

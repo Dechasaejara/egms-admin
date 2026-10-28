@@ -23,11 +23,18 @@ import {
   collectUidPolicyValidationIssues,
   formatUidPolicyValidationIssue,
 } from "@/lib/validation/uid-policy";
-import { resolveUidBatchId } from "@/lib/uid-batch";
+import { readStampBatchIssueState } from "@/lib/api/stamps";
+import {
+  resolveUidBatchId,
+  stampBatchIssueAdvanced,
+  type StampBatchIssueState,
+} from "@/lib/uid-batch";
 import { stampBatchPath, stampJobPath } from "@/lib/stamp-nav";
 import { revalidateStampHierarchy } from "@/lib/stamp-revalidate";
 import { getLocale } from "@/lib/i18n/server";
+import { rethrowIfNext } from "@/lib/query";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import {
   optionalNumberField,
   optionalTextField,
@@ -228,21 +235,43 @@ export async function generateUidBatchAction(
       idempotencyKey,
     );
 
-  if (returnPath) {
-    try {
-      await withAccessToken(run, { persist: true });
-      revalidateStampHierarchy({ batchId: stampBatchId });
-      return { ok: true, okKey: "uid.generateComplete" };
-    } catch (error) {
-      return mutationError(error);
-    }
+  let before: StampBatchIssueState | null = null;
+  try {
+    before = await withAccessToken((token) => readStampBatchIssueState(token, stampBatchId));
+  } catch (error) {
+    rethrowIfNext(error);
   }
 
-  return runRedirect(async (token) => {
-    const result = await run(token);
-    revalidateStampHierarchy({ batchId: stampBatchId });
-    const uidBatchId = resolveUidBatchId(result);
-    if (uidBatchId) return stampJobPath(uidBatchId);
-    return stampBatchPath(stampBatchId);
-  });
+  try {
+    const result = await withAccessToken(run, { persist: true });
+    const jobId = resolveUidBatchId(result);
+    revalidateGeneratedUids(stampBatchId, returnPath, jobId);
+    if (returnPath) return { ok: true, okKey: "uid.generateComplete" };
+    redirect(jobId ? stampJobPath(jobId) : stampBatchPath(stampBatchId));
+  } catch (error) {
+    rethrowIfNext(error);
+    let after: StampBatchIssueState | null = null;
+    try {
+      after = await withAccessToken((token) => readStampBatchIssueState(token, stampBatchId));
+    } catch (readError) {
+      rethrowIfNext(readError);
+    }
+    revalidateGeneratedUids(stampBatchId, returnPath);
+    if (stampBatchIssueAdvanced(before, after)) {
+      if (returnPath) return { ok: true, okKey: "uid.generateComplete" };
+      redirect(stampBatchPath(stampBatchId));
+    }
+    return mutationError(error);
+  }
+}
+
+function revalidateGeneratedUids(
+  stampBatchId: string,
+  returnPath: string | undefined,
+  jobId?: string,
+) {
+  revalidateStampHierarchy({ batchId: stampBatchId, jobId });
+  if (returnPath?.startsWith("/") && !returnPath.startsWith("//")) {
+    revalidatePath(returnPath);
+  }
 }

@@ -6,8 +6,8 @@ set -euo pipefail
 APP="${HOME}/apps/egms-admin"
 cd "${APP}"
 
-echo "=== 1. App on port 3001 ==="
-if ! curl -sfI --connect-timeout 3 http://127.0.0.1:3001 >/dev/null 2>&1; then
+echo "=== 1. App on port 5001 ==="
+if ! curl -sfI --connect-timeout 3 http://127.0.0.1:5001 >/dev/null 2>&1; then
   echo "Starting/rebuilding app…"
   if [[ ! -f .env.local ]]; then
     echo "ERROR: missing ${APP}/.env.local" >&2
@@ -28,17 +28,17 @@ if ! curl -sfI --connect-timeout 3 http://127.0.0.1:3001 >/dev/null 2>&1; then
   sleep 4
 fi
 
-if curl -sfI --connect-timeout 5 http://127.0.0.1:3001 >/dev/null; then
-  echo "OK: Next responds on 127.0.0.1:3001"
-  curl -sI http://127.0.0.1:3001 | head -3
+if curl -sfI --connect-timeout 5 http://127.0.0.1:5001 >/dev/null; then
+  echo "OK: Next responds on 127.0.0.1:5001"
+  curl -sI http://127.0.0.1:5001 | head -3
 else
-  echo "FAIL: nothing on 127.0.0.1:3001 — run: pm2 logs egms-admin --lines 30" >&2
+  echo "FAIL: nothing on 127.0.0.1:5001 — run: pm2 logs egms-admin --lines 30" >&2
   pm2 logs egms-admin --lines 20 --nostream 2>/dev/null || tail -30 egms-admin.log 2>/dev/null || true
   exit 1
 fi
 
 echo ""
-echo "=== 2. Nginx proxy (port 80 → 3001) ==="
+echo "=== 2. Nginx proxy (port 80 → 5001) ==="
 if [[ ! -f docs/nginx-egms-admin.conf.example ]]; then
   echo "ERROR: missing nginx example in ${APP}/docs/" >&2
   exit 1
@@ -56,4 +56,4 @@ curl -sI http://127.0.0.1/ | head -5
 
 echo ""
 echo "Done. From your PC open: http://102.213.70.114/"
-echo "(Do not use :3001 — that port is blocked from the internet.)"
+echo "(Open TCP 5001 on the firewall if users reach the app on that port; or use nginx on port 80 only.)"

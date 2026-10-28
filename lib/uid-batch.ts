@@ -238,21 +238,36 @@ export function resolveUidBatchId(raw: unknown): string | undefined {
   return undefined;
 }
 
+export type StampBatchIssueState = {
+  issued: number;
+  jobs: number;
+};
+
+export function stampBatchIssueAdvanced(
+  before: StampBatchIssueState | null,
+  after: StampBatchIssueState | null,
+) {
+  if (!before || !after) return false;
+  return after.issued > before.issued || after.jobs > before.jobs;
+}
+
 export function normalizeUidBatch(raw: unknown): UidBatch {
   const base = (
     raw && typeof raw === "object" ? raw : {}
-  ) as UidBatch & Record<string, unknown>;
+  ) as Record<string, unknown>;
   const id = resolveUidBatchId(raw);
+  const failureReason = base.failureReason;
   return {
-    ...base,
-    id: id ?? (typeof base.id === "string" ? base.id : ""),
-    stampBatchId:
-      typeof base.stampBatchId === "string"
-        ? base.stampBatchId
-        : typeof base.batchId === "string"
-          ? base.batchId
-          : undefined,
+    id: id ?? "",
+    status: readString(base, "status"),
+    stampBatchId: readString(base, "stampBatchId") ?? readString(base, "batchId"),
+    serializationRuleId: readString(base, "serializationRuleId"),
     quantity: coerceQty(base.quantity) ?? coerceQty(base.generatedCount),
-    status: typeof base.status === "string" ? base.status : undefined,
+    generatedCount: coerceQty(base.generatedCount),
+    marksReady: coerceQty(base.marksReady),
+    failureReason:
+      typeof failureReason === "string" || failureReason === null ? failureReason : undefined,
+    queued: typeof base.queued === "boolean" ? base.queued : undefined,
+    createdAt: readString(base, "createdAt"),
   };
 }

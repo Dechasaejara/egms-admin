@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "next build",
-    "start": "next start -H 0.0.0.0",
+    "start": "next start -H 0.0.0.0 -p 5001",
     "lint": "eslint",
     "check:ui": "node scripts/check-ui.mjs",
     "check:keycloak": "node scripts/check-keycloak.mjs",

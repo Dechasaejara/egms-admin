@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/DetailLayout";
 import { GeographyFields } from "@/components/ui/GeographyFields";
 import { LifecycleAside } from "@/components/ui/LifecycleAside";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { HeaderFact, PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
@@ -70,19 +70,25 @@ export default async function FacilityDetailPage({
         status={site.status}
         meta={
           <>
-            <span>{titleCase(site.type)}</span>
-            {site.code ? <span className="font-mono">{site.code}</span> : null}
-            {organization?.ok ? (
-              <Link href={`/organizations/${site.organizationId}`} className="ui-link">
-                <BilingualName
-                  en={organization.data.legalNameEn}
-                  am={organization.data.legalNameAm}
-                  locale={locale}
-                />
-              </Link>
-            ) : (
-              <span className="font-mono">{site.organizationId.slice(0, 8)}</span>
-            )}
+            <HeaderFact label={t(locale, "common.type")}>{titleCase(site.type)}</HeaderFact>
+            {site.code ? (
+              <HeaderFact label={t(locale, "common.code")}>
+                <span className="font-mono">{site.code}</span>
+              </HeaderFact>
+            ) : null}
+            <HeaderFact label={t(locale, "common.organization")}>
+              {organization?.ok ? (
+                <Link href={`/organizations/${site.organizationId}`} className="ui-link">
+                  <BilingualName
+                    en={organization.data.legalNameEn}
+                    am={organization.data.legalNameAm}
+                    locale={locale}
+                  />
+                </Link>
+              ) : (
+                <span className="font-mono">{site.organizationId.slice(0, 8)}</span>
+              )}
+            </HeaderFact>
           </>
         }
       />

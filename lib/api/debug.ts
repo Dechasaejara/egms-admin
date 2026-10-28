@@ -8,9 +8,22 @@ function canWriteDebug() {
   return process.env.NODE_ENV === "development";
 }
 
+export function stringifyJson(value: unknown, space?: number) {
+  return JSON.stringify(
+    value,
+    (_key, item) => (typeof item === "bigint" ? item.toString() : item),
+    space,
+  );
+}
+
 async function writeJson(name: "payload" | "response", value: unknown) {
   if (!canWriteDebug()) return;
-  const json = `${JSON.stringify(value, null, 2)}\n`;
+  let json: string;
+  try {
+    json = `${stringifyJson(value, 2)}\n`;
+  } catch {
+    return;
+  }
   console.log(`[egms api ${name}]\n${json}`);
   try {
     await mkdir(DEBUG_DIR, { recursive: true });

@@ -5,10 +5,10 @@ module.exports = {
       name: "egms-admin",
       cwd: __dirname,
       script: "node_modules/next/dist/bin/next",
-      args: "start -H 0.0.0.0",
+      args: "start -H 0.0.0.0 -p 5001",
       env: {
         NODE_ENV: "production",
-        PORT: "3001",
+        PORT: "5001",
         HOSTNAME: "0.0.0.0",
       },
     },

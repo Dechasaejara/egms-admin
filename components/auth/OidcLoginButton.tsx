@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { getOidcUserManager, resetOidcUserManager } from "@/lib/auth/oidc-client";
-import { getOidcRedirectUrl } from "@/lib/auth/oidc-config";
+import { getOidcRedirectUrlForBrowser } from "@/lib/auth/oidc-config";
 import { safeRedirectPath } from "@/lib/auth-refresh";
 import { Spinner } from "@/components/ui/Feedback";
 import { t, type Locale } from "@/lib/i18n";
@@ -50,23 +50,35 @@ export function OidcLoginButton({
     setPending(true);
     setError(null);
     try {
+      if (!window.isSecureContext || !window.crypto?.subtle) {
+        setError(t(locale, "login.oidcInsecureContext"));
+        setPending(false);
+        return;
+      }
       resetOidcUserManager();
       const manager = getOidcUserManager();
       await manager.removeUser();
-      const redirectUri = getOidcRedirectUrl();
-      try {
-        const configured = new URL(redirectUri);
-        if (configured.origin !== window.location.origin) {
-          setError(
-            t(locale, "login.oidcOriginMismatch", {
-              required: configured.origin,
-              current: window.location.origin,
-            }),
-          );
-          setPending(false);
-          return;
+      const redirectUri = getOidcRedirectUrlForBrowser();
+      const configured = new URL(redirectUri);
+      const envRedirect = process.env.NEXT_PUBLIC_OIDC_REDIRECT_URL?.trim();
+      if (envRedirect) {
+        try {
+          const expected = new URL(envRedirect);
+          if (expected.origin !== window.location.origin) {
+            setError(
+              t(locale, "login.oidcOriginMismatch", {
+                required: expected.origin,
+                current: window.location.origin,
+              }),
+            );
+            setPending(false);
+            return;
+          }
+        } catch {
+          /* use browser origin callback below */
         }
-      } catch {
+      }
+      if (configured.origin !== window.location.origin) {
         setError(t(locale, "login.oidcRedirectFailed"));
         setPending(false);
         return;

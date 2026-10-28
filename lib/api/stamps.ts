@@ -8,7 +8,11 @@ import type {
   StampReturn,
 } from "@/lib/api/types";
 import { collectIssuableBatches } from "@/lib/uid-policy";
-import { normalizeStampBatch } from "@/lib/uid-batch";
+import {
+  normalizeStampBatch,
+  uidJobsFromBatchPayload,
+  type StampBatchIssueState,
+} from "@/lib/uid-batch";
 
 export type CreateStampOrderInput = {
   organizationId: string;
@@ -163,6 +167,19 @@ export function listStamps(
   filters: Omit<StampListFilters, "page" | "pageSize"> = {},
 ) {
   return listStampsAll(token, organizationId, filters);
+}
+
+export async function readStampBatchIssueState(
+  token: string,
+  id: string,
+): Promise<StampBatchIssueState | null> {
+  const raw = await apiRequest<unknown>(`/stamp-batches/${id}`, { token });
+  const batch = normalizeStampBatch(raw);
+  if (!batch) return null;
+  return {
+    issued: batch.issuedQuantity ?? 0,
+    jobs: uidJobsFromBatchPayload(raw).length,
+  };
 }
 
 export const getStampBatch = cache(async function getStampBatch(token: string, id: string) {

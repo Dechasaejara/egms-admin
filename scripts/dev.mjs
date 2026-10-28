@@ -30,7 +30,7 @@ loadEnvFile(".env");
 loadEnvFile(".env.local");
 
 /** Admin UI only — EGMS API is :3000, Keycloak is :8082 (see .env.local). */
-const PORT = String(process.env.PORT ?? 3001);
+const PORT = String(process.env.PORT ?? 5001);
 
 function killPortWindows(port) {
   let output = "";

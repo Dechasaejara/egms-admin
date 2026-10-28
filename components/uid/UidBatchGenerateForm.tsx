@@ -62,6 +62,7 @@ export async function UidBatchGenerateForm({
       locale={locale}
       className="page-form-grid mt-3"
       successMessage={t(locale, "uid.generateComplete")}
+      refreshOnSettle
     >
       <input type="hidden" name="stampBatchId" value={batch.id} />
       {returnPath ? <input type="hidden" name="returnPath" value={returnPath} /> : null}
@@ -166,7 +167,10 @@ export function UidBatchCard({
             </p>
           ) : null}
         </div>
-        <StatusBadge status={batch.status} locale={locale} />
+        <div className="page-header-status">
+          <span className="page-header-status-label">{t(locale, "common.status")}</span>
+          <StatusBadge status={batch.status} locale={locale} />
+        </div>
       </div>
       <dl className="uid-batch-meta mt-2 grid gap-1 text-xs text-muted sm:grid-cols-2">
         <div>

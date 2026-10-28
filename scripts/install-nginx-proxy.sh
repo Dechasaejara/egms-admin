@@ -16,5 +16,5 @@ sudo cp "${SRC}" "${DEST}"
 sudo ln -sf "${DEST}" "/etc/nginx/sites-enabled/${CONF_NAME}"
 sudo nginx -t
 sudo systemctl reload nginx
-echo "Nginx now proxies http://$(hostname -I | awk '{print $1}')/ → http://127.0.0.1:3001"
-echo "Update .env.local to http://102.213.70.114 (no :3001), then redeploy (npm run build)."
+echo "Nginx now proxies http://$(hostname -I | awk '{print $1}')/ → http://127.0.0.1:5001"
+echo "Update .env.local to http://102.213.70.114 (no :5001), then redeploy (npm run build)."
