@@ -64,6 +64,11 @@ fi
 RENDERED="$(mktemp)"
 sed -e "s/__DOMAIN__/${DOMAIN}/g" -e "s/__UPSTREAM_PORT__/${UPSTREAM_PORT}/g" "${TEMPLATE}" > "${RENDERED}"
 
+echo "→ Preparing ACME webroot…"
+sudo mkdir -p /var/www/certbot/.well-known/acme-challenge
+sudo chown -R www-data:www-data /var/www/certbot 2>/dev/null || \
+  sudo chown -R nginx:nginx /var/www/certbot 2>/dev/null || true
+
 echo "→ Installing nginx site ${CONF_NAME}…"
 sudo cp "${RENDERED}" "/etc/nginx/sites-available/${CONF_NAME}"
 rm -f "${RENDERED}"
@@ -76,16 +81,23 @@ echo "→ HTTP proxy ready. Test: http://${DOMAIN}"
 echo ""
 
 if [[ "${SKIP_CERTBOT:-}" != "1" ]]; then
-  echo "→ Let's Encrypt (certbot --nginx)…"
+  echo "→ Let's Encrypt (webroot, then nginx install)…"
+  CERTBOT_ARGS=(--webroot -w /var/www/certbot -d "${DOMAIN}" --non-interactive --agree-tos)
   if [[ -n "${CERTBOT_EMAIL:-}" ]]; then
-    sudo certbot --nginx -d "${DOMAIN}" --non-interactive --agree-tos -m "${CERTBOT_EMAIL}" --redirect
+    CERTBOT_ARGS+=(-m "${CERTBOT_EMAIL}")
   else
-    echo "   Run interactively (enter email when asked):"
-    sudo certbot --nginx -d "${DOMAIN}" --redirect
+    CERTBOT_ARGS+=(--register-unsafely-without-email)
   fi
-  echo "→ HTTPS: ${ORIGIN}"
+  if sudo certbot certonly "${CERTBOT_ARGS[@]}"; then
+    sudo certbot install --nginx -d "${DOMAIN}" --redirect
+    echo "→ HTTPS: ${ORIGIN}"
+  else
+    echo "WARN: certbot failed. Check DNS points ${DOMAIN} → this server and port 80 is open." >&2
+    echo "      Test: curl -I http://${DOMAIN}/" >&2
+    echo "      Re-run: sudo certbot certonly --webroot -w /var/www/certbot -d ${DOMAIN}" >&2
+  fi
 else
-  echo "SKIP_CERTBOT=1 — run later: sudo certbot --nginx -d ${DOMAIN} --redirect"
+  echo "SKIP_CERTBOT=1 — run later: sudo certbot certonly --webroot -w /var/www/certbot -d ${DOMAIN}"
 fi
 
 upsert_env() {
