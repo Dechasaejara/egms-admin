@@ -106,12 +106,24 @@ sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t
 sudo systemctl reload nginx
 
+acme_ping_ok() {
+  curl -sf -H "Host: ${DOMAIN}" "http://127.0.0.1/.well-known/acme-challenge/ping" 2>/dev/null
+}
+
 echo "→ ACME path check (must print: test)…"
 echo test | sudo tee /var/www/certbot/.well-known/acme-challenge/ping >/dev/null
-if ! curl -sf "http://${DOMAIN}/.well-known/acme-challenge/ping" | grep -q '^test$'; then
-  echo "ERROR: http://${DOMAIN}/.well-known/acme-challenge/ is not served from /var/www/certbot." >&2
-  echo "       Fix nginx/DNS/firewall, then re-run this script." >&2
+if ! acme_ping_ok | grep -q '^test$'; then
+  echo "ERROR: nginx is not serving /.well-known/acme-challenge/ for Host: ${DOMAIN}." >&2
+  echo "       Local probe: curl -H \"Host: ${DOMAIN}\" http://127.0.0.1/.well-known/acme-challenge/ping" >&2
+  sudo nginx -T 2>/dev/null | grep -A3 'well-known' || true
   exit 1
+fi
+if [[ -n "${PUBLIC_IP:-}" ]]; then
+  if ! curl -sf -4 --connect-timeout 5 -H "Host: ${DOMAIN}" \
+    "http://${PUBLIC_IP}/.well-known/acme-challenge/ping" | grep -q '^test$'; then
+    echo "WARN: Probe via public IP ${PUBLIC_IP} failed (hairpin NAT is common on the server itself)." >&2
+    echo "      Ensure DNS ${DOMAIN} → ${PUBLIC_IP} and port 80 is open from the internet for Let's Encrypt." >&2
+  fi
 fi
 
 echo "→ HTTP proxy OK: http://${DOMAIN}"

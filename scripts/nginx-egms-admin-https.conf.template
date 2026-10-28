@@ -1,7 +1,7 @@
 # Rendered by scripts/setup-https.sh — proxy public HTTPS/HTTP to Next.js on localhost.
 server {
-    listen 80;
-    listen [::]:80;
+    listen 80 default_server;
+    listen [::]:80 default_server;
     server_name __DOMAIN__;
 
     # Let's Encrypt HTTP-01 (must not go to Next.js)
