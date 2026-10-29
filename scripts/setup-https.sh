@@ -177,6 +177,7 @@ if [[ "${SKIP_ENV:-}" != "1" ]]; then
   upsert_env "NEXT_PUBLIC_OIDC_POST_LOGOUT_REDIRECT_URL" "${ORIGIN}" "${ENV_FILE}"
   upsert_env "NEXT_PUBLIC_OIDC_AUTHORITY" "${ORIGIN}/realms/egms" "${ENV_FILE}"
   upsert_env "NEXT_PUBLIC_KEYCLOAK_ACCOUNT_URL" "${ORIGIN}/realms/egms/account" "${ENV_FILE}"
+  upsert_env "EGMS_KEYCLOAK_PROXY_TARGET" "http://${KEYCLOAK_UPSTREAM}" "${ENV_FILE}"
 fi
 
 if [[ "${SKIP_BUILD:-}" != "1" ]] && [[ -f "${APP_ROOT}/package.json" ]]; then
