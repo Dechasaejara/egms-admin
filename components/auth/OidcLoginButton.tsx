@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { getOidcUserManager, resetOidcUserManager } from "@/lib/auth/oidc-client";
-import { getOidcRedirectUrlForBrowser } from "@/lib/auth/oidc-config";
 import { safeRedirectPath } from "@/lib/auth-refresh";
 import { Spinner } from "@/components/ui/Feedback";
 import { t, type Locale } from "@/lib/i18n";
@@ -58,31 +57,6 @@ export function OidcLoginButton({
       resetOidcUserManager();
       const manager = getOidcUserManager();
       await manager.removeUser();
-      const redirectUri = getOidcRedirectUrlForBrowser();
-      const configured = new URL(redirectUri);
-      const envRedirect = process.env.NEXT_PUBLIC_OIDC_REDIRECT_URL?.trim();
-      if (envRedirect) {
-        try {
-          const expected = new URL(envRedirect);
-          if (expected.origin !== window.location.origin) {
-            setError(
-              t(locale, "login.oidcOriginMismatch", {
-                required: expected.origin,
-                current: window.location.origin,
-              }),
-            );
-            setPending(false);
-            return;
-          }
-        } catch {
-          /* use browser origin callback below */
-        }
-      }
-      if (configured.origin !== window.location.origin) {
-        setError(t(locale, "login.oidcRedirectFailed"));
-        setPending(false);
-        return;
-      }
       await manager.signinRedirect({
         state: safeRedirectPath(nextPath),
       });
