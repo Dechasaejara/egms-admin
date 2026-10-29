@@ -3,7 +3,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 import { formatDateTime } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
-import type { PlatformStatus } from "@/lib/api/types";
+import type { PlatformNotice, PlatformStatus } from "@/lib/api/types";
 
 type PlatformModeValue = {
   restrictsWrites: boolean;
@@ -57,6 +57,18 @@ function tone(mode?: string) {
   return "warning";
 }
 
+function noticeLine(locale: Locale, notice: PlatformNotice, restrictsWrites?: boolean) {
+  const bits = [
+    notice.title || modeLabel(locale, notice.mode),
+    notice.message,
+    notice.endsAt
+      ? t(locale, "platform.endsAt", { time: formatDateTime(notice.endsAt, locale) })
+      : "",
+    restrictsWrites ? t(locale, "platform.writesPaused") : "",
+  ].filter(Boolean);
+  return bits.join(" — ");
+}
+
 export function PlatformBanner({
   locale,
   status,
@@ -64,19 +76,25 @@ export function PlatformBanner({
   locale: Locale;
   status: PlatformStatus | null;
 }) {
-  if (!status || status.mode === "NORMAL") return null;
+  if (!status) return null;
+  const extra = (status.notices ?? [])
+    .filter((notice) => notice.mode && notice.mode !== "NORMAL" && notice.message !== status.message)
+    .map((notice) => noticeLine(locale, notice));
+  const primary =
+    status.mode === "NORMAL" && !status.message && !status.title
+      ? ""
+      : noticeLine(locale, status, status.restrictsWrites);
+  const text = [primary, ...extra].filter(Boolean).join("   ·   ");
+  if (status.mode === "NORMAL" && !text) return null;
   return (
     <div className={`platform-banner platform-banner-${tone(status.mode)}`} role="status">
-      <p className="platform-banner-title">{status.title || modeLabel(locale, status.mode)}</p>
-      {status.message ? <p className="platform-banner-message">{status.message}</p> : null}
-      {status.endsAt ? (
-        <p className="platform-banner-meta">
-          {t(locale, "platform.endsAt", { time: formatDateTime(status.endsAt, locale) })}
+      <p className="platform-banner-label">{modeLabel(locale, status.mode)}</p>
+      <div className="platform-banner-marquee">
+        <p className="platform-banner-track">
+          <span>{text}</span>
+          <span aria-hidden="true">{text}</span>
         </p>
-      ) : null}
-      {status.restrictsWrites ? (
-        <p className="platform-banner-meta">{t(locale, "platform.writesPaused")}</p>
-      ) : null}
+      </div>
     </div>
   );
 }

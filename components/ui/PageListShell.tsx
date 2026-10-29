@@ -13,6 +13,21 @@ export function PageListShell({
   return <div className={`page-list-shell ${className}`.trim()}>{children}</div>;
 }
 
+export function ListPagePanel({
+  toolbar,
+  children,
+}: {
+  toolbar?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section className="list-page-panel">
+      {toolbar ? <div className="list-page-toolbar">{toolbar}</div> : null}
+      <div className="list-page-body">{children}</div>
+    </section>
+  );
+}
+
 export function PageEmptyState({
   children,
   className = "",

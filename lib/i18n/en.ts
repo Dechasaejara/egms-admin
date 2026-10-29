@@ -542,6 +542,8 @@ export const en = {
     oidcRedirectFailed: "Could not start Keycloak sign-in.",
     oidcInsecureContext:
       "Keycloak sign-in needs a secure browser context. Open the admin over HTTPS, or use http://localhost for development. Plain HTTP on a LAN or public IP cannot run OIDC (PKCE).",
+    oidcKeycloakMixedContent:
+      "This admin is HTTPS but NEXT_PUBLIC_OIDC_AUTHORITY is HTTP ({authority}). The browser blocks Keycloak. Use an https:// Keycloak URL (or proxy Keycloak behind HTTPS on the same domain), then rebuild the app.",
     oidcCallbackTitle: "Completing sign-in",
     oidcCompleting: "Finishing sign-in…",
     oidcCallbackFailed: "Sign-in callback failed. Try again from the login page.",
@@ -2139,6 +2141,21 @@ export const en = {
     mode: "Mode",
     audience: "Audience",
     organizationIds: "Limit to organizations",
+    orgLimitHint:
+      "Optional. Only these organizations' admins are notified, up to 200. Leave empty to include every active organization. Tax officers and field officers on All users are still included.",
+    durationRequiredHint: "Required for read-only and maintenance. 15 minutes through 72 hours.",
+    durationOptionalHint:
+      "Optional for notice and degraded. Leave empty to keep the banner until you end or cancel it. With an end, at most 30 days.",
+    startHint: "Addis Ababa time, from now through 180 days.",
+    windowCopied: "Start and duration were copied from the filed window. You can change them before saving.",
+    audiencePublic: "Public banner only. No inbox message.",
+    audienceTaxpayer: "Inbox for organization admins, plus the public banner.",
+    audienceTax: "Inbox for tax officers, plus the public banner.",
+    audienceAll: "Inbox for organization admins, tax officers, and field officers, plus the public banner.",
+    broadcastStartPast: "Start must be now or later.",
+    broadcastStartTooFar: "Start cannot be more than 180 days ahead.",
+    broadcastDurationRequired: "Read-only and maintenance need a duration.",
+    broadcastDurationRange: "Duration is outside the limit for this mode.",
     publishNow: "Publish now",
     saveBroadcast: "Save broadcast",
     broadcastSaved: "Broadcast saved.",

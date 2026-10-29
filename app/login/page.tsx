@@ -99,6 +99,7 @@ export default async function LoginPage({
                 nextPath={safeRedirectPath(next)}
                 oidcPrimary={oidcPrimary}
                 localLoginEnabled={localLoginEnabled}
+                skipOidcResume={reset === "1"}
               />
             </div>
           </div>

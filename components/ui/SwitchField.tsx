@@ -9,6 +9,7 @@ export function SwitchField({
   defaultChecked = false,
   disabled = false,
   className = "",
+  value = "on",
 }: {
   name: string;
   label: string;
@@ -16,6 +17,7 @@ export function SwitchField({
   defaultChecked?: boolean;
   disabled?: boolean;
   className?: string;
+  value?: string;
 }) {
   const id = useId();
   const [checked, setChecked] = useState(defaultChecked);
@@ -34,6 +36,7 @@ export function SwitchField({
           className="switch-input"
           type="checkbox"
           name={name}
+          value={value}
           checked={checked}
           disabled={disabled}
           aria-labelledby={`${id}-label`}

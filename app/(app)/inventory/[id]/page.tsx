@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { getStamp, getStampReturn } from "@/lib/api/stamps";
+import { redirect } from "next/navigation";
+import { getStamp, getStampByUid, getStampReturn } from "@/lib/api/stamps";
 import { getStampEvents, getStampTimeline } from "@/lib/api/trace";
 import type { StampTimelineEntry } from "@/lib/api/types";
 import { getOrganization } from "@/lib/api/organizations";
@@ -39,7 +40,14 @@ export default async function StampDetailPage({
   const locale = await getLocale();
   const { id } = await params;
   const { user } = await requireSession();
-  const stamp = await queryRecord((token) => getStamp(token, id));
+  let stamp = await queryRecord((token) => getStamp(token, id));
+  if (!stamp.ok && stamp.error.status === 404) {
+    const byUid = await queryRecord((token) => getStampByUid(token, decodeURIComponent(id)));
+    if (byUid.ok) {
+      if (byUid.data.id && byUid.data.id !== id) redirect(`/inventory/${byUid.data.id}`);
+      stamp = byUid;
+    }
+  }
   if (!stamp.ok) {
     return <PageFailure locale={locale} error={stamp.error} />;
   }

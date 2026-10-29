@@ -41,9 +41,10 @@ export class ApiError extends Error {
   get isGatewayUnreachable() {
     return (
       this.status === 503 &&
-      (this.code === "ECONNREFUSED" ||
+      (      this.code === "ECONNREFUSED" ||
         this.code === "NETWORK_ERROR" ||
         this.code === "ETIMEDOUT" ||
+        this.code === "UND_ERR_CONNECT_TIMEOUT" ||
         this.code === "ENOTFOUND")
     );
   }

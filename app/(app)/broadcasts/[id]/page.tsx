@@ -5,9 +5,9 @@ import {
   publishBroadcastAction,
   updateBroadcastAction,
 } from "@/lib/actions/platform";
-import { getBroadcast } from "@/lib/api/platform";
-import { Field } from "@/components/ui/Bilingual";
-import { DateField } from "@/components/ui/DateField";
+import { listOrganizations } from "@/lib/api/organizations";
+import { getBroadcast, getBroadcastOptions } from "@/lib/api/platform";
+import { BroadcastForm } from "@/components/platform/BroadcastForm";
 import {
   DetailField,
   DetailFieldGrid,
@@ -16,14 +16,13 @@ import {
 } from "@/components/ui/DetailLayout";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
+import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { canManageBroadcasts } from "@/lib/auth/permissions";
 import { requireSession } from "@/lib/dal";
-import { isoToAddisLocal } from "@/lib/datetime";
 import { formatDateTime } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
-import { queryRecord } from "@/lib/query";
+import { query, queryRecord } from "@/lib/query";
 
 export default async function BroadcastDetailPage({
   params,
@@ -35,7 +34,11 @@ export default async function BroadcastDetailPage({
   if (!canManageBroadcasts(user)) return <ForbiddenState locale={locale} />;
 
   const { id } = await params;
-  const broadcast = await queryRecord((token) => getBroadcast(token, id));
+  const [broadcast, options, organizations] = await Promise.all([
+    queryRecord((token) => getBroadcast(token, id)),
+    query((token) => getBroadcastOptions(token)),
+    query((token) => listOrganizations(token)),
+  ]);
   if (!broadcast.ok) {
     if (broadcast.error.status === 404) notFound();
     return <PageFailure locale={locale} error={broadcast.error} />;
@@ -58,41 +61,20 @@ export default async function BroadcastDetailPage({
               <DetailField label={t(locale, "platform.notified")} value={String(row.notifiedCount ?? "—")} />
             </DetailFieldGrid>
             {status === "DRAFT" ? (
-              <MutationForm
-                action={updateBroadcastAction.bind(null, id)}
-                locale={locale}
-                className="mt-4 grid gap-3"
-                allowDuringFreeze
-                successKey="platform.broadcastSaved"
-              >
-                <Field label={t(locale, "common.name")}>
-                  <input className="field" name="title" defaultValue={row.title} required />
-                </Field>
-                <Field label={t(locale, "platform.message")}>
-                  <textarea className="field" name="message" defaultValue={row.message} required rows={4} />
-                </Field>
-                <input type="hidden" name="mode" value={row.mode} />
-                <input type="hidden" name="audience" value={row.audience} />
-                <Field label={t(locale, "platform.startsAt")}>
-                  <DateField
+              options.ok ? (
+                <div className="mt-4">
+                  <BroadcastForm
                     locale={locale}
-                    mode="datetime"
-                    name="startsAt"
-                    defaultValue={isoToAddisLocal(row.startsAt)}
-                    required
+                    options={options.data}
+                    organizations={organizations.ok ? organizations.data : []}
+                    broadcast={row}
+                    action={updateBroadcastAction.bind(null, id)}
+                    submitLabel={t(locale, "common.save")}
                   />
-                </Field>
-                <Field label={t(locale, "platform.durationMinutes")}>
-                  <input
-                    className="field"
-                    type="number"
-                    name="durationMinutes"
-                    min={15}
-                    defaultValue={row.durationMinutes ?? ""}
-                  />
-                </Field>
-                <SubmitButton locale={locale}>{t(locale, "common.save")}</SubmitButton>
-              </MutationForm>
+                </div>
+              ) : (
+                <SectionFailure locale={locale} error={options.error} />
+              )
             ) : null}
           </DetailPanel>
         }

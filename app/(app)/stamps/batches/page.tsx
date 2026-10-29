@@ -4,7 +4,8 @@ import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { PageListShell } from "@/components/ui/PageListShell";
+import { ListPagePanel, PageListShell } from "@/components/ui/PageListShell";
+import { PageStat, PageStatGrid } from "@/components/ui/PageSection";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { canCreateUid, canReadUid } from "@/lib/auth/permissions";
@@ -43,6 +44,15 @@ export default async function StampBatchesPage({
     (organizations.ok ? organizations.data : []).map((org) => [org.id, org]),
   );
   const canGenerate = canCreateUid(user);
+  const totals = batches.data.reduce(
+    (sum, batch) => {
+      sum.quantity += batch.quantity ?? 0;
+      sum.issued += batch.issuedQuantity ?? 0;
+      sum.remaining += remainingIssueQty(batch);
+      return sum;
+    },
+    { quantity: 0, issued: 0, remaining: 0 },
+  );
 
   return (
     <>
@@ -65,6 +75,16 @@ export default async function StampBatchesPage({
       />
 
       <PageListShell>
+        <PageStatGrid>
+          <PageStat label={t(locale, "common.batch")} value={formatQty(batches.data.length, locale)} />
+          <PageStat label={t(locale, "common.quantity")} value={formatQty(totals.quantity, locale)} />
+          <PageStat label={t(locale, "common.issuedQty")} value={formatQty(totals.issued, locale)} />
+          <PageStat label={t(locale, "common.remaining")} value={formatQty(totals.remaining, locale)} />
+        </PageStatGrid>
+        {canGenerate ? (
+          <p className="list-page-note">{t(locale, "uid.batchesGenerateHint")}</p>
+        ) : null}
+        <ListPagePanel>
         <DataGrid
           locale={locale}
           features={{ filters: true, edit: false }}
@@ -189,11 +209,8 @@ export default async function StampBatchesPage({
             ];
           })}
         />
+        </ListPagePanel>
       </PageListShell>
-
-      {!canGenerate ? null : (
-        <p className="text-sm text-ink-soft">{t(locale, "uid.batchesGenerateHint")}</p>
-      )}
     </>
   );
 }

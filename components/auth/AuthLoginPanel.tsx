@@ -2,6 +2,7 @@
 
 import { LoginForm } from "@/components/forms/LoginForm";
 import { OidcLoginButton } from "@/components/auth/OidcLoginButton";
+import { OidcSessionResume } from "@/components/auth/OidcSessionResume";
 import { t, type Locale } from "@/lib/i18n";
 
 function ShieldIcon() {
@@ -22,11 +23,13 @@ export function AuthLoginPanel({
   nextPath,
   oidcPrimary,
   localLoginEnabled,
+  skipOidcResume,
 }: {
   locale: Locale;
   nextPath: string;
   oidcPrimary: boolean;
   localLoginEnabled: boolean;
+  skipOidcResume?: boolean;
 }) {
   return (
     <div className="login-signin-panel">
@@ -34,6 +37,9 @@ export function AuthLoginPanel({
       <p className="login-signin-lead">{t(locale, "login.body")}</p>
 
       <div className="login-auth-stack">
+        {oidcPrimary ? (
+          <OidcSessionResume nextPath={nextPath} skip={skipOidcResume} />
+        ) : null}
         <OidcLoginButton locale={locale} nextPath={nextPath} />
 
         {localLoginEnabled ? (

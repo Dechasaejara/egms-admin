@@ -14,6 +14,7 @@ import {
   type ScheduleWindowInput,
 } from "@/lib/api/platform";
 import { runMutation, type ActionState } from "@/lib/actions/state";
+import { broadcastWindowError } from "@/lib/broadcast";
 import { addisLocalToIso } from "@/lib/datetime";
 
 function optionalText(formData: FormData, name: string) {
@@ -32,8 +33,19 @@ function readWindow(formData: FormData): ScheduleWindowInput {
   };
 }
 
-function readBroadcast(formData: FormData, includePublish: boolean): BroadcastInput {
+function readBroadcast(
+  formData: FormData,
+  includePublish: boolean,
+): { ok: true; input: BroadcastInput } | { ok: false; state: ActionState } {
+  const startsAtLocal = String(formData.get("startsAt") ?? "");
   const durationRaw = String(formData.get("durationMinutes") ?? "").trim();
+  const windowError = broadcastWindowError(
+    startsAtLocal,
+    durationRaw,
+    formData.get("requiresEnd") === "true",
+  );
+  if (windowError) return { ok: false, state: { errorKey: windowError } };
+  const durationRawChecked = durationRaw;
   const organizationIds = formData
     .getAll("organizationIds")
     .flatMap((value) => String(value).split(/[\s,]+/))
@@ -42,16 +54,19 @@ function readBroadcast(formData: FormData, includePublish: boolean): BroadcastIn
   const cipWindowId = optionalText(formData, "cipWindowId");
   const changeoverWindowId = optionalText(formData, "changeoverWindowId");
   return {
-    title: String(formData.get("title") ?? "").trim(),
-    message: String(formData.get("message") ?? "").trim(),
-    mode: String(formData.get("mode") ?? "").trim(),
-    audience: String(formData.get("audience") ?? "").trim(),
-    startsAt: addisLocalToIso(String(formData.get("startsAt") ?? "")),
-    durationMinutes: durationRaw ? Number(durationRaw) : undefined,
-    cipWindowId,
-    changeoverWindowId: cipWindowId ? undefined : changeoverWindowId,
-    organizationIds: organizationIds.length ? organizationIds : undefined,
-    publish: includePublish ? formData.get("publish") === "true" : undefined,
+    ok: true,
+    input: {
+      title: String(formData.get("title") ?? "").trim(),
+      message: String(formData.get("message") ?? "").trim(),
+      mode: String(formData.get("mode") ?? "").trim(),
+      audience: String(formData.get("audience") ?? "").trim(),
+      startsAt: addisLocalToIso(startsAtLocal),
+      durationMinutes: durationRawChecked ? Number(durationRawChecked) : undefined,
+      cipWindowId,
+      changeoverWindowId: cipWindowId ? undefined : changeoverWindowId,
+      organizationIds: organizationIds.length ? organizationIds : undefined,
+      publish: includePublish ? formData.get("publish") === "true" : undefined,
+    },
   };
 }
 
@@ -91,7 +106,9 @@ export async function createBroadcastAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  return runMutation("/broadcasts", (token) => createBroadcast(token, readBroadcast(formData, true)));
+  const parsed = readBroadcast(formData, true);
+  if (!parsed.ok) return parsed.state;
+  return runMutation("/broadcasts", (token) => createBroadcast(token, parsed.input));
 }
 
 export async function updateBroadcastAction(
@@ -99,8 +116,9 @@ export async function updateBroadcastAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const input = readBroadcast(formData, false);
-  const { publish: _publish, ...body } = input;
+  const parsed = readBroadcast(formData, false);
+  if (!parsed.ok) return parsed.state;
+  const { publish: _publish, ...body } = parsed.input;
   return runMutation(`/broadcasts/${id}`, (token) => updateBroadcast(token, id, body));
 }
 

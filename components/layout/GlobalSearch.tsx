@@ -87,7 +87,9 @@ export function GlobalSearch({ locale }: { locale: Locale }) {
     <div ref={rootRef} className="app-global-search">
       <label className="app-global-search-field">
         <span className="sr-only">{t(locale, "search.placeholder")}</span>
-        <GridIcon name="search" className="app-global-search-icon" />
+        <span className="app-global-search-icon" aria-hidden>
+          <GridIcon name="search" />
+        </span>
         <input
           ref={inputRef}
           className="app-global-search-input"

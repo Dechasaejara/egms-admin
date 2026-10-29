@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { getOidcUserManager, resetOidcUserManager } from "@/lib/auth/oidc-client";
+import { getOidcIssuer } from "@/lib/auth/oidc-config";
 import { safeRedirectPath } from "@/lib/auth-refresh";
 import { Spinner } from "@/components/ui/Feedback";
 import { t, type Locale } from "@/lib/i18n";
@@ -61,7 +62,15 @@ export function OidcLoginButton({
         state: safeRedirectPath(nextPath),
       });
     } catch {
-      setError(t(locale, "login.oidcRedirectFailed"));
+      const authority = getOidcIssuer();
+      if (
+        window.location.protocol === "https:" &&
+        authority.toLowerCase().startsWith("http://")
+      ) {
+        setError(t(locale, "login.oidcKeycloakMixedContent", { authority }));
+      } else {
+        setError(t(locale, "login.oidcRedirectFailed"));
+      }
       setPending(false);
     }
   }

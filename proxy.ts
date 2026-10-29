@@ -105,6 +105,10 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
+  if (!isPublic && provider === "oidc" && shouldRefreshAccess(access, refresh)) {
+    return loginRedirect(request);
+  }
+
   if (!isPublic && shouldRefreshAccess(access, refresh)) {
     try {
       const tokens = await fetchRefreshedTokens(refresh!, { provider });

@@ -42,6 +42,8 @@ const ensureFreshAccessToken = cache(async (): Promise<string | null> => {
 async function resolveAccessToken(): Promise<string | undefined> {
   const existing = await getAccessToken();
   if (existing) return existing;
+  const provider = resolveRefreshProvider(await getAuthProvider(), undefined);
+  if (provider === "oidc") return undefined;
   return (await ensureFreshAccessToken()) ?? undefined;
 }
 
@@ -61,6 +63,8 @@ export async function withAccessToken<T>(
     return await fn(token);
   } catch (error) {
     if (error instanceof ApiError && error.isUnauthorized) {
+      const provider = resolveRefreshProvider(await getAuthProvider(), token);
+      if (provider === "oidc") redirect("/login");
       token = await refreshAndStoreAccessToken();
       if (!token) redirect("/login?reset=1");
       return await fn(token);
@@ -78,6 +82,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
     return user ? { token, user } : null;
   } catch (error) {
     if (!(error instanceof ApiError && error.isUnauthorized)) throw error;
+    if (resolveRefreshProvider(await getAuthProvider(), token) === "oidc") return null;
     token = await refreshAndStoreAccessToken();
     if (!token) return null;
     try {
@@ -93,6 +98,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
 export async function requireSession(): Promise<Session> {
   const session = await getSession();
   if (session) return session;
+  if ((await getAuthProvider()) === "oidc") redirect("/login");
   redirect((await getRefreshToken()) ? "/login?reset=1" : "/login");
 }
 
@@ -104,6 +110,9 @@ export async function requireAdminPage() {
 export async function getAccessTokenForLogout() {
   const existing = await getAccessToken();
   if (existing) return existing;
+  if (resolveRefreshProvider(await getAuthProvider(), undefined) === "oidc") {
+    return undefined;
+  }
   return (await ensureFreshAccessToken()) ?? undefined;
 }
 

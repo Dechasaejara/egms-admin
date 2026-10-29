@@ -16,8 +16,8 @@ import {
 import { DataGrid } from "@/components/ui/DataGrid";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { PageListShell } from "@/components/ui/PageListShell";
-import { PageSection } from "@/components/ui/PageSection";
+import { PageListShell, ListPagePanel } from "@/components/ui/PageListShell";
+import { PageStat, PageStatGrid } from "@/components/ui/PageSection";
 import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -98,12 +98,6 @@ export default async function InventoryPage({
         title={t(locale, "inventory.title")}
         description={t(locale, "inventory.platformDescription")}
         locale={locale}
-        meta={
-          <span>
-            {t(locale, "inventory.stamps")}: {stampCount} · {t(locale, "inventory.returns")}:{" "}
-            {returnCount}
-          </span>
-        }
         actions={
           organizations.ok ? (
             <OrganizationScopeFilter
@@ -118,14 +112,21 @@ export default async function InventoryPage({
         }
       />
       <PageListShell>
-        <PageSection>
-          <InventoryListTabNav
-            locale={locale}
-            view={view}
-            organizationId={organizationId}
-            stampCount={stampCount}
-            returnCount={returnCount}
-          />
+        <PageStatGrid>
+          <PageStat label={t(locale, "inventory.stamps")} value={stampCount} />
+          <PageStat label={t(locale, "inventory.returns")} value={returnCount} />
+        </PageStatGrid>
+        <ListPagePanel
+          toolbar={
+            <InventoryListTabNav
+              locale={locale}
+              view={view}
+              organizationId={organizationId}
+              stampCount={stampCount}
+              returnCount={returnCount}
+            />
+          }
+        >
           {view === "stamps" ? (
             <div role="tabpanel" id="inventory-panel-stamps">
               <StampOpsPanel
@@ -240,7 +241,7 @@ export default async function InventoryPage({
               )}
             </div>
           )}
-        </PageSection>
+        </ListPagePanel>
       </PageListShell>
     </>
   );
