@@ -15,6 +15,7 @@ set -euo pipefail
 
 DOMAIN="${DOMAIN:-admin.myportalbase.com}"
 UPSTREAM_PORT="${UPSTREAM_PORT:-5004}"
+KEYCLOAK_UPSTREAM="${KEYCLOAK_UPSTREAM:-102.203.227.98:8082}"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 APP_ROOT="${APP_ROOT:-$(cd "${SCRIPT_DIR}/.." && pwd)}"
 CONF_NAME=egms-admin
@@ -82,7 +83,9 @@ if command -v ufw >/dev/null 2>&1; then
 fi
 
 RENDERED="$(mktemp)"
-sed -e "s/__DOMAIN__/${DOMAIN}/g" -e "s/__UPSTREAM_PORT__/${UPSTREAM_PORT}/g" "${TEMPLATE}" > "${RENDERED}"
+sed -e "s/__DOMAIN__/${DOMAIN}/g" \
+  -e "s/__UPSTREAM_PORT__/${UPSTREAM_PORT}/g" \
+  -e "s/__KEYCLOAK_UPSTREAM__/${KEYCLOAK_UPSTREAM}/g" "${TEMPLATE}" > "${RENDERED}"
 
 echo "→ Preparing ACME webroot…"
 sudo mkdir -p /var/www/certbot/.well-known/acme-challenge
@@ -172,6 +175,8 @@ if [[ "${SKIP_ENV:-}" != "1" ]]; then
   upsert_env "NEXT_PUBLIC_APP_ORIGIN" "${ORIGIN}" "${ENV_FILE}"
   upsert_env "NEXT_PUBLIC_OIDC_REDIRECT_URL" "${ORIGIN}/callback" "${ENV_FILE}"
   upsert_env "NEXT_PUBLIC_OIDC_POST_LOGOUT_REDIRECT_URL" "${ORIGIN}" "${ENV_FILE}"
+  upsert_env "NEXT_PUBLIC_OIDC_AUTHORITY" "${ORIGIN}/realms/egms" "${ENV_FILE}"
+  upsert_env "NEXT_PUBLIC_KEYCLOAK_ACCOUNT_URL" "${ORIGIN}/realms/egms/account" "${ENV_FILE}"
 fi
 
 if [[ "${SKIP_BUILD:-}" != "1" ]] && [[ -f "${APP_ROOT}/package.json" ]]; then
