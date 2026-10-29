@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Add /realms/ → Keycloak to an existing admin nginx site (after certbot). Run on the server.
+# Add /realms/ → Keycloak to every server {} in the admin nginx site (HTTP + HTTPS).
 #
 #   cd ~/EGMS-Admin
 #   KEYCLOAK_UPSTREAM=102.203.227.98:8082 bash scripts/patch-nginx-keycloak-proxy.sh
 #
-# Then patch .env.local (or re-run setup-https with SKIP_CERTBOT=1 SKIP_BUILD=0), rebuild, pm2 restart.
+# Re-run safely: removes old blocks and inserts before each `location / {`.
 set -euo pipefail
 
 DOMAIN="${DOMAIN:-admin.myportalbase.com}"
@@ -17,37 +17,43 @@ if [[ ! -f "${CONF}" ]]; then
   exit 1
 fi
 
-if sudo grep -q "${MARKER}" "${CONF}" 2>/dev/null; then
-  echo "Keycloak location already present in ${CONF}."
-  exit 0
-fi
-
 TMP="$(mktemp)"
-sudo awk -v marker="${MARKER}" -v kc="${KEYCLOAK_UPSTREAM}" '
-  /location \/ \{/ && !done {
-    print "    " marker
-    print "    location /realms/ {"
-    print "        proxy_pass http://" kc "/realms/;"
-    print "        proxy_http_version 1.1;"
-    print "        proxy_set_header Host $host;"
-    print "        proxy_set_header X-Forwarded-Host $host;"
-    print "        proxy_set_header X-Forwarded-Proto https;"
-    print "        proxy_set_header X-Real-IP $remote_addr;"
-    print "        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;"
-    print "    }"
-    print ""
-    done=1
+sudo perl -0777 -pe 's/\n    '"${MARKER}"'\n    location \/realms\/ \{.*?\n    \}//gs' "${CONF}" > "${TMP}"
+
+REALMS_BLOCK="$(cat <<EOF
+
+    ${MARKER}
+    location /realms/ {
+        proxy_pass http://${KEYCLOAK_UPSTREAM}/realms/;
+        proxy_http_version 1.1;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Forwarded-Host \$host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+    }
+EOF
+)"
+
+# Insert before every `location / {` (port 80 and 443 server blocks).
+awk -v block="${REALMS_BLOCK}" '
+  /^[[:space:]]*location \/ \{/ {
+    print block
   }
   { print }
-' "${CONF}" > "${TMP}"
-sudo cp "${TMP}" "${CONF}"
-rm -f "${TMP}"
+' "${TMP}" > "${TMP}.2"
+sudo cp "${TMP}.2" "${CONF}"
+rm -f "${TMP}" "${TMP}.2"
 
 sudo nginx -t
 sudo systemctl reload nginx
 
-echo "→ Test:"
-echo "  curl -sS -o /dev/null -w '%{http_code}\n' https://${DOMAIN}/realms/egms/.well-known/openid-configuration"
+REALMS_COUNT="$(sudo grep -c 'location /realms/' "${CONF}" || true)"
+ROOT_COUNT="$(sudo grep -c 'location / {' "${CONF}" || true)"
+echo "→ nginx: ${REALMS_COUNT} × location /realms/ (expect ${ROOT_COUNT} server roots)"
+
+echo "→ Test (want 200 or 307 to Keycloak — not /login):"
+echo "  curl -sSI https://${DOMAIN}/realms/egms/.well-known/openid-configuration | head -5"
 echo ""
 echo "→ .env.local (then npm run build && pm2 restart egms-admin):"
 echo "  NEXT_PUBLIC_OIDC_AUTHORITY=https://${DOMAIN}/realms/egms"
