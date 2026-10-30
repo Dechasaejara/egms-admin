@@ -1,3 +1,4 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import Link from "next/link";
 import { listComplianceAlerts } from "@/lib/api/compliance";
 import { DataGrid } from "@/components/ui/DataGrid";
@@ -39,7 +40,7 @@ export default async function ComplianceAlertsPage({
       <PageListShell>
         <DataGrid
           locale={locale}
-          features={{ filters: true, edit: false }}
+          features={{ ...LIST_GRID_FEATURES, edit: false }}
           exportFilename="egms-compliance-alerts"
           viewHref="/compliance/alerts/{id}"
           rowIds={alerts.data.map((alert) => alert.id)}

@@ -1,3 +1,4 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { getRegions } from "@/lib/api/reference";
 import { listOrganizationsPage, getOrganizationTypes } from "@/lib/api/organizations";
 import { CreateOrganizationForm } from "@/components/forms/CreateOrganizationForm";
@@ -62,7 +63,7 @@ export default async function OrganizationsPage({
       <PageListShell>
         <DataGrid
           locale={locale}
-          features={{ search: false, filters: true }}
+          features={{ ...LIST_GRID_FEATURES, search: false }}
           serverPagination={serverPagination}
           toolbar={
             <ServerGridSearch

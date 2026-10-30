@@ -3,8 +3,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { StatusBadge } from "@/components/ui/StatusBadge";
-import { formatDate } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 
 const TERMINAL = new Set(["COMPLETED", "FAILED", "EXPIRED", "CANCELLED"]);
@@ -12,9 +10,6 @@ const TERMINAL = new Set(["COMPLETED", "FAILED", "EXPIRED", "CANCELLED"]);
 export function ReportJobPoller({
   locale,
   initialStatus,
-  reportCode,
-  createdAt,
-  expiresAt,
   downloadPath,
 }: {
   locale: Locale;
@@ -40,38 +35,16 @@ export function ReportJobPoller({
   const completed = status === "COMPLETED";
 
   return (
-    <div className="card ui-surface-pad">
-      <div className="flex flex-wrap items-center gap-3">
-        <StatusBadge status={status} locale={locale} />
-        {reportCode ? <span className="font-mono text-sm">{reportCode}</span> : null}
-      </div>
-      <dl className="mt-4 grid gap-2 text-sm">
-        <div className="flex justify-between gap-4">
-          <dt className="text-ink-soft">{t(locale, "common.created")}</dt>
-          <dd>{createdAt ? formatDate(createdAt, locale) : "—"}</dd>
-        </div>
-        {expiresAt ? (
-          <div className="flex justify-between gap-4">
-            <dt className="text-ink-soft">{t(locale, "reports.expiresAt")}</dt>
-            <dd>{formatDate(expiresAt, locale)}</dd>
-          </div>
-        ) : null}
-      </dl>
-      {!TERMINAL.has(status) ? (
-        <p className="mt-4 text-sm text-ink-soft">{t(locale, "reports.polling")}</p>
-      ) : null}
+    <div className="grid gap-4">
+      {!TERMINAL.has(status) ? <p className="ui-section-desc">{t(locale, "reports.polling")}</p> : null}
       {completed ? (
-        <div className="mt-4">
-          <ButtonLink href={downloadPath} variant="primary" layout="full">
-            {t(locale, "reports.download")}
-          </ButtonLink>
-        </div>
+        <ButtonLink href={downloadPath} variant="primary" layout="full">
+          {t(locale, "reports.download")}
+        </ButtonLink>
       ) : null}
-      <div className="mt-4">
-        <Link href="/reports" className="text-sm ui-link">
-          {t(locale, "reports.backToReports")}
-        </Link>
-      </div>
+      <Link href="/reports" className="ui-link">
+        {t(locale, "reports.backToReports")}
+      </Link>
     </div>
   );
 }

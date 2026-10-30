@@ -348,6 +348,8 @@ export type DistributionPartner = {
   nameAm?: string;
   type?: string;
   status?: string;
+  regionId?: string;
+  addressLine1?: string;
   latitude?: number | null;
   longitude?: number | null;
   distributionRadiusKm?: number | null;

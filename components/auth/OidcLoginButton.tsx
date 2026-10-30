@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { getOidcUserManager, resetOidcUserManager } from "@/lib/auth/oidc-client";
+import { clearOidcSignedOut } from "@/lib/auth/signed-out";
 import { getOidcIssuer } from "@/lib/auth/oidc-config";
 import { safeRedirectPath } from "@/lib/auth-refresh";
 import { Spinner } from "@/components/ui/Feedback";
@@ -55,6 +56,7 @@ export function OidcLoginButton({
         setPending(false);
         return;
       }
+      clearOidcSignedOut();
       resetOidcUserManager();
       const manager = getOidcUserManager();
       await manager.removeUser();

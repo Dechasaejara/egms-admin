@@ -1,3 +1,4 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { listAuditEventsPage } from "@/lib/api/audit";
 import { listOrganizations } from "@/lib/api/organizations";
 import { DataGrid } from "@/components/ui/DataGrid";
@@ -11,6 +12,7 @@ import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { parseListPagination, toServerPagination } from "@/lib/list-pagination";
+import { resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query } from "@/lib/query";
 
 export default async function AuditPage({
@@ -24,7 +26,7 @@ export default async function AuditPage({
 }) {
   const locale = await getLocale();
   const params = await searchParams;
-  const { organizationId } = params;
+  const organizationId = await resolveOrganizationScope(params.organizationId);
   const pagination = parseListPagination(params);
 
   const [organizations, events] = await Promise.all([
@@ -94,7 +96,7 @@ export default async function AuditPage({
         {organizationId && serverPagination ? (
           <DataGrid
             locale={locale}
-            features={{ filters: true, edit: false }}
+            features={{ ...LIST_GRID_FEATURES, edit: false }}
             exportFilename="egms-audit-events"
             serverPagination={serverPagination}
             rowIds={rows.map((event) => event.id)}

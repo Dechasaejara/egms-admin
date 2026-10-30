@@ -1,3 +1,4 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import {
   listAdminReference,
   listAdminReferencePage,
@@ -72,7 +73,7 @@ export default async function ReferenceCategoriesPage({
       <PageListShell className="space-y-6">
         <DataGrid
           locale={locale}
-          features={{ filters: true, selection: true }}
+          features={LIST_GRID_FEATURES}
           exportFilename="egms-categories"
           serverPagination={serverPagination}
           create={{

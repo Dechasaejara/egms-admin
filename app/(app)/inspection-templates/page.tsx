@@ -1,3 +1,4 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { listInspectionTemplates } from "@/lib/api/inspection-templates";
 import {
   CreateInspectionTemplateForm,
@@ -35,7 +36,7 @@ export default async function InspectionTemplatesPage() {
       <PageListShell>
         <DataGrid
           locale={locale}
-          features={{ filters: true }}
+          features={LIST_GRID_FEATURES}
           exportFilename="egms-inspection-templates"
           create={{
             label: t(locale, "admin.newInspectionTemplate"),

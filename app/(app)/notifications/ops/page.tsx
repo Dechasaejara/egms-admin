@@ -1,3 +1,4 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { listAdminNotificationsPage, getAdminNotificationMetrics } from "@/lib/api/notifications";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -49,7 +50,7 @@ export default async function NotificationOpsPage({
       <PageListShell>
         <DataGrid
           locale={locale}
-          features={{ filters: true, edit: false }}
+          features={{ ...LIST_GRID_FEATURES, edit: false }}
           rowIds={rows.data.data.map((row) => row.id)}
           columns={[
             t(locale, "common.name"),

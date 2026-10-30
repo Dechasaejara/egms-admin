@@ -2,6 +2,16 @@ import "server-only";
 import { apiListAll, apiRequest } from "@/lib/api/client";
 import type { StampReconciliation } from "@/lib/api/types";
 
+export function listOrganizationStampReconciliations(
+  token: string,
+  organizationId: string,
+) {
+  return apiListAll<StampReconciliation>(
+    `/organizations/${organizationId}/stamp-reconciliations`,
+    { token },
+  );
+}
+
 export function listStampReconciliations(
   token: string,
   filters: { status?: string } = {},

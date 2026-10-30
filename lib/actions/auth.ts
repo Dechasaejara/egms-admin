@@ -170,7 +170,7 @@ export async function syncOidcSessionAction(input: {
   return { ok: true };
 }
 
-export async function logoutAction() {
+export async function prepareLogoutAction(): Promise<{ oidc: boolean }> {
   const session = await getSession();
   const token = session?.token ?? (await getAccessTokenForLogout());
   const provider = await getAuthProvider();
@@ -182,7 +182,12 @@ export async function logoutAction() {
     }
   }
   await clearSession();
-  if (provider === "oidc") {
+  return { oidc: provider === "oidc" };
+}
+
+export async function logoutAction() {
+  const result = await prepareLogoutAction();
+  if (result.oidc) {
     redirect(buildKeycloakLogoutUrl(getOidcPostLogoutRedirectUrl()));
   }
   redirect("/login");

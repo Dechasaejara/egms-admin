@@ -1,3 +1,4 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { listAdminPermissions, listAdminRolesPage } from "@/lib/api/admin";
 import { CreateRoleForm } from "@/components/forms/CreateRoleForm";
 import { EditRoleForm } from "@/components/forms/EditRoleForm";
@@ -56,7 +57,7 @@ export default async function RolesPage({
       <PageListShell className="space-y-6">
         <DataGrid
           locale={locale}
-          features={{ filters: true }}
+          features={LIST_GRID_FEATURES}
           caption={t(locale, "admin.rolesTitle")}
           serverPagination={serverPagination}
           create={{

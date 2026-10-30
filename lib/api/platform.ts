@@ -75,6 +75,10 @@ export function listChangeoverWindows(token: string, filters: ScheduleListFilter
   });
 }
 
+export function getChangeoverWindow(token: string, id: string) {
+  return apiRequest<ScheduleWindow>(`/changeover-windows/${id}`, { token });
+}
+
 export function createChangeoverWindow(token: string, input: ScheduleWindowInput) {
   return apiRequest<ScheduleWindow>("/changeover-windows", {
     method: "POST",

@@ -1,5 +1,10 @@
 import type { DataGridFeatures } from "@/components/ui/data-grid/types";
 
+export const LIST_GRID_FEATURES: DataGridFeatures = {
+  filters: true,
+  selection: true,
+};
+
 export const NESTED_GRID_FEATURES: DataGridFeatures = {
   filters: true,
   sorting: true,

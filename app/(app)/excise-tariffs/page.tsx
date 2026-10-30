@@ -1,3 +1,4 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { listAdminReference } from "@/lib/api/admin";
 import { listExciseTariffs } from "@/lib/api/excise-tariffs";
 import {
@@ -43,7 +44,7 @@ export default async function ExciseTariffsPage() {
       <PageListShell>
         <DataGrid
           locale={locale}
-          features={{ filters: true }}
+          features={LIST_GRID_FEATURES}
           exportFilename="egms-excise-tariffs"
           viewHref="/excise-tariffs/{id}"
           create={{

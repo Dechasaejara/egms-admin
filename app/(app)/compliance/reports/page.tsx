@@ -1,3 +1,4 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import Link from "next/link";
 import { listSuspiciousReports } from "@/lib/api/compliance";
 import { DataGrid } from "@/components/ui/DataGrid";
@@ -39,7 +40,7 @@ export default async function SuspiciousReportsPage({
       <PageListShell>
         <DataGrid
           locale={locale}
-          features={{ filters: true, edit: false }}
+          features={{ ...LIST_GRID_FEATURES, edit: false }}
           exportFilename="egms-suspicious-reports"
           viewHref="/compliance/reports/{id}"
           rowIds={reports.data.map((report) => report.id)}

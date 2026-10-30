@@ -28,7 +28,7 @@ export function HeartbeatControls({
   }, [auto, productionLineId, router]);
 
   return (
-    <div className="card grid gap-4 p-5">
+    <div className="grid gap-4">
       <p className="text-sm text-ink-soft">{t(locale, "ops.heartbeatHint")}</p>
       <MutationForm
         action={sendLineEventAction.bind(null, productionLineId)}

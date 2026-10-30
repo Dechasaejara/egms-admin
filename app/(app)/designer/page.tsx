@@ -3,6 +3,7 @@ import { getStampBatch, listStamps } from "@/lib/api/stamps";
 import { listOrganizations } from "@/lib/api/organizations";
 import { listAllProducts } from "@/lib/platform-lists";
 import { CapDesigner } from "@/components/designer/CapDesigner";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { PageEmptyState, PageListShell } from "@/components/ui/PageListShell";
 import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import {
@@ -13,6 +14,7 @@ import {
 } from "@/lib/cap-designer/registry";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
+import { resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query } from "@/lib/query";
 
 export default async function DesignerPage({
@@ -21,7 +23,9 @@ export default async function DesignerPage({
   searchParams: Promise<{ organizationId?: string; productId?: string }>;
 }) {
   const locale = await getLocale();
-  const { organizationId, productId } = await searchParams;
+  const params = await searchParams;
+  const organizationId = await resolveOrganizationScope(params.organizationId);
+  const { productId } = params;
 
   const [organizations, productsResult, stampsResult, categoriesResult] = await Promise.all([
     query((token) => listOrganizations(token)),
@@ -63,7 +67,13 @@ export default async function DesignerPage({
   );
 
   return (
-    <PageListShell>
+    <>
+      <PageHeader
+        locale={locale}
+        title={t(locale, "designer.title")}
+        description={t(locale, "designer.description")}
+      />
+      <PageListShell>
       {!organizationId ? (
         <PageEmptyState>{t(locale, "designer.selectOrgHint")}</PageEmptyState>
       ) : null}
@@ -89,5 +99,6 @@ export default async function DesignerPage({
           productId={product?.id ?? productId ?? ""}
       />
     </PageListShell>
+    </>
   );
 }

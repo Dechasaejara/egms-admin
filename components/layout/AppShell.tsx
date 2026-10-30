@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import type { AuthUser, PlatformStatus, ReferenceItem } from "@/lib/api/types";
+import type { AuthUser, Organization, PlatformStatus, ReferenceItem } from "@/lib/api/types";
 import { canReadNotifications, canReadSearch, isPlatformAdmin } from "@/lib/auth/permissions";
 import { RoutePage } from "@/components/layout/RoutePage";
 import { GlobalSearch } from "@/components/layout/GlobalSearch";
 import { HeaderChromeCluster } from "@/components/layout/HeaderChrome";
 import { HeaderProfileMenu } from "@/components/layout/HeaderProfileMenu";
+import { HeaderOrganizationSelect } from "@/components/layout/HeaderOrganizationSelect";
 import { LocaleSwitcher } from "@/components/layout/LocaleSwitcher";
 import { ThemeSwitcher } from "@/components/layout/ThemeSwitcher";
 import { NotificationBell } from "@/components/layout/NotificationBell";
@@ -23,6 +24,8 @@ export function AppShell({
   pathname,
   locale,
   languages,
+  organizations,
+  selectedOrganizationId,
   platform,
   children,
 }: {
@@ -30,6 +33,8 @@ export function AppShell({
   pathname: string;
   locale: Locale;
   languages: ReferenceItem[];
+  organizations: Organization[];
+  selectedOrganizationId?: string;
   platform: PlatformStatus | null;
   children: ReactNode;
 }) {
@@ -86,6 +91,11 @@ export function AppShell({
           </div>
 
           <div className="app-header-actions">
+            <HeaderOrganizationSelect
+              locale={locale}
+              organizations={organizations}
+              selectedOrganizationId={selectedOrganizationId}
+            />
             <HeaderChromeCluster>
               {showNotifications ? <NotificationBell locale={locale} /> : null}
               <ThemeSwitcher locale={locale} />

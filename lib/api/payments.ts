@@ -2,6 +2,12 @@ import "server-only";
 import { apiListAll, apiRequest } from "@/lib/api/client";
 import type { PaymentIntent, UsageInvoiceRun } from "@/lib/api/types";
 
+export function listOrganizationPayments(token: string, organizationId: string) {
+  return apiListAll<PaymentIntent>(`/organizations/${organizationId}/payments`, {
+    token,
+  });
+}
+
 export function listAdminPayments(
   token: string,
   filters: { status?: string; organizationId?: string } = {},

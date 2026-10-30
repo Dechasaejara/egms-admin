@@ -1,3 +1,4 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import Link from "next/link";
 import { listComplianceRules } from "@/lib/api/compliance-rules-admin";
 import {
@@ -71,7 +72,7 @@ export default async function ComplianceRulesPage({
       <PageListShell>
         <DataGrid
           locale={locale}
-          features={{ filters: true }}
+          features={LIST_GRID_FEATURES}
           exportFilename="egms-compliance-rules"
           viewHref="/compliance-rules/{id}"
           create={{

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
@@ -101,6 +102,11 @@ export function MutationForm({
         <p className="mt-3 break-all rounded-[var(--radius-card)] border border-line bg-surface-2 p-3 font-mono text-sm">
           {state.reveal}
         </p>
+      ) : null}
+      {state.detailHref ? (
+        <Link href={state.detailHref} className="btn btn-secondary mt-3">
+          {t(locale, "ops.openRegisteredDevice")}
+        </Link>
       ) : null}
     </form>
   );

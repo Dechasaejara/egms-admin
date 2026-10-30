@@ -302,3 +302,61 @@ export function canOperateProductionLine(user: AuthUser) {
     roleCodes(user).some((role) => role.toUpperCase().includes("ORG_ADMIN"))
   );
 }
+
+export function canReadProductionBoard(user: AuthUser) {
+  return (
+    hasPermission(user, "production-line:read") ||
+    canOperateProductionLine(user) ||
+    isTaxAuthority(user) ||
+    isPlatformAdmin(user) ||
+    isOrganizationUser(user)
+  );
+}
+
+export function canCreateDistribution(user: AuthUser) {
+  return (
+    hasPermission(user, "distribution:create") ||
+    isOrgAdmin(user) ||
+    isPlatformAdmin(user)
+  );
+}
+
+export function canUpdateDistribution(user: AuthUser) {
+  return (
+    hasPermission(user, "distribution:update") ||
+    isOrgAdmin(user) ||
+    isPlatformAdmin(user)
+  );
+}
+
+export function canReadDistribution(user: AuthUser) {
+  return (
+    hasPermission(user, "distribution:read") ||
+    canCreateDistribution(user) ||
+    isTaxAuthority(user) ||
+    isPlatformAdmin(user)
+  );
+}
+
+export function canCreateTrace(user: AuthUser) {
+  return (
+    hasPermission(user, "trace:create") ||
+    isOrgAdmin(user) ||
+    isTaxAuthority(user) ||
+    isPlatformAdmin(user)
+  );
+}
+
+export function canUpdateTrace(user: AuthUser) {
+  return (
+    hasPermission(user, "trace:update") ||
+    canCreateTrace(user)
+  );
+}
+
+export function canReadTrace(user: AuthUser) {
+  return (
+    hasPermission(user, "trace:read") ||
+    canCreateTrace(user)
+  );
+}

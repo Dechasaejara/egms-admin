@@ -1,3 +1,4 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { listIntegrationRequests } from "@/lib/api/edge";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageListShell } from "@/components/ui/PageListShell";
@@ -28,8 +29,13 @@ export default async function IntegrationsPage() {
       <PageListShell>
         <DataGrid
           locale={locale}
-          features={{ filters: true, edit: false }}
+          features={LIST_GRID_FEATURES}
+          viewHref="/integrations/{id}"
+          exportFilename="egms-integration-requests"
           rowIds={rows.data.map((item) => item.id)}
+          searchValues={rows.data.map((item) =>
+            [item.operation, item.status, item.systemCode, item.correlationId].filter(Boolean).join(" "),
+          )}
           columns={[
             t(locale, "ops.operation"),
             t(locale, "common.status"),

@@ -1,3 +1,4 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { listFeatureFlags } from "@/lib/api/admin";
 import { CreateFeatureFlagForm } from "@/components/forms/CreateFeatureFlagForm";
 import { DataGrid } from "@/components/ui/DataGrid";
@@ -33,7 +34,7 @@ export default async function FeatureFlagsPage() {
       <PageListShell>
         <DataGrid
           locale={locale}
-          features={{ filters: true }}
+          features={LIST_GRID_FEATURES}
           create={{
             label: t(locale, "admin.newFlag"),
             title: t(locale, "admin.newFlag"),

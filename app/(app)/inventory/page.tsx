@@ -1,3 +1,4 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import type { StampReturn } from "@/lib/api/types";
 import { listOrganizations } from "@/lib/api/organizations";
 import { listStampsPage } from "@/lib/api/stamps";
@@ -26,6 +27,7 @@ import { requireSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { parseListPagination, toServerPagination } from "@/lib/list-pagination";
+import { organizationScopeParam, resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query } from "@/lib/query";
 
 function returnStampIds(item: StampReturn) {
@@ -44,7 +46,9 @@ export default async function InventoryPage({
 }) {
   const locale = await getLocale();
   const params = await searchParams;
-  const { organizationId, view: viewParam } = params;
+  const organizationId = await resolveOrganizationScope(params.organizationId);
+  const organizationParam = await organizationScopeParam(params.organizationId);
+  const { view: viewParam } = params;
   const view = parseInventoryListView(viewParam);
   const pagination = parseListPagination(params);
   const { user } = await requireSession();
@@ -103,7 +107,7 @@ export default async function InventoryPage({
             <OrganizationScopeFilter
               locale={locale}
               organizations={organizations.data}
-              value={organizationId ?? ""}
+              value={organizationParam}
               includeAll
             />
           ) : (
@@ -147,7 +151,7 @@ export default async function InventoryPage({
               {returns.ok ? (
                 <DataGrid
                   locale={locale}
-                  features={{ filters: true, edit: false }}
+                  features={{ ...LIST_GRID_FEATURES, edit: false }}
                   exportFilename="egms-stamp-returns"
                   rowIds={returns.data.map(
                     (item) => returnStampIds(item)[0] ?? item.id,

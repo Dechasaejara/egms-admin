@@ -1,39 +1,63 @@
 import { notFound } from "next/navigation";
 import { markPaymentPaidAction } from "@/lib/actions/operations";
-import { listAdminPayments } from "@/lib/api/payments";
+import { getOrganizationPayment, listAdminPayments } from "@/lib/api/payments";
+import type { PaymentIntent } from "@/lib/api/types";
 import { Field } from "@/components/ui/Bilingual";
+import { DataGrid } from "@/components/ui/DataGrid";
 import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
+import { LifecycleAside } from "@/components/ui/LifecycleAside";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
-import { canApproveStamps } from "@/lib/auth/permissions";
+import { canApproveStamps, canReadStamps } from "@/lib/auth/permissions";
 import { requireSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
-import { query } from "@/lib/query";
+import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
+import { resolveOrganizationScope } from "@/lib/organization-scope.server";
+import { query, queryRecord } from "@/lib/query";
 
 const PAYABLE = new Set(["PENDING", "PROCESSING", "FAILED"]);
 
 export default async function PaymentDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ organizationId?: string }>;
 }) {
   const locale = await getLocale();
   const { user } = await requireSession();
-  if (!canApproveStamps(user)) return <ForbiddenState locale={locale} />;
+  if (!canReadStamps(user)) return <ForbiddenState locale={locale} />;
 
   const { id } = await params;
-  const payments = await query((token) => listAdminPayments(token));
-  if (!payments.ok) return <PageFailure locale={locale} error={payments.error} />;
-  const payment = payments.data.find((item) => item.id === id);
-  if (!payment) notFound();
-  const payable = PAYABLE.has((payment.status ?? "").toUpperCase());
+  const queryParams = await searchParams;
+  const national = canApproveStamps(user);
+  let payment: PaymentIntent;
+
+  if (national) {
+    const payments = await query((token) => listAdminPayments(token));
+    if (!payments.ok) return <PageFailure locale={locale} error={payments.error} />;
+    const found = payments.data.find((item) => item.id === id);
+    if (!found) notFound();
+    payment = found;
+  } else {
+    const organizationId =
+      user.organizationId || (await resolveOrganizationScope(queryParams.organizationId));
+    if (!organizationId) notFound();
+    const record = await queryRecord((token) =>
+      getOrganizationPayment(token, organizationId, id),
+    );
+    if (!record.ok) return <PageFailure locale={locale} error={record.error} />;
+    payment = record.data;
+  }
+
+  const payable = national && PAYABLE.has((payment.status ?? "").toUpperCase());
 
   return (
     <>
@@ -47,53 +71,56 @@ export default async function PaymentDetailPage({
         main={
           <DetailPanel title={t(locale, "detail.profile")}>
             <DetailFieldGrid>
-              <DetailField label={t(locale, "ops.amount")} value={`${payment.amount ?? "—"} ${payment.currency ?? ""}`.trim()} />
-              <DetailField label={t(locale, "ops.stampCount")} value={String(payment.metadata?.stampCount ?? "—")} />
+              <DetailField
+                label={t(locale, "ops.amount")}
+                value={`${payment.amount ?? "—"} ${payment.currency ?? ""}`.trim()}
+              />
+              <DetailField label={t(locale, "ops.stampCount")} value={payment.metadata?.stampCount ?? "—"} />
               <DetailField label={t(locale, "ops.period")} value={payment.metadata?.periodKey} />
               <DetailField label={t(locale, "common.organization")} value={payment.organizationId} mono />
             </DetailFieldGrid>
             {payment.metadata?.lines?.length ? (
-              <div className="mt-4 overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="text-left text-ink-soft">
-                      <th className="py-2 pr-3">{t(locale, "common.product")}</th>
-                      <th className="py-2 pr-3">{t(locale, "ops.stampCount")}</th>
-                      <th className="py-2 pr-3">{t(locale, "ops.unitPrice")}</th>
-                      <th className="py-2">{t(locale, "ops.amount")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {payment.metadata.lines.map((line, index) => (
-                      <tr key={`${line.productId ?? index}`}>
-                        <td className="py-2 pr-3 font-mono">{line.productId ?? "—"}</td>
-                        <td className="py-2 pr-3">{line.stampCount ?? "—"}</td>
-                        <td className="py-2 pr-3">{line.unitPrice ?? "—"}</td>
-                        <td className="py-2">{line.amount ?? "—"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="mt-4">
+                <DataGrid
+                  locale={locale}
+                  features={NESTED_GRID_FEATURES}
+                  columns={[
+                    t(locale, "common.product"),
+                    t(locale, "ops.stampCount"),
+                    t(locale, "ops.unitPrice"),
+                    t(locale, "ops.amount"),
+                  ]}
+                  rowIds={payment.metadata.lines.map((line, index) => `${line.productId ?? "line"}-${index}`)}
+                  rows={payment.metadata.lines.map((line, index) => [
+                    <span key={`${index}-p`} className="font-mono">{line.productId ?? "—"}</span>,
+                    line.stampCount ?? "—",
+                    line.unitPrice ?? "—",
+                    line.amount ?? "—",
+                  ])}
+                  empty={t(locale, "grid.noResults")}
+                />
               </div>
             ) : null}
           </DetailPanel>
         }
         aside={
-          payable ? (
-            <MutationForm
-              action={markPaymentPaidAction.bind(null, payment.id)}
-              locale={locale}
-              className="card grid gap-4 p-5"
-            >
-              <Field label={t(locale, "ops.providerReference")}>
-                <input className="field" name="providerReference" required autoComplete="off" />
-              </Field>
-              <Field label={t(locale, "ops.notes")}>
-                <input className="field" name="notes" autoComplete="off" />
-              </Field>
-              <SubmitButton locale={locale}>{t(locale, "ops.markPaid")}</SubmitButton>
-            </MutationForm>
-          ) : null
+          <LifecycleAside locale={locale} title={t(locale, "ops.markPaid")}>
+            {payable ? (
+              <MutationForm
+                action={markPaymentPaidAction.bind(null, payment.id)}
+                locale={locale}
+                className="grid gap-4"
+              >
+                <Field label={t(locale, "ops.providerReference")}>
+                  <input className="field" name="providerReference" required autoComplete="off" />
+                </Field>
+                <Field label={t(locale, "ops.notes")}>
+                  <input className="field" name="notes" autoComplete="off" />
+                </Field>
+                <SubmitButton locale={locale}>{t(locale, "ops.markPaid")}</SubmitButton>
+              </MutationForm>
+            ) : null}
+          </LifecycleAside>
         }
       />
     </>

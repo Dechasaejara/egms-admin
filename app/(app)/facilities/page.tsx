@@ -1,3 +1,4 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { listOrganizations } from "@/lib/api/organizations";
 import { getRegions } from "@/lib/api/reference";
 import { listAllFacilities } from "@/lib/platform-lists";
@@ -13,6 +14,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { titleCase } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
+import { organizationScopeParam, resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query, queryPublic } from "@/lib/query";
 
 export default async function FacilitiesPage({
@@ -21,7 +23,9 @@ export default async function FacilitiesPage({
   searchParams: Promise<{ organizationId?: string }>;
 }) {
   const locale = await getLocale();
-  const { organizationId } = await searchParams;
+  const params = await searchParams;
+  const organizationId = await resolveOrganizationScope(params.organizationId);
+  const organizationParam = await organizationScopeParam(params.organizationId);
   const [facilities, organizations, regions] = await Promise.all([
     query((token) => listAllFacilities(token, organizationId)),
     query((token) => listOrganizations(token)),
@@ -45,7 +49,7 @@ export default async function FacilitiesPage({
             <OrganizationScopeFilter
               locale={locale}
               organizations={organizations.data}
-              value={organizationId ?? ""}
+              value={organizationParam}
               includeAll
             />
           ) : (
@@ -56,7 +60,7 @@ export default async function FacilitiesPage({
       <PageListShell>
         <DataGrid
           locale={locale}
-          features={{ filters: true }}
+          features={LIST_GRID_FEATURES}
           exportFilename="egms-facilities"
           create={
             regions.ok

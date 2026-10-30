@@ -6,6 +6,7 @@ import type { StampTimelineEntry } from "@/lib/api/types";
 import { getOrganization } from "@/lib/api/organizations";
 import { getProduct } from "@/lib/api/products";
 import { getFacility, listFacilities } from "@/lib/api/facilities";
+import { NavIcon } from "@/components/layout/NavIcon";
 import { StampLifecyclePanel } from "@/components/stamps/StampLifecyclePanel";
 import {
   StampReturnRequestPanel,
@@ -17,9 +18,11 @@ import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
+  DetailMeta,
   DetailPanel,
+  DetailSummary,
 } from "@/components/ui/DetailLayout";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { HeaderFact, PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
 import { canApproveStamps, canEnforceCompliance, canManageStamps, canOrderStamps } from "@/lib/auth/permissions";
 import { requireSession } from "@/lib/dal";
@@ -78,27 +81,60 @@ export default async function StampDetailPage({
   ]);
   const batchNav = batchContext.ok ? batchContext.data : null;
   const batchHref = item.batchId ? stampBatchPath(item.batchId) : undefined;
+  const productName = product?.ok
+    ? locale === "am"
+      ? product.data.nameAm || product.data.nameEn
+      : product.data.nameEn
+    : undefined;
+  const organizationName = organization?.ok
+    ? locale === "am"
+      ? organization.data.legalNameAm || organization.data.legalNameEn
+      : organization.data.legalNameEn
+    : undefined;
+  const subtitle = [productName, organizationName].filter(Boolean).join(" · ");
 
   return (
-    <>
+    <div className="inventory-record">
       <PageHeader
         locale={locale}
+        icon="stamp"
         title={item.uid?.trim() ? item.uid : t(locale, "stamps.uidHidden")}
+        description={subtitle || undefined}
         status={item.status}
         meta={
           <>
-            <span className="font-mono">{item.id.slice(0, 8)}</span>
             {batchNav?.order ? (
-              <Link href={stampOrderPath(batchNav.order.id)} className="page-crumb-link">
-                {batchNav.order.orderNumber ?? t(locale, "stamps.order")}
-              </Link>
+              <HeaderFact label={t(locale, "stamps.order")}>
+                <Link href={stampOrderPath(batchNav.order.id)} className="page-crumb-link">
+                  {batchNav.order.orderNumber ?? t(locale, "stamps.order")}
+                </Link>
+              </HeaderFact>
             ) : null}
-            {batchNav?.order && batchNav.line ? (
-              <span className="text-ink-soft">{stampOrderItemTitle(locale, batchNav.line)}</span>
+            {item.batchId ? (
+              <HeaderFact label={t(locale, "common.batch")}>
+                {batchHref ? (
+                  <Link href={batchHref} className="page-crumb-link font-mono">
+                    {batchNav?.batch.batchNumber ?? item.batchId.slice(0, 8)}
+                  </Link>
+                ) : (
+                  <span className="font-mono">{item.batchId.slice(0, 8)}</span>
+                )}
+              </HeaderFact>
             ) : null}
-            <span>
-              {t(locale, "common.created")} {formatDate(item.createdAt, locale)}
-            </span>
+            {product?.ok ? (
+              <HeaderFact label={t(locale, "common.product")}>
+                <Link href={`/catalog/${item.productId}`} className="ui-link">
+                  <BilingualName
+                    en={product.data.nameEn}
+                    am={product.data.nameAm}
+                    locale={locale}
+                  />
+                </Link>
+              </HeaderFact>
+            ) : null}
+            <HeaderFact label={t(locale, "common.created")}>
+              {formatDate(item.createdAt, locale)}
+            </HeaderFact>
           </>
         }
       />
@@ -106,14 +142,75 @@ export default async function StampDetailPage({
       <DetailLayout
         main={
           <>
-          <DetailPanel title={t(locale, "detail.profile")}>
+          <DetailPanel
+            title={t(locale, "detail.profile")}
+            tabIcon="overview"
+            icon={<NavIcon name="overview" />}
+          >
+            <div className="inventory-overview">
+            <DetailSummary>
+              <DetailMeta
+                label={t(locale, "common.product")}
+                value={
+                  product?.ok ? (
+                    <Link href={`/catalog/${item.productId}`} className="ui-link">
+                      <BilingualName
+                        en={product.data.nameEn}
+                        am={product.data.nameAm}
+                        locale={locale}
+                      />
+                    </Link>
+                  ) : (
+                    "—"
+                  )
+                }
+              />
+              <DetailMeta
+                label={t(locale, "common.organization")}
+                value={
+                  organization?.ok ? (
+                    <Link href={`/organizations/${orgId}`} className="ui-link">
+                      <BilingualName
+                        en={organization.data.legalNameEn}
+                        am={organization.data.legalNameAm}
+                        locale={locale}
+                      />
+                    </Link>
+                  ) : (
+                    "—"
+                  )
+                }
+              />
+              <DetailMeta
+                label={t(locale, "common.facility")}
+                value={
+                  facility?.ok ? (
+                    <Link href={`/facilities/${item.facilityId}`} className="ui-link">
+                      <BilingualName
+                        en={facility.data.nameEn}
+                        am={facility.data.nameAm}
+                        locale={locale}
+                      />
+                    </Link>
+                  ) : (
+                    "—"
+                  )
+                }
+              />
+              <DetailMeta
+                label={t(locale, "common.created")}
+                value={formatDate(item.createdAt, locale)}
+              />
+            </DetailSummary>
             <DetailFieldGrid>
               <DetailField
+                icon="uid"
                 label={t(locale, "common.uid")}
                 value={item.uid?.trim() ? item.uid : t(locale, "stamps.uidHidden")}
                 mono={Boolean(item.uid?.trim())}
               />
               <DetailField
+                icon="record"
                 label={t(locale, "common.batch")}
                 value={
                   item.batchId ? (
@@ -130,6 +227,7 @@ export default async function StampDetailPage({
               />
               {batchNav?.order ? (
                 <DetailField
+                  icon="license"
                   label={t(locale, "stamps.order")}
                   value={
                     <Link href={stampOrderPath(batchNav.order.id)} className="page-crumb-link">
@@ -140,11 +238,13 @@ export default async function StampDetailPage({
               ) : null}
               {batchNav?.order && batchNav.line ? (
                 <DetailField
+                  icon="line"
                   label={t(locale, "stamps.line")}
                   value={stampOrderItemTitle(locale, batchNav.line)}
                 />
               ) : null}
               <DetailField
+                icon="product"
                 label={t(locale, "common.product")}
                 value={
                   item.productId ? (
@@ -164,6 +264,7 @@ export default async function StampDetailPage({
                 mono={!product?.ok}
               />
               <DetailField
+                icon="org"
                 label={t(locale, "common.organization")}
                 value={
                   orgId ? (
@@ -183,6 +284,7 @@ export default async function StampDetailPage({
                 mono={!organization?.ok}
               />
               <DetailField
+                icon="facility"
                 label={t(locale, "common.facility")}
                 value={
                   item.facilityId ? (
@@ -202,20 +304,28 @@ export default async function StampDetailPage({
                 mono={!facility?.ok}
               />
               <DetailField
+                icon="audit"
                 label={t(locale, "common.created")}
                 value={formatDate(item.createdAt, locale)}
               />
               <DetailField
+                icon="stamp"
                 label={t(locale, "inventory.affixedAt")}
                 value={formatDate(item.affixedAt, locale)}
               />
               <DetailField
+                icon="check"
                 label={t(locale, "inventory.activatedAt")}
                 value={formatDate(item.activatedAt, locale)}
               />
             </DetailFieldGrid>
+            </div>
           </DetailPanel>
-          <DetailPanel title={t(locale, "ops.timeline")}>
+          <DetailPanel
+            title={t(locale, "ops.timeline")}
+            tabIcon="line"
+            icon={<NavIcon name="line" />}
+          >
             <TimelineList
               locale={locale}
               rows={timeline.ok ? asTimeline(timeline.data) : []}
@@ -223,7 +333,11 @@ export default async function StampDetailPage({
             />
           </DetailPanel>
           {events ? (
-            <DetailPanel title={t(locale, "ops.events")}>
+            <DetailPanel
+              title={t(locale, "ops.events")}
+              tabIcon="audit"
+              icon={<NavIcon name="audit" />}
+            >
               {events.ok ? (
                 <TimelineList
                   locale={locale}
@@ -270,7 +384,7 @@ export default async function StampDetailPage({
           </>
         }
       />
-    </>
+    </div>
   );
 }
 
@@ -290,17 +404,27 @@ function TimelineList({
   rows: StampTimelineEntry[];
   empty: string;
 }) {
-  if (!rows.length) return <p className="text-sm text-ink-soft">{empty}</p>;
+  if (!rows.length) return <p className="stamp-timeline-empty">{empty}</p>;
   return (
-    <ul className="space-y-2 text-sm">
-      {rows.map((row, index) => (
-        <li key={row.id ?? `${row.eventType ?? row.type ?? "event"}-${index}`}>
-          <span className="font-medium">{row.eventType ?? row.type ?? row.status ?? "—"}</span>
-          {" · "}
-          {formatDate(row.occurredAt ?? row.at ?? row.createdAt, locale)}
-          {row.summary || row.note ? ` · ${row.summary ?? row.note}` : ""}
-        </li>
-      ))}
-    </ul>
+    <ol className="stamp-timeline">
+      {rows.map((row, index) => {
+        const note = row.summary ?? row.note;
+        return (
+          <li key={row.id ?? `${row.eventType ?? row.type ?? "event"}-${index}`} className="stamp-timeline-item">
+            <span className="stamp-timeline-rail" aria-hidden>
+              <span className="stamp-timeline-mark" />
+              <span className="stamp-timeline-line" />
+            </span>
+            <div className="stamp-timeline-card">
+              <p className="stamp-timeline-title">{row.eventType ?? row.type ?? row.status ?? "—"}</p>
+              <p className="stamp-timeline-time">
+                {formatDate(row.occurredAt ?? row.at ?? row.createdAt, locale)}
+              </p>
+              {note ? <p className="stamp-timeline-note">{note}</p> : null}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

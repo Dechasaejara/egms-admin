@@ -1,38 +1,57 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useToast } from "@/components/ui/Toast";
 import { t, type Locale } from "@/lib/i18n";
+
+const CHECK_INTERVAL_MS = 4000;
 
 export function ConnectionMonitor({ locale }: { locale: Locale }) {
   const { show } = useToast();
   const [online, setOnline] = useState(true);
-  const ready = useRef(false);
 
   useEffect(() => {
-    setOnline(navigator.onLine);
+    let cancelled = false;
+    let current = true;
+    let seen = false;
 
-    function onOnline() {
-      setOnline(true);
-      if (ready.current) {
-        show(t(locale, "connection.restored"), "ok");
-      }
+    function report(next: boolean) {
+      if (cancelled) return;
+      const changed = seen && next !== current;
+      const startedOffline = !seen && !next;
+      current = next;
+      seen = true;
+      setOnline(next);
+      if (!changed && !startedOffline) return;
+      show(
+        t(locale, next ? "connection.restored" : "connection.lost"),
+        next ? "ok" : "error",
+      );
     }
 
-    function onOffline() {
-      setOnline(false);
-      if (ready.current) {
-        show(t(locale, "connection.lost"), "error");
-      }
+    function sync() {
+      report(navigator.onLine);
     }
 
-    window.addEventListener("online", onOnline);
-    window.addEventListener("offline", onOffline);
-    ready.current = true;
+    function onVisible() {
+      if (document.visibilityState === "hidden") return;
+      sync();
+    }
+
+    sync();
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
+    window.addEventListener("focus", sync);
+    document.addEventListener("visibilitychange", onVisible);
+    const timer = window.setInterval(sync, CHECK_INTERVAL_MS);
 
     return () => {
-      window.removeEventListener("online", onOnline);
-      window.removeEventListener("offline", onOffline);
+      cancelled = true;
+      window.removeEventListener("online", sync);
+      window.removeEventListener("offline", sync);
+      window.removeEventListener("focus", sync);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.clearInterval(timer);
     };
   }, [locale, show]);
 

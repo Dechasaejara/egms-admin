@@ -5,9 +5,11 @@ import { AppShell } from "@/components/layout/AppShell";
 import { GatewayUnreachableScreen } from "@/components/layout/GatewayUnreachableScreen";
 import { getApiBaseUrl } from "@/lib/api/config";
 import { ApiError } from "@/lib/api/client";
+import { listOrganizations } from "@/lib/api/organizations";
 import { readSystemStatus } from "@/lib/api/platform";
 import { getLanguages } from "@/lib/api/reference";
 import { requireSession } from "@/lib/dal";
+import { getSelectedOrganizationId } from "@/lib/session";
 import { getLocale } from "@/lib/i18n/server";
 import { query } from "@/lib/query";
 
@@ -43,9 +45,11 @@ export default async function AppLayout({
     redirect("/login/change-password");
   }
 
-  const [languages, platform] = await Promise.all([
+  const [languages, platform, organizations, selectedOrganizationId] = await Promise.all([
     query((token) => getLanguages(token)),
     readSystemStatus(),
+    query((token) => listOrganizations(token)),
+    getSelectedOrganizationId(),
   ]);
 
   return (
@@ -54,6 +58,8 @@ export default async function AppLayout({
       pathname={pathname}
       locale={locale}
       languages={languages.ok ? languages.data : []}
+      organizations={organizations.ok ? organizations.data : []}
+      selectedOrganizationId={selectedOrganizationId}
       platform={platform}
     >
       {children}

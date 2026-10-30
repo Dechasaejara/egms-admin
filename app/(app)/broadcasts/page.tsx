@@ -1,11 +1,12 @@
-import Link from "next/link";
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
+import { createBroadcastAction } from "@/lib/actions/platform";
 import { getBroadcastOptions, listBroadcasts } from "@/lib/api/platform";
 import { listOrganizations } from "@/lib/api/organizations";
-import { BroadcastComposer } from "@/components/platform/BroadcastComposer";
+import { BroadcastForm } from "@/components/platform/BroadcastForm";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";
-import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
+import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { canManageBroadcasts } from "@/lib/auth/permissions";
 import { requireSession } from "@/lib/dal";
@@ -31,6 +32,8 @@ export default async function BroadcastsPage({
   ]);
   if (!rows.ok) return <PageFailure locale={locale} error={rows.error} />;
 
+  const orgs = organizations.ok ? organizations.data : [];
+
   return (
     <>
       <PageHeader
@@ -39,20 +42,35 @@ export default async function BroadcastsPage({
         description={t(locale, "platform.broadcastsBody")}
       />
       <PageListShell>
-        {options.ok ? (
-          <BroadcastComposer
-            locale={locale}
-            options={options.data}
-            organizations={organizations.ok ? organizations.data : []}
-          />
-        ) : (
-          <PageFailure locale={locale} error={options.error} />
-        )}
+        {!options.ok ? <SectionFailure locale={locale} error={options.error} /> : null}
         <DataGrid
           locale={locale}
-          features={{ filters: true, edit: false }}
+          features={{ ...LIST_GRID_FEATURES, edit: false }}
+          exportFilename="egms-broadcasts"
           viewHref="/broadcasts/{id}"
+          create={
+            options.ok
+              ? {
+                  label: t(locale, "platform.saveBroadcast"),
+                  title: t(locale, "platform.saveBroadcast"),
+                  description: t(locale, "platform.broadcastsBody"),
+                  form: (
+                    <BroadcastForm
+                      locale={locale}
+                      options={options.data}
+                      organizations={orgs}
+                      action={createBroadcastAction}
+                      submitLabel={t(locale, "platform.saveBroadcast")}
+                      allowPublish
+                    />
+                  ),
+                }
+              : undefined
+          }
           rowIds={rows.data.map((row) => row.id)}
+          searchValues={rows.data.map((row) =>
+            [row.title, row.mode, row.audience, row.status, row.message].filter(Boolean).join(" "),
+          )}
           columns={[
             t(locale, "common.name"),
             t(locale, "platform.mode"),
@@ -62,9 +80,7 @@ export default async function BroadcastsPage({
           ]}
           empty={t(locale, "platform.emptyBroadcasts")}
           rows={rows.data.map((row) => [
-            <Link key={`${row.id}-t`} href={`/broadcasts/${row.id}`} className="ui-link">
-              {row.title}
-            </Link>,
+            row.title,
             row.mode,
             row.audience,
             formatDateTime(row.startsAt, locale),

@@ -82,7 +82,7 @@ export async function cancelCipWindowAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
-  return runMutation("/schedules", (token) => cancelCipWindow(token, id));
+  return runMutation(["/schedules", `/schedules/cip/${id}`], (token) => cancelCipWindow(token, id));
 }
 
 export async function createChangeoverWindowAction(
@@ -99,7 +99,9 @@ export async function cancelChangeoverWindowAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
-  return runMutation("/schedules", (token) => cancelChangeoverWindow(token, id));
+  return runMutation(["/schedules", `/schedules/changeover/${id}`], (token) =>
+    cancelChangeoverWindow(token, id),
+  );
 }
 
 export async function createBroadcastAction(

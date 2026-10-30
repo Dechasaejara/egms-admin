@@ -1,3 +1,4 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { listSystemConfig } from "@/lib/api/admin";
 import { CreateSystemConfigForm } from "@/components/forms/CreateSystemConfigForm";
 import { EditSystemConfigForm } from "@/components/forms/EditSystemConfigForm";
@@ -31,7 +32,7 @@ export default async function SystemConfigPage() {
       <PageListShell>
         <DataGrid
           locale={locale}
-          features={{ filters: true }}
+          features={LIST_GRID_FEATURES}
           create={{
             label: t(locale, "admin.newConfig"),
             title: t(locale, "admin.newConfig"),

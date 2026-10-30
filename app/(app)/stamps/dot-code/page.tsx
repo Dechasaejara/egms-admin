@@ -1,3 +1,4 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import Link from "next/link";
 import { getStampByUid } from "@/lib/api/stamps";
 import { getStampMark, listUidBatchMarksPage } from "@/lib/api/dotcode";
@@ -6,7 +7,9 @@ import type { StampMark } from "@/lib/api/types";
 import { DotCodePreview } from "@/components/stamps/DotCodePreview";
 import { Field } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
+import { DetailPanel } from "@/components/ui/DetailLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { canReadStamps, canReadUid } from "@/lib/auth/permissions";
@@ -73,38 +76,38 @@ export default async function DotCodePage({
         title={t(locale, "ops.dotCodeTitle")}
         description={t(locale, "ops.dotCodeBody")}
       />
-      <form action="/stamps/dot-code" className="card ui-surface-pad grid gap-4 sm:grid-cols-2">
-        {canStamp ? (
-          <Field label={t(locale, "ops.dotCodeStamp")}>
-            <input className="field font-mono" name="stamp" defaultValue={stamp} autoComplete="off" />
-          </Field>
-        ) : null}
-        {canJob ? (
-          <Field label={t(locale, "ops.dotCodeJob")}>
-            <input className="field font-mono" name="job" defaultValue={job} autoComplete="off" />
-          </Field>
-        ) : null}
-        <div className="sm:col-span-2">
-          <button className="btn btn-primary w-full sm:w-fit" type="submit">
-            {t(locale, "ops.dotCodeLoad")}
-          </button>
-        </div>
-      </form>
+      <PageListShell>
+      <DetailPanel title={t(locale, "ops.dotCodeLoad")}>
+        <form action="/stamps/dot-code" className="grid gap-4 sm:grid-cols-2">
+          {canStamp ? (
+            <Field label={t(locale, "ops.dotCodeStamp")}>
+              <input className="field font-mono" name="stamp" defaultValue={stamp} autoComplete="off" />
+            </Field>
+          ) : null}
+          {canJob ? (
+            <Field label={t(locale, "ops.dotCodeJob")}>
+              <input className="field font-mono" name="job" defaultValue={job} autoComplete="off" />
+            </Field>
+          ) : null}
+          <div className="sm:col-span-2">
+            <button className="btn btn-primary w-full sm:w-fit" type="submit">
+              {t(locale, "ops.dotCodeLoad")}
+            </button>
+          </div>
+        </form>
+      </DetailPanel>
 
       {mark && !mark.ok ? <SectionFailure locale={locale} error={mark.error} /> : null}
       {mark?.ok ? (
-        <section className="card ui-surface-pad">
-          <h2 className="ui-section-title">{t(locale, "ops.dotCodeGrid")}</h2>
-          <div className="mt-4">
-            <DotCodePreview locale={locale} mark={mark.data} />
-          </div>
-        </section>
+        <DetailPanel title={t(locale, "ops.dotCodeGrid")}>
+          <DotCodePreview locale={locale} mark={mark.data} />
+        </DetailPanel>
       ) : null}
 
       {batch && !batch.ok ? <SectionFailure locale={locale} error={batch.error} /> : null}
       {batch?.ok ? (
-        <section className="card ui-surface-pad">
-          <div className="mb-4 flex flex-wrap items-center gap-3">
+        <>
+          <div className="flex flex-wrap items-center gap-3">
             <h2 className="ui-section-title">{t(locale, "ops.printMarks")}</h2>
             <StatusBadge status={batch.data.status} locale={locale} />
           </div>
@@ -121,7 +124,7 @@ export default async function DotCodePage({
             <>
               <DataGrid
                 locale={locale}
-                features={{ filters: true, edit: false }}
+                features={{ ...LIST_GRID_FEATURES, edit: false }}
                 rowIds={marks.data.data.map((row, index) => row.uid ?? `mark-${index}`)}
                 columns={[
                   t(locale, "common.uid"),
@@ -161,8 +164,9 @@ export default async function DotCodePage({
               </div>
             </>
           ) : null}
-        </section>
+        </>
       ) : null}
+      </PageListShell>
     </>
   );
 }

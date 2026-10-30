@@ -1,3 +1,4 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import Link from "next/link";
 import { listOrganizations } from "@/lib/api/organizations";
 import { BilingualName } from "@/components/ui/Bilingual";
@@ -15,6 +16,7 @@ import type { IssuableStampBatch } from "@/lib/platform-lists";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { listAllStampBatchesForUid } from "@/lib/platform-lists";
+import { organizationScopeParam, resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query } from "@/lib/query";
 import { stampBatchListHref } from "@/lib/stamp-order";
 import { stampBatchPath, stampOrderPath } from "@/lib/stamp-nav";
@@ -26,7 +28,9 @@ export default async function StampBatchesPage({
   searchParams: Promise<{ organizationId?: string }>;
 }) {
   const locale = await getLocale();
-  const { organizationId } = await searchParams;
+  const params = await searchParams;
+  const organizationId = await resolveOrganizationScope(params.organizationId);
+  const organizationParam = await organizationScopeParam(params.organizationId);
   const { user } = await requireSession();
   if (!canReadUid(user)) {
     return <ForbiddenState locale={locale} />;
@@ -65,7 +69,7 @@ export default async function StampBatchesPage({
             <OrganizationScopeFilter
               locale={locale}
               organizations={organizations.data}
-              value={organizationId ?? ""}
+              value={organizationParam}
               includeAll
             />
           ) : (
@@ -87,7 +91,7 @@ export default async function StampBatchesPage({
         <ListPagePanel>
         <DataGrid
           locale={locale}
-          features={{ filters: true, edit: false }}
+          features={{ ...LIST_GRID_FEATURES, edit: false }}
           exportFilename="egms-stamp-batches"
           caption={t(locale, "nav.issueUids")}
           rowIds={batches.data.map((batch) => batch.id)}

@@ -1,9 +1,9 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { CreateWorkflowForm } from "@/components/forms/CreateWorkflowForm";
 import { listWorkflowInstances, listWorkflows } from "@/lib/api/admin";
 import { DataGrid } from "@/components/ui/DataGrid";
-import { PageListShell } from "@/components/ui/PageListShell";
+import { ListSection, PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { PageSection } from "@/components/ui/PageSection";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { requireAdminPage } from "@/lib/dal";
@@ -35,7 +35,7 @@ export default async function WorkflowsPage() {
       <PageListShell>
       <DataGrid
         locale={locale}
-        features={{ filters: true }}
+        features={LIST_GRID_FEATURES}
         rowIds={workflows.data.map((item) => item.id ?? item.code)}
         create={{
           label: t(locale, "common.add"),
@@ -59,11 +59,11 @@ export default async function WorkflowsPage() {
           item.isActive ? t(locale, "admin.active") : "—",
         ])}
       />
-      <PageSection title={t(locale, "admin.instances")}>
+      <ListSection title={t(locale, "admin.instances")}>
         {instances.ok ? (
           <DataGrid
             locale={locale}
-            features={{ filters: true }}
+            features={LIST_GRID_FEATURES}
             rowIds={instances.data.map((item) => item.id)}
             columns={[
               t(locale, "common.code"),
@@ -82,7 +82,7 @@ export default async function WorkflowsPage() {
         ) : (
           <SectionFailure locale={locale} error={instances.error} />
         )}
-      </PageSection>
+      </ListSection>
       </PageListShell>
     </>
   );

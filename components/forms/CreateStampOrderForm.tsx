@@ -37,6 +37,7 @@ export function CreateStampOrderForm({
   products,
   markingTypes,
   ports,
+  initialOrganizationId,
   modal = true,
 }: {
   locale: Locale;
@@ -45,9 +46,19 @@ export function CreateStampOrderForm({
   products: Product[];
   markingTypes: QueryResult<ReferenceItem[]>;
   ports: ReferenceItem[];
+  initialOrganizationId?: string;
   modal?: boolean;
 }) {
-  const [organizationId, setOrganizationId] = useState("");
+  const [organizationId, setOrganizationId] = useState(() => {
+    if (
+      initialOrganizationId &&
+      organizations.ok &&
+      organizations.data.some((org) => org.id === initialOrganizationId)
+    ) {
+      return initialOrganizationId;
+    }
+    return organizations.ok ? organizations.data[0]?.id ?? "" : "";
+  });
   const [facilityId, setFacilityId] = useState("");
   const [productionLineId, setProductionLineId] = useState("");
   const [productId, setProductId] = useState("");

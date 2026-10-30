@@ -1,6 +1,20 @@
 import "server-only";
-import { apiRequest } from "@/lib/api/client";
+import { apiListAllOrEmpty, apiRequest } from "@/lib/api/client";
 import type { Shipment, StampTimelineEntry, TraceEntity } from "@/lib/api/types";
+
+export function listTraceEntities(token: string, organizationId: string) {
+  return apiListAllOrEmpty<TraceEntity>(
+    `/organizations/${organizationId}/trace/entities`,
+    { token },
+  );
+}
+
+export function listShipments(token: string, organizationId: string) {
+  return apiListAllOrEmpty<Shipment>(
+    `/organizations/${organizationId}/trace/shipments`,
+    { token },
+  );
+}
 
 export function createTraceEntity(
   token: string,

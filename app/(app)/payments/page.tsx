@@ -1,7 +1,9 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import Link from "next/link";
-import { runUsageInvoicesAction } from "@/lib/actions/operations";
-import { listAdminPayments } from "@/lib/api/payments";
+import { markPaymentPaidAction, runUsageInvoicesAction } from "@/lib/actions/operations";
+import { listAdminPayments, listOrganizationPayments } from "@/lib/api/payments";
 import { listOrganizations } from "@/lib/api/organizations";
+import { BilingualName, Field } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
@@ -9,10 +11,11 @@ import { PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { canApproveStamps, hasAdminSystem } from "@/lib/auth/permissions";
+import { canApproveStamps, canReadStamps, hasAdminSystem } from "@/lib/auth/permissions";
 import { requireSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
+import { organizationScopeParam, resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query } from "@/lib/query";
 
 export default async function PaymentsPage({
@@ -22,14 +25,29 @@ export default async function PaymentsPage({
 }) {
   const locale = await getLocale();
   const { user } = await requireSession();
-  if (!canApproveStamps(user)) return <ForbiddenState locale={locale} />;
+  if (!canReadStamps(user)) return <ForbiddenState locale={locale} />;
 
-  const { organizationId, status } = await searchParams;
+  const params = await searchParams;
+  const organizationId = await resolveOrganizationScope(params.organizationId);
+  const organizationParam = await organizationScopeParam(params.organizationId);
+  const national = canApproveStamps(user);
+  const { status } = params;
   const [payments, organizations] = await Promise.all([
-    query((token) => listAdminPayments(token, { organizationId, status })),
+    national
+      ? query((token) => listAdminPayments(token, { organizationId, status }))
+      : organizationId
+        ? query((token) => listOrganizationPayments(token, organizationId))
+        : Promise.resolve(null),
     query((token) => listOrganizations(token)),
   ]);
-  if (!payments.ok) return <PageFailure locale={locale} error={payments.error} />;
+  if (payments && !payments.ok) return <PageFailure locale={locale} error={payments.error} />;
+
+  const rows = (payments?.ok ? payments.data : []).filter((item) =>
+    !national && status ? (item.status ?? "").toUpperCase() === status.toUpperCase() : true,
+  );
+  const orgById = new Map(
+    (organizations.ok ? organizations.data : []).map((org) => [org.id, org]),
+  );
 
   return (
     <>
@@ -42,8 +60,8 @@ export default async function PaymentsPage({
             <OrganizationScopeFilter
               locale={locale}
               organizations={organizations.data}
-              value={organizationId}
-              includeAll
+              value={organizationParam}
+              includeAll={national}
             />
           ) : (
             <SectionFailure locale={locale} error={organizations.error} />
@@ -51,16 +69,80 @@ export default async function PaymentsPage({
         }
       />
       <PageListShell>
-        {hasAdminSystem(user) ? (
-          <MutationForm action={runUsageInvoicesAction} locale={locale} className="mb-4">
-            <SubmitButton locale={locale}>{t(locale, "ops.runInvoices")}</SubmitButton>
-          </MutationForm>
+        {!national && !organizationId ? (
+          <p className="ui-section-desc">{t(locale, "ops.selectOrg")}</p>
         ) : null}
         <DataGrid
           locale={locale}
-          features={{ filters: true, edit: false }}
-          rowIds={payments.data.map((item) => item.id)}
+          features={LIST_GRID_FEATURES}
+          exportFilename="egms-usage-invoices"
+          create={
+            hasAdminSystem(user)
+              ? {
+                  label: t(locale, "ops.runInvoices"),
+                  title: t(locale, "ops.runInvoices"),
+                  description: t(locale, "ops.paymentsBody"),
+                  form: (
+                    <MutationForm action={runUsageInvoicesAction} locale={locale} className="grid gap-4">
+                      <SubmitButton locale={locale} className="w-full sm:ml-auto sm:w-auto">
+                        {t(locale, "ops.runInvoices")}
+                      </SubmitButton>
+                    </MutationForm>
+                  ),
+                }
+              : undefined
+          }
+          edit={
+            national
+              ? {
+                  title: t(locale, "ops.markPaid"),
+                  description: t(locale, "ops.paymentsBody"),
+                  forms: Object.fromEntries(
+                    rows.map((item) => {
+                      const payable = ["PENDING", "PROCESSING", "FAILED"].includes(
+                        (item.status ?? "").toUpperCase(),
+                      );
+                      return [
+                        item.id,
+                        payable ? (
+                          <MutationForm
+                            key={item.id}
+                            action={markPaymentPaidAction.bind(null, item.id)}
+                            locale={locale}
+                            className="grid gap-4"
+                          >
+                            <Field label={t(locale, "ops.providerReference")}>
+                              <input className="field" name="providerReference" required autoComplete="off" />
+                            </Field>
+                            <Field label={t(locale, "ops.notes")}>
+                              <input className="field" name="notes" autoComplete="off" />
+                            </Field>
+                            <SubmitButton locale={locale}>{t(locale, "ops.markPaid")}</SubmitButton>
+                          </MutationForm>
+                        ) : (
+                          <p key={item.id}>{t(locale, "ops.paymentsBody")}</p>
+                        ),
+                      ];
+                    }),
+                  ),
+                }
+              : undefined
+          }
+          rowIds={rows.map((item) => item.id)}
           viewHref="/payments/{id}"
+          searchValues={rows.map((item) => {
+            const org = item.organizationId ? orgById.get(item.organizationId) : undefined;
+            return [
+              item.metadata?.periodKey,
+              item.status,
+              item.amount,
+              item.currency,
+              org?.legalNameEn,
+              org?.legalNameAm,
+            ]
+              .filter(Boolean)
+              .join(" ");
+          })}
           columns={[
             t(locale, "ops.period"),
             t(locale, "common.organization"),
@@ -69,19 +151,22 @@ export default async function PaymentsPage({
             t(locale, "common.status"),
           ]}
           empty={t(locale, "ops.emptyPayments")}
-          rows={payments.data.map((item) => [
-            item.metadata?.periodKey ?? "—",
-            item.organizationId ? (
-              <Link key={`${item.id}-org`} href={`/organizations/${item.organizationId}`} className="ui-link font-mono">
-                {item.organizationId.slice(0, 8)}
-              </Link>
-            ) : (
-              "—"
-            ),
-            String(item.metadata?.stampCount ?? "—"),
-            `${item.amount ?? "—"} ${item.currency ?? ""}`.trim(),
-            <StatusBadge key={`${item.id}-s`} status={item.status} locale={locale} />,
-          ])}
+          rows={rows.map((item) => {
+            const org = item.organizationId ? orgById.get(item.organizationId) : undefined;
+            return [
+              item.metadata?.periodKey ?? "—",
+              org ? (
+                <Link key={`${item.id}-org`} href={`/organizations/${org.id}`} className="ui-link">
+                  <BilingualName en={org.legalNameEn} am={org.legalNameAm} locale={locale} />
+                </Link>
+              ) : (
+                "—"
+              ),
+              String(item.metadata?.stampCount ?? "—"),
+              `${item.amount ?? "—"} ${item.currency ?? ""}`.trim(),
+              <StatusBadge key={`${item.id}-s`} status={item.status} locale={locale} />,
+            ];
+          })}
         />
       </PageListShell>
     </>

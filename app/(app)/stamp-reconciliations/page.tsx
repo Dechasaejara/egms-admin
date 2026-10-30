@@ -1,36 +1,67 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import Link from "next/link";
 import {
   acknowledgeReconciliationAction,
   resolveReconciliationAction,
   runStampCloseAction,
 } from "@/lib/actions/operations";
-import { listStampReconciliations } from "@/lib/api/stamp-reconciliations";
-import { Field } from "@/components/ui/Bilingual";
+import {
+  listOrganizationStampReconciliations,
+  listStampReconciliations,
+} from "@/lib/api/stamp-reconciliations";
+import { listOrganizations } from "@/lib/api/organizations";
+import { BilingualName, Field } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
+import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
 import { PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
+import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { canApproveStamps, hasAdminSystem } from "@/lib/auth/permissions";
+import { canApproveStamps, canReadStamps, hasAdminSystem } from "@/lib/auth/permissions";
 import { requireSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
+import { organizationScopeParam, resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query } from "@/lib/query";
 
 export default async function StampReconciliationsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ organizationId?: string; status?: string }>;
 }) {
   const locale = await getLocale();
   const { user } = await requireSession();
-  if (!canApproveStamps(user)) return <ForbiddenState locale={locale} />;
-  const { status } = await searchParams;
-  const rows = await query((token) =>
-    listStampReconciliations(token, { status: status || undefined }),
+  if (!canReadStamps(user)) return <ForbiddenState locale={locale} />;
+
+  const params = await searchParams;
+  const organizationId = await resolveOrganizationScope(params.organizationId);
+  const organizationParam = await organizationScopeParam(params.organizationId);
+  const national = canApproveStamps(user);
+  const { status } = params;
+  const [rowsResult, organizations] = await Promise.all([
+    national
+      ? query((token) => listStampReconciliations(token, { status: status || undefined }))
+      : organizationId
+        ? query((token) => listOrganizationStampReconciliations(token, organizationId))
+        : Promise.resolve(null),
+    query((token) => listOrganizations(token)),
+  ]);
+  if (rowsResult && !rowsResult.ok) return <PageFailure locale={locale} error={rowsResult.error} />;
+
+  const rows = (rowsResult?.ok ? rowsResult.data : []).filter((item) =>
+    !national && status ? (item.status ?? "").toUpperCase() === status.toUpperCase() : true,
   );
-  if (!rows.ok) return <PageFailure locale={locale} error={rows.error} />;
+  const orgById = new Map(
+    (organizations.ok ? organizations.data : []).map((org) => [org.id, org]),
+  );
+  const varianceHref = status === "VARIANCE"
+    ? organizationParam && organizationParam !== "all"
+      ? `/stamp-reconciliations?organizationId=${organizationParam}`
+      : "/stamp-reconciliations"
+    : `/stamp-reconciliations?status=VARIANCE${
+        organizationParam && organizationParam !== "all" ? `&organizationId=${organizationParam}` : ""
+      }`;
 
   return (
     <>
@@ -39,25 +70,98 @@ export default async function StampReconciliationsPage({
         title={t(locale, "ops.reconciliationsTitle")}
         description={t(locale, "ops.reconciliationsBody")}
         actions={
-          <Link
-            href={status === "VARIANCE" ? "/stamp-reconciliations" : "/stamp-reconciliations?status=VARIANCE"}
-            className="btn btn-ghost"
-          >
-            {status === "VARIANCE" ? t(locale, "common.filter") : t(locale, "ops.varianceQueue")}
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            {organizations.ok ? (
+              <OrganizationScopeFilter
+                locale={locale}
+                organizations={organizations.data}
+                value={organizationParam}
+                includeAll={national}
+              />
+            ) : (
+              <SectionFailure locale={locale} error={organizations.error} />
+            )}
+            <Link href={varianceHref} className="btn btn-ghost">
+              {status === "VARIANCE" ? t(locale, "common.filter") : t(locale, "ops.varianceQueue")}
+            </Link>
+          </div>
         }
       />
       <PageListShell>
-        {hasAdminSystem(user) ? (
-          <MutationForm action={runStampCloseAction} locale={locale} className="mb-4">
-            <SubmitButton locale={locale}>{t(locale, "ops.runClose")}</SubmitButton>
-          </MutationForm>
+        {!national && !organizationId ? (
+          <p className="ui-section-desc">{t(locale, "ops.selectOrg")}</p>
         ) : null}
-        <p className="ui-section-desc">{t(locale, "ops.closedHint")}</p>
         <DataGrid
           locale={locale}
-          features={{ filters: true, edit: false }}
-          rowIds={rows.data.map((item) => item.id)}
+          features={LIST_GRID_FEATURES}
+          viewHref="/stamp-reconciliations/{id}"
+          exportFilename="egms-stamp-variance"
+          create={
+            hasAdminSystem(user)
+              ? {
+                  label: t(locale, "ops.runClose"),
+                  title: t(locale, "ops.runClose"),
+                  description: t(locale, "ops.reconciliationsBody"),
+                  form: (
+                    <MutationForm action={runStampCloseAction} locale={locale} className="grid gap-4">
+                      <SubmitButton locale={locale} className="w-full sm:ml-auto sm:w-auto">
+                        {t(locale, "ops.runClose")}
+                      </SubmitButton>
+                    </MutationForm>
+                  ),
+                }
+              : undefined
+          }
+          edit={
+            national
+              ? {
+                  title: t(locale, "ops.review"),
+                  description: t(locale, "ops.closedHint"),
+                  forms: Object.fromEntries(
+                    rows.map((item) => {
+                      const closed = (item.status ?? "").toUpperCase() === "CLOSED";
+                      if (closed) {
+                        return [item.id, <p key={item.id}>{t(locale, "ops.closedHint")}</p>];
+                      }
+                      return [
+                        item.id,
+                        <div key={item.id} className="grid gap-4">
+                          <MutationForm
+                            action={acknowledgeReconciliationAction.bind(null, item.id)}
+                            locale={locale}
+                            className="grid gap-3"
+                          >
+                            <Field label={t(locale, "common.notes")}>
+                              <textarea className="field" name="notes" rows={2} />
+                            </Field>
+                            <SubmitButton locale={locale} variant="secondary">
+                              {t(locale, "ops.acknowledge")}
+                            </SubmitButton>
+                          </MutationForm>
+                          <MutationForm
+                            action={resolveReconciliationAction.bind(null, item.id)}
+                            locale={locale}
+                            className="grid gap-3"
+                          >
+                            <Field label={t(locale, "common.reason")}>
+                              <textarea className="field" name="notes" rows={3} required />
+                            </Field>
+                            <SubmitButton locale={locale}>{t(locale, "ops.resolve")}</SubmitButton>
+                          </MutationForm>
+                        </div>,
+                      ];
+                    }),
+                  ),
+                }
+              : undefined
+          }
+          rowIds={rows.map((item) => item.id)}
+          searchValues={rows.map((item) => {
+            const org = item.organizationId ? orgById.get(item.organizationId) : undefined;
+            return [item.periodKey, item.status, org?.legalNameEn, org?.legalNameAm]
+              .filter(Boolean)
+              .join(" ");
+          })}
           columns={[
             t(locale, "ops.period"),
             t(locale, "common.organization"),
@@ -68,16 +172,15 @@ export default async function StampReconciliationsPage({
             t(locale, "ops.outstanding"),
             t(locale, "ops.variance"),
             t(locale, "common.status"),
-            t(locale, "common.actions"),
           ]}
           empty={t(locale, "ops.emptyReconciliations")}
-          rows={rows.data.map((item) => {
-            const closed = (item.status ?? "").toUpperCase() === "CLOSED";
+          rows={rows.map((item) => {
+            const org = item.organizationId ? orgById.get(item.organizationId) : undefined;
             return [
               item.periodKey ?? "—",
-              item.organizationId ? (
-                <Link key={`${item.id}-o`} href={`/organizations/${item.organizationId}`} className="ui-link font-mono">
-                  {item.organizationId.slice(0, 8)}
+              org ? (
+                <Link key={`${item.id}-o`} href={`/organizations/${org.id}`} className="ui-link">
+                  <BilingualName en={org.legalNameEn} am={org.legalNameAm} locale={locale} />
                 </Link>
               ) : (
                 "—"
@@ -89,23 +192,6 @@ export default async function StampReconciliationsPage({
               String(item.outstanding ?? "—"),
               String(item.variance ?? "—"),
               <StatusBadge key={`${item.id}-s`} status={item.status} locale={locale} />,
-              closed ? (
-                "—"
-              ) : (
-                <div key={`${item.id}-a`} className="flex flex-col gap-2">
-                  <MutationForm action={acknowledgeReconciliationAction.bind(null, item.id)} locale={locale}>
-                    <SubmitButton locale={locale} variant="ghost">
-                      {t(locale, "ops.acknowledge")}
-                    </SubmitButton>
-                  </MutationForm>
-                  <MutationForm action={resolveReconciliationAction.bind(null, item.id)} locale={locale} className="grid gap-2">
-                    <Field label={t(locale, "common.reason")}>
-                      <input className="field" name="notes" required />
-                    </Field>
-                    <SubmitButton locale={locale}>{t(locale, "ops.resolve")}</SubmitButton>
-                  </MutationForm>
-                </div>
-              ),
             ];
           })}
         />

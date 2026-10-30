@@ -22,6 +22,7 @@ import {
 import {
   createDistributionPartner,
   setDistributionPartnerStatus,
+  updateDistributionPartner,
 } from "@/lib/api/distribution";
 import { markPaymentPaid, runUsageInvoices } from "@/lib/api/payments";
 import {
@@ -70,12 +71,12 @@ function optionalNumber(formData: FormData, name: string) {
 }
 
 async function revealKey(
-  path: string,
+  path: string | string[],
   fn: (token: string) => Promise<{ deviceKey?: string }>,
 ): Promise<ActionState> {
   try {
     const created = await withAccessToken(fn, { persist: true });
-    revalidatePath(path);
+    for (const item of Array.isArray(path) ? path : [path]) revalidatePath(item);
     return {
       ok: true,
       okKey: "ops.keyOnce",
@@ -129,7 +130,7 @@ export async function acknowledgeReconciliationAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  return runMutation("/stamp-reconciliations", (token) =>
+  return runMutation(["/stamp-reconciliations", `/stamp-reconciliations/${id}`], (token) =>
     acknowledgeStampReconciliation(token, id, text(formData, "notes") || undefined),
   );
 }
@@ -141,7 +142,7 @@ export async function resolveReconciliationAction(
 ): Promise<ActionState> {
   const notes = requireTextValue(formData, "notes", "common.reason");
   if (typeof notes !== "string") return notes;
-  return runMutation("/stamp-reconciliations", (token) =>
+  return runMutation(["/stamp-reconciliations", `/stamp-reconciliations/${id}`], (token) =>
     resolveStampReconciliation(token, id, notes),
   );
 }
@@ -170,7 +171,7 @@ export async function rotateGatewayKeyAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
-  return revealKey("/edge", (token) => rotateEdgeGatewayKey(token, id));
+  return revealKey(["/edge", `/edge/gateways/${id}`], (token) => rotateEdgeGatewayKey(token, id));
 }
 
 export async function suspendGatewayAction(
@@ -178,7 +179,7 @@ export async function suspendGatewayAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
-  return runMutation("/edge", (token) => suspendEdgeGateway(token, id));
+  return runMutation(["/edge", `/edge/gateways/${id}`], (token) => suspendEdgeGateway(token, id));
 }
 
 export async function activateGatewayAction(
@@ -186,7 +187,7 @@ export async function activateGatewayAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
-  return runMutation("/edge", (token) => activateEdgeGateway(token, id));
+  return runMutation(["/edge", `/edge/gateways/${id}`], (token) => activateEdgeGateway(token, id));
 }
 
 export async function registerEdgeDeviceAction(
@@ -213,7 +214,7 @@ export async function rotateDeviceKeyAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
-  return revealKey("/edge", (token) => rotateEdgeDeviceKey(token, id));
+  return revealKey(["/edge", `/edge/devices/${id}`], (token) => rotateEdgeDeviceKey(token, id));
 }
 
 export async function suspendDeviceAction(
@@ -221,7 +222,7 @@ export async function suspendDeviceAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
-  return runMutation("/edge", (token) => suspendEdgeDevice(token, id));
+  return runMutation(["/edge", `/edge/devices/${id}`], (token) => suspendEdgeDevice(token, id));
 }
 
 export async function revokeDeviceAction(
@@ -229,7 +230,7 @@ export async function revokeDeviceAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
-  return runMutation("/edge", (token) => revokeEdgeDevice(token, id));
+  return runMutation(["/edge", `/edge/devices/${id}`], (token) => revokeEdgeDevice(token, id));
 }
 
 export async function registerPrinterAction(
@@ -240,13 +241,27 @@ export async function registerPrinterAction(
     const value = requireTextValue(formData, name, "validation.requiredValue");
     if (typeof value !== "string") return value;
   }
-  return revealKey("/devices", (token) =>
-    registerFactoryDevice(token, {
-      facilityId: text(formData, "facilityId"),
-      deviceCode: text(formData, "deviceCode"),
-      printerClass: text(formData, "printerClass"),
-    }),
-  );
+  try {
+    const created = await withAccessToken(
+      (token) =>
+        registerFactoryDevice(token, {
+          facilityId: text(formData, "facilityId"),
+          deviceCode: text(formData, "deviceCode"),
+          printerClass: text(formData, "printerClass"),
+        }),
+      { persist: true },
+    );
+    revalidatePath("/devices");
+    const deviceId = created.id ?? (created as { deviceId?: string }).deviceId;
+    return {
+      ok: true,
+      okKey: "ops.keyOnce",
+      reveal: created.deviceKey,
+      detailHref: deviceId ? `/devices/${deviceId}` : undefined,
+    };
+  } catch (error) {
+    return mutationError(error);
+  }
 }
 
 export async function reclassifyPrinterAction(
@@ -257,7 +272,7 @@ export async function reclassifyPrinterAction(
   if (typeof id !== "string") return id;
   const printerClass = requireTextValue(formData, "printerClass", "ops.printerClass");
   if (typeof printerClass !== "string") return printerClass;
-  return runMutation("/devices", (token) =>
+  return runMutation(["/devices", `/devices/${id}`], (token) =>
     reclassifyFactoryDevice(token, id, printerClass),
   );
 }
@@ -338,6 +353,29 @@ export async function createPartnerAction(
   );
 }
 
+export async function updatePartnerAction(
+  organizationId: string,
+  id: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const nameEn = requireTextValue(formData, "nameEn", "validation.requiredValue");
+  if (typeof nameEn !== "string") return nameEn;
+  const nameAm = requireTextValue(formData, "nameAm", "validation.requiredValue");
+  if (typeof nameAm !== "string") return nameAm;
+  return runMutation(["/distribution", `/distribution/${id}`], (token) =>
+    updateDistributionPartner(token, organizationId, id, {
+      nameEn,
+      nameAm,
+      regionId: text(formData, "regionId") || undefined,
+      addressLine1: text(formData, "addressLine1") || undefined,
+      latitude: optionalNumber(formData, "latitude"),
+      longitude: optionalNumber(formData, "longitude"),
+      distributionRadiusKm: optionalNumber(formData, "distributionRadiusKm"),
+    }),
+  );
+}
+
 export async function setPartnerStatusAction(
   organizationId: string,
   id: string,
@@ -345,7 +383,7 @@ export async function setPartnerStatusAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
-  return runMutation("/distribution", (token) =>
+  return runMutation(["/distribution", `/distribution/${id}`], (token) =>
     setDistributionPartnerStatus(token, organizationId, id, status),
   );
 }
@@ -462,7 +500,7 @@ export async function packEntityAction(
   if (!stampIds.length && !childEntityIds.length) {
     return { errorKey: "validation.requiredValue" };
   }
-  return runMutation("/shipments", (token) =>
+  return runMutation(["/shipments", `/shipments/entities/${id}`], (token) =>
     packTraceEntity(token, organizationId, id, {
       stampIds: stampIds.length ? stampIds : undefined,
       childEntityIds: childEntityIds.length ? childEntityIds : undefined,
@@ -478,7 +516,9 @@ export async function sealEntityAction(
   if (typeof organizationId !== "string") return organizationId;
   const id = requireTextValue(formData, "entityId", "ops.entityId");
   if (typeof id !== "string") return id;
-  return runMutation("/shipments", (token) => sealTraceEntity(token, organizationId, id));
+  return runMutation(["/shipments", `/shipments/entities/${id}`], (token) =>
+    sealTraceEntity(token, organizationId, id),
+  );
 }
 
 export async function unpackEntityAction(
@@ -491,7 +531,7 @@ export async function unpackEntityAction(
   if (typeof id !== "string") return id;
   const stampIds = ids(formData, "stampIds");
   const childEntityIds = ids(formData, "childEntityIds");
-  return runMutation("/shipments", (token) =>
+  return runMutation(["/shipments", `/shipments/entities/${id}`], (token) =>
     unpackTraceEntity(token, organizationId, id, {
       stampIds: stampIds.length ? stampIds : undefined,
       childEntityIds: childEntityIds.length ? childEntityIds : undefined,
@@ -524,7 +564,7 @@ export async function allocateShipmentAction(
   if (typeof id !== "string") return id;
   const entityIds = ids(formData, "entityIds");
   if (!entityIds.length) return { errorKey: "validation.requiredValue" };
-  return runMutation("/shipments", (token) =>
+  return runMutation(["/shipments", `/shipments/loads/${id}`], (token) =>
     allocateShipment(token, organizationId, id, entityIds),
   );
 }
@@ -537,7 +577,9 @@ export async function dispatchShipmentAction(
   if (typeof organizationId !== "string") return organizationId;
   const id = requireTextValue(formData, "shipmentId", "ops.shipmentId");
   if (typeof id !== "string") return id;
-  return runMutation("/shipments", (token) => dispatchShipment(token, organizationId, id));
+  return runMutation(["/shipments", `/shipments/loads/${id}`], (token) =>
+    dispatchShipment(token, organizationId, id),
+  );
 }
 
 export async function receiveShipmentAction(
@@ -548,7 +590,9 @@ export async function receiveShipmentAction(
   if (typeof organizationId !== "string") return organizationId;
   const id = requireTextValue(formData, "shipmentId", "ops.shipmentId");
   if (typeof id !== "string") return id;
-  return runMutation("/shipments", (token) => receiveShipment(token, organizationId, id));
+  return runMutation(["/shipments", `/shipments/loads/${id}`], (token) =>
+    receiveShipment(token, organizationId, id),
+  );
 }
 
 export async function dotcodeSelfTestAction(

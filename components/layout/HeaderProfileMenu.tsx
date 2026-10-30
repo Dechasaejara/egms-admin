@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { logoutAction } from "@/lib/actions/auth";
+import { signOutOfApp } from "@/components/auth/signOut";
 import {
   displayName,
   hasAdminSystem,
@@ -15,7 +15,7 @@ import {
   HeaderChromePanel,
 } from "@/components/layout/HeaderChrome";
 import { NavIcon } from "@/components/layout/NavIcon";
-import { SubmitButton } from "@/components/ui/MutationForm";
+import { Button } from "@/components/ui/Button";
 import { titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -29,6 +29,7 @@ export function HeaderProfileMenu({
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const name = displayName(user);
   const showSettings = hasAdminSystem(user);
   const primaryRole = user.roles?.[0];
@@ -106,18 +107,23 @@ export function HeaderProfileMenu({
               ) : null}
               <li className="header-chrome-menu-divider" aria-hidden />
               <li>
-                <form action={logoutAction} className="header-chrome-signout-form">
-                  <SubmitButton
-                    locale={locale}
+                <div className="header-chrome-signout-form">
+                  <Button
+                    type="button"
                     variant="ghost"
                     layout="full"
                     className="header-chrome-menu-item header-chrome-menu-item-danger"
-                    label={t(locale, "common.signOut")}
+                    loading={signingOut}
+                    loadingLabel={t(locale, "common.signOut")}
                     icon={<NavIcon name="signout" className="header-chrome-menu-icon" />}
+                    onClick={() => {
+                      setSigningOut(true);
+                      void signOutOfApp();
+                    }}
                   >
                     {t(locale, "common.signOut")}
-                  </SubmitButton>
-                </form>
+                  </Button>
+                </div>
               </li>
             </ul>
           </HeaderChromePanel>

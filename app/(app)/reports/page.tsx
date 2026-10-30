@@ -1,3 +1,4 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import Link from "next/link";
 import { RunReportPanel } from "@/components/reports/RunReportPanel";
 import { BilingualName } from "@/components/ui/Bilingual";
@@ -61,7 +62,7 @@ export default async function ReportsPage({
 
         <DataGrid
           locale={locale}
-          features={{ filters: true, edit: false }}
+          features={{ ...LIST_GRID_FEATURES, edit: false }}
           rowIds={definitions.data.map((item) => item.code)}
           columns={[
             t(locale, "common.code"),
@@ -103,7 +104,7 @@ export default async function ReportsPage({
           {jobs.ok ? (
             <DataGrid
               locale={locale}
-              features={{ filters: true, edit: false }}
+              features={{ ...LIST_GRID_FEATURES, edit: false }}
               viewHref="/reports/jobs/{id}"
               rowIds={jobs.data.data.map((item) => item.id)}
               columns={[

@@ -2,6 +2,7 @@ import { saveNotificationPreferenceAction } from "@/lib/actions/notifications";
 import { listNotificationPreferences } from "@/lib/api/notifications";
 import { NOTIFICATION_CATEGORIES } from "@/lib/api/types";
 import { Field } from "@/components/ui/Bilingual";
+import { DetailPanel } from "@/components/ui/DetailLayout";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";
@@ -35,14 +36,13 @@ export default async function NotificationPreferencesPage() {
               (row) => row.category === category && row.channel === "IN_APP",
             );
             return (
+              <DetailPanel key={category} title={t(locale, `notifications.categories.${category}`)}>
               <MutationForm
-                key={category}
                 action={saveNotificationPreferenceAction}
                 locale={locale}
-                className="card grid gap-3 p-5"
+                className="grid gap-4"
                 successKey="platform.preferenceSaved"
               >
-                <h2 className="ui-section-title">{t(locale, `notifications.categories.${category}`)}</h2>
                 <input type="hidden" name="category" value={category} />
                 <input type="hidden" name="enabled" value="false" />
                 <label className="flex items-center gap-2 text-sm">
@@ -57,6 +57,7 @@ export default async function NotificationPreferencesPage() {
                 </Field>
                 <SubmitButton locale={locale}>{t(locale, "common.save")}</SubmitButton>
               </MutationForm>
+              </DetailPanel>
             );
           })}
         </div>

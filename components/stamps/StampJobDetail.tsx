@@ -5,6 +5,7 @@ import { getUidPolicy } from "@/lib/api/uid";
 import type { UidBatch } from "@/lib/api/types";
 import { GeneratedStampsGrid } from "@/components/stamps/GeneratedStampsGrid";
 import { DataGrid } from "@/components/ui/DataGrid";
+import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import { stampOrderItemTitle } from "@/components/stamps/StampOrderGrids";
 import {
   StampBreadcrumb,
@@ -184,7 +185,7 @@ export async function StampJobDetail({
               <DetailPanel title={t(locale, "ops.printMarks")}>
                 <DataGrid
                   locale={locale}
-                  features={{ filters: true, edit: false }}
+                  features={NESTED_GRID_FEATURES}
                   rowIds={marks.data.data.map((row, index) => row.uid ?? `mark-${index}`)}
                   columns={[t(locale, "common.uid"), t(locale, "ops.syncGenerateCap")]}
                   empty={t(locale, "ops.noMarksYet")}

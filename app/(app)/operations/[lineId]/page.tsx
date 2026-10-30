@@ -8,12 +8,14 @@ import { getProductionLineOperations } from "@/lib/api/production-operations";
 import { HeartbeatControls } from "@/components/operations/HeartbeatControls";
 import { ChangeoverNote } from "@/components/platform/ChangeoverNote";
 import { Field } from "@/components/ui/Bilingual";
+import { DropdownField } from "@/components/ui/Dropdown";
 import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
+import { LifecycleAside } from "@/components/ui/LifecycleAside";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
@@ -71,12 +73,13 @@ export default async function LineOperationsPage({
           </DetailPanel>
         }
         aside={
-          canOperate ? (
-            <div className="space-y-4">
+          <LifecycleAside locale={locale} title={t(locale, "ops.lineConsole")}>
+            {canOperate ? (
+              <>
               {stopping ? <p className="ui-section-desc">{t(locale, "ops.stopping")}</p> : null}
               <HeartbeatControls locale={locale} productionLineId={lineId} />
               {canStart ? (
-              <MutationForm action={startLineAction.bind(null, lineId)} locale={locale} className="card grid gap-3 p-5">
+              <MutationForm action={startLineAction.bind(null, lineId)} locale={locale} className="grid gap-4">
                 <Field label={t(locale, "common.product")}>
                   <input className="field font-mono" name="productId" required />
                 </Field>
@@ -93,7 +96,7 @@ export default async function LineOperationsPage({
               </MutationForm>
               ) : null}
               {canSwitch ? (
-              <MutationForm action={switchLineAction.bind(null, lineId)} locale={locale} className="card grid gap-3 p-5">
+              <MutationForm action={switchLineAction.bind(null, lineId)} locale={locale} className="grid gap-4">
                 <ChangeoverNote locale={locale} tag={row.changeoverTag} />
                 <Field label={t(locale, "common.product")}>
                   <input className="field font-mono" name="productId" required />
@@ -104,12 +107,17 @@ export default async function LineOperationsPage({
                 <Field label={t(locale, "common.batch")}>
                   <input className="field font-mono" name="stampBatchId" required />
                 </Field>
-                <Field label={t(locale, "ops.switchRun")}>
-                  <select className="field" name="mode" defaultValue="IMMEDIATE">
-                    <option value="IMMEDIATE">IMMEDIATE</option>
-                    <option value="AFTER_COUNT">AFTER_COUNT</option>
-                  </select>
-                </Field>
+                <DropdownField
+                  locale={locale}
+                  label={t(locale, "ops.switchRun")}
+                  name="mode"
+                  required
+                  defaultValue="IMMEDIATE"
+                  options={[
+                    { value: "IMMEDIATE", label: "IMMEDIATE" },
+                    { value: "AFTER_COUNT", label: "AFTER_COUNT" },
+                  ]}
+                />
                 <Field label={t(locale, "common.quantity")}>
                   <input className="field" name="afterCount" inputMode="numeric" />
                 </Field>
@@ -120,17 +128,18 @@ export default async function LineOperationsPage({
               </MutationForm>
               ) : null}
               {canCancel ? (
-              <MutationForm action={cancelSwitchAction.bind(null, lineId)} locale={locale} className="card grid gap-3 p-5">
+              <MutationForm action={cancelSwitchAction.bind(null, lineId)} locale={locale} className="grid gap-4">
                 <Field label={t(locale, "common.reason")}>
                   <input className="field" name="reason" required />
                 </Field>
                 <SubmitButton locale={locale} variant="ghost">{t(locale, "ops.cancelSwitch")}</SubmitButton>
               </MutationForm>
               ) : null}
-            </div>
-          ) : (
-            <p className="text-sm text-ink-soft">{t(locale, "ops.taxReadOnly")}</p>
-          )
+              </>
+            ) : (
+              <p>{t(locale, "ops.taxReadOnly")}</p>
+            )}
+          </LifecycleAside>
         }
       />
     </>

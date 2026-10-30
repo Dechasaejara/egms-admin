@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { storeOidcSessionAction } from "@/lib/actions/auth";
 import { assertEgmsBearerToken } from "@/lib/auth/oidc-access-token";
 import { getOidcUserManager } from "@/lib/auth/oidc-client";
+import { isOidcSignedOut } from "@/lib/auth/signed-out";
 import { safeRedirectPath } from "@/lib/auth-refresh";
 
 /** If Keycloak still has a session, renew it instead of showing the login form again. */
@@ -19,12 +20,16 @@ export function OidcSessionResume({
   const started = useRef(false);
 
   useEffect(() => {
-    if (skip || started.current) return;
+    if (started.current) return;
     started.current = true;
 
     void (async () => {
       try {
         const manager = getOidcUserManager();
+        if (skip || isOidcSignedOut()) {
+          await manager.removeUser();
+          return;
+        }
         let user = await manager.getUser();
         if (!user || user.expired) {
           user = await manager.signinSilent();

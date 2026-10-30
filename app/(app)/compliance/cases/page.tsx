@@ -1,3 +1,4 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import Link from "next/link";
 import {
   listComplianceCases,
@@ -51,7 +52,7 @@ export default async function ComplianceCasesPage({
       <PageListShell>
         <DataGrid
           locale={locale}
-          features={{ filters: true, edit: false }}
+          features={{ ...LIST_GRID_FEATURES, edit: false }}
           exportFilename="egms-compliance-cases"
           viewHref="/compliance/cases/{id}"
           rowIds={cases.data.map((item) => item.id)}

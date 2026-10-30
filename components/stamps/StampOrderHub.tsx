@@ -28,7 +28,7 @@ import {
   DetailPanel,
 } from "@/components/ui/DetailLayout";
 import { LifecycleAside, LifecycleNextStep } from "@/components/ui/LifecycleAside";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { HeaderFact, PageHeader } from "@/components/ui/PageHeader";
 import { SectionFailure } from "@/components/ui/QueryState";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import {
@@ -104,27 +104,33 @@ export async function StampOrderHub({
         breadcrumb={false}
         meta={
           <>
-            {organization?.ok ? (
-              <Link href={`/organizations/${order.organizationId}`} className="ui-link">
-                <BilingualName
-                  en={organization.data.legalNameEn}
-                  am={organization.data.legalNameAm}
-                  locale={locale}
-                />
-              </Link>
-            ) : (
-              <span className="font-mono">{order.organizationId.slice(0, 8)}</span>
-            )}
-            {order.facility ? (
-              <Link href={`/facilities/${order.facilityId}`} className="ui-link">
-                <BilingualName
-                  en={order.facility.nameEn}
-                  am={order.facility.nameAm}
-                  locale={locale}
-                />
-              </Link>
-            ) : order.facilityId ? (
-              <span className="font-mono">{order.facilityId.slice(0, 8)}</span>
+            <HeaderFact label={t(locale, "common.organization")}>
+              {organization?.ok ? (
+                <Link href={`/organizations/${order.organizationId}`} className="ui-link">
+                  <BilingualName
+                    en={organization.data.legalNameEn}
+                    am={organization.data.legalNameAm}
+                    locale={locale}
+                  />
+                </Link>
+              ) : (
+                <span className="font-mono">{order.organizationId.slice(0, 8)}</span>
+              )}
+            </HeaderFact>
+            {order.facility || order.facilityId ? (
+              <HeaderFact label={t(locale, "common.facility")}>
+                {order.facility ? (
+                  <Link href={`/facilities/${order.facilityId}`} className="ui-link">
+                    <BilingualName
+                      en={order.facility.nameEn}
+                      am={order.facility.nameAm}
+                      locale={locale}
+                    />
+                  </Link>
+                ) : (
+                  <span className="font-mono">{order.facilityId?.slice(0, 8)}</span>
+                )}
+              </HeaderFact>
             ) : null}
           </>
         }

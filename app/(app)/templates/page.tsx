@@ -1,3 +1,4 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { listAdminReference, listNotificationTemplates } from "@/lib/api/admin";
 import { getLanguages } from "@/lib/api/reference";
 import { CreateTemplateForm } from "@/components/forms/CreateTemplateForm";
@@ -38,7 +39,7 @@ export default async function TemplatesPage() {
       <PageListShell>
       <DataGrid
         locale={locale}
-        features={{ filters: true }}
+        features={LIST_GRID_FEATURES}
         create={{
           label: t(locale, "admin.newTemplate"),
           title: t(locale, "admin.newTemplate"),

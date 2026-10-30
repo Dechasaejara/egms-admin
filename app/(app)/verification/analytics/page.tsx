@@ -1,3 +1,4 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { getVerificationAnalytics } from "@/lib/api/verification-admin";
 import {
   DetailField,
@@ -67,7 +68,7 @@ export default async function VerificationAnalyticsPage({
         <DetailPanel title={t(locale, "verification.channels")}>
           <DataGrid
             locale={locale}
-            features={{ filters: false, edit: false }}
+            features={{ ...LIST_GRID_FEATURES, filters: false }}
             exportFilename="egms-verification-channels"
             columns={[t(locale, "verification.channel"), t(locale, "verification.count")]}
             rowIds={channelRows.map(([channel]) => channel)}

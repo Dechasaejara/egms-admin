@@ -1,3 +1,4 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { listOrganizations } from "@/lib/api/organizations";
 import { listUidPolicies, listUidPoliciesPage } from "@/lib/api/uid";
 import { getMarkingTypes } from "@/lib/api/reference";
@@ -16,6 +17,7 @@ import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { parseListPagination, toServerPagination } from "@/lib/list-pagination";
 import { listAllProducts } from "@/lib/platform-lists";
+import { organizationScopeParam, resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query } from "@/lib/query";
 import {
   defaultUidPolicyValues,
@@ -35,7 +37,8 @@ export default async function UidPoliciesPage({
 }) {
   const locale = await getLocale();
   const params = await searchParams;
-  const { organizationId } = params;
+  const organizationId = await resolveOrganizationScope(params.organizationId);
+  const organizationParam = await organizationScopeParam(params.organizationId);
   const pagination = parseListPagination(params);
   const { user } = await requireSession();
   if (!canReadUid(user)) {
@@ -89,7 +92,7 @@ export default async function UidPoliciesPage({
             <OrganizationScopeFilter
               locale={locale}
               organizations={organizations.data}
-              value={organizationId ?? ""}
+              value={organizationParam}
               includeAll
             />
           ) : (
@@ -100,7 +103,7 @@ export default async function UidPoliciesPage({
       <PageListShell>
         <DataGrid
           locale={locale}
-          features={{ filters: true }}
+          features={LIST_GRID_FEATURES}
           caption={t(locale, "uid.allPolicies")}
           exportFilename="egms-uid-policies"
           serverPagination={serverPagination}

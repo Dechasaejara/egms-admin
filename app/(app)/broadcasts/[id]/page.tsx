@@ -14,6 +14,7 @@ import {
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
+import { LifecycleAside } from "@/components/ui/LifecycleAside";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
@@ -52,17 +53,19 @@ export default async function BroadcastDetailPage({
       <PageHeader locale={locale} title={row.title} status={row.status} description={row.message} />
       <DetailLayout
         main={
-          <DetailPanel title={t(locale, "detail.profile")}>
-            <DetailFieldGrid>
-              <DetailField label={t(locale, "platform.mode")} value={row.mode} />
-              <DetailField label={t(locale, "platform.audience")} value={row.audience} />
-              <DetailField label={t(locale, "platform.startsAt")} value={formatDateTime(row.startsAt, locale)} />
-              <DetailField label={t(locale, "platform.endsAtLabel")} value={formatDateTime(row.endsAt, locale)} />
-              <DetailField label={t(locale, "platform.notified")} value={String(row.notifiedCount ?? "—")} />
-            </DetailFieldGrid>
+          <>
+            <DetailPanel title={t(locale, "detail.profile")}>
+              <DetailFieldGrid>
+                <DetailField label={t(locale, "platform.mode")} value={row.mode} />
+                <DetailField label={t(locale, "platform.audience")} value={row.audience} />
+                <DetailField label={t(locale, "platform.startsAt")} value={formatDateTime(row.startsAt, locale)} />
+                <DetailField label={t(locale, "platform.endsAtLabel")} value={formatDateTime(row.endsAt, locale)} />
+                <DetailField label={t(locale, "platform.notified")} value={String(row.notifiedCount ?? "—")} />
+              </DetailFieldGrid>
+            </DetailPanel>
             {status === "DRAFT" ? (
               options.ok ? (
-                <div className="mt-4">
+                <DetailPanel title={t(locale, "grid.edit")}>
                   <BroadcastForm
                     locale={locale}
                     options={options.data}
@@ -71,35 +74,35 @@ export default async function BroadcastDetailPage({
                     action={updateBroadcastAction.bind(null, id)}
                     submitLabel={t(locale, "common.save")}
                   />
-                </div>
+                </DetailPanel>
               ) : (
                 <SectionFailure locale={locale} error={options.error} />
               )
             ) : null}
-          </DetailPanel>
+          </>
         }
         aside={
-          open ? (
-            <div className="grid gap-3">
-              {status === "DRAFT" ? (
-                <MutationForm action={publishBroadcastAction.bind(null, id)} locale={locale} allowDuringFreeze>
-                  <SubmitButton locale={locale}>{t(locale, "platform.publish")}</SubmitButton>
-                </MutationForm>
-              ) : null}
-              {status === "SCHEDULED" || status === "ACTIVE" ? (
-                <MutationForm action={endBroadcastAction.bind(null, id)} locale={locale} allowDuringFreeze>
-                  <SubmitButton locale={locale} variant="secondary">
-                    {t(locale, "platform.endBroadcast")}
-                  </SubmitButton>
-                </MutationForm>
-              ) : null}
+          <LifecycleAside locale={locale} title={t(locale, "common.status")}>
+            {open && status === "DRAFT" ? (
+              <MutationForm action={publishBroadcastAction.bind(null, id)} locale={locale} allowDuringFreeze>
+                <SubmitButton locale={locale}>{t(locale, "platform.publish")}</SubmitButton>
+              </MutationForm>
+            ) : null}
+            {open && (status === "SCHEDULED" || status === "ACTIVE") ? (
+              <MutationForm action={endBroadcastAction.bind(null, id)} locale={locale} allowDuringFreeze>
+                <SubmitButton locale={locale} variant="secondary">
+                  {t(locale, "platform.endBroadcast")}
+                </SubmitButton>
+              </MutationForm>
+            ) : null}
+            {open ? (
               <MutationForm action={cancelBroadcastAction.bind(null, id)} locale={locale} allowDuringFreeze>
                 <SubmitButton locale={locale} variant="danger">
                   {t(locale, "platform.cancelBroadcast")}
                 </SubmitButton>
               </MutationForm>
-            </div>
-          ) : null
+            ) : null}
+          </LifecycleAside>
         }
       />
     </>

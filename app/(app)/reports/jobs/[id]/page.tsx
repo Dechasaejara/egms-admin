@@ -1,7 +1,7 @@
 import { ReportJobPoller } from "@/components/reports/ReportJobPoller";
-import { DetailField, DetailFieldGrid, DetailPanel } from "@/components/ui/DetailLayout";
+import { DetailField, DetailFieldGrid, DetailLayout, DetailPanel } from "@/components/ui/DetailLayout";
+import { LifecycleAside } from "@/components/ui/LifecycleAside";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { getReportJob } from "@/lib/api/reports";
@@ -40,15 +40,8 @@ export default async function ReportJobPage({
         title={t(locale, "reports.jobTitle")}
         description={data.reportCode ?? data.jobCode ?? id}
       />
-      <PageListShell className="space-y-6">
-        <ReportJobPoller
-          locale={locale}
-          initialStatus={status}
-          reportCode={data.reportCode ?? data.jobCode}
-          createdAt={data.createdAt}
-          expiresAt={data.expiresAt}
-          downloadPath={downloadPath}
-        />
+      <DetailLayout
+        main={
         <DetailPanel title={t(locale, "common.details")}>
           <DetailFieldGrid>
             <DetailField
@@ -65,6 +58,9 @@ export default async function ReportJobPage({
                 value={formatDate(data.completedAt, locale)}
               />
             ) : null}
+            {data.expiresAt ? (
+              <DetailField label={t(locale, "reports.expiresAt")} value={formatDate(data.expiresAt, locale)} />
+            ) : null}
             {data.format ? (
               <DetailField label={t(locale, "reports.format")} value={data.format.toUpperCase()} />
             ) : null}
@@ -73,7 +69,20 @@ export default async function ReportJobPage({
             ) : null}
           </DetailFieldGrid>
         </DetailPanel>
-      </PageListShell>
+        }
+        aside={
+          <LifecycleAside locale={locale} title={t(locale, "reports.download")}>
+            <ReportJobPoller
+              locale={locale}
+              initialStatus={status}
+              reportCode={data.reportCode ?? data.jobCode}
+              createdAt={data.createdAt}
+              expiresAt={data.expiresAt}
+              downloadPath={downloadPath}
+            />
+          </LifecycleAside>
+        }
+      />
     </>
   );
 }

@@ -9,6 +9,10 @@ export function listEdgeGateways(token: string, organizationId: string) {
   );
 }
 
+export function getEdgeGateway(token: string, id: string) {
+  return apiRequest<EdgeGateway>(`/admin/edge-gateways/${id}`, { token });
+}
+
 export function provisionEdgeGateway(
   token: string,
   input: {
@@ -50,6 +54,10 @@ export function listEdgeDevices(token: string, organizationId: string) {
   return apiListAll<EdgeDevice>(`/organizations/${organizationId}/edge-devices`, {
     token,
   });
+}
+
+export function getEdgeDevice(token: string, id: string) {
+  return apiRequest<EdgeDevice>(`/admin/edge-devices/${id}`, { token });
 }
 
 export function registerEdgeDevice(

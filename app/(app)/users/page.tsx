@@ -1,3 +1,4 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { USER_TYPES } from "@/lib/api/types";
 import { listOrganizations } from "@/lib/api/organizations";
 import { listUsers } from "@/lib/api/users";
@@ -69,7 +70,7 @@ export default async function UsersPage() {
         ) : null}
         <DataGrid
           locale={locale}
-          features={{ filters: true, selection: true }}
+          features={LIST_GRID_FEATURES}
           exportFilename="egms-users"
           create={{
             label: t(locale, "users.create"),

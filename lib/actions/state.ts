@@ -19,6 +19,8 @@ export type ActionState = {
   okVars?: Record<string, string | number>;
   /** One-time secret (device key). Shown once; never logged. */
   reveal?: string;
+  /** Optional link after register (e.g. open new printer detail). */
+  detailHref?: string;
 };
 
 export type MutationOptions = {

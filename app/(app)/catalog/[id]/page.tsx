@@ -30,21 +30,8 @@ import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { packLevelLabel, packagingLevelOptions } from "@/lib/product-packaging";
 import { queryRecord } from "@/lib/query";
+import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import { productActions } from "@/lib/workflow";
-
-const NESTED_GRID_FEATURES = {
-  filters: true,
-  sorting: true,
-  pagination: true,
-  selection: false,
-  columnVisibility: false,
-  density: false,
-  export: false,
-  copy: false,
-  print: false,
-  refresh: true,
-  edit: false,
-} as const;
 
 export default async function ProductDetailPage({
   params,

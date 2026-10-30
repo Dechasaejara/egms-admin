@@ -3,8 +3,10 @@ import { getDotcodeStatus } from "@/lib/api/dotcode";
 import {
   DetailField,
   DetailFieldGrid,
+  DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
+import { LifecycleAside } from "@/components/ui/LifecycleAside";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
@@ -37,29 +39,37 @@ export default async function IssuancePage() {
         description={t(locale, "ops.issuanceBody")}
         status={row.mode}
       />
-      {!issuanceReady ? (
-        <div className="card ui-surface-pad mb-4 ui-alert" role="alert">
-          <p>
-            {t(locale, "ops.issuanceDisabledHint", {
-              mode: modeLabel,
-              nodeEnv: row.nodeEnv ?? "—",
-            })}
-          </p>
-        </div>
-      ) : null}
-      <DetailPanel title={t(locale, "detail.profile")}>
-        <DetailFieldGrid>
-          <DetailField label={t(locale, "ops.mode")} value={row.mode} />
-          <DetailField label={t(locale, "ops.nodeEnv")} value={row.nodeEnv} />
-          <DetailField label={t(locale, "ops.labAllowed")} value={yesNo(locale, row.labAllowed)} />
-          <DetailField label={t(locale, "ops.hsmReady")} value={yesNo(locale, row.hsmReady)} />
-          <DetailField label={t(locale, "ops.keysFromEnv")} value={yesNo(locale, row.keysFromEnv)} />
-          <DetailField label={t(locale, "ops.syncGenerateCap")} value={String(row.syncGenerateCap ?? "—")} />
-        </DetailFieldGrid>
-        <MutationForm action={dotcodeSelfTestAction} locale={locale} className="mt-4">
-          <SubmitButton locale={locale}>{t(locale, "ops.selfTest")}</SubmitButton>
-        </MutationForm>
-      </DetailPanel>
+      <DetailLayout
+        main={
+          <>
+          {!issuanceReady ? (
+            <p className="ui-alert" role="alert">
+              {t(locale, "ops.issuanceDisabledHint", {
+                mode: modeLabel,
+                nodeEnv: row.nodeEnv ?? "—",
+              })}
+            </p>
+          ) : null}
+          <DetailPanel title={t(locale, "detail.profile")}>
+            <DetailFieldGrid>
+              <DetailField label={t(locale, "ops.mode")} value={row.mode} />
+              <DetailField label={t(locale, "ops.nodeEnv")} value={row.nodeEnv} />
+              <DetailField label={t(locale, "ops.labAllowed")} value={yesNo(locale, row.labAllowed)} />
+              <DetailField label={t(locale, "ops.hsmReady")} value={yesNo(locale, row.hsmReady)} />
+              <DetailField label={t(locale, "ops.keysFromEnv")} value={yesNo(locale, row.keysFromEnv)} />
+              <DetailField label={t(locale, "ops.syncGenerateCap")} value={String(row.syncGenerateCap ?? "—")} />
+            </DetailFieldGrid>
+          </DetailPanel>
+          </>
+        }
+        aside={
+          <LifecycleAside locale={locale} title={t(locale, "ops.selfTest")}>
+            <MutationForm action={dotcodeSelfTestAction} locale={locale}>
+              <SubmitButton locale={locale}>{t(locale, "ops.selfTest")}</SubmitButton>
+            </MutationForm>
+          </LifecycleAside>
+        }
+      />
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import Link from "next/link";
 import { listLicenseTypes } from "@/lib/api/licenses";
 import { listOrganizations } from "@/lib/api/organizations";
@@ -31,6 +32,7 @@ import {
 } from "@/lib/licenses-grid";
 import { licenseTypeLabel, t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
+import { organizationScopeParam, resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query } from "@/lib/query";
 
 export default async function LicensesPage({
@@ -39,7 +41,10 @@ export default async function LicensesPage({
   searchParams: Promise<{ organizationId?: string; view?: string }>;
 }) {
   const locale = await getLocale();
-  const { organizationId, view: viewParam } = await searchParams;
+  const params = await searchParams;
+  const organizationId = await resolveOrganizationScope(params.organizationId);
+  const organizationParam = await organizationScopeParam(params.organizationId);
+  const { view: viewParam } = params;
   const view = parseLicensesListView(viewParam);
   const orgFilters = organizationId ? { organizationId } : undefined;
 
@@ -85,7 +90,7 @@ export default async function LicensesPage({
             <OrganizationScopeFilter
               locale={locale}
               organizations={organizations.data}
-              value={organizationId ?? ""}
+              value={organizationParam}
               includeAll
             />
           ) : (
@@ -106,7 +111,7 @@ export default async function LicensesPage({
             <div role="tabpanel" id="licenses-panel-applications">
               <DataGrid
                 locale={locale}
-                features={{ filters: true, edit: false }}
+                features={{ ...LIST_GRID_FEATURES, edit: false }}
                 exportFilename="egms-license-applications"
                 create={{
                   label: t(locale, "licenses.newApplication"),
@@ -195,7 +200,7 @@ export default async function LicensesPage({
             <div role="tabpanel" id="licenses-panel-issued">
               <DataGrid
                 locale={locale}
-                features={{ filters: true, edit: false }}
+                features={{ ...LIST_GRID_FEATURES, edit: false }}
                 exportFilename="egms-licenses"
                 rowIds={licenseRows.map((item) => item.id)}
                 viewHref="/licenses/{id}"

@@ -43,7 +43,7 @@ import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { formatDate, localizedLabel } from "@/lib/format";
-import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
+import { LIST_GRID_FEATURES, NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import {
   filterReferenceChildren,
   findAdminReferenceRow,
@@ -322,7 +322,7 @@ export async function ReferenceListPage({
       <PageListShell className="space-y-6">
         <DataGrid
           locale={locale}
-          features={{ filters: true, selection: Boolean(canMutate) }}
+          features={LIST_GRID_FEATURES}
           exportFilename={`egms-reference-${slug}`}
           create={
             createForm

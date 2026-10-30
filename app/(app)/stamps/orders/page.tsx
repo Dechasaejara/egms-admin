@@ -1,3 +1,4 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { getMarkingTypes, getPorts } from "@/lib/api/reference";
 import { listOrganizations } from "@/lib/api/organizations";
 import {
@@ -18,6 +19,7 @@ import { formatDate, formatQty, localizedLabel } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { stampOrderMetrics } from "@/lib/stamp-grid";
+import { organizationScopeParam, resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query, queryPublic } from "@/lib/query";
 
 export default async function StampOrdersPage({
@@ -26,7 +28,9 @@ export default async function StampOrdersPage({
   searchParams: Promise<{ organizationId?: string }>;
 }) {
   const locale = await getLocale();
-  const { organizationId } = await searchParams;
+  const params = await searchParams;
+  const organizationId = await resolveOrganizationScope(params.organizationId);
+  const organizationParam = await organizationScopeParam(params.organizationId);
   const { user } = await requireSession();
   const orgFilters = organizationId ? { organizationId } : undefined;
 
@@ -55,6 +59,7 @@ export default async function StampOrdersPage({
     products: products.ok ? products.data : [],
     markingTypes,
     ports,
+    organizationId,
   });
 
   return (
@@ -68,7 +73,7 @@ export default async function StampOrdersPage({
             <OrganizationScopeFilter
               locale={locale}
               organizations={organizations.data}
-              value={organizationId ?? ""}
+              value={organizationParam}
               includeAll
             />
           ) : (
@@ -79,7 +84,7 @@ export default async function StampOrdersPage({
       <PageListShell>
         <DataGrid
           locale={locale}
-          features={{ filters: true, selection: true, edit: false }}
+          features={{ ...LIST_GRID_FEATURES, edit: false }}
           exportFilename="egms-stamp-orders"
           create={stampOrderCreate}
           rowIds={orders.data.map((order) => order.id)}

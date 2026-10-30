@@ -28,6 +28,26 @@ function facilityPaths(facilityId: string, lineId?: string) {
   return paths;
 }
 
+export async function createBoardProductionLineAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const facilityId = textField(formData, "facilityId");
+  if (!facilityId) return { errorKey: "validation.requiredValue" };
+  const required = requireAll(formData, [
+    { name: "lineCode", errorKey: "productionLines.lineCodeRequired" },
+    { name: "name", errorKey: "validation.requiredNameEn" },
+  ]);
+  if (required) return required;
+  return runMutation(["/operations", `/facilities/${facilityId}`], (token) =>
+    createProductionLine(token, facilityId, {
+      lineCode: textField(formData, "lineCode"),
+      name: textField(formData, "name"),
+      description: optionalTextField(formData, "description"),
+    }),
+  { okKey: "toast.productionLineCreated" });
+}
+
 export async function createProductionLineAction(
   facilityId: string,
   _prev: ActionState,

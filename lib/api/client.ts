@@ -277,6 +277,21 @@ async function loadListPage<T>(
   }
 }
 
+export async function apiListAllOrEmpty<T>(
+  path: string,
+  options: RequestOptions = {},
+  pagination: { pageSize?: number; maxPages?: number } = {},
+): Promise<T[]> {
+  try {
+    return await apiListAll<T>(path, options, pagination);
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 404 || error.status === 405)) {
+      return [];
+    }
+    throw error;
+  }
+}
+
 export async function apiListAll<T>(
   path: string,
   options: RequestOptions = {},

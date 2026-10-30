@@ -13,6 +13,21 @@ export function PageListShell({
   return <div className={`page-list-shell ${className}`.trim()}>{children}</div>;
 }
 
+export function ListSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="list-section">
+      <h2 className="ui-section-title">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
 export function ListPagePanel({
   toolbar,
   children,

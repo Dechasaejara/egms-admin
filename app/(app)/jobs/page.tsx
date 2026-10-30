@@ -1,3 +1,4 @@
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { upsertJobScheduleAction } from "@/lib/actions/admin";
 import { cleanupUploadsAction } from "@/lib/actions/operations";
 import { listJobSchedules } from "@/lib/api/admin";
@@ -26,24 +27,26 @@ export default async function JobsPage() {
   return (
     <>
       <PageHeader
+        locale={locale}
         title={t(locale, "admin.jobsTitle")}
         description={t(locale, "admin.jobsBody")}
+        actions={
+          <Link className="btn btn-secondary" href="/reports">
+            {t(locale, "nav.exports")}
+          </Link>
+        }
       />
       <PageListShell>
-      <p className="ui-section-desc">
-        {t(locale, "admin.jobsReportsHint")}{" "}
-        <Link href="/reports" className="ui-link">
-          {t(locale, "nav.exports")}
-        </Link>
-      </p>
-      <MutationForm action={cleanupUploadsAction} locale={locale} className="mb-4">
-        <SubmitButton locale={locale} variant="ghost">
-          {t(locale, "ops.cleanupUploads")}
-        </SubmitButton>
-      </MutationForm>
       <DataGrid
         locale={locale}
-        features={{ filters: true }}
+        features={LIST_GRID_FEATURES}
+        toolbar={
+          <MutationForm action={cleanupUploadsAction} locale={locale}>
+            <SubmitButton locale={locale} variant="secondary" size="sm">
+              {t(locale, "ops.cleanupUploads")}
+            </SubmitButton>
+          </MutationForm>
+        }
         rowIds={schedules.data.map((item) => item.id ?? item.jobCode)}
         create={{
           label: t(locale, "common.add"),

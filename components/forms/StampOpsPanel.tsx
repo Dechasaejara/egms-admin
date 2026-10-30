@@ -13,6 +13,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useGridSelection } from "@/components/ui/useGridSelection";
 import { formatDate } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import type { Facility, Stamp } from "@/lib/api/types";
 import {
   buildStampGridLookups,
@@ -68,7 +69,6 @@ export function StampOpsPanel({
     selectedRowIds,
     onSelectionChange,
     afterMutation,
-    clearSelection,
   } = useGridSelection(rowIds);
   const [resetFiltersNonce, setResetFiltersNonce] = useState(0);
 
@@ -129,7 +129,10 @@ export function StampOpsPanel({
   const gridCreate = create ?? returnCreate;
 
   const bulkActions =
-    selectedRowIds.length && !mixed && (canManage || canApprove || canOrder) ? (
+    selectedRowIds.length && (canManage || canApprove || canOrder) ? (
+      mixed ? (
+        <p className="text-sm text-bad">{t(locale, "inventory.mixedSelection")}</p>
+      ) : (
       <div className="flex flex-wrap items-center gap-2">
         {forward.map((kind) => (
           <StampTransitionBulkForm
@@ -152,6 +155,7 @@ export function StampOpsPanel({
           />
         ))}
       </div>
+      )
     ) : null;
 
   return (
@@ -270,8 +274,7 @@ export function StampOpsPanel({
         sortValues={stamps.map((stamp) => stampGridSortValues(stamp, lookups))}
         empty={t(locale, "inventory.empty")}
         features={{
-          filters: true,
-          selection: true,
+          ...LIST_GRID_FEATURES,
           export: true,
           edit: false,
           print: true,
@@ -284,21 +287,6 @@ export function StampOpsPanel({
         serverPagination={serverPagination}
         initialPageSize={initialPageSize}
       />
-      {selectedRowIds.length && (canManage || canApprove || canOrder) ? (
-        <div className="card space-y-3 p-5 text-sm">
-          <p className="font-semibold">
-            {t(locale, "inventory.staged", { count: selectedRowIds.length })}
-          </p>
-          {mixed ? (
-            <p className="text-bad">{t(locale, "inventory.mixedSelection")}</p>
-          ) : (
-            <p className="text-ink-soft">{t(locale, "inventory.stagedHint")}</p>
-          )}
-          <button type="button" className="btn btn-ghost" onClick={clearSelection}>
-            {t(locale, "grid.clearSelection")}
-          </button>
-        </div>
-      ) : null}
     </div>
   );
 }

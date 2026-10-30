@@ -6,6 +6,7 @@ import type { AdminDashboardExtras } from "@/lib/admin-dashboard";
 import { dashboardOutcomeLabel } from "@/lib/dashboard-labels";
 import { formatDate, formatQty, localizedLabel } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
+import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 
 export function AdminDashboardActivityAside({
   locale,
@@ -66,7 +67,7 @@ export function AdminDashboardExtrasPanels({
         >
           <DataGrid
             locale={locale}
-            features={{ filters: true, edit: false }}
+            features={{ ...LIST_GRID_FEATURES, edit: false }}
             rowIds={extras.failedBatches.map((item) => item.id)}
             columns={[
               t(locale, "common.uid"),
@@ -100,7 +101,7 @@ export function AdminDashboardExtrasPanels({
         >
           <DataGrid
             locale={locale}
-            features={{ filters: true, edit: false }}
+            features={{ ...LIST_GRID_FEATURES, edit: false }}
             viewHref="/uid-policies/{id}"
             rowIds={extras.recentUidPolicies.map((item) => item.id)}
             columns={[
