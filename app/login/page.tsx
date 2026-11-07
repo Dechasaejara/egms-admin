@@ -1,6 +1,4 @@
 import { LoginVisualPanel } from "@/components/auth/LoginVisualPanel";
-import { PlatformBanner } from "@/components/platform/PlatformMode";
-import { readSystemStatus } from "@/lib/api/platform";
 import { AuthLoginPanel } from "@/components/auth/AuthLoginPanel";
 import { getAuthMode, isLocalLoginEnabled, isOidcPrimary } from "@/lib/auth/mode";
 import {
@@ -15,11 +13,16 @@ import { getLocale } from "@/lib/i18n/server";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; reset?: string; error?: string; error_description?: string }>;
+  searchParams: Promise<{
+    next?: string;
+    reset?: string;
+    error?: string;
+    error_description?: string;
+  }>;
 }) {
   const locale = await getLocale();
-  const platform = await readSystemStatus();
   const { next, reset, error, error_description: errorDescription } = await searchParams;
+  const adminPortalOnly = error === "admin_portal_only";
   const oidcClientId = getOidcClientId();
   const oidcRedirectUri = getOidcRedirectUrl();
   const oidcWebOrigin =
@@ -39,7 +42,6 @@ export default async function LoginPage({
 
       <div className="login-panel">
         <div className="login-panel-inner">
-          <PlatformBanner locale={locale} status={platform} />
           <div className="login-form-card">
             <div className="login-form-card-body">
               <div className="login-welcome-block">
@@ -74,6 +76,23 @@ export default async function LoginPage({
                       <p className="login-alert-detail">{errorDescription}</p>
                     ) : null}
                   </div>
+                </div>
+              ) : null}
+
+              {adminPortalOnly ? (
+                <div className="login-alert" role="alert">
+                  <span className="login-alert-icon" aria-hidden>
+                    <svg viewBox="0 0 24 24" fill="none" className="login-alert-svg">
+                      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.75" />
+                      <path
+                        d="M12 8v5M12 16h.01"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </span>
+                  <p>{t(locale, "login.adminPortalOnly")}</p>
                 </div>
               ) : null}
 

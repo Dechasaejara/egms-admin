@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { canApproveStamps } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
+import { requireAdminPortalSession } from "@/lib/dal";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
@@ -14,7 +14,7 @@ import { query } from "@/lib/query";
 
 export default async function IntegrationsPage() {
   const locale = await getLocale();
-  const { user } = await requireSession();
+  const { user } = await requireAdminPortalSession();
   if (!canApproveStamps(user)) return <ForbiddenState locale={locale} />;
   const rows = await query((token) => listIntegrationRequests(token));
   if (!rows.ok) return <PageFailure locale={locale} error={rows.error} />;

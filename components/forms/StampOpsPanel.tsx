@@ -22,6 +22,7 @@ import {
   type StampGridLookups,
 } from "@/lib/stamp-grid";
 import { stampBatchPath } from "@/lib/stamp-nav";
+import { isPrintPoolLockedStampStatus } from "@/lib/factory-print-path";
 import {
   canRequestReturn,
   isControlStampTransition,
@@ -64,7 +65,11 @@ export function StampOpsPanel({
       }),
     [facilities, lookupsInput],
   );
-  const rowIds = useMemo(() => stamps.map((stamp) => stamp.id), [stamps]);
+  const eligibleStamps = useMemo(
+    () => stamps.filter((stamp) => !isPrintPoolLockedStampStatus(stamp.status)),
+    [stamps],
+  );
+  const rowIds = useMemo(() => eligibleStamps.map((stamp) => stamp.id), [eligibleStamps]);
   const {
     selectedRowIds,
     onSelectionChange,
@@ -72,7 +77,7 @@ export function StampOpsPanel({
   } = useGridSelection(rowIds);
   const [resetFiltersNonce, setResetFiltersNonce] = useState(0);
 
-  const selectedStamps = stamps.filter((stamp) => selectedRowIds.includes(stamp.id));
+  const selectedStamps = eligibleStamps.filter((stamp) => selectedRowIds.includes(stamp.id));
   const statuses = [...new Set(selectedStamps.map((stamp) => stamp.status ?? ""))];
   const mixed = statuses.length > 1;
   const status = statuses[0];
@@ -172,7 +177,7 @@ export function StampOpsPanel({
           { id: "created", label: t(locale, "common.created") },
           { id: "status", label: t(locale, "common.status"), filterable: true },
         ]}
-        rows={stamps.map((stamp) => {
+        rows={eligibleStamps.map((stamp) => {
           const org = stamp.organizationId
             ? lookups.organizations[stamp.organizationId]
             : undefined;
@@ -270,8 +275,8 @@ export function StampOpsPanel({
         })}
         rowIds={rowIds}
         viewHref="/inventory/{id}"
-        searchValues={stamps.map((stamp) => stampGridSearchText(stamp, lookups))}
-        sortValues={stamps.map((stamp) => stampGridSortValues(stamp, lookups))}
+        searchValues={eligibleStamps.map((stamp) => stampGridSearchText(stamp, lookups))}
+        sortValues={eligibleStamps.map((stamp) => stampGridSortValues(stamp, lookups))}
         empty={t(locale, "inventory.empty")}
         features={{
           ...LIST_GRID_FEATURES,

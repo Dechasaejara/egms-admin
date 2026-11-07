@@ -7,6 +7,7 @@ import type { Facility, ProductionLine } from "@/lib/api/types";
 import { Field } from "@/components/ui/Bilingual";
 import { DateField } from "@/components/ui/DateField";
 import { DropdownField } from "@/components/ui/Dropdown";
+import { ScheduleRecurrenceFields } from "@/components/platform/ScheduleRecurrenceFields";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { localizedLabel } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
@@ -76,6 +77,7 @@ export function ScheduleWindowForm({
       <Field label={t(locale, "platform.durationMinutes")}>
         <input className="field" type="number" name="durationMinutes" min={15} max={4320} required />
       </Field>
+      <ScheduleRecurrenceFields locale={locale} />
       <Field label={t(locale, "common.notes")}>
         <textarea className="field" name="notes" rows={3} />
       </Field>

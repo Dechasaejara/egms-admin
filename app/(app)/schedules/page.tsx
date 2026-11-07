@@ -1,12 +1,12 @@
 import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import Link from "next/link";
 import {
-  createChangeoverWindowAction,
+  createMaintenanceWindowAction,
   createCipWindowAction,
 } from "@/lib/actions/platform";
 import { listFacilities } from "@/lib/api/facilities";
-import { listOrganizations } from "@/lib/api/organizations";
-import { listChangeoverWindows, listCipWindows } from "@/lib/api/platform";
+import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
+import { listMaintenanceWindows, listCipWindows } from "@/lib/api/platform";
 import type { ScheduleWindow } from "@/lib/api/types";
 import { ScheduleWindowForm } from "@/components/platform/ScheduleWindowForm";
 import { BilingualName } from "@/components/ui/Bilingual";
@@ -102,14 +102,14 @@ export default async function SchedulesPage({
   const { status } = params;
   const upcoming = status !== "CANCELLED";
   const filters = { organizationId, upcoming, status: upcoming ? undefined : "CANCELLED" };
-  const [organizations, cip, changeover, facilities] = await Promise.all([
-    query((token) => listOrganizations(token)),
+  const [organizations, cip, maintenance, facilities] = await Promise.all([
+    query((token) => listOrganizationsForScopePicker(token)),
     query((token) => listCipWindows(token, filters)),
-    query((token) => listChangeoverWindows(token, filters)),
+    query((token) => listMaintenanceWindows(token, filters)),
     organizationId ? query((token) => listFacilities(token, organizationId)) : Promise.resolve(null),
   ]);
   if (!cip.ok) return <PageFailure locale={locale} error={cip.error} />;
-  if (!changeover.ok) return <PageFailure locale={locale} error={changeover.error} />;
+  if (!maintenance.ok) return <PageFailure locale={locale} error={maintenance.error} />;
 
   const selected = organizations.ok
     ? organizations.data.find((org) => org.id === organizationId)
@@ -170,23 +170,23 @@ export default async function SchedulesPage({
           }
         />
         </ListSection>
-        <ListSection title={t(locale, "platform.changeover")}>
+        <ListSection title={t(locale, "platform.maintenance")}>
         <WindowTable
           locale={locale}
-          rows={changeover.data}
-          viewHref="/schedules/changeover/{id}"
+          rows={maintenance.data}
+          viewHref="/schedules/maintenance/{id}"
           create={
             canFile && organizationId
               ? {
-                  label: t(locale, "platform.fileChangeover"),
-                  title: t(locale, "platform.fileChangeover"),
+                  label: t(locale, "platform.fileMaintenance"),
+                  title: t(locale, "platform.fileMaintenance"),
                   description: t(locale, "platform.schedulesBody"),
                   form: (
                     <ScheduleWindowForm
                       locale={locale}
                       organizationId={organizationId}
                       facilities={facilities?.ok ? facilities.data : []}
-                      action={createChangeoverWindowAction}
+                      action={createMaintenanceWindowAction}
                       submitLabel={t(locale, "platform.fileWindow")}
                     />
                   ),

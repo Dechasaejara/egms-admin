@@ -127,10 +127,12 @@ export function BroadcastForm({
       value: `cip:${row.id}`,
       label: windowOptionLabel(locale, t(locale, "platform.cip"), row),
     })),
-    ...(options.upcomingChangeoverWindows ?? []).map((row) => ({
-      value: `changeover:${row.id}`,
-      label: windowOptionLabel(locale, t(locale, "platform.changeover"), row),
-    })),
+    ...(options.upcomingMaintenanceWindows ?? options.upcomingChangeoverWindows ?? []).map(
+      (row) => ({
+        value: `maintenance:${row.id}`,
+        label: windowOptionLabel(locale, t(locale, "platform.maintenance"), row),
+      }),
+    ),
   ];
 
   function applyLink(value: string) {
@@ -157,8 +159,14 @@ export function BroadcastForm({
       <input type="hidden" name="cipWindowId" value={link.startsWith("cip:") ? link.slice(4) : ""} />
       <input
         type="hidden"
-        name="changeoverWindowId"
-        value={link.startsWith("changeover:") ? link.slice(11) : ""}
+        name="maintenanceWindowId"
+        value={
+          link.startsWith("maintenance:")
+            ? link.slice(12)
+            : link.startsWith("changeover:")
+              ? link.slice(11)
+              : ""
+        }
       />
       <DropdownField
         label={t(locale, "platform.windowLink")}

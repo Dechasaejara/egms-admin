@@ -1,5 +1,5 @@
 import { getRegions } from "@/lib/api/reference";
-import { listOrganizations } from "@/lib/api/organizations";
+import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import { CreateFacilityForm } from "@/components/forms/CreateFacilityForm";
 import { PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -12,7 +12,7 @@ export default async function NewFacilityPage() {
   const locale = await getLocale();
   const [regions, organizations] = await Promise.all([
     queryPublic(() => getRegions()),
-    query((token) => listOrganizations(token)),
+    query((token) => listOrganizationsForScopePicker(token)),
   ]);
   if (!regions.ok) {
     return <PageFailure locale={locale} error={regions.error} />;

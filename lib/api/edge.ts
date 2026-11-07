@@ -68,6 +68,7 @@ export function registerEdgeDevice(
     deviceCode: string;
     type: string;
     edgeGatewayId?: string;
+    productionLineId?: string;
   },
 ) {
   return apiRequest<EdgeDevice>("/admin/edge-devices", {

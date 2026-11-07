@@ -10,7 +10,7 @@ import {
   unpackEntityAction,
 } from "@/lib/actions/operations";
 import { listFacilities } from "@/lib/api/facilities";
-import { listOrganizations } from "@/lib/api/organizations";
+import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import { listShipments, listTraceEntities } from "@/lib/api/trace";
 import type { Facility } from "@/lib/api/types";
 import { Field } from "@/components/ui/Bilingual";
@@ -53,7 +53,7 @@ export default async function ShipmentsPage({
   const canCreate = Boolean(organizationId) && canCreateTrace(user);
   const canUpdate = Boolean(organizationId) && canUpdateTrace(user);
   const [organizations, facilities, entities, shipments] = await Promise.all([
-    query((token) => listOrganizations(token)),
+    query((token) => listOrganizationsForScopePicker(token)),
     organizationId ? query((token) => listFacilities(token, organizationId)) : Promise.resolve(null),
     organizationId ? query((token) => listTraceEntities(token, organizationId)) : Promise.resolve(null),
     organizationId ? query((token) => listShipments(token, organizationId)) : Promise.resolve(null),

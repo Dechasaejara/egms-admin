@@ -1,6 +1,6 @@
 import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import Link from "next/link";
-import { listOrganizations } from "@/lib/api/organizations";
+import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
@@ -38,7 +38,7 @@ export default async function StampBatchesPage({
 
   const [batches, organizations] = await Promise.all([
     query((token) => listAllStampBatchesForUid(token, organizationId)),
-    query((token) => listOrganizations(token)),
+    query((token) => listOrganizationsForScopePicker(token)),
   ]);
   if (!batches.ok) {
     return <PageFailure locale={locale} error={batches.error} />;

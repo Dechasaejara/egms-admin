@@ -114,13 +114,15 @@
           "id": "factoryDevices",
           "href": "/devices",
           "labelKey": "nav.factoryDevices",
-          "icon": "line"
+          "icon": "line",
+          "fieldOfficerExcluded": true
         },
         {
           "id": "edgeGateways",
           "href": "/edge",
           "labelKey": "nav.edgeGateways",
-          "icon": "facility"
+          "icon": "facility",
+          "fieldOfficerExcluded": true
         },
         {
           "id": "integrations",
@@ -285,6 +287,13 @@
           "href": "/users",
           "labelKey": "nav.users",
           "icon": "users"
+        },
+        {
+          "id": "officerReaders",
+          "href": "/officer-devices",
+          "labelKey": "nav.officerReaders",
+          "icon": "line",
+          "officerDevicesOnly": true
         },
         {
           "id": "roles",

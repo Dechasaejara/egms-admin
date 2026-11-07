@@ -1,7 +1,7 @@
 import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import Link from "next/link";
 import { listLicenseTypes } from "@/lib/api/licenses";
-import { listOrganizations } from "@/lib/api/organizations";
+import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import {
   listAllFacilities,
   listAllLicenseApplications,
@@ -53,7 +53,7 @@ export default async function LicensesPage({
       query((token) => listLicenseTypes(token)),
       query((token) => listAllLicenseApplications(token, orgFilters)),
       query((token) => listAllLicenses(token, orgFilters)),
-      query((token) => listOrganizations(token)),
+      query((token) => listOrganizationsForScopePicker(token)),
       query((token) => listAllFacilities(token, organizationId)),
       query((token) => listAllProducts(token, organizationId)),
     ]);

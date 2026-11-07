@@ -6,7 +6,8 @@ import {
 } from "@/lib/actions/operations";
 import { getProductionLineOperations } from "@/lib/api/production-operations";
 import { HeartbeatControls } from "@/components/operations/HeartbeatControls";
-import { ChangeoverNote } from "@/components/platform/ChangeoverNote";
+import { MaintenanceNote } from "@/components/platform/MaintenanceNote";
+import { resolveMaintenanceTag } from "@/lib/maintenance-tag";
 import { Field } from "@/components/ui/Bilingual";
 import { DropdownField } from "@/components/ui/Dropdown";
 import {
@@ -69,7 +70,7 @@ export default async function LineOperationsPage({
               <DetailField label={t(locale, "ops.switchRun")} value={row.pendingSwitch?.mode} />
               <DetailField label={t(locale, "ops.heartbeatState")} value={fresh ? t(locale, "ops.heartbeatFresh") : t(locale, "ops.heartbeatStale")} />
             </DetailFieldGrid>
-            <ChangeoverNote locale={locale} tag={row.changeoverTag} />
+            <MaintenanceNote locale={locale} tag={resolveMaintenanceTag(row)} />
           </DetailPanel>
         }
         aside={
@@ -97,7 +98,7 @@ export default async function LineOperationsPage({
               ) : null}
               {canSwitch ? (
               <MutationForm action={switchLineAction.bind(null, lineId)} locale={locale} className="grid gap-4">
-                <ChangeoverNote locale={locale} tag={row.changeoverTag} />
+                <MaintenanceNote locale={locale} tag={resolveMaintenanceTag(row)} />
                 <Field label={t(locale, "common.product")}>
                   <input className="field font-mono" name="productId" required />
                 </Field>

@@ -7,14 +7,12 @@ import {
   markNotificationRead,
   upsertNotificationPreference,
 } from "@/lib/api/notifications";
-import { apiListAll } from "@/lib/api/client";
 import type {
   Notification,
   NotificationPreference,
   NotificationStreamTicket,
 } from "@/lib/api/types";
 import { runMutation, type ActionState } from "@/lib/actions/state";
-import { countUnreadNotifications } from "@/lib/notifications";
 import { query, type QueryResult } from "@/lib/query";
 
 export async function listNotificationsAction(
@@ -50,18 +48,10 @@ export async function getUnreadNotificationCountAction(): Promise<QueryResult<nu
   const filtered = await query((token) =>
     listNotificationsPage(token, { page: 1, limit: 1, unreadOnly: true }),
   );
-  if (filtered.ok && filtered.data.pageInfo.totalItems > 0) {
+  if (filtered.ok) {
     return { ok: true, data: filtered.data.pageInfo.totalItems };
   }
-
-  const listed = await query((token) =>
-    apiListAll<Notification>("/notifications", { token }, { pageSize: 100, maxPages: 10 }),
-  );
-  if (!listed.ok) {
-    return filtered.ok ? { ok: true, data: 0 } : listed;
-  }
-
-  return { ok: true, data: countUnreadNotifications(listed.data) };
+  return filtered;
 }
 
 export async function markNotificationReadAction(

@@ -5,29 +5,21 @@ import { getOidcUserManager, resetOidcUserManager } from "@/lib/auth/oidc-client
 import { clearOidcSignedOut } from "@/lib/auth/signed-out";
 import { getOidcIssuer } from "@/lib/auth/oidc-config";
 import { safeRedirectPath } from "@/lib/auth-refresh";
-import { Spinner } from "@/components/ui/Feedback";
+import { Button } from "@/components/ui/Button";
 import { t, type Locale } from "@/lib/i18n";
 
-function KeyIcon() {
+function SignInIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden className="login-keycloak-icon-svg">
-      <circle cx="8" cy="12" r="3.25" stroke="currentColor" strokeWidth="1.75" />
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden className="login-signin-icon-svg">
       <path
-        d="M10.5 12h9m-3-2.5v5"
+        d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"
         stroke="currentColor"
         strokeWidth="1.75"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-    </svg>
-  );
-}
-
-function ChevronIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden className="login-keycloak-chevron-svg">
       <path
-        d="M10 7l5 5-5 5"
+        d="M11 12H3m0 0 4-4M3 12l4 4"
         stroke="currentColor"
         strokeWidth="1.75"
         strokeLinecap="round"
@@ -79,30 +71,24 @@ export function OidcLoginButton({
 
   return (
     <div className="login-oidc">
-      <button
+      <Button
         type="button"
-        className="login-keycloak-btn"
-        onClick={onSignIn}
+        variant="primary"
+        layout="full"
+        size="lg"
+        className="login-oidc-signin"
+        onClick={() => void onSignIn()}
         disabled={pending}
-        aria-busy={pending}
+        loading={pending}
+        loadingLabel={t(locale, "common.signingIn")}
+        icon={
+          <span className="login-signin-icon" aria-hidden>
+            <SignInIcon />
+          </span>
+        }
       >
-        {pending ? (
-          <>
-            <Spinner className="spinner spinner-inline login-keycloak-spinner" />
-            <span className="login-keycloak-label">{t(locale, "login.oidcRedirecting")}</span>
-          </>
-        ) : (
-          <>
-            <span className="login-keycloak-icon">
-              <KeyIcon />
-            </span>
-            <span className="login-keycloak-label">{t(locale, "login.oidcSignIn")}</span>
-            <span className="login-keycloak-chevron">
-              <ChevronIcon />
-            </span>
-          </>
-        )}
-      </button>
+        {t(locale, "common.signIn")}
+      </Button>
       {error ? <p className="login-oidc-error">{error}</p> : null}
     </div>
   );

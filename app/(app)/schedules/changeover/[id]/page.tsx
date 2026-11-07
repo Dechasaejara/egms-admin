@@ -1,10 +1,10 @@
-import { ScheduleWindowRecord } from "@/components/platform/ScheduleWindowRecord";
+import { redirect } from "next/navigation";
 
-export default async function ChangeoverWindowPage({
+export default async function LegacyChangeoverWindowPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return <ScheduleWindowRecord id={id} kind="changeover" />;
+  redirect(`/schedules/maintenance/${id}`);
 }

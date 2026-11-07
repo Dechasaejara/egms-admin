@@ -2,7 +2,7 @@ import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import Link from "next/link";
 import { provisionGatewayAction, registerEdgeDeviceAction } from "@/lib/actions/operations";
 import { listEdgeDevices, listEdgeGateways } from "@/lib/api/edge";
-import { listOrganizations } from "@/lib/api/organizations";
+import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import { listAllFacilities } from "@/lib/platform-lists";
 import { BilingualName, Field } from "@/components/ui/Bilingual";
 import { DropdownField } from "@/components/ui/Dropdown";
@@ -13,15 +13,24 @@ import { ListSection, PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { ButtonLink } from "@/components/ui/Button";
 import { canApproveStamps, canReadStamps } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
+import { requireAdminPortalSession } from "@/lib/dal";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query } from "@/lib/query";
 
-const DEVICE_TYPES = ["SCANNER", "VALIDATION_DEVICE", "PACKAGING_DEVICE", "SENSOR", "OTHER"];
+const DEVICE_TYPES = [
+  "SCANNER",
+  "CAMERA",
+  "VALIDATION_DEVICE",
+  "PACKAGING_DEVICE",
+  "SENSOR",
+  "PRODUCTION_LINE_CONTROLLER",
+  "OTHER",
+] as const;
 
 export default async function EdgePage({
   searchParams,
@@ -29,13 +38,13 @@ export default async function EdgePage({
   searchParams: Promise<{ organizationId?: string }>;
 }) {
   const locale = await getLocale();
-  const { user } = await requireSession();
+  const { user } = await requireAdminPortalSession();
   if (!canReadStamps(user)) return <ForbiddenState locale={locale} />;
   const params = await searchParams;
   const organizationId = await resolveOrganizationScope(params.organizationId);
   const canProvision = canApproveStamps(user);
   const [organizations, facilities] = await Promise.all([
-    query((token) => listOrganizations(token)),
+    query((token) => listOrganizationsForScopePicker(token)),
     query((token) => listAllFacilities(token)),
   ]);
   const gateways = organizationId
@@ -58,17 +67,23 @@ export default async function EdgePage({
         title={t(locale, "ops.edgeTitle")}
         description={t(locale, "ops.edgeBody")}
         actions={
-          organizations.ok ? (
-            <OrganizationScopeFilter
-              locale={locale}
-              organizations={organizations.data}
-              value={organizationId}
-            />
-          ) : (
-            <SectionFailure locale={locale} error={organizations.error} />
-          )
+          <>
+            <ButtonLink href="/devices" variant="secondary">
+              {t(locale, "ops.edgeMonitorLink")}
+            </ButtonLink>
+            {organizations.ok ? (
+              <OrganizationScopeFilter
+                locale={locale}
+                organizations={organizations.data}
+                value={organizationId}
+              />
+            ) : (
+              <SectionFailure locale={locale} error={organizations.error} />
+            )}
+          </>
         }
       />
+      <p className="ui-section-desc mb-4 max-w-3xl">{t(locale, "ops.edgeNoOfflinePull")}</p>
       <PageListShell>
         {!organizationId ? <p className="ui-section-desc">{t(locale, "ops.selectOrg")}</p> : null}
         <ListSection title={t(locale, "ops.gateways")}>
@@ -172,6 +187,24 @@ export default async function EdgePage({
                           required
                           options={DEVICE_TYPES.map((type) => ({ value: type, label: type }))}
                         />
+                        {gateways?.ok && gateways.data.length > 0 ? (
+                          <DropdownField
+                            locale={locale}
+                            label={t(locale, "ops.edgeGatewayOptional")}
+                            name="edgeGatewayId"
+                            options={[
+                              { value: "", label: t(locale, "common.none") },
+                              ...gateways.data.map((gw) => ({
+                                value: gw.id,
+                                label: gw.gatewayCode ?? gw.id.slice(0, 8),
+                              })),
+                            ]}
+                            searchable={false}
+                          />
+                        ) : null}
+                        <Field label={t(locale, "ops.productionLineIdOptional")}>
+                          <input className="field min-h-11 font-mono" name="productionLineId" />
+                        </Field>
                         <SubmitButton locale={locale} className="w-full sm:ml-auto sm:w-auto">
                           {t(locale, "ops.registerDevice")}
                         </SubmitButton>

@@ -1,6 +1,6 @@
 import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { getGoodsCategories, getUnitsOfMeasure } from "@/lib/api/reference";
-import { listOrganizations } from "@/lib/api/organizations";
+import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import { listAllProducts } from "@/lib/platform-lists";
 import { CreateProductForm } from "@/components/forms/CreateProductForm";
 import { EditProductForm } from "@/components/forms/EditProductForm";
@@ -27,7 +27,7 @@ export default async function CatalogPage({
   const organizationParam = await organizationScopeParam(params.organizationId);
   const [products, organizations, categories, units] = await Promise.all([
     query((token) => listAllProducts(token, organizationId)),
-    query((token) => listOrganizations(token)),
+    query((token) => listOrganizationsForScopePicker(token)),
     query((token) => getGoodsCategories(token)),
     query((token) => getUnitsOfMeasure(token)),
   ]);

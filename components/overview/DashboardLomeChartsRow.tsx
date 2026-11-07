@@ -16,7 +16,10 @@ import { CHART_COLORS } from "@/components/overview/DashboardCharts";
 import { DashboardSection } from "@/components/overview/DashboardSection";
 import type { AnalyticsTrend } from "@/lib/api/types";
 import type { DashboardSeries } from "@/lib/dashboard";
-import { dashboardSeriesPresentation } from "@/lib/dashboard-labels";
+import {
+  dashboardSeriesHeroPriority,
+  dashboardSeriesPresentation,
+} from "@/lib/dashboard-labels";
 import { formatQty } from "@/lib/format";
 import { statusLabel, t, type Locale } from "@/lib/i18n";
 
@@ -161,7 +164,13 @@ export function DashboardLomeChartsRow({
   series: DashboardSeries[];
 }) {
   const trend = trends[0];
-  const breakdown = series.find((entry) => entry.items.some((item) => item.value > 0)) ?? series[0];
+  const breakdown =
+    [...series]
+      .filter((entry) => entry.items.some((item) => item.value > 0))
+      .sort(
+        (left, right) =>
+          dashboardSeriesHeroPriority(left) - dashboardSeriesHeroPriority(right),
+      )[0] ?? series[0];
   const breakdownCopy = breakdown ? dashboardSeriesPresentation(locale, breakdown) : null;
 
   if (!trend && !breakdown) return null;

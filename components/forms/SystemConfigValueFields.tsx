@@ -100,6 +100,15 @@ export function SystemConfigValueFields({
   );
   const [valueType, setValueType] = useState<ScalarValueType>(scalarType);
 
+  const billingCadenceOptions = useMemo(
+    () =>
+      BILLING_CADENCES.map((cadence) => ({
+        value: cadence,
+        label: t(locale, `ops.cadence.${cadence}`),
+      })),
+    [locale],
+  );
+
   if (keyReadOnly && config) {
     return (
       <>
@@ -216,19 +225,15 @@ export function SystemConfigValueFields({
             <Field label={t(locale, "admin.billingMode")}>
               <input className="field" name="billingMode" value="POST_ACTIVATION" readOnly />
             </Field>
-            <Field label={t(locale, "admin.billingCadence")}>
-              <select
-                className="field"
-                name="billingCadence"
-                defaultValue={businessStampOrderFromValue(value).billingCadence ?? "MONTHLY"}
-              >
-                {BILLING_CADENCES.map((cadence) => (
-                  <option key={cadence} value={cadence}>
-                    {t(locale, `ops.cadence.${cadence}`)}
-                  </option>
-                ))}
-              </select>
-            </Field>
+            <DropdownField
+              label={t(locale, "admin.billingCadence")}
+              locale={locale}
+              name="billingCadence"
+              defaultValue={businessStampOrderFromValue(value).billingCadence ?? "MONTHLY"}
+              clearable={false}
+              searchable={false}
+              options={billingCadenceOptions}
+            />
             <Field label={t(locale, "admin.unitPriceDefault")}>
               <input
                 className="field"
@@ -316,19 +321,15 @@ export function SystemConfigValueFields({
         ) : null}
         {kind === "businessStampAccounting" ? (
           <>
-            <Field label={t(locale, "admin.billingCadence")}>
-              <select
-                className="field"
-                name="cadence"
-                defaultValue={businessStampAccountingFromValue(value).cadence ?? "MONTHLY"}
-              >
-                {BILLING_CADENCES.map((cadence) => (
-                  <option key={cadence} value={cadence}>
-                    {t(locale, `ops.cadence.${cadence}`)}
-                  </option>
-                ))}
-              </select>
-            </Field>
+            <DropdownField
+              label={t(locale, "admin.billingCadence")}
+              locale={locale}
+              name="cadence"
+              defaultValue={businessStampAccountingFromValue(value).cadence ?? "MONTHLY"}
+              clearable={false}
+              searchable={false}
+              options={billingCadenceOptions}
+            />
             <label className={`flex min-h-[var(--touch)] items-center gap-3 ${span2}`}>
               <input
                 type="checkbox"
@@ -420,15 +421,15 @@ export function SystemConfigValueFields({
         </Field>
       ) : null}
       {kind === "businessStampAccounting" ? (
-        <Field label={t(locale, "admin.billingCadence")}>
-          <select className="field" name="cadence" defaultValue="MONTHLY">
-            {BILLING_CADENCES.map((cadence) => (
-              <option key={cadence} value={cadence}>
-                {t(locale, `ops.cadence.${cadence}`)}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <DropdownField
+          label={t(locale, "admin.billingCadence")}
+          locale={locale}
+          name="cadence"
+          defaultValue="MONTHLY"
+          clearable={false}
+          searchable={false}
+          options={billingCadenceOptions}
+        />
       ) : null}
       {kind === "opsDotcode" ? (
         <Field label={t(locale, "admin.syncGenerateCap")}>

@@ -1,5 +1,8 @@
 import "server-only";
-import { listOrganizations } from "@/lib/api/organizations";
+import {
+  HEADER_ORGANIZATION_PAGE_SIZE,
+  listOrganizationsForHeader,
+} from "@/lib/api/organizations";
 import { listFacilities } from "@/lib/api/facilities";
 import {
   getStampOrder,
@@ -95,8 +98,8 @@ export async function listAllStampBatchesForUid(
 }
 
 async function organizationIds(token: string) {
-  const orgs = await listOrganizations(token);
-  return orgs.map((org) => org.id);
+  const orgs = await listOrganizationsForHeader(token);
+  return orgs.map((org) => org.id).slice(0, HEADER_ORGANIZATION_PAGE_SIZE);
 }
 
 async function flattenByOrg<T>(

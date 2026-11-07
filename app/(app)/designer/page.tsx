@@ -1,6 +1,6 @@
 import { getGoodsCategories } from "@/lib/api/reference";
 import { getStampBatch, listStamps } from "@/lib/api/stamps";
-import { listOrganizations } from "@/lib/api/organizations";
+import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import { listAllProducts } from "@/lib/platform-lists";
 import { CapDesigner } from "@/components/designer/CapDesigner";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -28,7 +28,7 @@ export default async function DesignerPage({
   const { productId } = params;
 
   const [organizations, productsResult, stampsResult, categoriesResult] = await Promise.all([
-    query((token) => listOrganizations(token)),
+    query((token) => listOrganizationsForScopePicker(token)),
     organizationId
       ? query((token) => listAllProducts(token, organizationId))
       : Promise.resolve(null),

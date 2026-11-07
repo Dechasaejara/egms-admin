@@ -2,7 +2,7 @@ import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { createPartnerAction } from "@/lib/actions/operations";
 import { EditDistributionPartnerForm } from "@/components/forms/EditDistributionPartnerForm";
 import { listDistributionPartners } from "@/lib/api/distribution";
-import { listOrganizations } from "@/lib/api/organizations";
+import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import { getRegions } from "@/lib/api/reference";
 import { BilingualField, BilingualName, Field } from "@/components/ui/Bilingual";
 import { DropdownField } from "@/components/ui/Dropdown";
@@ -37,7 +37,7 @@ export default async function DistributionPage({
   const params = await searchParams;
   const organizationId = await resolveOrganizationScope(params.organizationId);
   const [organizations, regions] = await Promise.all([
-    query((token) => listOrganizations(token)),
+    query((token) => listOrganizationsForScopePicker(token)),
     query((token) => getRegions(token)),
   ]);
   const partners = organizationId

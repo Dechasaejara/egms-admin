@@ -21,6 +21,40 @@ export function Spinner({ className = "spinner" }: { className?: string }) {
   return <span className={className} aria-hidden />;
 }
 
+export function LoadingIndicator({
+  label,
+  className,
+  size = "md",
+  layout = "inline",
+}: {
+  label?: string;
+  className?: string;
+  size?: "sm" | "md" | "lg";
+  layout?: "inline" | "centered" | "compact";
+}) {
+  const spinnerClass = [
+    "spinner",
+    size === "sm" && "spinner-sm",
+    size === "lg" && "spinner-lg",
+    layout === "inline" && "spinner-inline",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <div
+      className={["loading-indicator", `loading-indicator-${layout}`, className]
+        .filter(Boolean)
+        .join(" ")}
+      role="status"
+      aria-live="polite"
+    >
+      <Spinner className={spinnerClass} />
+      {label ? <span className="loading-indicator-label">{label}</span> : null}
+    </div>
+  );
+}
+
 export function ActionButton({
   locale,
   pending,

@@ -57,6 +57,24 @@ export const listOrganizations = cache(async function listOrganizations(
   });
 });
 
+/** One page for the header scope control — avoids apiListAll on every navigation. */
+export const HEADER_ORGANIZATION_PAGE_SIZE = 100;
+
+export async function listOrganizationsForHeader(token: string) {
+  const page = await apiPage<Organization>("/organizations", {
+    token,
+    query: { page: 1, pageSize: HEADER_ORGANIZATION_PAGE_SIZE },
+  });
+  return page.data;
+}
+
+/** Scope dropdowns and org labels — one page, not apiListAll. */
+export const listOrganizationsForScopePicker = cache(async function listOrganizationsForScopePicker(
+  token: string,
+) {
+  return listOrganizationsForHeader(token);
+});
+
 export function listOrganizationsPage(
   token: string,
   filters: {

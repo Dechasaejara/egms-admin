@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import type { AuthUser, Organization, PlatformStatus, ReferenceItem } from "@/lib/api/types";
+import type { AuthUser, PlatformStatus, ReferenceItem } from "@/lib/api/types";
 import { canReadNotifications, canReadSearch, isPlatformAdmin } from "@/lib/auth/permissions";
 import { RoutePage } from "@/components/layout/RoutePage";
 import { GlobalSearch } from "@/components/layout/GlobalSearch";
@@ -15,6 +15,7 @@ import { PlatformBanner, PlatformModeProvider } from "@/components/platform/Plat
 import { MobileNav } from "@/components/layout/MobileNav";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { OidcSessionRenew } from "@/components/auth/OidcSessionRenew";
+import { AppFooter } from "@/components/layout/AppFooter";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { t, type Locale } from "@/lib/i18n";
 import { useMediaQuery } from "@/lib/use-media-query";
@@ -24,7 +25,7 @@ export function AppShell({
   pathname,
   locale,
   languages,
-  organizations,
+  organizationScopeEnabled,
   selectedOrganizationId,
   platform,
   children,
@@ -33,7 +34,7 @@ export function AppShell({
   pathname: string;
   locale: Locale;
   languages: ReferenceItem[];
-  organizations: Organization[];
+  organizationScopeEnabled: boolean;
   selectedOrganizationId?: string;
   platform: PlatformStatus | null;
   children: ReactNode;
@@ -93,7 +94,7 @@ export function AppShell({
           <div className="app-header-actions">
             <HeaderOrganizationSelect
               locale={locale}
-              organizations={organizations}
+              enabled={organizationScopeEnabled}
               selectedOrganizationId={selectedOrganizationId}
             />
             <HeaderChromeCluster>
@@ -134,6 +135,7 @@ export function AppShell({
               </div>
             </PlatformModeProvider>
           </main>
+          <AppFooter locale={locale} />
         </div>
       </div>
     </div>

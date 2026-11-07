@@ -9,7 +9,7 @@ import {
   listOrganizationStampReconciliations,
   listStampReconciliations,
 } from "@/lib/api/stamp-reconciliations";
-import { listOrganizations } from "@/lib/api/organizations";
+import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import { BilingualName, Field } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
@@ -45,7 +45,7 @@ export default async function StampReconciliationsPage({
       : organizationId
         ? query((token) => listOrganizationStampReconciliations(token, organizationId))
         : Promise.resolve(null),
-    query((token) => listOrganizations(token)),
+    query((token) => listOrganizationsForScopePicker(token)),
   ]);
   if (rowsResult && !rowsResult.ok) return <PageFailure locale={locale} error={rowsResult.error} />;
 

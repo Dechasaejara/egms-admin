@@ -1,6 +1,7 @@
 const DEFAULT_ADMIN_PORT = 5001;
 const CALLBACK_PATH = "/callback";
 const SILENT_RENEW_PATH = "/silent-renew";
+const LOGIN_PATH = "/login";
 
 function trimUrl(value: string | undefined) {
   return value?.trim().replace(/\/$/, "");
@@ -51,30 +52,26 @@ export function getOidcSilentRenewUrlForBrowser() {
   return getOidcSilentRenewUrl();
 }
 
-/** URIs to register on the Keycloak client (auth.md). */
+/** URIs to register on the Keycloak client (FRONTEND_AUTH.md). */
 export function getOidcRegisteredRedirectUris() {
   return [getOidcRedirectUrl(), getOidcSilentRenewUrl()];
 }
 
+/** Registered on Keycloak if you still use RP-initiated logout elsewhere; app sign-out uses EGMS /auth/logout + /login. */
 export function getOidcPostLogoutRedirectUrl() {
-  return trimUrl(process.env.NEXT_PUBLIC_OIDC_POST_LOGOUT_REDIRECT_URL) || adminOrigin();
+  return (
+    trimUrl(process.env.NEXT_PUBLIC_OIDC_POST_LOGOUT_REDIRECT_URL) ||
+    `${adminOrigin()}${LOGIN_PATH}`
+  );
 }
 
 export function getOidcPostLogoutRedirectUrlForBrowser() {
   if (typeof window !== "undefined") {
-    return window.location.origin.replace(/\/$/, "");
+    return `${window.location.origin.replace(/\/$/, "")}${LOGIN_PATH}`;
   }
   return getOidcPostLogoutRedirectUrl();
 }
 
 export function getKeycloakAccountUrl() {
   return trimUrl(process.env.NEXT_PUBLIC_KEYCLOAK_ACCOUNT_URL) || `${getOidcIssuer()}/account`;
-}
-
-export function buildKeycloakLogoutUrl(postLogoutRedirectUri: string) {
-  const params = new URLSearchParams({
-    client_id: getOidcClientId(),
-    post_logout_redirect_uri: postLogoutRedirectUri,
-  });
-  return `${getOidcIssuer()}/protocol/openid-connect/logout?${params.toString()}`;
 }

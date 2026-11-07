@@ -2,7 +2,7 @@ import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import Link from "next/link";
 import { markPaymentPaidAction, runUsageInvoicesAction } from "@/lib/actions/operations";
 import { listAdminPayments, listOrganizationPayments } from "@/lib/api/payments";
-import { listOrganizations } from "@/lib/api/organizations";
+import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import { BilingualName, Field } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
@@ -38,7 +38,7 @@ export default async function PaymentsPage({
       : organizationId
         ? query((token) => listOrganizationPayments(token, organizationId))
         : Promise.resolve(null),
-    query((token) => listOrganizations(token)),
+    query((token) => listOrganizationsForScopePicker(token)),
   ]);
   if (payments && !payments.ok) return <PageFailure locale={locale} error={payments.error} />;
 

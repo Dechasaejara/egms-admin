@@ -7,6 +7,7 @@ import { unifiedSearchAction } from "@/lib/actions/search";
 import type { SearchHit } from "@/lib/api/types";
 import { t, queryFailureMessage, type Locale } from "@/lib/i18n";
 import { groupSearchHits, searchResultHref, searchResultTitle } from "@/lib/search";
+import { LoadingIndicator } from "@/components/ui/Feedback";
 
 const MIN_QUERY = 2;
 const DEBOUNCE_MS = 350;
@@ -130,7 +131,9 @@ export function GlobalSearch({ locale }: { locale: Locale }) {
       {showPanel ? (
         <div id={listId} className="app-global-search-panel" role="listbox">
           {pending ? (
-            <p className="app-global-search-meta">{t(locale, "common.working")}</p>
+            <div className="app-global-search-loading">
+              <LoadingIndicator layout="compact" label={t(locale, "common.loading")} />
+            </div>
           ) : null}
           {error ? (
             <p className="app-global-search-meta app-global-search-error">{error}</p>

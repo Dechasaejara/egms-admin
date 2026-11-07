@@ -1,6 +1,6 @@
 import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { listAuditEventsPage } from "@/lib/api/audit";
-import { listOrganizations } from "@/lib/api/organizations";
+import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { DateField } from "@/components/ui/DateField";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
@@ -30,7 +30,7 @@ export default async function AuditPage({
   const pagination = parseListPagination(params);
 
   const [organizations, events] = await Promise.all([
-    query((token) => listOrganizations(token)),
+    query((token) => listOrganizationsForScopePicker(token)),
     organizationId
       ? query((token) =>
           listAuditEventsPage(token, {

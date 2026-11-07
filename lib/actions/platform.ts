@@ -2,17 +2,21 @@
 
 import {
   cancelBroadcast,
-  cancelChangeoverWindow,
+  cancelMaintenanceWindow,
   cancelCipWindow,
   createBroadcast,
-  createChangeoverWindow,
+  createMaintenanceWindow,
   createCipWindow,
   endBroadcast,
   publishBroadcast,
+  setCipWindowRecurrence,
+  setMaintenanceWindowRecurrence,
   updateBroadcast,
   type BroadcastInput,
+  type ScheduleRecurrenceInput,
   type ScheduleWindowInput,
 } from "@/lib/api/platform";
+import type { ScheduleRecurrence } from "@/lib/api/types";
 import { runMutation, type ActionState } from "@/lib/actions/state";
 import { broadcastWindowError } from "@/lib/broadcast";
 import { addisLocalToIso } from "@/lib/datetime";
@@ -20,6 +24,19 @@ import { addisLocalToIso } from "@/lib/datetime";
 function optionalText(formData: FormData, name: string) {
   const value = String(formData.get(name) ?? "").trim();
   return value || undefined;
+}
+
+const RECURRENCE = new Set<ScheduleRecurrence>(["ONCE", "DAILY", "WEEKLY", "EVERY_N_DAYS"]);
+
+function readRecurrence(formData: FormData): Pick<ScheduleWindowInput, "recurrence" | "intervalDays"> {
+  const raw = optionalText(formData, "recurrence") ?? "ONCE";
+  const recurrence = RECURRENCE.has(raw as ScheduleRecurrence)
+    ? (raw as ScheduleRecurrence)
+    : "ONCE";
+  const intervalRaw = optionalText(formData, "intervalDays");
+  const intervalDays =
+    recurrence === "EVERY_N_DAYS" && intervalRaw ? Number(intervalRaw) : undefined;
+  return { recurrence, intervalDays };
 }
 
 function readWindow(formData: FormData): ScheduleWindowInput {
@@ -30,7 +47,13 @@ function readWindow(formData: FormData): ScheduleWindowInput {
     facilityId: optionalText(formData, "facilityId"),
     productionLineId: optionalText(formData, "productionLineId"),
     notes: optionalText(formData, "notes"),
+    ...readRecurrence(formData),
   };
+}
+
+function readRecurrenceOnly(formData: FormData): ScheduleRecurrenceInput {
+  const { recurrence, intervalDays } = readRecurrence(formData);
+  return { recurrence: recurrence ?? "ONCE", intervalDays };
 }
 
 function readBroadcast(
@@ -52,7 +75,7 @@ function readBroadcast(
     .map((id) => id.trim())
     .filter(Boolean);
   const cipWindowId = optionalText(formData, "cipWindowId");
-  const changeoverWindowId = optionalText(formData, "changeoverWindowId");
+  const maintenanceWindowId = optionalText(formData, "maintenanceWindowId");
   return {
     ok: true,
     input: {
@@ -63,7 +86,7 @@ function readBroadcast(
       startsAt: addisLocalToIso(startsAtLocal),
       durationMinutes: durationRawChecked ? Number(durationRawChecked) : undefined,
       cipWindowId,
-      changeoverWindowId: cipWindowId ? undefined : changeoverWindowId,
+      maintenanceWindowId: cipWindowId ? undefined : maintenanceWindowId,
       organizationIds: organizationIds.length ? organizationIds : undefined,
       publish: includePublish ? formData.get("publish") === "true" : undefined,
     },
@@ -85,22 +108,42 @@ export async function cancelCipWindowAction(
   return runMutation(["/schedules", `/schedules/cip/${id}`], (token) => cancelCipWindow(token, id));
 }
 
-export async function createChangeoverWindowAction(
+export async function setCipWindowRecurrenceAction(
+  id: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return runMutation(["/schedules", `/schedules/cip/${id}`], (token) =>
+    setCipWindowRecurrence(token, id, readRecurrenceOnly(formData)),
+  );
+}
+
+export async function createMaintenanceWindowAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
   return runMutation("/schedules", (token) =>
-    createChangeoverWindow(token, readWindow(formData)),
+    createMaintenanceWindow(token, readWindow(formData)),
   );
 }
 
-export async function cancelChangeoverWindowAction(
+export async function cancelMaintenanceWindowAction(
   id: string,
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
-  return runMutation(["/schedules", `/schedules/changeover/${id}`], (token) =>
-    cancelChangeoverWindow(token, id),
+  return runMutation(["/schedules", `/schedules/maintenance/${id}`], (token) =>
+    cancelMaintenanceWindow(token, id),
+  );
+}
+
+export async function setMaintenanceWindowRecurrenceAction(
+  id: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return runMutation(["/schedules", `/schedules/maintenance/${id}`], (token) =>
+    setMaintenanceWindowRecurrence(token, id, readRecurrenceOnly(formData)),
   );
 }
 

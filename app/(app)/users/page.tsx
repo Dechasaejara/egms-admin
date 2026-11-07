@@ -1,6 +1,6 @@
 import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { USER_TYPES } from "@/lib/api/types";
-import { listOrganizations } from "@/lib/api/organizations";
+import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import { listUsers } from "@/lib/api/users";
 import { ACCOUNT_PROVIDERS } from "@/lib/user-account";
 import { canReadUsers, displayName } from "@/lib/auth/permissions";
@@ -32,7 +32,7 @@ export default async function UsersPage() {
 
   const [users, organizations] = await Promise.all([
     query((token) => listUsers(token)),
-    query((token) => listOrganizations(token)),
+    query((token) => listOrganizationsForScopePicker(token)),
   ]);
   if (!users.ok) {
     return <PageFailure locale={locale} error={users.error} />;

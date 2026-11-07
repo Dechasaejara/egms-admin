@@ -1,7 +1,7 @@
 import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { createBroadcastAction } from "@/lib/actions/platform";
 import { getBroadcastOptions, listBroadcasts } from "@/lib/api/platform";
-import { listOrganizations } from "@/lib/api/organizations";
+import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import { BroadcastForm } from "@/components/platform/BroadcastForm";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -28,7 +28,7 @@ export default async function BroadcastsPage({
   const [rows, options, organizations] = await Promise.all([
     query((token) => listBroadcasts(token, status)),
     query((token) => getBroadcastOptions(token)),
-    query((token) => listOrganizations(token)),
+    query((token) => listOrganizationsForScopePicker(token)),
   ]);
   if (!rows.ok) return <PageFailure locale={locale} error={rows.error} />;
 

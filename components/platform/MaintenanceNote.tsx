@@ -1,22 +1,22 @@
 import { formatDateTime } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
-import type { ChangeoverTag } from "@/lib/api/types";
+import type { MaintenanceTag } from "@/lib/api/types";
 
-export function ChangeoverNote({
+export function MaintenanceNote({
   locale,
   tag,
 }: {
   locale: Locale;
-  tag?: ChangeoverTag | null;
+  tag?: MaintenanceTag | null;
 }) {
   const alignment = (tag?.alignment ?? "NONE").toUpperCase();
   const window = tag?.window;
   const label =
     alignment === "WITHIN"
-      ? t(locale, "platform.changeoverWithin")
+      ? t(locale, "platform.maintenanceWithin")
       : alignment === "OUTSIDE"
-        ? t(locale, "platform.changeoverOutside")
-        : t(locale, "platform.changeoverNone");
+        ? t(locale, "platform.maintenanceOutside")
+        : t(locale, "platform.maintenanceNone");
 
   return (
     <div className="changeover-note">

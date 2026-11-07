@@ -1,0 +1,99 @@
+"use server";
+
+import {
+  createOfficerDeviceEnrollmentToken,
+  registerOfficerDevice,
+  reassignOfficerDevice,
+} from "@/lib/api/officer-devices";
+import { officerEnrollmentPayloadFromTokenResponse } from "@/lib/officer-enrollment-payload";
+import { mutationError, type ActionState } from "@/lib/actions/state";
+import { withAccessToken } from "@/lib/dal";
+import { revalidatePath } from "next/cache";
+
+function text(formData: FormData, name: string) {
+  return String(formData.get(name) ?? "").trim();
+}
+
+function optionalText(formData: FormData, name: string) {
+  const value = text(formData, name);
+  return value || undefined;
+}
+
+export async function registerOfficerDeviceAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const officerId = text(formData, "officerId");
+  const paths = ["/officer-devices", officerId ? `/users/${officerId}` : ""].filter(Boolean);
+  try {
+    const device = await withAccessToken(
+      (token) =>
+        registerOfficerDevice(token, {
+          deviceCode: text(formData, "deviceCode"),
+          displayName: text(formData, "displayName"),
+          officerId,
+          manufacturerSerial: optionalText(formData, "manufacturerSerial"),
+        }),
+      { persist: true },
+    );
+    for (const path of paths) revalidatePath(path);
+    return {
+      ok: true,
+      okKey: device.replacesDeviceId
+        ? "officerDevices.registerReplacesHint"
+        : "officerDevices.registered",
+      detailHref: `/officer-devices/${device.id}`,
+    };
+  } catch (error) {
+    return mutationError(error);
+  }
+}
+
+export async function issueOfficerDeviceEnrollmentTokenAction(
+  deviceId: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const expiresRaw = optionalText(formData, "expiresInMinutes");
+  const expiresInMinutes = expiresRaw ? Number(expiresRaw) : undefined;
+  try {
+    const payload = await withAccessToken(
+      (token) =>
+        createOfficerDeviceEnrollmentToken(token, deviceId, {
+          expiresInMinutes,
+        }),
+      { persist: true },
+    );
+    return {
+      ok: true,
+      okKey: "officerDevices.tokenIssued",
+      reveal: officerEnrollmentPayloadFromTokenResponse(payload),
+    };
+  } catch (error) {
+    return mutationError(error);
+  }
+}
+
+export async function reassignOfficerDeviceAction(
+  deviceId: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const officerId = text(formData, "officerId");
+  try {
+    const device = await withAccessToken(
+      (token) => reassignOfficerDevice(token, deviceId, officerId),
+      { persist: true },
+    );
+    revalidatePath(`/officer-devices/${deviceId}`);
+    revalidatePath("/officer-devices");
+    return {
+      ok: true,
+      okKey: device.revokedDeviceId
+        ? "officerDevices.reassignRevokedHint"
+        : "officerDevices.reassigned",
+    };
+  } catch (error) {
+    return mutationError(error);
+  }
+}

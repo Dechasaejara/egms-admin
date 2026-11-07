@@ -112,7 +112,12 @@ List returns credential metadata (type, active, dates) **without** `secretRef`.
 - UID policies: [05-stamps-and-uid.md](05-stamps-and-uid.md)
 - Verification risk: [06-verification-and-compliance.md](06-verification-and-compliance.md)
 - Users / field officers: [07-field-officer-onboarding.md](07-field-officer-onboarding.md) and ` /users`
-- Admin home: [09-dashboards.md](09-dashboards.md)
+- Admin home API: [09-dashboards.md](update%202/update%209/09-dashboards.md)
+- Admin home UI: [13-admin-dashboard-ui.md](update%202/update%209/13-admin-dashboard-ui.md)
+
+## Console implementation (egms-admin)
+
+Screen routes, permission gates, UI patterns, and gateway gaps for this repository: **[12-admin-console.md](12-admin-console.md)**.
 
 ## Failures
 

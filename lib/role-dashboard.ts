@@ -1,4 +1,5 @@
 import type { AdminDashboardPayload } from "@/lib/api/types";
+import { TAX_DASHBOARD_QUEUE_KEYS } from "@/lib/persona-dashboard";
 
 export type DashboardAttentionItem = {
   key: string;
@@ -15,7 +16,7 @@ export type DashboardQueueItem = {
 
 const QUEUE_ROUTES: Record<string, { href: string; labelKey: string }> = {
   kycReview: { href: "/organizations", labelKey: "overview.kyc" },
-  registrationApproval: { href: "/organizations", labelKey: "overview.orgs" },
+  registrationApproval: { href: "/organizations", labelKey: "overview.registrationApproval" },
   productApproval: { href: "/catalog", labelKey: "overview.productsPending" },
   licenseReview: { href: "/licenses", labelKey: "overview.licenseApps" },
   stampOrderReview: { href: "/stamps/orders", labelKey: "overview.stampSubmitted" },
@@ -23,14 +24,31 @@ const QUEUE_ROUTES: Record<string, { href: string; labelKey: string }> = {
   facilityApproval: { href: "/facilities", labelKey: "overview.facilities" },
   alerts: { href: "/compliance/alerts", labelKey: "overview.alerts" },
   cases: { href: "/compliance/cases", labelKey: "overview.cases" },
-  inspections: { href: "/compliance/cases", labelKey: "overview.cases" },
-  enforcement: { href: "/compliance/cases", labelKey: "overview.cases" },
-  fieldAssignments: { href: "/compliance/reports", labelKey: "overview.reports" },
-  citizenReports: { href: "/compliance/reports", labelKey: "overview.reports" },
+  inspections: { href: "/compliance/cases", labelKey: "overview.inspections" },
+  enforcement: { href: "/compliance/cases", labelKey: "overview.enforcement" },
+  fieldAssignments: { href: "/compliance/cases", labelKey: "overview.fieldAssignments" },
+  citizenReports: { href: "/compliance/reports", labelKey: "overview.citizenReports" },
+};
+
+const ATTENTION_ROUTES: Record<string, string> = {
+  kyc: "/organizations",
+  kycpending: "/organizations",
+  submitregistration: "/organizations",
+  registration: "/organizations",
+  noproduct: "/catalog",
+  nolicense: "/licenses",
+  rejectedorder: "/stamps/orders",
+  stamporder: "/stamps/orders",
+  nofacility: "/facilities",
 };
 
 function compactKey(key: string) {
   return key.replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
+}
+
+function attentionHrefForKey(key: string) {
+  const compact = compactKey(key);
+  return ATTENTION_ROUTES[compact] ?? ATTENTION_ROUTES[compact.replace(/_/g, "")];
 }
 
 function queueCount(value: unknown): number {
@@ -43,7 +61,7 @@ function queueCount(value: unknown): number {
 }
 
 export function organizationAttentionItems(
-  payload: AdminDashboardPayload,
+  payload: AdminDashboardPayload | Record<string, unknown>,
 ): DashboardAttentionItem[] {
   const attention = payload.attention;
   if (!Array.isArray(attention)) return [];
@@ -53,16 +71,19 @@ export function organizationAttentionItems(
     const key = String(record.key ?? record.code ?? record.type ?? "");
     const message = String(record.message ?? record.label ?? record.title ?? key);
     if (!key && !message) return [];
-    const href = typeof record.href === "string" ? record.href : undefined;
+    const href =
+      typeof record.href === "string"
+        ? record.href
+        : attentionHrefForKey(key || message);
     return [{ key: key || message, message, href }];
   });
 }
 
 export function taxDashboardQueues(payload: AdminDashboardPayload): DashboardQueueItem[] {
   const queues: DashboardQueueItem[] = [];
-  for (const [rawKey, value] of Object.entries(payload)) {
-    const key = compactKey(rawKey);
-    const route = QUEUE_ROUTES[rawKey] ?? QUEUE_ROUTES[key];
+  for (const rawKey of TAX_DASHBOARD_QUEUE_KEYS) {
+    const value = payload[rawKey];
+    const route = QUEUE_ROUTES[rawKey];
     if (!route) continue;
     const count = queueCount(value);
     if (count <= 0) continue;
@@ -71,7 +92,7 @@ export function taxDashboardQueues(payload: AdminDashboardPayload): DashboardQue
   return queues.sort((a, b) => b.count - a.count);
 }
 
-export function recentStampOrders(payload: AdminDashboardPayload) {
+export function recentStampOrders(payload: AdminDashboardPayload | Record<string, unknown>) {
   const latest = payload.latestStampOrders ?? payload.stampOrders;
   return Array.isArray(latest) ? latest : [];
 }

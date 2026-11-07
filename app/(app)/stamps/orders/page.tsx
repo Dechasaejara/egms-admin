@@ -1,6 +1,6 @@
 import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { getMarkingTypes, getPorts } from "@/lib/api/reference";
-import { listOrganizations } from "@/lib/api/organizations";
+import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import {
   listAllFacilities,
   listAllProducts,
@@ -37,7 +37,7 @@ export default async function StampOrdersPage({
   const [orders, organizations, facilities, products, markingTypes, portsResult] =
     await Promise.all([
       query((token) => listAllStampOrders(token, orgFilters)),
-      query((token) => listOrganizations(token)),
+      query((token) => listOrganizationsForScopePicker(token)),
       query((token) => listAllFacilities(token, organizationId)),
       query((token) => listAllProducts(token, organizationId)),
       query((token) => getMarkingTypes(token)),

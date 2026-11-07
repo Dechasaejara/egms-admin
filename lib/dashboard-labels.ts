@@ -1,8 +1,7 @@
 import type { DashboardMetric, DashboardSeries } from "@/lib/dashboard";
 import { dashboardFieldLabel } from "@/lib/dashboard";
-import { statusLabel } from "@/lib/i18n";
+import { statusLabel, t, type Locale } from "@/lib/i18n";
 import { titleCase } from "@/lib/format";
-import { t, type Locale } from "@/lib/i18n";
 
 function compactKey(key: string) {
   return key.replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
@@ -11,6 +10,17 @@ function compactKey(key: string) {
 function pathRoot(path: string) {
   return path.split(".")[0] ?? path;
 }
+
+const PATH_PREFIX_SKIP = new Set([
+  "dashboard",
+  "platform",
+  "data",
+  "registry",
+  "totals",
+  "summary",
+  "national",
+  "metrics",
+]);
 
 const DOMAIN_LABEL: Record<string, string> = {
   users: "overview.users",
@@ -21,13 +31,14 @@ const DOMAIN_LABEL: Record<string, string> = {
   uidpolicy: "overview.uidPolicies",
   stampinventory: "overview.stampInventory",
   inventory: "overview.stampInventory",
-  stamps: "overview.stamps",
+  stamps: "overview.stampInventory",
   uidbatches: "overview.uidBatches",
   batches: "overview.uidBatches",
   activesessions: "overview.activeSessions",
   auditevents: "overview.audit24h",
   auditlast24hours: "overview.audit24h",
-  bystatus: "common.status",
+  audit: "overview.audit24h",
+  bystatus: "overview.byStatus",
   failedbatches: "overview.failedBatches",
   products: "overview.products",
   facilities: "overview.facilities",
@@ -68,6 +79,11 @@ const SERIES_TITLE: Record<string, string> = {
   uidbatches: "overview.series.uidBatchesByStatus",
   batches: "overview.series.uidBatchesByStatus",
   auditevents: "overview.series.auditOutcomes",
+  audit: "overview.series.auditOutcomes",
+  products: "overview.series.productsByStatus",
+  facilities: "overview.series.facilitiesByStatus",
+  licenses: "overview.series.licensesByStatus",
+  stamporders: "overview.series.stampOrdersByStatus",
 };
 
 const SERIES_DESCRIPTION: Record<string, string> = {
@@ -81,6 +97,11 @@ const SERIES_DESCRIPTION: Record<string, string> = {
   uidbatches: "overview.series.uidBatchesByStatusDesc",
   batches: "overview.series.uidBatchesByStatusDesc",
   auditevents: "overview.series.auditOutcomesDesc",
+  audit: "overview.series.auditOutcomesDesc",
+  products: "overview.series.productsByStatusDesc",
+  facilities: "overview.series.facilitiesByStatusDesc",
+  licenses: "overview.series.licensesByStatusDesc",
+  stamporders: "overview.series.stampOrdersByStatusDesc",
 };
 
 const METRIC_TITLE: Record<string, string> = {
@@ -109,9 +130,34 @@ function leafLabel(locale: Locale, leaf: string) {
   return titleCase(leaf.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[._-]+/g, " "));
 }
 
+/** Strip envelope segments so titles follow backend entity keys (users, organizations, …). */
+export function normalizeDashboardSeriesPath(path: string) {
+  const parts = path.split(".").filter(Boolean);
+  while (parts.length > 0 && PATH_PREFIX_SKIP.has(compactKey(parts[0]))) {
+    parts.shift();
+  }
+  while (
+    parts.length > 1 &&
+    ["total", "count", "value", "summary"].includes(compactKey(parts[parts.length - 1]))
+  ) {
+    parts.pop();
+  }
+  return parts.join(".");
+}
+
+function seriesDomainKey(path: string, seriesKey: string) {
+  const normalized = normalizeDashboardSeriesPath(path);
+  const root = compactKey(pathRoot(normalized || path));
+  if (SERIES_TITLE[root]) return root;
+  const fromPath = compactKey(normalized.replace(/\./g, ""));
+  if (SERIES_TITLE[fromPath]) return fromPath;
+  return compactKey(seriesKey) || root;
+}
+
 export function dashboardDomainLabel(locale: Locale, path: string) {
-  const domain = compactKey(pathRoot(path));
-  return translateKey(locale, DOMAIN_LABEL[domain] ?? "") ?? dashboardFieldLabel(pathRoot(path));
+  const normalized = normalizeDashboardSeriesPath(path);
+  const domain = compactKey(pathRoot(normalized || path));
+  return translateKey(locale, DOMAIN_LABEL[domain] ?? "") ?? dashboardFieldLabel(pathRoot(normalized || path));
 }
 
 export function dashboardMetricTitle(
@@ -119,23 +165,15 @@ export function dashboardMetricTitle(
   metric: Pick<DashboardMetric, "id" | "key">,
 ) {
   const path = metric.id || metric.key;
-  const parts = path.split(".").filter(Boolean);
+  const normalized = normalizeDashboardSeriesPath(path);
+  const parts = normalized.split(".").filter(Boolean);
 
   if (parts.length >= 2) {
-    if (compactKey(parts[0]) === "platform") {
-      const metricParts = parts.slice(1);
-      const leaf = compactKey(metricParts[metricParts.length - 1] ?? "");
-      const displayParts =
-        metricParts.length > 1 && ["total", "count", "value"].includes(leaf)
-          ? metricParts.slice(0, -1)
-          : metricParts;
-      return displayParts.map((part) => leafLabel(locale, part)).join(" · ");
-    }
     const domain = dashboardDomainLabel(locale, parts[0]);
     return `${domain} · ${parts.slice(1).map((part) => leafLabel(locale, part)).join(" · ")}`;
   }
 
-  const compact = compactKey(path);
+  const compact = compactKey(normalized || path);
   const mapped = METRIC_TITLE[compact] ?? DOMAIN_LABEL[compact];
   if (mapped) {
     const label = translateKey(locale, mapped);
@@ -145,7 +183,7 @@ export function dashboardMetricTitle(
   const labeled = statusLabel(locale, metric.key);
   if (labeled !== metric.key) return labeled;
 
-  const field = dashboardFieldLabel(path);
+  const field = dashboardFieldLabel(normalized || path);
   return field === "—" ? titleCase(path) : field;
 }
 
@@ -154,14 +192,15 @@ export function dashboardMetricHint(
   metric: Pick<DashboardMetric, "id" | "key">,
 ) {
   const path = metric.id || metric.key;
-  const domain = compactKey(pathRoot(path));
+  const domain = seriesDomainKey(path, metric.key);
   const hintKey = DOMAIN_HINT[domain];
   if (!hintKey) return undefined;
   return translateKey(locale, hintKey);
 }
 
 export function dashboardMetricGroupKey(metric: Pick<DashboardMetric, "id" | "key">) {
-  return compactKey(pathRoot(metric.id || metric.key));
+  const path = normalizeDashboardSeriesPath(metric.id || metric.key);
+  return compactKey(pathRoot(path || metric.key));
 }
 
 export function dashboardMetricGroupLabel(locale: Locale, groupKey: string) {
@@ -174,23 +213,57 @@ export type DashboardSeriesPresentation = {
   description?: string;
 };
 
+function titleFromPath(locale: Locale, path: string, seriesKey: string) {
+  const normalized = normalizeDashboardSeriesPath(path);
+  const domainKey = seriesDomainKey(path, seriesKey);
+  const mapped = SERIES_TITLE[domainKey];
+  if (mapped) {
+    const label = translateKey(locale, mapped);
+    if (label) return label;
+  }
+
+  const parts = normalized.split(".").filter(Boolean);
+  if (parts.length >= 2) {
+    const domain = dashboardDomainLabel(locale, parts[0]);
+    const tail = parts.slice(1).map((part) => leafLabel(locale, part)).join(" · ");
+    return `${domain} · ${tail}`;
+  }
+
+  if (parts.length === 1) {
+    const single = parts[0];
+    const singleKey = compactKey(single);
+    const byStatus = translateKey(locale, SERIES_TITLE[singleKey] ?? "");
+    if (byStatus) return byStatus;
+    return `${dashboardDomainLabel(locale, single)} · ${t(locale, "overview.byStatus")}`;
+  }
+
+  return dashboardFieldLabel(normalized || path || seriesKey);
+}
+
 export function dashboardSeriesPresentation(
   locale: Locale,
-  series: Pick<DashboardSeries, "id" | "key">,
+  series: Pick<DashboardSeries, "id" | "key" | "backendLabel">,
 ): DashboardSeriesPresentation {
   const path = series.id || series.key;
-  const domain = compactKey(pathRoot(path));
-  const eyebrow = dashboardDomainLabel(locale, path);
+  const normalized = normalizeDashboardSeriesPath(path);
+  const domainKey = seriesDomainKey(path, series.key);
+  const eyebrow = dashboardDomainLabel(locale, normalized || path);
 
-  const titleKey = SERIES_TITLE[domain] ?? SERIES_TITLE[compactKey(series.key)];
-  const title =
-    (titleKey ? translateKey(locale, titleKey) : undefined) ??
-    `${dashboardDomainLabel(locale, path)} · ${t(locale, "overview.breakdown")}`;
+  const title = series.backendLabel?.trim() || titleFromPath(locale, path, series.key);
 
-  const descKey = SERIES_DESCRIPTION[domain] ?? SERIES_DESCRIPTION[compactKey(series.key)];
+  const descKey = SERIES_DESCRIPTION[domainKey];
   const description = descKey ? translateKey(locale, descKey) : undefined;
 
   return { eyebrow, title, description };
+}
+
+/** Lower = prefer for hero donut (registry series before generic platform buckets). */
+export function dashboardSeriesHeroPriority(series: Pick<DashboardSeries, "id" | "key">) {
+  const path = normalizeDashboardSeriesPath(series.id || series.key);
+  const domainKey = seriesDomainKey(path, series.key);
+  if (SERIES_TITLE[domainKey]) return 0;
+  if (!path || path === "status" || domainKey === "platform" || domainKey === "dashboard") return 100;
+  return 40;
 }
 
 export function dashboardOutcomeLabel(locale: Locale, key: string) {

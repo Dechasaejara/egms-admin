@@ -151,8 +151,20 @@ export function actionErrorDetails(
 
 export function queryFailureMessage(
   locale: Locale,
-  error: { message: string; code: string },
+  error: { message: string; code: string; status?: number },
 ) {
+  const rateLimited =
+    error.status === 429 ||
+    error.code === "TOO_MANY_REQUESTS" ||
+    error.code === "THROTTLER_EXCEPTION" ||
+    (Boolean(error.message) &&
+      !isInternalErrorMessage(error.message) &&
+      (/too many requests/i.test(error.message) ||
+        /throttlerexception/i.test(error.message)));
+
+  if (rateLimited) {
+    return t(locale, "apiError.TOO_MANY_REQUESTS");
+  }
   if (
     error.message &&
     error.message !== error.code &&

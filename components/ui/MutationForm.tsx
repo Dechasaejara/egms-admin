@@ -41,7 +41,7 @@ export function MutationForm({
   onSuccess?: () => void;
   /** Broadcast and other calls that stay open during a write freeze. */
   allowDuringFreeze?: boolean;
-  /** CIP and changeover stay blocked even for a super admin. */
+  /** CIP and maintenance windows stay blocked even for a super admin. */
   blockDuringFreeze?: boolean;
   /** Reload server data after the action, including when the gateway saved the batch but failed the response. */
   refreshOnSettle?: boolean;

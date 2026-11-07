@@ -38,7 +38,7 @@ export function AuthLoginPanel({
 
       <div className="login-auth-stack">
         {oidcPrimary ? (
-          <OidcSessionResume nextPath={nextPath} skip={skipOidcResume} />
+          <OidcSessionResume locale={locale} nextPath={nextPath} skip={skipOidcResume} />
         ) : null}
         <OidcLoginButton locale={locale} nextPath={nextPath} />
 

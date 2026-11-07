@@ -202,7 +202,10 @@ export function Dropdown({
       : t(locale, "dropdown.search");
 
   return (
-    <div ref={rootRef} className={["dropdown", className].filter(Boolean).join(" ")}>
+    <div
+      ref={rootRef}
+      className={["dropdown", open ? "dropdown-open" : "", className].filter(Boolean).join(" ")}
+    >
       {name ? (
         <input ref={hiddenRef} type="hidden" name={name} value={selected} readOnly />
       ) : null}

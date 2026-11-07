@@ -50,21 +50,35 @@ export function broadcastWindowError(
   return null;
 }
 
-export function windowLinkValue(row: { cipWindowId?: string | null; changeoverWindowId?: string | null }) {
+export function windowLinkValue(row: {
+  cipWindowId?: string | null;
+  maintenanceWindowId?: string | null;
+  changeoverWindowId?: string | null;
+}) {
   if (row.cipWindowId) return `cip:${row.cipWindowId}`;
-  if (row.changeoverWindowId) return `changeover:${row.changeoverWindowId}`;
+  const maintenanceId = row.maintenanceWindowId ?? row.changeoverWindowId;
+  if (maintenanceId) return `maintenance:${maintenanceId}`;
   return "";
 }
 
-export function findLinkedWindow(options: {
-  upcomingCipWindows?: ScheduleWindow[];
-  upcomingChangeoverWindows?: ScheduleWindow[];
-}, link: string) {
+export function findLinkedWindow(
+  options: {
+    upcomingCipWindows?: ScheduleWindow[];
+    upcomingMaintenanceWindows?: ScheduleWindow[];
+    upcomingChangeoverWindows?: ScheduleWindow[];
+  },
+  link: string,
+) {
   if (link.startsWith("cip:")) {
     return options.upcomingCipWindows?.find((item) => item.id === link.slice(4));
   }
+  const maintenanceRows =
+    options.upcomingMaintenanceWindows ?? options.upcomingChangeoverWindows ?? [];
+  if (link.startsWith("maintenance:")) {
+    return maintenanceRows.find((item) => item.id === link.slice(12));
+  }
   if (link.startsWith("changeover:")) {
-    return options.upcomingChangeoverWindows?.find((item) => item.id === link.slice(11));
+    return maintenanceRows.find((item) => item.id === link.slice(11));
   }
   return undefined;
 }

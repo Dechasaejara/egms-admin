@@ -24,8 +24,11 @@ import {
   notificationPreview,
   notificationTitle,
 } from "@/lib/notifications";
+import { LoadingIndicator } from "@/components/ui/Feedback";
 
-const RECONNECT_MS = 5000;
+const RECONNECT_MS_MIN = 5000;
+const RECONNECT_MS_MAX = 60_000;
+const UNREAD_REFRESH_MS = 30_000;
 const INBOX_LIMIT = 20;
 
 function parseStreamPayload(raw: string): NotificationStreamPayload | null {
@@ -47,12 +50,17 @@ export function NotificationBell({ locale }: { locale: Locale }) {
   const [unreadCount, setUnreadCount] = useState(0);
   const [streamPaused, setStreamPaused] = useState(false);
   const reconnectTimerRef = useRef<number | undefined>(undefined);
+  const reconnectDelayRef = useRef(RECONNECT_MS_MIN);
+  const lastUnreadFetchRef = useRef(0);
   const sourceRef = useRef<EventSource | null>(null);
   const mountedRef = useRef(true);
   const openRef = useRef(open);
   openRef.current = open;
 
-  const refreshUnread = useCallback(async () => {
+  const refreshUnread = useCallback(async (force = false) => {
+    const now = Date.now();
+    if (!force && now - lastUnreadFetchRef.current < UNREAD_REFRESH_MS) return;
+    lastUnreadFetchRef.current = now;
     const result = await getUnreadNotificationCountAction();
     if (!mountedRef.current || !result.ok) return;
     setUnreadCount(result.data);
@@ -112,6 +120,7 @@ export function NotificationBell({ locale }: { locale: Locale }) {
     source.addEventListener("ready", () => {
       if (!mountedRef.current) return;
       setStreamPaused(false);
+      reconnectDelayRef.current = RECONNECT_MS_MIN;
       void refreshUnread();
     });
 
@@ -129,15 +138,17 @@ export function NotificationBell({ locale }: { locale: Locale }) {
       source.close();
       if (!mountedRef.current) return;
       setStreamPaused(true);
+      const delay = reconnectDelayRef.current;
+      reconnectDelayRef.current = Math.min(delay * 2, RECONNECT_MS_MAX);
       reconnectTimerRef.current = window.setTimeout(() => {
         void connectStream();
-      }, RECONNECT_MS);
+      }, delay);
     };
   }, [refreshInbox, refreshUnread, toast]);
 
   useEffect(() => {
     mountedRef.current = true;
-    void refreshUnread();
+    void refreshUnread(true);
     void connectStream();
     return () => {
       mountedRef.current = false;
@@ -204,7 +215,9 @@ export function NotificationBell({ locale }: { locale: Locale }) {
             ) : null}
 
             {pending ? (
-              <p className="app-notification-meta">{t(locale, "common.working")}</p>
+              <div className="app-notification-loading">
+                <LoadingIndicator layout="compact" label={t(locale, "common.loading")} />
+              </div>
             ) : null}
             {error ? (
               <p className="app-notification-meta app-notification-error">{error}</p>

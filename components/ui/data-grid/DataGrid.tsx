@@ -14,6 +14,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CreateModal, FormModal } from "@/components/ui/CreateModal";
 import { Dropdown } from "@/components/ui/Dropdown";
+import { LoadingIndicator } from "@/components/ui/Feedback";
 import { t } from "@/lib/i18n";
 import { GridIcon } from "./icons";
 import {
@@ -695,6 +696,11 @@ export function DataGrid({
       {toast ? <GridToast message={toast} /> : null}
 
       <div className="data-grid-shell card">
+        {loading ? (
+          <div className="data-grid-loading-overlay">
+            <LoadingIndicator label={t(locale, "common.loading")} layout="centered" />
+          </div>
+        ) : null}
         {toolbarEnabled ? (
           <div className="data-grid-toolbar no-print">
             <div className="data-grid-toolbar-start">

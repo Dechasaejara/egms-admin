@@ -2,31 +2,33 @@
 
 import { prepareLogoutAction } from "@/lib/actions/auth";
 import { getOidcUserManager } from "@/lib/auth/oidc-client";
-import {
-  buildKeycloakLogoutUrl,
-  getOidcPostLogoutRedirectUrlForBrowser,
-} from "@/lib/auth/oidc-config";
+import { clearOidcCookieSyncThrottle } from "@/lib/auth/oidc-cookie-sync";
 import { markOidcSignedOut } from "@/lib/auth/signed-out";
 
-export async function signOutOfApp() {
-  const result = await prepareLogoutAction();
-  if (!result.oidc) {
-    window.location.assign("/login");
-    return;
-  }
+const LOGIN_PATH = "/login";
 
+async function clearOidcBrowserState() {
+  clearOidcCookieSyncThrottle();
   markOidcSignedOut();
   try {
-    const manager = getOidcUserManager();
-    await manager.signoutRedirect();
+    await getOidcUserManager().removeUser();
   } catch {
-    try {
-      await getOidcUserManager().removeUser();
-    } catch {
-      /* storage already empty */
-    }
-    window.location.assign(
-      buildKeycloakLogoutUrl(getOidcPostLogoutRedirectUrlForBrowser()),
-    );
+    /* sessionStorage already cleared */
   }
+}
+
+/** EGMS POST /auth/logout first, then Keycloak signoutRedirect (update 11/FRONTEND_AUTH.md). */
+export async function signOutOfApp() {
+  const result = await prepareLogoutAction();
+  if (result.oidc) {
+    await clearOidcBrowserState();
+    try {
+      await getOidcUserManager().signoutRedirect();
+      return;
+    } catch {
+      window.location.assign(LOGIN_PATH);
+      return;
+    }
+  }
+  window.location.assign(LOGIN_PATH);
 }

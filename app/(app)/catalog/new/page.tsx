@@ -1,5 +1,5 @@
 import { getGoodsCategories, getUnitsOfMeasure } from "@/lib/api/reference";
-import { listOrganizations } from "@/lib/api/organizations";
+import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import { CreateProductForm } from "@/components/forms/CreateProductForm";
 import { PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -13,7 +13,7 @@ export default async function NewProductPage() {
   const [categories, units, organizations] = await Promise.all([
     query((token) => getGoodsCategories(token)),
     query((token) => getUnitsOfMeasure(token)),
-    query((token) => listOrganizations(token)),
+    query((token) => listOrganizationsForScopePicker(token)),
   ]);
   if (!categories.ok) {
     return <PageFailure locale={locale} error={categories.error} />;

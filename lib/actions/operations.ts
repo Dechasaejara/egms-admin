@@ -205,6 +205,7 @@ export async function registerEdgeDeviceAction(
       deviceCode: text(formData, "deviceCode"),
       type: text(formData, "type"),
       edgeGatewayId: text(formData, "edgeGatewayId") || undefined,
+      productionLineId: text(formData, "productionLineId") || undefined,
     }),
   );
 }

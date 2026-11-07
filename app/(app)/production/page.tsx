@@ -1,5 +1,5 @@
 import { getMarkingTypes, getPorts } from "@/lib/api/reference";
-import { listOrganizations } from "@/lib/api/organizations";
+import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import {
   listAllFacilities,
   listAllProducts,
@@ -26,7 +26,7 @@ export default async function ProductionPage() {
       query((token) => listAllStamps(token, { status: "DELIVERED" })),
       query((token) => listAllStamps(token, { status: "AFFIXED" })),
       query((token) => listAllFacilities(token)),
-      query((token) => listOrganizations(token)),
+      query((token) => listOrganizationsForScopePicker(token)),
       query((token) => listAllProducts(token)),
       query((token) => getMarkingTypes(token)),
       queryPublic(() => getPorts()),

@@ -78,6 +78,9 @@ export async function getProfileWithRetry(token: string): Promise<AuthUser> {
       return await getProfile(token);
     } catch (error) {
       lastError = error;
+      if (error instanceof ApiError && error.isRateLimited) {
+        throw error;
+      }
       if (error instanceof ApiError && error.status >= 500 && error.status < 600) {
         continue;
       }

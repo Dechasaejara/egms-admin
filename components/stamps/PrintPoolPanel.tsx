@@ -8,6 +8,7 @@ import type { PrintReconciliation } from "@/lib/api/types";
 import { Field } from "@/components/ui/Bilingual";
 import { DetailPanel } from "@/components/ui/DetailLayout";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
+import Link from "next/link";
 import { SectionFailure } from "@/components/ui/QueryState";
 import { t, type Locale } from "@/lib/i18n";
 import { query } from "@/lib/query";
@@ -27,8 +28,24 @@ export async function PrintPoolPanel({
     getPrintReconciliation(token, stampBatchId),
   );
 
+  const pulledPending =
+    reconciliation.ok && reconciliation.data.pulledPending != null
+      ? Number(reconciliation.data.pulledPending)
+      : 0;
+
   return (
     <DetailPanel title={t(locale, "ops.printReconciliation")}>
+      <p className="mb-4 text-sm leading-relaxed text-ink-soft">{t(locale, "ops.printPoolBody")}</p>
+      {pulledPending > 0 ? (
+        <p className="mb-4 text-sm leading-relaxed text-ink-soft" role="status">
+          {t(locale, "inventory.pulledHint")}
+        </p>
+      ) : null}
+      <p className="mb-4 text-sm">
+        <Link href="/devices" className="ui-link">
+          {t(locale, "ops.edgeMonitorLink")}
+        </Link>
+      </p>
       {reconciliation.ok ? (
         <ReconciliationFacts locale={locale} data={reconciliation.data} />
       ) : reconciliation.error.status === 404 ? (

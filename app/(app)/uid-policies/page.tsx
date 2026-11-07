@@ -1,5 +1,5 @@
 import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
-import { listOrganizations } from "@/lib/api/organizations";
+import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import { listUidPolicies, listUidPoliciesPage } from "@/lib/api/uid";
 import { getMarkingTypes } from "@/lib/api/reference";
 import { UidPolicyForm } from "@/components/forms/UidPolicyForm";
@@ -56,7 +56,7 @@ export default async function UidPoliciesPage({
       ),
       query((token) => listUidPolicies(token, { status: "ACTIVE" })),
       query((token) => getMarkingTypes(token)),
-      query((token) => listOrganizations(token)),
+      query((token) => listOrganizationsForScopePicker(token)),
       query((token) => listAllProducts(token)),
     ]);
 

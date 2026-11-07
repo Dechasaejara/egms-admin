@@ -4,6 +4,12 @@ import { readApiFailure } from "@/lib/api/error-envelope";
 import { stringifyJson, writeDebugPayload, writeDebugResponse } from "@/lib/api/debug";
 
 import { getApiBaseUrl } from "@/lib/api/config";
+import {
+  isRateLimitResponse,
+  normalizeRateLimitCode,
+  retryAfterMs,
+  sleep,
+} from "@/lib/api/rate-limit";
 
 const BASE_URL = getApiBaseUrl();
 
@@ -60,6 +66,10 @@ export class ApiError extends Error {
 
   get isGatewayError() {
     return this.isGatewayUnreachable || this.isGatewayMisconfigured;
+  }
+
+  get isRateLimited() {
+    return isRateLimitResponse(this.status, this.code, this.message);
   }
 }
 
@@ -133,15 +143,22 @@ export async function apiRequest<T>(
     },
   });
 
-  let response: Response;
+  let response!: Response;
   try {
-    response = await fetch(url, {
-      method,
-      headers,
-      body: body === undefined ? undefined : stringifyJson(body),
-      cache,
-      next,
-    });
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      response = await fetch(url, {
+        method,
+        headers,
+        body: body === undefined ? undefined : stringifyJson(body),
+        cache,
+        next,
+      });
+      if (response.status === 429 && method === "GET" && attempt === 0) {
+        await sleep(retryAfterMs(response));
+        continue;
+      }
+      break;
+    }
   } catch (cause) {
     const code =
       cause instanceof Error && "cause" in cause
@@ -186,9 +203,10 @@ export async function apiRequest<T>(
   if (!response.ok) {
     const failure = readApiFailure(payload);
     if (failure) {
+      const code = normalizeRateLimitCode(failure.error.code, failure.error.message);
       throw new ApiError(
         response.status,
-        failure.error.code,
+        code,
         failure.error.message,
         failure.error.details,
         failure.error.traceId,
@@ -207,18 +225,20 @@ export async function apiRequest<T>(
         nestMessage || "EGMS auth routes are not available at this API base URL.",
       );
     }
+    const fallbackCode = normalizeRateLimitCode("REQUEST_FAILED", nestMessage);
     throw new ApiError(
       response.status,
-      "REQUEST_FAILED",
+      response.status === 429 ? "TOO_MANY_REQUESTS" : fallbackCode,
       nestMessage || `Request failed with status ${response.status}`,
     );
   }
 
   const failure = readApiFailure(payload);
   if (failure) {
+    const code = normalizeRateLimitCode(failure.error.code, failure.error.message);
     throw new ApiError(
       response.status,
-      failure.error.code,
+      code,
       failure.error.message,
       failure.error.details,
       failure.error.traceId,

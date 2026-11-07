@@ -5,7 +5,7 @@ import {
   publishBroadcastAction,
   updateBroadcastAction,
 } from "@/lib/actions/platform";
-import { listOrganizations } from "@/lib/api/organizations";
+import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import { getBroadcast, getBroadcastOptions } from "@/lib/api/platform";
 import { BroadcastForm } from "@/components/platform/BroadcastForm";
 import {
@@ -38,7 +38,7 @@ export default async function BroadcastDetailPage({
   const [broadcast, options, organizations] = await Promise.all([
     queryRecord((token) => getBroadcast(token, id)),
     query((token) => getBroadcastOptions(token)),
-    query((token) => listOrganizations(token)),
+    query((token) => listOrganizationsForScopePicker(token)),
   ]);
   if (!broadcast.ok) {
     if (broadcast.error.status === 404) notFound();

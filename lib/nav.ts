@@ -10,6 +10,10 @@ export type NavNode = {
   scheduleOnly?: boolean;
   broadcastOnly?: boolean;
   notifyOpsOnly?: boolean;
+  /** docs/update 11/24-device-monitor.md */
+  fieldOfficerExcluded?: boolean;
+  /** docs/update 11/25-officer-devices.md */
+  officerDevicesOnly?: boolean;
   children?: NavNode[];
 };
 
@@ -18,6 +22,8 @@ export type NavAccess = {
   schedules?: boolean;
   broadcasts?: boolean;
   notificationOps?: boolean;
+  fieldOfficer?: boolean;
+  officerDevices?: boolean;
 };
 
 export const NAV_TREE = navData.items as NavNode[];
@@ -31,6 +37,8 @@ function navVisible(node: NavNode, access: NavAccess) {
   if (node.scheduleOnly && !access.schedules) return false;
   if (node.broadcastOnly && !access.broadcasts) return false;
   if (node.notifyOpsOnly && !access.notificationOps) return false;
+  if (node.fieldOfficerExcluded && access.fieldOfficer) return false;
+  if (node.officerDevicesOnly && !access.officerDevices) return false;
   return true;
 }
 

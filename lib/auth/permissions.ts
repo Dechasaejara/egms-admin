@@ -41,6 +41,11 @@ export function isPlatformAdmin(user: AuthUser) {
   );
 }
 
+/** egms-admin portal — only seeded super_admin (Admin Portal / egms-admin Keycloak client). */
+export function canAccessAdminPortal(user: AuthUser) {
+  return isPlatformAdmin(user);
+}
+
 export function hasAdminSystem(user: AuthUser) {
   return hasPermission(user, "admin:system") || isPlatformAdmin(user);
 }
@@ -150,30 +155,45 @@ export function isFieldOfficer(user: AuthUser) {
   return user.userType === "FIELD_OFFICER" || roles.some((role) => role.includes("FIELD_OFFICER"));
 }
 
-export type DashboardPersona = "admin" | "tax" | "org" | "none";
+/** docs/update 11/24-device-monitor.md — field_officer gets 403 even with stamp:read */
+export function canReadDeviceMonitor(user: AuthUser) {
+  if (
+    isFieldOfficer(user) &&
+    !isPlatformAdmin(user) &&
+    !isTaxAuthority(user)
+  ) {
+    return false;
+  }
+  return canReadStamps(user);
+}
 
-export function dashboardPersona(user: AuthUser): DashboardPersona {
-  const roles = codes(user);
-  if (
-    user.userType === "PLATFORM_ADMIN" ||
-    roles.some((role) => role.includes("SUPER_ADMIN") || role === "SUPERADMIN")
-  ) {
-    return "admin";
-  }
-  if (
-    user.userType === "TAX_AUTHORITY" ||
-    roles.some((role) => role.includes("TAX_AUTHORITY") || role === "TAX_AUTHORITY")
-  ) {
-    return "tax";
-  }
-  if (
-    roles.some((role) => role.includes("ORG_ADMIN") || role === "ORG_ADMIN") ||
-    (user.userType === "ORGANIZATION_USER" &&
-      !roles.some((role) => role.includes("TAX") || role.includes("SUPER")))
-  ) {
-    return "org";
-  }
-  return "none";
+export function canManageFieldOfficers(user: AuthUser) {
+  return (
+    hasPermission(user, "field-officer:create") ||
+    hasPermission(user, "field-officer:manage") ||
+    isTaxAuthority(user) ||
+    isPlatformAdmin(user)
+  );
+}
+
+export function canReadOfficerDevices(user: AuthUser) {
+  return (
+    hasPermission(user, "officer-device:read") ||
+    isTaxAuthority(user) ||
+    isPlatformAdmin(user)
+  );
+}
+
+export function canRegisterOfficerDevice(user: AuthUser) {
+  return hasPermission(user, "officer-device:register") || isPlatformAdmin(user) || isTaxAuthority(user);
+}
+
+export function canIssueOfficerEnrollmentToken(user: AuthUser) {
+  return hasPermission(user, "officer-device:enroll") || isPlatformAdmin(user) || isTaxAuthority(user);
+}
+
+export function canReassignOfficerDevice(user: AuthUser) {
+  return hasPermission(user, "officer-device:manage") || isPlatformAdmin(user) || isTaxAuthority(user);
 }
 
 export function canConfigureVerification(user: AuthUser) {
@@ -359,4 +379,9 @@ export function canReadTrace(user: AuthUser) {
     hasPermission(user, "trace:read") ||
     canCreateTrace(user)
   );
+}
+
+/** Header org scope picker — cross-tenant oversight roles only. */
+export function needsOrganizationScopePicker(user: AuthUser) {
+  return isPlatformAdmin(user) || isTaxAuthority(user);
 }

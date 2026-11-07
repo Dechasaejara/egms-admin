@@ -2,9 +2,10 @@ import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import Link from "next/link";
 import { createBoardProductionLineAction } from "@/lib/actions/production-lines";
 import { listFacilities } from "@/lib/api/facilities";
-import { listOrganizations } from "@/lib/api/organizations";
+import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import { listProductionLineOperations } from "@/lib/api/production-operations";
-import { ChangeoverNote } from "@/components/platform/ChangeoverNote";
+import { MaintenanceNote } from "@/components/platform/MaintenanceNote";
+import { resolveMaintenanceTag } from "@/lib/maintenance-tag";
 import { BilingualName, Field } from "@/components/ui/Bilingual";
 import { DropdownField } from "@/components/ui/Dropdown";
 import { DataGrid } from "@/components/ui/DataGrid";
@@ -35,7 +36,7 @@ export default async function OperationsBoardPage({
   const params = await searchParams;
   const organizationId = await resolveOrganizationScope(params.organizationId);
   const [organizations, facilities] = await Promise.all([
-    query((token) => listOrganizations(token)),
+    query((token) => listOrganizationsForScopePicker(token)),
     organizationId ? query((token) => listFacilities(token, organizationId)) : Promise.resolve(null),
   ]);
   const board = organizationId
@@ -128,7 +129,7 @@ export default async function OperationsBoardPage({
             t(locale, "common.facility"),
             t(locale, "ops.operationalStatus"),
             t(locale, "ops.heartbeatState"),
-            t(locale, "ops.changeoverTag"),
+            t(locale, "ops.maintenanceTag"),
             t(locale, "ops.remainingPrintable"),
             t(locale, "ops.lastSeen"),
           ]}
@@ -157,7 +158,7 @@ export default async function OperationsBoardPage({
               heartbeatIsFresh(item.lastHeartbeatAt)
                 ? t(locale, "ops.heartbeatFresh")
                 : t(locale, "ops.heartbeatStale"),
-              <ChangeoverNote key={`${lineId}-c`} locale={locale} tag={item.changeoverTag} />,
+              <MaintenanceNote key={`${lineId}-c`} locale={locale} tag={resolveMaintenanceTag(item)} />,
               String(item.remainingPrintable ?? "—"),
               formatDate(item.lastHeartbeatAt, locale),
             ];

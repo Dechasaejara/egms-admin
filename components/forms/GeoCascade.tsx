@@ -10,6 +10,7 @@ import type { GeoNode } from "@/lib/api/types";
 import { t, queryFailureMessage, type Locale } from "@/lib/i18n";
 import { geoLabel } from "@/components/ui/Bilingual";
 import { DropdownField } from "@/components/ui/Dropdown";
+import { LoadingIndicator } from "@/components/ui/Feedback";
 import { SectionFailure } from "@/components/ui/QueryState";
 
 export function GeoCascade({
@@ -110,6 +111,11 @@ export function GeoCascade({
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
+      {pending ? (
+        <div className="sm:col-span-2">
+          <LoadingIndicator layout="compact" size="sm" label={t(locale, "common.loading")} />
+        </div>
+      ) : null}
       {error ? (
         <div className="sm:col-span-2">
           <SectionFailure locale={locale} message={error} />

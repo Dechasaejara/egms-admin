@@ -1,6 +1,6 @@
 import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import type { StampReturn } from "@/lib/api/types";
-import { listOrganizations } from "@/lib/api/organizations";
+import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import { listStampsPage } from "@/lib/api/stamps";
 import {
   listAllFacilities,
@@ -67,7 +67,7 @@ export default async function InventoryPage({
       organizationId ? Promise.resolve(null) : query((token) => listAllStamps(token)),
       query((token) => listAllStampReturns(token, orgFilters)),
       query((token) => listAllFacilities(token, organizationId)),
-      query((token) => listOrganizations(token)),
+      query((token) => listOrganizationsForScopePicker(token)),
       query((token) => listAllProducts(token, organizationId)),
     ]);
 

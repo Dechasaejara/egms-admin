@@ -1,17 +1,16 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { AppShell } from "@/components/layout/AppShell";
+import { ListPageSkeleton } from "@/components/ui/QueryState";
 import { GatewayUnreachableScreen } from "@/components/layout/GatewayUnreachableScreen";
 import { getApiBaseUrl } from "@/lib/api/config";
 import { ApiError } from "@/lib/api/client";
-import { listOrganizations } from "@/lib/api/organizations";
-import { readSystemStatus } from "@/lib/api/platform";
-import { getLanguages } from "@/lib/api/reference";
-import { requireSession } from "@/lib/dal";
-import { getSelectedOrganizationId } from "@/lib/session";
+import { loadAppShellData } from "@/lib/app-shell-data";
+import { needsOrganizationScopePicker } from "@/lib/auth/permissions";
+import { requireAdminPortalSession } from "@/lib/dal";
 import { getLocale } from "@/lib/i18n/server";
-import { query } from "@/lib/query";
+import { getSelectedOrganizationId } from "@/lib/session";
 
 export default async function AppLayout({
   children,
@@ -21,7 +20,7 @@ export default async function AppLayout({
   const locale = await getLocale();
   let user;
   try {
-    ({ user } = await requireSession());
+    ({ user } = await requireAdminPortalSession());
   } catch (error) {
     if (error instanceof ApiError && error.isGatewayError) {
       return (
@@ -45,10 +44,8 @@ export default async function AppLayout({
     redirect("/login/change-password");
   }
 
-  const [languages, platform, organizations, selectedOrganizationId] = await Promise.all([
-    query((token) => getLanguages(token)),
-    readSystemStatus(),
-    query((token) => listOrganizations(token)),
+  const [shell, selectedOrganizationId] = await Promise.all([
+    loadAppShellData(),
     getSelectedOrganizationId(),
   ]);
 
@@ -57,12 +54,12 @@ export default async function AppLayout({
       user={user}
       pathname={pathname}
       locale={locale}
-      languages={languages.ok ? languages.data : []}
-      organizations={organizations.ok ? organizations.data : []}
+      languages={shell.languages}
+      organizationScopeEnabled={needsOrganizationScopePicker(user)}
       selectedOrganizationId={selectedOrganizationId}
-      platform={platform}
+      platform={shell.platform}
     >
-      {children}
+      <Suspense fallback={<ListPageSkeleton locale={locale} />}>{children}</Suspense>
     </AppShell>
   );
 }

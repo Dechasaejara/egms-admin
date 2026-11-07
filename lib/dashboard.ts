@@ -14,6 +14,8 @@ export type DashboardSeries = {
   id: string;
   key: string;
   items: { name: string; value: number }[];
+  /** Optional label from the dashboard payload (`title`, `label`, or `name`). */
+  backendLabel?: string;
 };
 
 export type DashboardHealthItem = {
@@ -225,11 +227,27 @@ export function normalizeAdminDashboard(payload: AdminDashboard): DashboardModel
     });
   }
 
-  function addSeries(key: string, items: { name: string; value: number }[], path: string) {
+  function readBackendSeriesLabel(value: Record<string, unknown>) {
+    for (const name of ["title", "label", "displayName"]) {
+      const raw = value[name];
+      if (typeof raw === "string" && raw.trim()) {
+        const trimmed = raw.trim();
+        if (!asNumber(trimmed)) return trimmed;
+      }
+    }
+    return undefined;
+  }
+
+  function addSeries(
+    key: string,
+    items: { name: string; value: number }[],
+    path: string,
+    backendLabel?: string,
+  ) {
     const id = path || key;
     if (seenSeries.has(id) || items.length === 0) return;
     seenSeries.add(id);
-    series.push({ id, key, items });
+    series.push({ id, key, items, backendLabel });
   }
 
   function visit(value: unknown, key: string, path: string, depth: number) {
@@ -266,18 +284,19 @@ export function normalizeAdminDashboard(payload: AdminDashboard): DashboardModel
 
     const counts = countEntries(value);
     if (counts) {
+      const seriesLabel = readBackendSeriesLabel(value);
       if (looksLikeStatusMap(counts) || /bystatus|status|breakdown|mix/i.test(key)) {
-        addSeries(key, counts, path);
+        addSeries(key, counts, path, seriesLabel);
         return;
       }
       if (counts.length >= 2 && /count|total|queue|metric|summary|kpi/i.test(key)) {
         for (const item of counts) addMetric(item.name, item.value, `${path}.${item.name}`);
-        addSeries(key, counts, path);
+        addSeries(key, counts, path, seriesLabel);
         return;
       }
       if (counts.length >= 2 && depth <= 1) {
         for (const item of counts) addMetric(item.name, item.value, `${path}.${item.name}`);
-        addSeries(key, counts, path);
+        addSeries(key, counts, path, seriesLabel);
         return;
       }
       if (counts.length === 1) {

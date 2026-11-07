@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { ButtonLink } from "@/components/ui/Button";
+import { LoadingIndicator } from "@/components/ui/Feedback";
 import type { QueryFailure } from "@/lib/query";
 import { queryFailureMessage, t, type Locale } from "@/lib/i18n";
 
@@ -60,6 +61,18 @@ function SkeletonBar({
       className={["skeleton skeleton-shimmer", className].filter(Boolean).join(" ")}
       style={style}
       aria-hidden
+    />
+  );
+}
+
+function PageLoadingSpinner({ locale }: { locale?: Locale }) {
+  const label = locale ? t(locale, "common.loading") : undefined;
+  return (
+    <LoadingIndicator
+      layout="centered"
+      size="lg"
+      label={label}
+      className="page-loading-spinner"
     />
   );
 }
@@ -149,14 +162,17 @@ function AsidePanelSkeleton({ actions = 3 }: { actions?: number }) {
 
 export function DetailSkeleton({
   label,
+  locale,
   aside = true,
 }: {
   label?: string;
+  locale?: Locale;
   aside?: boolean;
 }) {
   return (
     <div className="page-stack" aria-busy="true" aria-live="polite">
       {label ? <span className="sr-only">{label}</span> : null}
+      <PageLoadingSpinner locale={locale} />
       <PageHeaderSkeleton />
       <div className="detail-layout">
         <div className="detail-layout-main">
@@ -173,10 +189,17 @@ export function DetailSkeleton({
   );
 }
 
-export function ListPageSkeleton({ label }: { label?: string }) {
+export function ListPageSkeleton({
+  label,
+  locale,
+}: {
+  label?: string;
+  locale?: Locale;
+}) {
   return (
     <div className="page-stack" aria-busy="true" aria-live="polite">
       {label ? <span className="sr-only">{label}</span> : null}
+      <PageLoadingSpinner locale={locale} />
       <PageHeaderSkeleton />
       <div className="detail-layout">
         <div className="detail-layout-main">
@@ -205,9 +228,10 @@ export function MetricsSkeleton() {
   );
 }
 
-export function DashboardSkeleton() {
+export function DashboardSkeleton({ locale }: { locale?: Locale } = {}) {
   return (
-    <div className="page-stack" aria-busy="true">
+    <div className="page-stack" aria-busy="true" aria-live="polite">
+      <PageLoadingSpinner locale={locale} />
       <div className="card ui-surface-pad">
         <SkeletonBar className="h-4 w-28" />
         <SkeletonBar className="mt-3 h-6 w-40" />

@@ -1,18 +1,15 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { changePassword, login, loginWithMfa, logout } from "@/lib/api/auth";
+import { changePassword, getProfile, login, loginWithMfa, logout } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
+import { canAccessAdminPortal } from "@/lib/auth/permissions";
 import { safeRedirectPath } from "@/lib/auth-refresh";
 import { normalizeLoginTokens } from "@/lib/auth-tokens";
 import { getAccessTokenForLogout, getSession } from "@/lib/dal";
 import { rethrowIfNext } from "@/lib/query";
 import { apiErrorState } from "@/lib/validation/api-errors";
 import { assertEgmsBearerToken } from "@/lib/auth/oidc-access-token";
-import {
-  buildKeycloakLogoutUrl,
-  getOidcPostLogoutRedirectUrl,
-} from "@/lib/auth/oidc-config";
 import { getAuthProvider, clearSession, storeTokens } from "@/lib/session";
 
 export type AuthState = {
@@ -24,6 +21,15 @@ export type AuthState = {
 
 function redirectAfterLogin(formData: FormData): never {
   redirect(safeRedirectPath(String(formData.get("next") ?? "")));
+}
+
+async function ensureAdminPortalUser(accessToken: string) {
+  const user = await getProfile(accessToken);
+  if (!canAccessAdminPortal(user)) {
+    await clearSession();
+    return false;
+  }
+  return true;
 }
 
 export async function loginAction(
@@ -57,7 +63,13 @@ export async function loginAction(
   }
   const tokens = normalizeLoginTokens(result.tokens ?? result);
   if (!tokens) return { errorKey: "login.noTokens" };
+  if (result.user && !canAccessAdminPortal(result.user)) {
+    return { errorKey: "login.adminPortalOnly" };
+  }
   await storeTokens(tokens, "local");
+  if (!(await ensureAdminPortalUser(tokens.accessToken))) {
+    return { errorKey: "login.adminPortalOnly" };
+  }
   redirectAfterLogin(formData);
 }
 
@@ -86,6 +98,9 @@ export async function mfaAction(
   const tokens = normalizeLoginTokens(result.tokens ?? result);
   if (!tokens) return { errorKey: "login.mfaNoTokens" };
   await storeTokens(tokens, "local");
+  if (!(await ensureAdminPortalUser(tokens.accessToken))) {
+    return { errorKey: "login.adminPortalOnly" };
+  }
   redirectAfterLogin(formData);
 }
 
@@ -138,6 +153,9 @@ export async function storeOidcSessionAction(input: {
     tokenType: "Bearer",
   };
   await storeTokens(tokens, "oidc");
+  if (!(await ensureAdminPortalUser(tokens.accessToken))) {
+    return { errorKey: "login.adminPortalOnly" };
+  }
   return { nextPath: safeRedirectPath(input.nextPath) };
 }
 
@@ -167,9 +185,13 @@ export async function syncOidcSessionAction(input: {
     },
     "oidc",
   );
+  if (!(await ensureAdminPortalUser(input.accessToken))) {
+    return { ok: false, errorKey: "login.adminPortalOnly" };
+  }
   return { ok: true };
 }
 
+/** Call EGMS logout before clearing cookies so audit + Keycloak session revoke run (FRONTEND_AUTH.md). */
 export async function prepareLogoutAction(): Promise<{ oidc: boolean }> {
   const session = await getSession();
   const token = session?.token ?? (await getAccessTokenForLogout());
@@ -186,9 +208,6 @@ export async function prepareLogoutAction(): Promise<{ oidc: boolean }> {
 }
 
 export async function logoutAction() {
-  const result = await prepareLogoutAction();
-  if (result.oidc) {
-    redirect(buildKeycloakLogoutUrl(getOidcPostLogoutRedirectUrl()));
-  }
+  await prepareLogoutAction();
   redirect("/login");
 }

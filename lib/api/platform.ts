@@ -4,6 +4,7 @@ import type {
   Broadcast,
   BroadcastOptions,
   PlatformStatus,
+  ScheduleRecurrence,
   ScheduleWindow,
 } from "@/lib/api/types";
 
@@ -14,6 +15,13 @@ export type ScheduleWindowInput = {
   facilityId?: string;
   productionLineId?: string;
   notes?: string;
+  recurrence?: ScheduleRecurrence;
+  intervalDays?: number;
+};
+
+export type ScheduleRecurrenceInput = {
+  recurrence: ScheduleRecurrence;
+  intervalDays?: number;
 };
 
 export type ScheduleListFilters = {
@@ -31,7 +39,7 @@ export type BroadcastInput = {
   endsAt?: string;
   durationMinutes?: number;
   cipWindowId?: string;
-  changeoverWindowId?: string;
+  maintenanceWindowId?: string;
   organizationIds?: string[];
   publish?: boolean;
 };
@@ -68,42 +76,83 @@ export function cancelCipWindow(token: string, id: string) {
   return apiRequest<ScheduleWindow>(`/cip-windows/${id}/cancel`, { method: "POST", token });
 }
 
-export function listChangeoverWindows(token: string, filters: ScheduleListFilters = {}) {
-  return apiListAll<ScheduleWindow>("/changeover-windows", {
-    token,
-    query: windowQuery(filters),
-  });
-}
-
-export function getChangeoverWindow(token: string, id: string) {
-  return apiRequest<ScheduleWindow>(`/changeover-windows/${id}`, { token });
-}
-
-export function createChangeoverWindow(token: string, input: ScheduleWindowInput) {
-  return apiRequest<ScheduleWindow>("/changeover-windows", {
+export function setCipWindowRecurrence(token: string, id: string, input: ScheduleRecurrenceInput) {
+  return apiRequest<ScheduleWindow>(`/cip-windows/${id}/recurrence`, {
     method: "POST",
     token,
     body: input,
   });
 }
 
-export function cancelChangeoverWindow(token: string, id: string) {
-  return apiRequest<ScheduleWindow>(`/changeover-windows/${id}/cancel`, {
+/** docs/update 11/23-platform-mode.md — maintenance windows (formerly changeover). */
+export function listMaintenanceWindows(token: string, filters: ScheduleListFilters = {}) {
+  return apiListAll<ScheduleWindow>("/maintenance-windows", {
+    token,
+    query: windowQuery(filters),
+  });
+}
+
+export function getMaintenanceWindow(token: string, id: string) {
+  return apiRequest<ScheduleWindow>(`/maintenance-windows/${id}`, { token });
+}
+
+export function createMaintenanceWindow(token: string, input: ScheduleWindowInput) {
+  return apiRequest<ScheduleWindow>("/maintenance-windows", {
+    method: "POST",
+    token,
+    body: input,
+  });
+}
+
+export function cancelMaintenanceWindow(token: string, id: string) {
+  return apiRequest<ScheduleWindow>(`/maintenance-windows/${id}/cancel`, {
     method: "POST",
     token,
   });
 }
 
-export function getBroadcastOptions(token: string) {
-  return apiRequest<BroadcastOptions>("/broadcasts/options", { token });
+export function setMaintenanceWindowRecurrence(
+  token: string,
+  id: string,
+  input: ScheduleRecurrenceInput,
+) {
+  return apiRequest<ScheduleWindow>(`/maintenance-windows/${id}/recurrence`, {
+    method: "POST",
+    token,
+    body: input,
+  });
 }
 
-export function listBroadcasts(token: string, status?: string) {
-  return apiListAll<Broadcast>("/broadcasts", { token, query: { status } });
+function normalizeBroadcastOptions(options: BroadcastOptions): BroadcastOptions {
+  return {
+    ...options,
+    upcomingMaintenanceWindows:
+      options.upcomingMaintenanceWindows ??
+      options.upcomingChangeoverWindows ??
+      [],
+  };
 }
 
-export function getBroadcast(token: string, id: string) {
-  return apiRequest<Broadcast>(`/broadcasts/${id}`, { token });
+function normalizeBroadcast(row: Broadcast): Broadcast {
+  return {
+    ...row,
+    maintenanceWindowId: row.maintenanceWindowId ?? row.changeoverWindowId ?? null,
+  };
+}
+
+export async function getBroadcastOptions(token: string) {
+  const options = await apiRequest<BroadcastOptions>("/broadcasts/options", { token });
+  return normalizeBroadcastOptions(options);
+}
+
+export async function listBroadcasts(token: string, status?: string) {
+  const rows = await apiListAll<Broadcast>("/broadcasts", { token, query: { status } });
+  return rows.map(normalizeBroadcast);
+}
+
+export async function getBroadcast(token: string, id: string) {
+  const row = await apiRequest<Broadcast>(`/broadcasts/${id}`, { token });
+  return normalizeBroadcast(row);
 }
 
 export function createBroadcast(token: string, input: BroadcastInput) {

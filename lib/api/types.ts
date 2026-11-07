@@ -332,6 +332,53 @@ export type FactoryDevice = {
   deviceKey?: string;
 };
 
+/** Factory device monitor — docs/update 11/24-device-monitor.md */
+export type DeviceMonitorTelemetry = {
+  reportedState?: string | null;
+  errorCode?: string | null;
+  errorMessage?: string | null;
+  reportedAt?: string | null;
+  consumablePercent?: number | null;
+  deviceQueueDepth?: number | null;
+};
+
+export type DeviceMonitorPrintStats = {
+  acceptedToday?: number;
+  acceptedAllTime?: number;
+  inProgress?: number;
+  lineQueue?: number;
+  rejected?: number;
+  failed?: number;
+  expired?: number;
+  recentPulls?: unknown[];
+};
+
+export type DeviceMonitorRow = {
+  id: string;
+  deviceCode?: string;
+  type?: string;
+  printerClass?: string;
+  status?: string;
+  presence?: string;
+  lastSeenAt?: string | null;
+  organization?: {
+    id: string;
+    organizationCode?: string;
+    legalNameEn?: string;
+    legalNameAm?: string;
+    tin?: string;
+  };
+  facility?: { id: string; nameEn?: string; nameAm?: string };
+  productionLines?: Array<{ id: string; nameEn?: string; nameAm?: string; lineQueue?: number }>;
+  telemetry?: DeviceMonitorTelemetry;
+  print?: DeviceMonitorPrintStats;
+};
+
+export type DeviceMonitorListMeta = {
+  offlineAfterSeconds?: number;
+  printedTodayTimeZone?: string;
+};
+
 export type PrintReconciliation = {
   inPool?: number | string;
   pulledPending?: number | string;
@@ -372,10 +419,13 @@ export type ProductionLineBoardRow = {
     status?: string;
     afterCount?: string;
   } | null;
-  changeoverTag?: ChangeoverTag | null;
+  /** docs/update 11/16-production-line-operations.md */
+  maintenanceTag?: MaintenanceTag | null;
+  /** @deprecated gateway may still send until migration completes */
+  changeoverTag?: MaintenanceTag | null;
 };
 
-export type ChangeoverTag = {
+export type MaintenanceTag = {
   alignment?: "WITHIN" | "OUTSIDE" | "NONE" | string;
   window?: {
     id?: string;
@@ -404,9 +454,13 @@ export type PlatformStatus = {
   notices?: PlatformNotice[];
 };
 
+export type ScheduleRecurrence = "ONCE" | "DAILY" | "WEEKLY" | "EVERY_N_DAYS";
+
 export type ScheduleWindow = {
   id: string;
-  kind?: "CIP" | "CHANGEOVER" | string;
+  kind?: "CIP" | "MAINTENANCE" | "CHANGEOVER" | string;
+  recurrence?: ScheduleRecurrence | string;
+  intervalDays?: number | null;
   organizationId?: string;
   facilityId?: string | null;
   productionLineId?: string | null;
@@ -443,6 +497,8 @@ export type BroadcastOptions = {
   modes?: Array<BroadcastModeOption | string>;
   audiences?: Array<BroadcastAudienceOption | string>;
   upcomingCipWindows?: ScheduleWindow[];
+  upcomingMaintenanceWindows?: ScheduleWindow[];
+  /** @deprecated use upcomingMaintenanceWindows */
   upcomingChangeoverWindows?: ScheduleWindow[];
 };
 
@@ -457,6 +513,8 @@ export type Broadcast = {
   endsAt?: string | null;
   durationMinutes?: number | null;
   cipWindowId?: string | null;
+  maintenanceWindowId?: string | null;
+  /** @deprecated use maintenanceWindowId */
   changeoverWindowId?: string | null;
   organizationIds?: string[];
   notifiedCount?: number;

@@ -17,12 +17,22 @@ Use this before merging UI or workflow changes. The same rules are in `.cursor/r
 - [ ] Lists and switchers show both names with `BilingualName`. Geography selects show EN and AM.
 - [ ] Gateway error messages may stay in the API language; do not invent a second copy of business errors.
 
-## 3. Mobile responsive
+## 3. Responsive layout
 
-- [ ] Usable at 375px width: no clipped header, no page-level horizontal scroll.
-- [ ] Navigation is available on small screens (drawer or equivalent), not `hidden md:flex` only.
-- [ ] Tables sit in a horizontal scroller (`.table-scroll`). Primary actions wrap; page headers stack.
-- [ ] Interactive controls are at least 44px tall on small viewports (`.btn`, `.field`).
+Breakpoints live in [`app/globals.css`](../app/globals.css) as `--bp-*` tokens (rem-based `@media`, not one-off pixel widths). Prefer `max-width: var(--bp-phone-max)` / `min-width: var(--bp-tablet-min)` in new CSS; in TSX use Tailwind `md:` and up (aligned to `--bp-tablet-min` / 48rem).
+
+**Page-by-page upgrades:** each [`Confirm page NN`](../UPGRADE_CHECKLIST.md) slice includes responsive polish via **Track C** in [`UPGRADE_CHECKLIST.md`](../UPGRADE_CHECKLIST.md) (phone → desktop pass on that route only).
+
+| Range | Token | Expected behavior |
+| --- | --- | --- |
+| Narrow phone | `max-width: var(--bp-narrow-max)` | Header copy collapses; controls remain usable |
+| Phone / small tablet | `max-width: var(--bp-phone-max)` | Drawer nav (not sidebar-only); no page-level horizontal scroll; tables in `.table-scroll`; headers stack |
+| Tablet+ | `min-width: var(--bp-tablet-min)` | Desktop shell grid; aside layouts where designed |
+| Wide content | `min-width: var(--bp-content-min)` / `--bp-wide-min` | Multi-column field grids and toolbars |
+
+- [ ] Layout holds across **phone → tablet → desktop** breakpoints above (resize or DevTools device mode), not a single magic width.
+- [ ] Navigation is available below `--bp-tablet-min` (drawer or equivalent), not `hidden md:flex` only.
+- [ ] Interactive controls meet `--touch` (≥ ~44px) on phone layouts (`.btn`, `.field`).
 - [ ] Org switcher and locale control shrink/wrap; they do not overflow the header.
 
 ## 4. Layout and components
@@ -52,14 +62,9 @@ Use this before merging UI or workflow changes. The same rules are in `.cursor/r
 
 ## 8. Verify
 
-- [ ] Server reads go through `query` / `queryRecord` / `queryPublic` in `lib/query.ts`. Do not `.catch(() => [])` and pretend the list is empty.
-- [ ] Primary page data renders `PageFailure` (or `notFound` for 404). Secondary widgets render `SectionFailure`.
-- [ ] Mutations go through `runMutation` / `runRedirect` and `useActionState` (`MutationForm` or `WorkflowForm`). Show pending + gateway error text. Do not swallow `redirect()`.
-- [ ] New routes include loading UI (`app/(app)/loading.tsx` or a `Suspense` fallback) so navigation is not a blank wait.
-
 ```bash
 npm run check:ui
 npm run build
 ```
 
-Then resize to ~375px and one desktop width: login, overview, one list, one bilingual form, one destructive confirm.
+Then resize across **phone** (≤ `--bp-phone-max`), **tablet**, and **desktop** (≥ `--bp-tablet-min`): login, overview, one list, one bilingual form, one destructive confirm.

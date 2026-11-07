@@ -16,6 +16,23 @@ Environment:
 
 Sign in with a gateway user. Access and refresh tokens are stored in httpOnly cookies (`egms_at`, `egms_rt`). Organization context is stored in `egms_org` and switched from the header. UI language (English / አማርኛ) is stored in `egms_locale`.
 
+## Documentation
+
+| Doc | Purpose |
+| --- | --- |
+| [docs/SOURCE_OF_TRUTH.md](docs/SOURCE_OF_TRUTH.md) | **SSOT model** — L1/L2/L3; archive chronology |
+| [docs/CONTRACT_INDEX.md](docs/CONTRACT_INDEX.md) | **L1** — one Effective API doc per topic |
+| [docs/12-admin-console.md](docs/12-admin-console.md) | **L2** — route ↔ API map, gaps |
+| [docs/DEV_CHECKLIST.md](docs/DEV_CHECKLIST.md) | **L3** — theme, i18n, responsive, mutations |
+| [docs/PLATFORM_UI.md](docs/PLATFORM_UI.md) | **L4** — shared UI across portals (standalone DS repo) |
+| [docs/design-system-standalone-blueprint.md](docs/design-system-standalone-blueprint.md) | Bootstrap **`egms-design-system`** + npm consume |
+| [docs/AGILE_DELIVERY.md](docs/AGILE_DELIVERY.md) | Agile slices: align + refactor + quality per page |
+| [UPGRADE_CHECKLIST.md](UPGRADE_CHECKLIST.md) | Page backlog and confirm workflow |
+
+Historical backend drops live under `docs/update*`, `docs/backend status/` (read-only archive). Do not treat them as authority — use **CONTRACT_INDEX** Effective paths.
+
+Hosted portal sync (EGMS-DOC-022, …): `PORTAL_TOKEN=… node scripts/patch-portal-admin-fill-all.mjs`.
+
 ## UI checklist
 
 Before merging UI work, follow [docs/DEV_CHECKLIST.md](docs/DEV_CHECKLIST.md):

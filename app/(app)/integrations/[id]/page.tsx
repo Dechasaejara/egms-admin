@@ -10,7 +10,7 @@ import { LifecycleAside } from "@/components/ui/LifecycleAside";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { canApproveStamps } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
+import { requireAdminPortalSession } from "@/lib/dal";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
@@ -22,7 +22,7 @@ export default async function IntegrationRequestPage({
   params: Promise<{ id: string }>;
 }) {
   const locale = await getLocale();
-  const { user } = await requireSession();
+  const { user } = await requireAdminPortalSession();
   if (!canApproveStamps(user)) return <ForbiddenState locale={locale} />;
 
   const { id } = await params;
@@ -30,6 +30,9 @@ export default async function IntegrationRequestPage({
   if (!rows.ok) return <PageFailure locale={locale} error={rows.error} />;
   const row = rows.data.find((item) => item.id === id);
   if (!row) notFound();
+
+  const echoSuccess =
+    String(row.status ?? "").toUpperCase() === "SUCCESS" && !row.error?.trim();
 
   return (
     <>
@@ -53,7 +56,13 @@ export default async function IntegrationRequestPage({
           </DetailPanel>
         }
         aside={
-          <LifecycleAside locale={locale} title={t(locale, "common.actions")} />
+          echoSuccess ? (
+            <LifecycleAside locale={locale} title={t(locale, "common.notes")}>
+              <p className="text-sm text-ink-soft">{t(locale, "ops.integrationEchoHint")}</p>
+            </LifecycleAside>
+          ) : (
+            <LifecycleAside locale={locale} title={t(locale, "common.actions")} />
+          )
         }
       />
     </>

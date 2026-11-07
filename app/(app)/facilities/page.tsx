@@ -1,5 +1,5 @@
 import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
-import { listOrganizations } from "@/lib/api/organizations";
+import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import { getRegions } from "@/lib/api/reference";
 import { listAllFacilities } from "@/lib/platform-lists";
 import { CreateFacilityForm } from "@/components/forms/CreateFacilityForm";
@@ -28,7 +28,7 @@ export default async function FacilitiesPage({
   const organizationParam = await organizationScopeParam(params.organizationId);
   const [facilities, organizations, regions] = await Promise.all([
     query((token) => listAllFacilities(token, organizationId)),
-    query((token) => listOrganizations(token)),
+    query((token) => listOrganizationsForScopePicker(token)),
     queryPublic(() => getRegions()),
   ]);
   if (!facilities.ok) {

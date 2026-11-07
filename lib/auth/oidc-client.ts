@@ -36,6 +36,7 @@ export function getOidcUserManager() {
     userManagerKey = key;
     userManager = new UserManager({
       authority: getOidcIssuer(),
+      // update 11/FRONTEND_AUTH.md — admin portal uses egms-admin, not egms-web (API audience only).
       client_id: getOidcClientId(),
       redirect_uri: getOidcRedirectUrlForBrowser(),
       silent_redirect_uri: getOidcSilentRenewUrlForBrowser(),

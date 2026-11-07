@@ -3,12 +3,16 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { getProfileWithRetry, refreshTokens } from "@/lib/api/auth";
+import { isRateLimitResponse } from "@/lib/api/rate-limit";
+import { getCachedUserProfile } from "@/lib/auth/session-profile";
 import { ApiError } from "@/lib/api/client";
 import type { AuthUser } from "@/lib/api/types";
-import { hasAdminSystem } from "@/lib/auth/permissions";
+import { canAccessAdminPortal, hasAdminSystem } from "@/lib/auth/permissions";
+import { isAccessTokenExpired } from "@/lib/auth-refresh";
 import { normalizeTokens } from "@/lib/auth-tokens";
 import { resolveRefreshProvider } from "@/lib/auth/token-kind";
 import {
+  clearSession,
   getAccessToken,
   getAuthProvider,
   getRefreshToken,
@@ -41,9 +45,7 @@ const ensureFreshAccessToken = cache(async (): Promise<string | null> => {
 
 async function resolveAccessToken(): Promise<string | undefined> {
   const existing = await getAccessToken();
-  if (existing) return existing;
-  const provider = resolveRefreshProvider(await getAuthProvider(), undefined);
-  if (provider === "oidc") return undefined;
+  if (existing && !isAccessTokenExpired(existing)) return existing;
   return (await ensureFreshAccessToken()) ?? undefined;
 }
 
@@ -63,10 +65,11 @@ export async function withAccessToken<T>(
     return await fn(token);
   } catch (error) {
     if (error instanceof ApiError && error.isUnauthorized) {
-      const provider = resolveRefreshProvider(await getAuthProvider(), token);
-      if (provider === "oidc") redirect("/login");
       token = await refreshAndStoreAccessToken();
-      if (!token) redirect("/login?reset=1");
+      if (!token) {
+        const provider = resolveRefreshProvider(await getAuthProvider(), undefined);
+        redirect(provider === "oidc" ? "/login" : "/login?reset=1");
+      }
       return await fn(token);
     }
     throw error;
@@ -78,11 +81,21 @@ export const getSession = cache(async (): Promise<Session | null> => {
   if (!token) return null;
 
   try {
-    const user = await getProfileWithRetry(token);
+    let user: AuthUser | null = null;
+    try {
+      user = await getCachedUserProfile(token);
+    } catch (profileError) {
+      if (
+        profileError instanceof ApiError &&
+        isRateLimitResponse(profileError.status, profileError.code, profileError.message)
+      ) {
+        throw profileError;
+      }
+      user = await getProfileWithRetry(token);
+    }
     return user ? { token, user } : null;
   } catch (error) {
     if (!(error instanceof ApiError && error.isUnauthorized)) throw error;
-    if (resolveRefreshProvider(await getAuthProvider(), token) === "oidc") return null;
     token = await refreshAndStoreAccessToken();
     if (!token) return null;
     try {
@@ -102,6 +115,20 @@ export async function requireSession(): Promise<Session> {
   redirect((await getRefreshToken()) ? "/login?reset=1" : "/login");
 }
 
+/** App shell — super_admin only (tax/org/field_officer use other portals). */
+export async function requireAdminPortalSession(): Promise<Session> {
+  const session = await getSession();
+  if (!session) {
+    if ((await getAuthProvider()) === "oidc") redirect("/login");
+    redirect((await getRefreshToken()) ? "/login?reset=1" : "/login");
+  }
+  if (!canAccessAdminPortal(session.user)) {
+    await clearSession();
+    redirect("/login?error=admin_portal_only");
+  }
+  return session;
+}
+
 export async function requireAdminPage() {
   const session = await requireSession();
   return { session, allowed: hasAdminSystem(session.user) };
@@ -109,10 +136,7 @@ export async function requireAdminPage() {
 
 export async function getAccessTokenForLogout() {
   const existing = await getAccessToken();
-  if (existing) return existing;
-  if (resolveRefreshProvider(await getAuthProvider(), undefined) === "oidc") {
-    return undefined;
-  }
+  if (existing && !isAccessTokenExpired(existing)) return existing;
   return (await ensureFreshAccessToken()) ?? undefined;
 }
 

@@ -8,8 +8,11 @@ import type { AuthUser } from "@/lib/api/types";
 import {
   canManageBroadcasts,
   canManageNotifications,
+  canReadOfficerDevices,
   canReadSchedules,
   hasAdminSystem,
+  isFieldOfficer,
+  isTaxAuthority,
 } from "@/lib/auth/permissions";
 import {
   NAV_TREE,
@@ -192,9 +195,20 @@ export function NavMenu({
   const schedules = canReadSchedules(user);
   const broadcasts = canManageBroadcasts(user);
   const notificationOps = canManageNotifications(user);
+  const fieldOfficer =
+    isFieldOfficer(user) && !hasAdminSystem(user) && !isTaxAuthority(user);
+  const officerDevices = canReadOfficerDevices(user);
   const items = useMemo(
-    () => filterNav(NAV_TREE, { admin, schedules, broadcasts, notificationOps }),
-    [admin, schedules, broadcasts, notificationOps],
+    () =>
+      filterNav(NAV_TREE, {
+        admin,
+        schedules,
+        broadcasts,
+        notificationOps,
+        fieldOfficer,
+        officerDevices,
+      }),
+    [admin, schedules, broadcasts, notificationOps, fieldOfficer, officerDevices],
   );
   const livePath = usePathname() || pathname;
   const [openIds, setOpenIds] = useState(
