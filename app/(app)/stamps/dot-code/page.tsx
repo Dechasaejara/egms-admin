@@ -1,11 +1,11 @@
 import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import Link from "next/link";
-import { getStampByUid } from "@/lib/api/stamps";
-import { getStampMark, listUidBatchMarksPage } from "@/lib/api/dotcode";
+import { listUidBatchMarksPage } from "@/lib/api/dotcode";
+import { loadStampMarkForDotCode, normalizeDotCodeStampInput } from "@/lib/dotcode-load";
 import { getUidBatch } from "@/lib/api/uid";
-import type { StampMark } from "@/lib/api/types";
+import { DotCodeLoadForm } from "@/components/stamps/DotCodeLoadForm";
 import { DotCodePreview } from "@/components/stamps/DotCodePreview";
-import { Field } from "@/components/ui/Bilingual";
+import { dotCodePageHref } from "@/lib/dot-code-nav";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { DetailPanel } from "@/components/ui/DetailLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -17,24 +17,6 @@ import { requireSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { query } from "@/lib/query";
-
-const STAMP_ID =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-function pageHref(job: string, stamp: string, markPage: number) {
-  const params = new URLSearchParams();
-  if (job) params.set("job", job);
-  if (stamp) params.set("stamp", stamp);
-  if (markPage > 1) params.set("markPage", String(markPage));
-  const query = params.toString();
-  return query ? `/stamps/dot-code?${query}` : "/stamps/dot-code";
-}
-
-async function loadMark(token: string, stamp: string): Promise<StampMark> {
-  if (STAMP_ID.test(stamp)) return getStampMark(token, stamp);
-  const row = await getStampByUid(token, stamp);
-  return getStampMark(token, row.id);
-}
 
 export default async function DotCodePage({
   searchParams,
@@ -48,11 +30,14 @@ export default async function DotCodePage({
   if (!canStamp && !canJob) return <ForbiddenState locale={locale} />;
 
   const params = await searchParams;
-  const stamp = params.stamp?.trim() ?? "";
+  const stamp = normalizeDotCodeStampInput(params.stamp ?? "");
   const job = params.job?.trim() ?? "";
   const markPage = Math.max(1, Number(params.markPage) || 1);
 
-  const mark = stamp && canStamp ? await query((token) => loadMark(token, stamp)) : null;
+  const mark =
+    stamp && canStamp
+      ? await query((token) => loadStampMarkForDotCode(token, stamp, job || undefined))
+      : null;
   const batch = job && canJob ? await query((token) => getUidBatch(token, job)) : null;
   const status = batch?.ok ? (batch.data.status ?? "").toUpperCase() : "";
   const signing = status === "QUEUED" || status === "RESERVED";
@@ -78,23 +63,13 @@ export default async function DotCodePage({
       />
       <PageListShell>
       <DetailPanel title={t(locale, "ops.dotCodeLoad")}>
-        <form action="/stamps/dot-code" className="grid gap-4 sm:grid-cols-2">
-          {canStamp ? (
-            <Field label={t(locale, "ops.dotCodeStamp")}>
-              <input className="field font-mono" name="stamp" defaultValue={stamp} autoComplete="off" />
-            </Field>
-          ) : null}
-          {canJob ? (
-            <Field label={t(locale, "ops.dotCodeJob")}>
-              <input className="field font-mono" name="job" defaultValue={job} autoComplete="off" />
-            </Field>
-          ) : null}
-          <div className="sm:col-span-2">
-            <button className="btn btn-primary w-full sm:w-fit" type="submit">
-              {t(locale, "ops.dotCodeLoad")}
-            </button>
-          </div>
-        </form>
+        <DotCodeLoadForm
+          locale={locale}
+          stamp={stamp}
+          job={job}
+          canStamp={canStamp}
+          canJob={canJob}
+        />
       </DetailPanel>
 
       {mark && !mark.ok ? <SectionFailure locale={locale} error={mark.error} /> : null}
@@ -141,7 +116,7 @@ export default async function DotCodePage({
                     <Link
                       key={`${row.uid}-open`}
                       className="ui-link"
-                      href={pageHref(job, row.uid, markPage)}
+                      href={dotCodePageHref({ job, stamp: row.uid, markPage })}
                     >
                       {t(locale, "ops.dotCodeLoad")}
                     </Link>
@@ -152,12 +127,12 @@ export default async function DotCodePage({
               />
               <div className="mt-3 flex flex-wrap gap-2">
                 {markPage > 1 ? (
-                  <Link className="btn btn-ghost" href={pageHref(job, stamp, markPage - 1)}>
+                  <Link className="btn btn-ghost" href={dotCodePageHref({ job, stamp, markPage: markPage - 1 })}>
                     {t(locale, "grid.previousPage")}
                   </Link>
                 ) : null}
                 {marks.data.pageInfo.hasNextPage ? (
-                  <Link className="btn btn-ghost" href={pageHref(job, stamp, markPage + 1)}>
+                  <Link className="btn btn-ghost" href={dotCodePageHref({ job, stamp, markPage: markPage + 1 })}>
                     {t(locale, "grid.nextPage")}
                   </Link>
                 ) : null}

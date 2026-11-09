@@ -203,7 +203,11 @@ export async function apiRequest<T>(
   if (!response.ok) {
     const failure = readApiFailure(payload);
     if (failure) {
-      const code = normalizeRateLimitCode(failure.error.code, failure.error.message);
+      const code = normalizeRateLimitCode(
+        response.status,
+        failure.error.code,
+        failure.error.message,
+      );
       throw new ApiError(
         response.status,
         code,
@@ -225,17 +229,25 @@ export async function apiRequest<T>(
         nestMessage || "EGMS auth routes are not available at this API base URL.",
       );
     }
-    const fallbackCode = normalizeRateLimitCode("REQUEST_FAILED", nestMessage);
+    const fallbackCode = normalizeRateLimitCode(
+      response.status,
+      "REQUEST_FAILED",
+      nestMessage,
+    );
     throw new ApiError(
       response.status,
-      response.status === 429 ? "TOO_MANY_REQUESTS" : fallbackCode,
+      fallbackCode,
       nestMessage || `Request failed with status ${response.status}`,
     );
   }
 
   const failure = readApiFailure(payload);
   if (failure) {
-    const code = normalizeRateLimitCode(failure.error.code, failure.error.message);
+    const code = normalizeRateLimitCode(
+      response.status,
+      failure.error.code,
+      failure.error.message,
+    );
     throw new ApiError(
       response.status,
       code,

@@ -1,5 +1,5 @@
 import "server-only";
-import { apiPage, apiRequest } from "@/lib/api/client";
+import { apiListAll, apiPage, apiRequest, ApiError } from "@/lib/api/client";
 import type { DotcodeStatus, StampMark, StampMarkRow } from "@/lib/api/types";
 
 export function getDotcodeStatus(token: string) {
@@ -17,6 +17,10 @@ export function listUidBatchMarks(token: string, id: string) {
   return apiPage<StampMarkRow>(`/admin/uid-batches/${id}/marks`, { token });
 }
 
+export function listAllUidBatchMarks(token: string, id: string) {
+  return apiListAll<StampMarkRow>(`/admin/uid-batches/${id}/marks`, { token });
+}
+
 export function listUidBatchMarksPage(token: string, id: string, page: number) {
   return apiPage<StampMarkRow>(`/admin/uid-batches/${id}/marks`, {
     token,
@@ -24,9 +28,27 @@ export function listUidBatchMarksPage(token: string, id: string, page: number) {
   });
 }
 
-export function getStampMark(token: string, stampId: string) {
+export type StampMarkRequestOptions = {
+  artifact?: "svg";
+};
+
+export function getStampMark(
+  token: string,
+  stampId: string,
+  options: StampMarkRequestOptions = {},
+) {
   return apiRequest<StampMark>(`/stamps/${stampId}/mark`, {
     token,
-    query: { artifact: "svg" },
+    query: options.artifact === "svg" ? { artifact: "svg" } : undefined,
   });
+}
+
+export function getStampMarkByUid(token: string, uid: string) {
+  return apiRequest<StampMark>(`/stamps/uid/${encodeURIComponent(uid)}/mark`, {
+    token,
+  });
+}
+
+export function isMissingStampMark(error: unknown) {
+  return error instanceof ApiError && error.status === 404;
 }

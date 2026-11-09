@@ -11,8 +11,12 @@ export function isRateLimitResponse(status: number, code?: string, message?: str
   return isRateLimitMessage(message);
 }
 
-export function normalizeRateLimitCode(code: string, message: string) {
-  if (isRateLimitResponse(429, code, message)) return "TOO_MANY_REQUESTS";
+export function normalizeRateLimitCode(
+  status: number,
+  code: string,
+  message: string,
+) {
+  if (isRateLimitResponse(status, code, message)) return "TOO_MANY_REQUESTS";
   return code;
 }
 

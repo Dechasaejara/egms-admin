@@ -149,9 +149,15 @@ export function actionErrorDetails(
   return [...new Set(merged)];
 }
 
+function isRateLimitBoilerplate(message: string) {
+  return (
+    /too many requests/i.test(message) || /throttlerexception/i.test(message)
+  );
+}
+
 export function queryFailureMessage(
   locale: Locale,
-  error: { message: string; code: string; status?: number },
+  error: { message: string; code: string; status?: number; details?: string[] },
 ) {
   const rateLimited =
     error.status === 429 ||
@@ -159,10 +165,19 @@ export function queryFailureMessage(
     error.code === "THROTTLER_EXCEPTION" ||
     (Boolean(error.message) &&
       !isInternalErrorMessage(error.message) &&
-      (/too many requests/i.test(error.message) ||
-        /throttlerexception/i.test(error.message)));
+      isRateLimitBoilerplate(error.message));
 
   if (rateLimited) {
+    const specific =
+      error.message &&
+      error.message !== error.code &&
+      !isInternalErrorMessage(error.message) &&
+      !isRateLimitBoilerplate(error.message);
+    const detail = error.details?.find(
+      (line) => line.trim() && !isInternalErrorMessage(line),
+    );
+    if (specific) return error.message;
+    if (detail) return detail;
     return t(locale, "apiError.TOO_MANY_REQUESTS");
   }
   if (
