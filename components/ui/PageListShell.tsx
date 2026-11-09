@@ -1,16 +1,28 @@
 import type { ReactNode } from "react";
 import { NavIcon } from "@/components/layout/NavIcon";
+import { OrganizationScopedListContent } from "@/components/ui/OrganizationScopedListContent";
 import { themeSurface } from "@/components/theme";
+import type { Locale } from "@/lib/i18n";
 
 /** Standard list-page body: PageHeader above, then DataGrid or other card content. */
 export function PageListShell({
   children,
   className = "",
+  locale,
+  scopeAware = true,
 }: {
   children: ReactNode;
   className?: string;
+  locale?: Locale;
+  scopeAware?: boolean;
 }) {
-  return <div className={`page-list-shell ${className}`.trim()}>{children}</div>;
+  const body =
+    scopeAware ? (
+      <OrganizationScopedListContent locale={locale}>{children}</OrganizationScopedListContent>
+    ) : (
+      children
+    );
+  return <div className={`page-list-shell ${className}`.trim()}>{body}</div>;
 }
 
 export function ListSection({

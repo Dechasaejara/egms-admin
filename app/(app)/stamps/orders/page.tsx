@@ -17,7 +17,10 @@ import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { parseListPagination, toServerPagination } from "@/lib/list-pagination";
 import { stampOrderMetrics } from "@/lib/stamp-grid";
-import { organizationScopeParam, resolveOrganizationScope } from "@/lib/organization-scope.server";
+import {
+  ensureStampListOrganizationScope,
+  stampListOrganizationParam,
+} from "@/lib/stamp-list-organization.server";
 import { query, queryPublic } from "@/lib/query";
 
 export default async function StampOrdersPage({
@@ -32,30 +35,63 @@ export default async function StampOrdersPage({
 }) {
   const locale = await getLocale();
   const params = await searchParams;
-  const organizationId = await resolveOrganizationScope(params.organizationId);
-  const organizationParam = await organizationScopeParam(params.organizationId);
   const pagination = parseListPagination(params);
   const status = params.status?.trim() || undefined;
-  const { user } = await requireSession();
+  const { user, token } = await requireSession();
+  const organizationId = await ensureStampListOrganizationScope(
+    token,
+    "/stamps/orders",
+    params,
+  );
+  const organizationParam = stampListOrganizationParam(
+    params.organizationId,
+    organizationId,
+  );
+
+  if (!organizationId) {
+    const organizations = await query((t) => listOrganizationsForScopePicker(t));
+    return (
+      <>
+        <PageHeader
+          title={t(locale, "stamps.title")}
+          description={t(locale, "stamps.platformDescription")}
+          locale={locale}
+          actions={
+            organizations.ok ? (
+              <OrganizationScopeFilter
+                locale={locale}
+                organizations={organizations.data}
+                value=""
+                alsoClear={["page", "status"]}
+              />
+            ) : (
+              <SectionFailure locale={locale} error={organizations.error} />
+            )
+          }
+        />
+        <PageListShell locale={locale}>
+          <PageEmptyState>{t(locale, "common.selectOrganization")}</PageEmptyState>
+        </PageListShell>
+      </>
+    );
+  }
 
   const [ordersPage, organizations, facilities, products, markingTypes, portsResult] =
     await Promise.all([
-      organizationId
-        ? query((token) =>
-            listStampOrdersPage(token, organizationId, {
-              status,
-              page: pagination.page,
-              pageSize: pagination.pageSize,
-            }),
-          )
-        : Promise.resolve(null),
+      query((sessionToken) =>
+        listStampOrdersPage(sessionToken, organizationId, {
+          status,
+          page: pagination.page,
+          pageSize: pagination.pageSize,
+        }),
+      ),
       query((token) => listOrganizationsForScopePicker(token)),
       query((token) => listAllFacilities(token, organizationId)),
       query((token) => listAllProducts(token, organizationId)),
       query((token) => getMarkingTypes(token)),
       queryPublic(() => getPorts()),
     ]);
-  if (ordersPage && !ordersPage.ok) {
+  if (!ordersPage.ok) {
     return <PageFailure locale={locale} error={ordersPage.error} />;
   }
   const orgById = new Map(
@@ -74,11 +110,11 @@ export default async function StampOrdersPage({
     organizationId,
   });
 
-  const rows = ordersPage?.ok ? ordersPage.data.data : [];
-  const serverPagination =
-    ordersPage?.ok && organizationId
-      ? toServerPagination(ordersPage.data.pageInfo, pagination.pageSize)
-      : undefined;
+  const rows = ordersPage.data.data;
+  const serverPagination = toServerPagination(
+    ordersPage.data.pageInfo,
+    pagination.pageSize,
+  );
 
   return (
     <>
@@ -97,7 +133,6 @@ export default async function StampOrdersPage({
               locale={locale}
               organizations={organizations.data}
               value={organizationParam}
-              includeAll
               alsoClear={["page", "status"]}
             />
           ) : (
@@ -105,11 +140,8 @@ export default async function StampOrdersPage({
           )
         }
       />
-      <PageListShell>
-        {!organizationId ? (
-          <PageEmptyState>{t(locale, "stamps.selectOrganization")}</PageEmptyState>
-        ) : (
-          <DataGrid
+      <PageListShell locale={locale}>
+        <DataGrid
             locale={locale}
             features={{ ...LIST_GRID_FEATURES, edit: false, search: false, filters: false }}
             serverPagination={serverPagination}
@@ -207,7 +239,6 @@ export default async function StampOrdersPage({
               ];
             })}
           />
-        )}
       </PageListShell>
     </>
   );

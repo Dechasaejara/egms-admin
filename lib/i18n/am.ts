@@ -25,6 +25,11 @@ export const am: Messages = {
     profile: "መገለጫዎ",
     settings: "ቅንብሮች",
   },
+  orgScope: {
+    pageHint: "በዚህ ገጽ ያለው ውሂብ የዚህን ድርጅት ክልል ይከተላል።",
+    registryCount: "{count} ድርጅቶች",
+    updatingList: "ዝርዝር በመዘመን ላይ…",
+  },
   connection: {
     gatewayUnreachableTitle: "የEGMS መግቢያ አልተገኘም",
     gatewayIssuerUnknown: "Keycloak (issuer አልተዋቀረም)",

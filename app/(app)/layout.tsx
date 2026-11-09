@@ -7,10 +7,8 @@ import { GatewayUnreachableScreen } from "@/components/layout/GatewayUnreachable
 import { getApiBaseUrl } from "@/lib/api/config";
 import { ApiError } from "@/lib/api/client";
 import { loadAppShellData } from "@/lib/app-shell-data";
-import { needsOrganizationScopePicker } from "@/lib/auth/permissions";
 import { requireAdminPortalSession } from "@/lib/dal";
 import { getLocale } from "@/lib/i18n/server";
-import { getSelectedOrganizationId } from "@/lib/session";
 
 export default async function AppLayout({
   children,
@@ -44,10 +42,7 @@ export default async function AppLayout({
     redirect("/login/change-password");
   }
 
-  const [shell, selectedOrganizationId] = await Promise.all([
-    loadAppShellData(),
-    getSelectedOrganizationId(),
-  ]);
+  const shell = await loadAppShellData();
 
   return (
     <AppShell
@@ -55,8 +50,6 @@ export default async function AppLayout({
       pathname={pathname}
       locale={locale}
       languages={shell.languages}
-      organizationScopeEnabled={needsOrganizationScopePicker(user)}
-      selectedOrganizationId={selectedOrganizationId}
       platform={shell.platform}
     >
       <Suspense fallback={<ListPageSkeleton locale={locale} />}>{children}</Suspense>

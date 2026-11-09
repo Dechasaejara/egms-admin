@@ -23,6 +23,11 @@ export const en = {
     profile: "Your profile",
     settings: "Settings",
   },
+  orgScope: {
+    pageHint: "Data on this page follows this organization.",
+    registryCount: "{count} orgs",
+    updatingList: "Updating list…",
+  },
   connection: {
     lost: "Connection lost. Check your network.",
     restored: "Connection restored.",

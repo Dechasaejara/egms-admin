@@ -210,6 +210,66 @@ export function ListPageSkeleton({
   );
 }
 
+export function ListGridSkeleton({ locale }: { locale?: Locale }) {
+  const label = locale ? t(locale, "common.loading") : undefined;
+  return (
+    <div className="list-grid-skeleton" aria-busy="true" aria-live="polite">
+      {label ? <span className="sr-only">{label}</span> : null}
+      <ListGridSkeletonTable />
+    </div>
+  );
+}
+
+function ListGridSkeletonTable() {
+  const columns = 6;
+  const rows = 10;
+  return (
+    <div className="data-grid" data-loading>
+      <div className="data-grid-shell card">
+        <div className="list-grid-skeleton-toolbar" aria-hidden>
+          <SkeletonBar className="list-grid-skeleton-search" />
+          <SkeletonBar className="list-grid-skeleton-actions" />
+        </div>
+        <div className="data-grid-table-wrap">
+          <table className="data-grid-table">
+            <thead>
+              <tr>
+                {Array.from({ length: columns }, (_, index) => (
+                  <th key={index} className="data-grid-head">
+                    <SkeletonBar className="h-3 w-full max-w-[5.5rem]" />
+                  </th>
+                ))}
+                <th className="data-grid-head data-grid-cell-action" aria-hidden />
+              </tr>
+            </thead>
+            <tbody>
+              {Array.from({ length: rows }, (_, row) => (
+                <tr key={row} className="data-grid-row data-grid-row-skeleton">
+                  {Array.from({ length: columns }, (__, col) => (
+                    <td key={col} className="data-grid-cell">
+                      <SkeletonBar
+                        className="h-4 rounded"
+                        style={{ width: `${55 + ((row + col) % 4) * 12}%` }}
+                      />
+                    </td>
+                  ))}
+                  <td className="data-grid-cell data-grid-cell-action">
+                    <SkeletonBar className="mx-auto h-4 w-8 rounded" />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="list-grid-skeleton-footer" aria-hidden>
+          <SkeletonBar className="h-4 w-32" />
+          <SkeletonBar className="h-9 w-48" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function PageSkeleton({ label }: { label?: string }) {
   return <ListPageSkeleton label={label} />;
 }

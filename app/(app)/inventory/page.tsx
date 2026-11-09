@@ -22,7 +22,10 @@ import { requireSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { parseListPagination, toServerPagination } from "@/lib/list-pagination";
-import { organizationScopeParam, resolveOrganizationScope } from "@/lib/organization-scope.server";
+import {
+  ensureStampListOrganizationScope,
+  stampListOrganizationParam,
+} from "@/lib/stamp-list-organization.server";
 import { query } from "@/lib/query";
 
 function returnStampIds(item: StampReturn) {
@@ -43,8 +46,6 @@ export default async function InventoryPage({
 }) {
   const locale = await getLocale();
   const params = await searchParams;
-  const organizationId = await resolveOrganizationScope(params.organizationId);
-  const organizationParam = await organizationScopeParam(params.organizationId);
   const batchId = params.batchId?.trim() || undefined;
   const status = params.status?.trim() || undefined;
   const { view: viewParam } = params;
@@ -54,7 +55,44 @@ export default async function InventoryPage({
     ...(batchId ? { batchId } : {}),
     ...(status ? { status } : {}),
   };
-  const { user } = await requireSession();
+  const { user, token } = await requireSession();
+  const organizationId = await ensureStampListOrganizationScope(
+    token,
+    "/inventory",
+    params,
+  );
+  const organizationParam = stampListOrganizationParam(
+    params.organizationId,
+    organizationId,
+  );
+
+  if (!organizationId) {
+    const organizations = await query((t) => listOrganizationsForScopePicker(t));
+    return (
+      <>
+        <PageHeader
+          title={t(locale, "inventory.title")}
+          description={t(locale, "inventory.platformDescription")}
+          locale={locale}
+          actions={
+            organizations.ok ? (
+              <OrganizationScopeFilter
+                locale={locale}
+                organizations={organizations.data}
+                value=""
+                alsoClear={["batchId", "page", "status"]}
+              />
+            ) : (
+              <SectionFailure locale={locale} error={organizations.error} />
+            )
+          }
+        />
+        <PageListShell locale={locale}>
+          <PageEmptyState>{t(locale, "common.selectOrganization")}</PageEmptyState>
+        </PageListShell>
+      </>
+    );
+  }
 
   const stampsPageIndex = view === "stamps" ? pagination.page : 1;
   const stampsPageSize = view === "stamps" ? pagination.pageSize : 1;
@@ -63,52 +101,44 @@ export default async function InventoryPage({
 
   const [stampsPage, returnsPage, facilities, organizations, products] =
     await Promise.all([
-      organizationId
-        ? query((token) =>
-            listStampsPage(token, organizationId, {
-              ...stampListFilters,
-              page: stampsPageIndex,
-              pageSize: stampsPageSize,
-            }),
-          )
-        : Promise.resolve(null),
-      organizationId
-        ? query((token) =>
-            listStampReturnsPage(token, organizationId, {
-              status,
-              page: returnsPageIndex,
-              pageSize: returnsPageSize,
-            }),
-          )
-        : Promise.resolve(null),
+      query((sessionToken) =>
+        listStampsPage(sessionToken, organizationId, {
+          ...stampListFilters,
+          page: stampsPageIndex,
+          pageSize: stampsPageSize,
+        }),
+      ),
+      query((sessionToken) =>
+        listStampReturnsPage(sessionToken, organizationId, {
+          status,
+          page: returnsPageIndex,
+          pageSize: returnsPageSize,
+        }),
+      ),
       query((token) => listAllFacilities(token, organizationId)),
       query((token) => listOrganizationsForScopePicker(token)),
       query((token) => listAllProducts(token, organizationId)),
     ]);
 
-  if (stampsPage && !stampsPage.ok) {
+  if (!stampsPage.ok) {
     return <PageFailure locale={locale} error={stampsPage.error} />;
   }
-  if (returnsPage && !returnsPage.ok) {
+  if (!returnsPage.ok) {
     return <PageFailure locale={locale} error={returnsPage.error} />;
   }
 
-  const stampRows =
-    organizationId && stampsPage?.ok && view === "stamps" ? stampsPage.data.data : [];
+  const stampRows = view === "stamps" ? stampsPage.data.data : [];
   const stampPagination =
-    organizationId && stampsPage?.ok && view === "stamps"
+    view === "stamps"
       ? toServerPagination(stampsPage.data.pageInfo, pagination.pageSize)
       : undefined;
-  const returnRows =
-    organizationId && returnsPage?.ok && view === "returns" ? returnsPage.data.data : [];
+  const returnRows = view === "returns" ? returnsPage.data.data : [];
   const returnPagination =
-    organizationId && returnsPage?.ok && view === "returns"
+    view === "returns"
       ? toServerPagination(returnsPage.data.pageInfo, pagination.pageSize)
       : undefined;
-  const stampCountFromApi =
-    organizationId && stampsPage?.ok ? stampsPage.data.pageInfo.totalItems : 0;
-  const returnCountFromApi =
-    organizationId && returnsPage?.ok ? returnsPage.data.pageInfo.totalItems : 0;
+  const stampCountFromApi = stampsPage.data.pageInfo.totalItems;
+  const returnCountFromApi = returnsPage.data.pageInfo.totalItems;
   const stampCount = stampCountFromApi;
   const returnCount = returnCountFromApi;
   const stampLookups = buildStampGridLookups({
@@ -126,13 +156,11 @@ export default async function InventoryPage({
         description={t(locale, "inventory.platformDescription")}
         locale={locale}
         meta={
-          organizationId ? (
-            <span>
-              {view === "returns"
-                ? t(locale, "grid.recordCount", { count: returnCount })
-                : t(locale, "inventory.recordCount", { count: stampCount })}
-            </span>
-          ) : null
+          <span>
+            {view === "returns"
+              ? t(locale, "grid.recordCount", { count: returnCount })
+              : t(locale, "inventory.recordCount", { count: stampCount })}
+          </span>
         }
         actions={
           organizations.ok ? (
@@ -140,7 +168,6 @@ export default async function InventoryPage({
               locale={locale}
               organizations={organizations.data}
               value={organizationParam}
-              includeAll
               alsoClear={["batchId", "page", "status"]}
             />
           ) : (
@@ -148,11 +175,8 @@ export default async function InventoryPage({
           )
         }
       />
-      <PageListShell>
-        {!organizationId ? (
-          <PageEmptyState>{t(locale, "inventory.selectOrganization")}</PageEmptyState>
-        ) : (
-          <>
+      <PageListShell locale={locale}>
+        <>
             <PageStatGrid>
               <PageStat label={t(locale, "inventory.stamps")} value={stampCount} />
               <PageStat label={t(locale, "inventory.returns")} value={returnCount} />
@@ -282,8 +306,7 @@ export default async function InventoryPage({
                 </div>
               )}
             </ListPagePanel>
-          </>
-        )}
+        </>
       </PageListShell>
     </>
   );

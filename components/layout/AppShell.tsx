@@ -7,7 +7,6 @@ import { RoutePage } from "@/components/layout/RoutePage";
 import { GlobalSearch } from "@/components/layout/GlobalSearch";
 import { HeaderChromeCluster } from "@/components/layout/HeaderChrome";
 import { HeaderProfileMenu } from "@/components/layout/HeaderProfileMenu";
-import { HeaderOrganizationSelect } from "@/components/layout/HeaderOrganizationSelect";
 import { LocaleSwitcher } from "@/components/layout/LocaleSwitcher";
 import { ThemeSwitcher } from "@/components/layout/ThemeSwitcher";
 import { NotificationBell } from "@/components/layout/NotificationBell";
@@ -16,6 +15,7 @@ import { MobileNav } from "@/components/layout/MobileNav";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { OidcSessionRenew } from "@/components/auth/OidcSessionRenew";
 import { AppFooter } from "@/components/layout/AppFooter";
+import { OrganizationScopeTransitionProvider } from "@/components/ui/OrganizationScopeTransition";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { t, type Locale } from "@/lib/i18n";
 import { useMediaQuery } from "@/lib/use-media-query";
@@ -25,8 +25,6 @@ export function AppShell({
   pathname,
   locale,
   languages,
-  organizationScopeEnabled,
-  selectedOrganizationId,
   platform,
   children,
 }: {
@@ -34,8 +32,6 @@ export function AppShell({
   pathname: string;
   locale: Locale;
   languages: ReferenceItem[];
-  organizationScopeEnabled: boolean;
-  selectedOrganizationId?: string;
   platform: PlatformStatus | null;
   children: ReactNode;
 }) {
@@ -70,6 +66,7 @@ export function AppShell({
   }
 
   return (
+    <OrganizationScopeTransitionProvider>
     <div className="app-shell">
       <OidcSessionRenew />
       <header className="app-topbar">
@@ -92,11 +89,6 @@ export function AppShell({
           </div>
 
           <div className="app-header-actions">
-            <HeaderOrganizationSelect
-              locale={locale}
-              enabled={organizationScopeEnabled}
-              selectedOrganizationId={selectedOrganizationId}
-            />
             <HeaderChromeCluster>
               {showNotifications ? <NotificationBell locale={locale} /> : null}
               <ThemeSwitcher locale={locale} />
@@ -139,5 +131,6 @@ export function AppShell({
         </div>
       </div>
     </div>
+    </OrganizationScopeTransitionProvider>
   );
 }

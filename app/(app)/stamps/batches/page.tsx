@@ -17,7 +17,10 @@ import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { parseListPagination, toServerPagination } from "@/lib/list-pagination";
 import { listStampBatchesPageScoped } from "@/lib/platform-lists";
-import { organizationScopeParam, resolveOrganizationScope } from "@/lib/organization-scope.server";
+import {
+  ensureStampListOrganizationScope,
+  stampListOrganizationParam,
+} from "@/lib/stamp-list-organization.server";
 import { query } from "@/lib/query";
 import { stampBatchListHref } from "@/lib/stamp-order";
 import { stampOrderPath } from "@/lib/stamp-nav";
@@ -35,28 +38,61 @@ export default async function StampBatchesPage({
 }) {
   const locale = await getLocale();
   const params = await searchParams;
-  const organizationId = await resolveOrganizationScope(params.organizationId);
-  const organizationParam = await organizationScopeParam(params.organizationId);
   const pagination = parseListPagination(params);
   const status = params.status?.trim() || undefined;
-  const { user } = await requireSession();
+  const { user, token } = await requireSession();
   if (!canReadUid(user)) {
     return <ForbiddenState locale={locale} />;
   }
+  const organizationId = await ensureStampListOrganizationScope(
+    token,
+    "/stamps/batches",
+    params,
+  );
+  const organizationParam = stampListOrganizationParam(
+    params.organizationId,
+    organizationId,
+  );
+
+  if (!organizationId) {
+    const organizations = await query((t) => listOrganizationsForScopePicker(t));
+    return (
+      <>
+        <PageHeader
+          locale={locale}
+          title={t(locale, "uid.batchesTitle")}
+          description={t(locale, "uid.batchesBody")}
+          actions={
+            organizations.ok ? (
+              <OrganizationScopeFilter
+                locale={locale}
+                organizations={organizations.data}
+                value=""
+                alsoClear={["page", "status"]}
+              />
+            ) : (
+              <SectionFailure locale={locale} error={organizations.error} />
+            )
+          }
+        />
+        <PageListShell locale={locale}>
+          <PageEmptyState>{t(locale, "common.selectOrganization")}</PageEmptyState>
+        </PageListShell>
+      </>
+    );
+  }
 
   const [batchesPage, organizations] = await Promise.all([
-    organizationId
-      ? query((token) =>
-          listStampBatchesPageScoped(token, organizationId, {
-            status: status ?? "APPROVED",
-            page: pagination.page,
-            pageSize: pagination.pageSize,
-          }),
-        )
-      : Promise.resolve(null),
-    query((token) => listOrganizationsForScopePicker(token)),
+    query((sessionToken) =>
+      listStampBatchesPageScoped(sessionToken, organizationId, {
+        status: status ?? "APPROVED",
+        page: pagination.page,
+        pageSize: pagination.pageSize,
+      }),
+    ),
+    query((sessionToken) => listOrganizationsForScopePicker(sessionToken)),
   ]);
-  if (batchesPage && !batchesPage.ok) {
+  if (!batchesPage.ok) {
     return <PageFailure locale={locale} error={batchesPage.error} />;
   }
 
@@ -64,11 +100,11 @@ export default async function StampBatchesPage({
     (organizations.ok ? organizations.data : []).map((org) => [org.id, org]),
   );
   const canGenerate = canCreateUid(user);
-  const rows = batchesPage?.ok ? batchesPage.data.data : [];
-  const serverPagination =
-    batchesPage?.ok && organizationId
-      ? toServerPagination(batchesPage.data.pageInfo, pagination.pageSize)
-      : undefined;
+  const rows = batchesPage.data.data;
+  const serverPagination = toServerPagination(
+    batchesPage.data.pageInfo,
+    pagination.pageSize,
+  );
   const totals = rows.reduce(
     (sum, batch) => {
       sum.quantity += batch.quantity ?? 0;
@@ -96,7 +132,6 @@ export default async function StampBatchesPage({
               locale={locale}
               organizations={organizations.data}
               value={organizationParam}
-              includeAll
               alsoClear={["page", "status"]}
             />
           ) : (
@@ -105,11 +140,8 @@ export default async function StampBatchesPage({
         }
       />
 
-      <PageListShell>
-        {!organizationId ? (
-          <PageEmptyState>{t(locale, "uid.batchesSelectOrganization")}</PageEmptyState>
-        ) : (
-          <>
+      <PageListShell locale={locale}>
+        <>
             <PageStatGrid>
               <PageStat
                 label={t(locale, "common.batch")}
@@ -250,8 +282,7 @@ export default async function StampBatchesPage({
                 })}
               />
             </ListPagePanel>
-          </>
-        )}
+        </>
       </PageListShell>
     </>
   );
