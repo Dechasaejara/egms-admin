@@ -6,10 +6,15 @@ import {
 import { listFacilities } from "@/lib/api/facilities";
 import {
   getStampOrder,
+  listStampBatchesPage,
   listStampOrders,
+  listStampOrdersPage,
   listStampReturns,
   listStamps,
+  type StampBatchListFilters,
 } from "@/lib/api/stamps";
+import type { Paginated } from "@/lib/api/types";
+import { ApiError } from "@/lib/api/client";
 import type {
   Facility,
   IssuedLicense,
@@ -95,6 +100,76 @@ export async function listAllStampBatchesForUid(
   });
   const detailed = await loadStampBatchesForOrders(token, orders);
   return byRecent(enrichStampBatches(detailed));
+}
+
+async function listStampBatchesFromApprovedOrdersPage(
+  token: string,
+  organizationId: string,
+  filters: StampBatchListFilters = {},
+): Promise<Paginated<IssuableStampBatch>> {
+  const { page, pageSize, status, ...rest } = filters;
+  const ordersPage = await listStampOrdersPage(token, organizationId, {
+    status: status ?? "APPROVED",
+    page,
+    pageSize,
+  });
+  const detailed = await loadStampBatchesForOrders(token, ordersPage.data);
+  let batches = enrichStampBatches(detailed);
+  if (status && status.toUpperCase() !== "APPROVED") {
+    const wanted = status.toUpperCase();
+    batches = batches.filter((batch) => (batch.status ?? "").toUpperCase() === wanted);
+  }
+  if (rest.stampOrderId) {
+    batches = batches.filter((batch) => batch.stampOrderId === rest.stampOrderId);
+  }
+  return {
+    data: batches,
+    pageInfo: ordersPage.pageInfo,
+  };
+}
+
+export async function listStampBatchesPageScoped(
+  token: string,
+  organizationId: string,
+  filters: StampBatchListFilters = {},
+): Promise<Paginated<IssuableStampBatch>> {
+  try {
+    const page = await listStampBatchesPage(token, organizationId, filters);
+    const orderIds = [
+      ...new Set(
+        page.data
+          .map((batch) => batch.stampOrderId)
+          .filter((id): id is string => Boolean(id)),
+      ),
+    ];
+    const orders = await Promise.all(
+      orderIds.map((id) => getStampOrder(token, id).catch(() => null)),
+    );
+    const orderById = new Map(
+      orders
+        .filter((order): order is StampOrder => Boolean(order))
+        .map((order) => [order.id, order]),
+    );
+    return {
+      data: page.data.map((batch) => {
+        const order = batch.stampOrderId
+          ? orderById.get(batch.stampOrderId)
+          : undefined;
+        return order
+          ? enrichStampBatchForMatching(batch, order)
+          : { ...batch, organizationId };
+      }),
+      pageInfo: page.pageInfo,
+    };
+  } catch (error) {
+    if (
+      error instanceof ApiError &&
+      (error.status === 404 || error.code === "NOT_FOUND")
+    ) {
+      return listStampBatchesFromApprovedOrdersPage(token, organizationId, filters);
+    }
+    throw error;
+  }
 }
 
 async function organizationIds(token: string) {

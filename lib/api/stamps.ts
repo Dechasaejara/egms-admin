@@ -51,6 +51,53 @@ const listStampOrdersCached = cache(
     }),
 );
 
+export type StampOrderListFilters = {
+  status?: string;
+  page?: number;
+  pageSize?: number;
+};
+
+export function listStampOrdersPage(
+  token: string,
+  organizationId: string,
+  filters: StampOrderListFilters = {},
+) {
+  const { page, pageSize, ...rest } = filters;
+  return apiPage<StampOrder>(`/organizations/${organizationId}/stamp-orders`, {
+    token,
+    query: {
+      ...rest,
+      page,
+      pageSize,
+      limit: pageSize,
+    },
+  });
+}
+
+export type StampBatchListFilters = {
+  status?: string;
+  stampOrderId?: string;
+  page?: number;
+  pageSize?: number;
+};
+
+export function listStampBatchesPage(
+  token: string,
+  organizationId: string,
+  filters: StampBatchListFilters = {},
+) {
+  const { page, pageSize, ...rest } = filters;
+  return apiPage<StampBatch>(`/organizations/${organizationId}/stamp-batches`, {
+    token,
+    query: {
+      ...rest,
+      page,
+      pageSize,
+      limit: pageSize,
+    },
+  });
+}
+
 export async function listIssuableStampBatches(
   token: string,
   organizationId: string,
@@ -304,15 +351,38 @@ export function getStamp(token: string, id: string) {
   return apiRequest<Stamp>(`/stamps/${id}`, { token });
 }
 
+export type StampReturnListFilters = {
+  status?: string;
+  page?: number;
+  pageSize?: number;
+};
+
 export function listStampReturns(
   token: string,
   organizationId: string,
-  filters: { status?: string } = {},
+  filters: Omit<StampReturnListFilters, "page" | "pageSize"> = {},
 ) {
   return apiListAll<StampReturn>(
     `/organizations/${organizationId}/stamp-returns`,
     { token, query: filters },
   );
+}
+
+export function listStampReturnsPage(
+  token: string,
+  organizationId: string,
+  filters: StampReturnListFilters = {},
+) {
+  const { page, pageSize, ...rest } = filters;
+  return apiPage<StampReturn>(`/organizations/${organizationId}/stamp-returns`, {
+    token,
+    query: {
+      ...rest,
+      page,
+      pageSize,
+      limit: pageSize,
+    },
+  });
 }
 
 export function createStampReturn(

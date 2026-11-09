@@ -23,6 +23,9 @@ export type RegisterInput = {
 };
 
 const PROFILE_RETRY_MS = [0, 800, 2000, 4000] as const;
+const LOGIN_PROFILE_TIMEOUT_MS = 4_500;
+const LOGIN_PROFILE_RETRY_MS = 350;
+const LOGIN_PROFILE_ATTEMPTS = 2;
 
 export function login(input: LoginInput) {
   return apiRequest<LoginResult>("/auth/login", { method: "POST", body: input });
@@ -60,17 +63,55 @@ export async function refreshTokens(
 
 /** Profile load — GET /auth/me (auth.md); fall back to POST if the gateway only mounts POST (FRONTEND_AUTH.md). */
 export async function getProfile(token: string) {
+  return getProfileOnce(token);
+}
+
+async function getProfileOnce(
+  token: string,
+  options: { timeoutMs?: number } = {},
+) {
   try {
-    return await apiRequest<AuthUser>("/auth/me", { method: "GET", token });
+    return await apiRequest<AuthUser>("/auth/me", {
+      method: "GET",
+      token,
+      timeoutMs: options.timeoutMs,
+    });
   } catch (error) {
     if (
       error instanceof ApiError &&
       (error.status === 404 || error.status === 405)
     ) {
-      return apiRequest<AuthUser>("/auth/me", { method: "POST", token });
+      return apiRequest<AuthUser>("/auth/me", {
+        method: "POST",
+        token,
+        timeoutMs: options.timeoutMs,
+      });
     }
     throw error;
   }
+}
+
+/** Login and OIDC callback: short timeout + one quick retry when the gateway is slow to accept connections. */
+export async function getProfileForLogin(token: string): Promise<AuthUser> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < LOGIN_PROFILE_ATTEMPTS; attempt += 1) {
+    if (attempt > 0) {
+      await new Promise((resolve) => setTimeout(resolve, LOGIN_PROFILE_RETRY_MS));
+    }
+    try {
+      return await getProfileOnce(token, { timeoutMs: LOGIN_PROFILE_TIMEOUT_MS });
+    } catch (error) {
+      lastError = error;
+      if (error instanceof ApiError && error.isRateLimited) {
+        throw error;
+      }
+      if (error instanceof ApiError && (error.isGatewayError || error.status >= 500)) {
+        continue;
+      }
+      throw error;
+    }
+  }
+  throw lastError;
 }
 
 export async function getProfileWithRetry(token: string): Promise<AuthUser> {

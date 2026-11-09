@@ -627,6 +627,8 @@ export const am: Messages = {
     oidcCompleting: "መግቢያን በመጠናቀቅ…",
     oidcResumingSession: "ክፍለ ጊዜዎን በመፈተሽ…",
     oidcCallbackFailed: "የመግቢያ callback አልተሳካም። ከlogin ገጽ እንደገና ይሞክሩ።",
+    gatewayUnreachable:
+      "Keycloak መግቢያ ተሳክቷል፣ ነገር ግን ኮንሶሉ ለመገለጫዎ የኢጂኤምኤስ API ሊገናኝ አልቻለም። ከnpm run dev የሚሄደው ማሽን EGMS_API_SERVER_URL (ወይም EGMS_API_PROXY_TARGET) ይመረጥና እንደገና ይሞክሩ።",
     oidcNoAccessToken: "Keycloak access token አልመለሰም።",
     oidcIdTokenRejected:
       "ID token ተቀብሏል — EGMS OAuth access token ይፈልጋል።",
@@ -1448,6 +1450,8 @@ export const am: Messages = {
     platformDescription: "የማህተም ትዕዛዞችን ያስገቡ እና ያፅድቁ፣ ከዚያ በቡድን ዩአይዲ ይፍጠሩ።",
     newOrder: "አዲስ ትዕዛዝ",
     empty: "የማህተም ትዕዛዝ የለም።",
+    selectOrganization:
+      "የማህተም ትዕዛዞችን ለመፈለግ ድርጅት ይምረጡ። ድምርዎች እና ገፅ መጠን በአንድ ኤፒአይ ጥያቄ በአንድ ጊዜ ይጫናሉ።",
     order: "ትዕዛዝ",
     line: "የትዕዛዝ መስመር",
     item: "የትዕዛዝ መስመር",
@@ -1656,6 +1660,8 @@ export const am: Messages = {
     railTitle: "የዩአይዲ የስራ ፍሰት",
     nextStep: "ቀጣይ እርምጃ",
     generateTitle: "ዩአይዲ ፍጠር",
+    batchesSelectOrganization:
+      "የማህተም ቡድኖችን ለመፈለግ ድርጅት ይምረጡ። ድምርዎች እና ገፅ መጠን በአንድ ኤፒአይ ጥያቄ በአንድ ጊዜ ይጫናሉ።",
     batchesTitle: "ዩአይዲ ፍጠር",
     batchesBody:
       "ለጸደቁ ቡድኖች ዩአይዲ ይፍጠሩ። ቡድን ይክፈቱ እና ሂደቱን ይከታተሉ።",

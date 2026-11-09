@@ -46,25 +46,55 @@ const authority =
 console.log(`OIDC: ${authority}`);
 console.log(`API:  ${base}`);
 
-try {
-  const health = await fetch(`${base}/health`, { signal: AbortSignal.timeout(8000) });
-  console.log(`health → HTTP ${health.status}`);
-  if (!health.ok) exit(1);
+const TIMEOUT_MS = 12_000;
 
-  const me = await fetch(`${base}/auth/me`, {
-    method: "GET",
-    headers: { Accept: "application/json" },
-    signal: AbortSignal.timeout(8000),
-  });
-  console.log(`auth/me → HTTP ${me.status}`);
-  if (me.status === 404) exit(1);
-  if (me.status === 401 || me.ok) {
-    console.log("EGMS API OK");
-    exit(0);
+async function timedFetch(label, url, init) {
+  try {
+    const response = await fetch(url, {
+      ...init,
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    console.log(`${label} → HTTP ${response.status}`);
+    return response;
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    console.error(`${label} → failed (${message})`);
+    return null;
   }
-  exit(1);
-} catch (e) {
-  console.error("Not reachable:", e instanceof Error ? e.message : e);
-  console.error("Start EGMS on port 3000 and allow inbound TCP from this machine.");
-  exit(1);
 }
+
+const health = await timedFetch("health", `${base}/health`, {
+  method: "GET",
+  headers: { Accept: "application/json" },
+});
+if (!health) {
+  console.error(
+    "Cannot reach the EGMS gateway at the configured URL. Check EGMS_API_SERVER_URL, VPN/firewall, and that Nest listens on port 3000.",
+  );
+  process.exit(1);
+}
+if (!health.ok) {
+  console.error("Health check returned a non-OK status. The API process may be unhealthy.");
+  process.exit(1);
+}
+
+const me = await timedFetch("auth/me", `${base}/auth/me`, {
+  method: "GET",
+  headers: { Accept: "application/json" },
+});
+if (!me) {
+  console.error(
+    "Health responded but GET /auth/me did not (timeout or reset). That route is required for OIDC login — check the Nest gateway and any reverse proxy in front of /auth/me.",
+  );
+  process.exit(1);
+}
+if (me.status === 404) {
+  console.error("GET /auth/me returned 404. EGMS auth routes are not mounted at this base URL.");
+  process.exit(1);
+}
+if (me.status === 401 || me.ok) {
+  console.log("EGMS API OK (auth/me reachable; 401 without a token is expected).");
+  process.exit(0);
+}
+console.error(`Unexpected auth/me status ${me.status}.`);
+process.exit(1);

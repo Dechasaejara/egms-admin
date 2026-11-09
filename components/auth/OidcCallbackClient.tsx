@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { storeOidcSessionAction } from "@/lib/actions/auth";
 import { assertEgmsBearerToken } from "@/lib/auth/oidc-access-token";
+import { runOidcCallbackOnce } from "@/lib/auth/oidc-callback-run";
 import { getOidcUserManager } from "@/lib/auth/oidc-client";
 import { safeRedirectPath } from "@/lib/auth-refresh";
 import { t, type Locale } from "@/lib/i18n";
@@ -14,8 +15,6 @@ export function OidcCallbackClient({ locale }: { locale: Locale }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
 
-  const exchangeStarted = useRef(false);
-
   useEffect(() => {
     let cancelled = false;
     const lockKey = `egms_oidc_cb${window.location.search}`;
@@ -23,13 +22,9 @@ export function OidcCallbackClient({ locale }: { locale: Locale }) {
       router.replace("/");
       return;
     }
-    if (exchangeStarted.current || sessionStorage.getItem(lockKey) === "pending") {
-      return;
-    }
-    exchangeStarted.current = true;
-    sessionStorage.setItem(lockKey, "pending");
 
-    (async () => {
+    void runOidcCallbackOnce(lockKey, async () => {
+      sessionStorage.setItem(lockKey, "pending");
       try {
         const manager = getOidcUserManager();
         const user = await manager.signinRedirectCallback();
@@ -62,18 +57,20 @@ export function OidcCallbackClient({ locale }: { locale: Locale }) {
             typeof user.state === "string" ? user.state : undefined,
           ),
         });
-        if (result.errorKey && !cancelled) {
-          setError(t(locale, result.errorKey));
+        if (result.errorKey) {
+          if (!cancelled) setError(t(locale, result.errorKey));
           return;
         }
         sessionStorage.setItem(lockKey, "done");
-        router.replace(result.nextPath ?? "/");
-        router.refresh();
+        if (!cancelled) {
+          router.replace(result.nextPath ?? "/");
+          router.refresh();
+        }
       } catch {
         sessionStorage.removeItem(lockKey);
         if (!cancelled) setError(t(locale, "login.oidcCallbackFailed"));
       }
-    })();
+    });
     return () => {
       cancelled = true;
     };

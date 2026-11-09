@@ -625,6 +625,8 @@ export const en = {
     oidcCompleting: "Finishing sign-in…",
     oidcResumingSession: "Checking your session…",
     oidcCallbackFailed: "Sign-in callback failed. Try again from the login page.",
+    gatewayUnreachable:
+      "Keycloak sign-in succeeded, but this console could not reach the EGMS API to load your profile. Check EGMS_API_SERVER_URL (or EGMS_API_PROXY_TARGET) from the machine running npm run dev, then try again.",
     oidcNoAccessToken: "Keycloak did not return an access token.",
     oidcIdTokenRejected:
       "Received an ID token instead of an access token. EGMS requires the OAuth access token in Authorization.",
@@ -1453,6 +1455,8 @@ export const en = {
     platformDescription: "Submit and approve stamp orders, then issue UIDs per batch.",
     newOrder: "New order",
     empty: "No stamp orders.",
+    selectOrganization:
+      "Select an organization to browse stamp orders. Totals and paging load one API page at a time.",
     order: "Order",
     line: "Line item",
     item: "Line item",
@@ -1665,6 +1669,8 @@ export const en = {
     railTitle: "UID workflow",
     nextStep: "Next documented step",
     generateTitle: "Generate UIDs",
+    batchesSelectOrganization:
+      "Select an organization to browse stamp batches. Totals and paging load one API page at a time.",
     batchesTitle: "Issue UIDs",
     batchesBody:
       "Approved stamp batches ready for UID generation. Open a batch to generate or review progress.",

@@ -81,6 +81,8 @@ export type RequestOptions = {
   cache?: RequestCache;
   next?: { revalidate?: number | false; tags?: string[] };
   idempotencyKey?: string;
+  /** Whole-request timeout (ms). Used on login profile checks to fail faster than Undici defaults. */
+  timeoutMs?: number;
 };
 
 function readPayloadMessage(payload: unknown) {
@@ -119,6 +121,7 @@ export async function apiRequest<T>(
     cache = "no-store",
     next,
     idempotencyKey,
+    timeoutMs,
   } = options;
 
   const headers: Record<string, string> = { Accept: "application/json" };
@@ -152,6 +155,8 @@ export async function apiRequest<T>(
         body: body === undefined ? undefined : stringifyJson(body),
         cache,
         next,
+        signal:
+          timeoutMs && timeoutMs > 0 ? AbortSignal.timeout(timeoutMs) : undefined,
       });
       if (response.status === 429 && method === "GET" && attempt === 0) {
         await sleep(retryAfterMs(response));
@@ -161,9 +166,11 @@ export async function apiRequest<T>(
     }
   } catch (cause) {
     const code =
-      cause instanceof Error && "cause" in cause
-        ? (cause.cause as { code?: string } | undefined)?.code
-        : undefined;
+      cause instanceof Error && cause.name === "TimeoutError"
+        ? "ETIMEDOUT"
+        : cause instanceof Error && "cause" in cause
+          ? (cause.cause as { code?: string } | undefined)?.code
+          : undefined;
     const detail =
       code === "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
         ? "The gateway certificate could not be verified by Node."

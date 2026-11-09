@@ -1,7 +1,13 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { changePassword, getProfile, login, loginWithMfa, logout } from "@/lib/api/auth";
+import {
+  changePassword,
+  getProfileForLogin,
+  login,
+  loginWithMfa,
+  logout,
+} from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import { canAccessAdminPortal } from "@/lib/auth/permissions";
 import { safeRedirectPath } from "@/lib/auth-refresh";
@@ -24,12 +30,19 @@ function redirectAfterLogin(formData: FormData): never {
 }
 
 async function ensureAdminPortalUser(accessToken: string) {
-  const user = await getProfile(accessToken);
+  const user = await getProfileForLogin(accessToken);
   if (!canAccessAdminPortal(user)) {
     await clearSession();
     return false;
   }
   return true;
+}
+
+function gatewayLoginErrorKey(error: unknown): string {
+  if (error instanceof ApiError && error.isGatewayError) {
+    return "login.gatewayUnreachable";
+  }
+  return "login.failed";
 }
 
 export async function loginAction(
@@ -67,8 +80,14 @@ export async function loginAction(
     return { errorKey: "login.adminPortalOnly" };
   }
   await storeTokens(tokens, "local");
-  if (!(await ensureAdminPortalUser(tokens.accessToken))) {
-    return { errorKey: "login.adminPortalOnly" };
+  try {
+    if (!(await ensureAdminPortalUser(tokens.accessToken))) {
+      return { errorKey: "login.adminPortalOnly" };
+    }
+  } catch (error) {
+    rethrowIfNext(error);
+    await clearSession();
+    return { errorKey: gatewayLoginErrorKey(error) };
   }
   redirectAfterLogin(formData);
 }
@@ -98,8 +117,14 @@ export async function mfaAction(
   const tokens = normalizeLoginTokens(result.tokens ?? result);
   if (!tokens) return { errorKey: "login.mfaNoTokens" };
   await storeTokens(tokens, "local");
-  if (!(await ensureAdminPortalUser(tokens.accessToken))) {
-    return { errorKey: "login.adminPortalOnly" };
+  try {
+    if (!(await ensureAdminPortalUser(tokens.accessToken))) {
+      return { errorKey: "login.adminPortalOnly" };
+    }
+  } catch (error) {
+    rethrowIfNext(error);
+    await clearSession();
+    return { errorKey: gatewayLoginErrorKey(error) };
   }
   redirectAfterLogin(formData);
 }
@@ -153,8 +178,14 @@ export async function storeOidcSessionAction(input: {
     tokenType: "Bearer",
   };
   await storeTokens(tokens, "oidc");
-  if (!(await ensureAdminPortalUser(tokens.accessToken))) {
-    return { errorKey: "login.adminPortalOnly" };
+  try {
+    if (!(await ensureAdminPortalUser(tokens.accessToken))) {
+      return { errorKey: "login.adminPortalOnly" };
+    }
+  } catch (error) {
+    rethrowIfNext(error);
+    await clearSession();
+    return { errorKey: gatewayLoginErrorKey(error) };
   }
   return { nextPath: safeRedirectPath(input.nextPath) };
 }
@@ -185,8 +216,14 @@ export async function syncOidcSessionAction(input: {
     },
     "oidc",
   );
-  if (!(await ensureAdminPortalUser(input.accessToken))) {
-    return { ok: false, errorKey: "login.adminPortalOnly" };
+  try {
+    if (!(await ensureAdminPortalUser(input.accessToken))) {
+      return { ok: false, errorKey: "login.adminPortalOnly" };
+    }
+  } catch (error) {
+    rethrowIfNext(error);
+    await clearSession();
+    return { ok: false, errorKey: gatewayLoginErrorKey(error) };
   }
   return { ok: true };
 }
