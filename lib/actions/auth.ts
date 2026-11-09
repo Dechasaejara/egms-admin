@@ -209,5 +209,5 @@ export async function prepareLogoutAction(): Promise<{ oidc: boolean }> {
 
 export async function logoutAction() {
   await prepareLogoutAction();
-  redirect("/login");
+  redirect("/login?signed_out=1");
 }

@@ -1,5 +1,7 @@
-import { LoginVisualPanel } from "@/components/auth/LoginVisualPanel";
 import { AuthLoginPanel } from "@/components/auth/AuthLoginPanel";
+import { LoginAlert } from "@/components/auth/LoginAlert";
+import { LoginMobileBrand } from "@/components/auth/LoginMobileBrand";
+import { LoginVisualPanel } from "@/components/auth/LoginVisualPanel";
 import { getAuthMode, isLocalLoginEnabled, isOidcPrimary } from "@/lib/auth/mode";
 import {
   getOidcClientId,
@@ -16,12 +18,14 @@ export default async function LoginPage({
   searchParams: Promise<{
     next?: string;
     reset?: string;
+    signed_out?: string;
     error?: string;
     error_description?: string;
   }>;
 }) {
   const locale = await getLocale();
-  const { next, reset, error, error_description: errorDescription } = await searchParams;
+  const { next, reset, signed_out: signedOut, error, error_description: errorDescription } =
+    await searchParams;
   const adminPortalOnly = error === "admin_portal_only";
   const oidcClientId = getOidcClientId();
   const oidcRedirectUri = getOidcRedirectUrl();
@@ -44,6 +48,8 @@ export default async function LoginPage({
         <div className="login-panel-inner">
           <div className="login-form-card">
             <div className="login-form-card-body">
+              <LoginMobileBrand locale={locale} name={name} />
+
               <div className="login-welcome-block">
                 <h1 className="login-welcome">{t(locale, "login.welcome")}</h1>
                 <p className="login-welcome-lead">{t(locale, "login.welcomeLead")}</p>
@@ -51,66 +57,31 @@ export default async function LoginPage({
               </div>
 
               {error === "invalid_redirect_uri" || error === "invalid_request" ? (
-                <div className="login-alert" role="alert">
-                  <span className="login-alert-icon" aria-hidden>
-                    <svg viewBox="0 0 24 24" fill="none" className="login-alert-svg">
-                      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.75" />
-                      <path
-                        d="M12 8v5M12 16h.01"
-                        stroke="currentColor"
-                        strokeWidth="1.75"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  </span>
-                  <div>
-                    <p>{t(locale, "login.oidcRedirectUriHint")}</p>
-                    <p className="login-alert-detail">
-                      {t(locale, "login.oidcKeycloakRegister", {
-                        clientId: oidcClientId,
-                        redirectUri: oidcRedirectUris,
-                        webOrigin: oidcWebOrigin,
-                      })}
-                    </p>
-                    {errorDescription ? (
-                      <p className="login-alert-detail">{errorDescription}</p>
-                    ) : null}
-                  </div>
-                </div>
+                <LoginAlert>
+                  <p>{t(locale, "login.oidcRedirectUriHint")}</p>
+                  <p className="login-alert-detail">
+                    {t(locale, "login.oidcKeycloakRegister", {
+                      clientId: oidcClientId,
+                      redirectUri: oidcRedirectUris,
+                      webOrigin: oidcWebOrigin,
+                    })}
+                  </p>
+                  {errorDescription ? (
+                    <p className="login-alert-detail">{errorDescription}</p>
+                  ) : null}
+                </LoginAlert>
               ) : null}
 
               {adminPortalOnly ? (
-                <div className="login-alert" role="alert">
-                  <span className="login-alert-icon" aria-hidden>
-                    <svg viewBox="0 0 24 24" fill="none" className="login-alert-svg">
-                      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.75" />
-                      <path
-                        d="M12 8v5M12 16h.01"
-                        stroke="currentColor"
-                        strokeWidth="1.75"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  </span>
+                <LoginAlert>
                   <p>{t(locale, "login.adminPortalOnly")}</p>
-                </div>
+                </LoginAlert>
               ) : null}
 
               {reset === "1" ? (
-                <div className="login-alert" role="alert">
-                  <span className="login-alert-icon" aria-hidden>
-                    <svg viewBox="0 0 24 24" fill="none" className="login-alert-svg">
-                      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.75" />
-                      <path
-                        d="M12 8v5M12 16h.01"
-                        stroke="currentColor"
-                        strokeWidth="1.75"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  </span>
+                <LoginAlert>
                   <p>{t(locale, "login.sessionExpired")}</p>
-                </div>
+                </LoginAlert>
               ) : null}
 
               <AuthLoginPanel
@@ -118,7 +89,7 @@ export default async function LoginPage({
                 nextPath={safeRedirectPath(next)}
                 oidcPrimary={oidcPrimary}
                 localLoginEnabled={localLoginEnabled}
-                skipOidcResume={reset === "1"}
+                skipOidcResume={reset === "1" || signedOut === "1"}
               />
             </div>
           </div>

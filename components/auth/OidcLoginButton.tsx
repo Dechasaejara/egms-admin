@@ -8,27 +8,6 @@ import { safeRedirectPath } from "@/lib/auth-refresh";
 import { Button } from "@/components/ui/Button";
 import { t, type Locale } from "@/lib/i18n";
 
-function SignInIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden className="login-signin-icon-svg">
-      <path
-        d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M11 12H3m0 0 4-4M3 12l4 4"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 export function OidcLoginButton({
   locale,
   nextPath = "/",
@@ -81,11 +60,6 @@ export function OidcLoginButton({
         disabled={pending}
         loading={pending}
         loadingLabel={t(locale, "common.signingIn")}
-        icon={
-          <span className="login-signin-icon" aria-hidden>
-            <SignInIcon />
-          </span>
-        }
       >
         {t(locale, "common.signIn")}
       </Button>

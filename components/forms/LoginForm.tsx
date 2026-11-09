@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import { LoginMfaIcon, LoginPasswordVisibilityIcon } from "@/components/auth/LoginIcons";
 import { loginAction, mfaAction } from "@/lib/actions/auth";
 import { useActionToast } from "@/components/ui/useActionToast";
 import { Button } from "@/components/ui/Button";
@@ -22,19 +23,7 @@ function PasswordToggle({
       className="login-password-toggle"
       aria-label={show ? t(locale, "common.hidePassword") : t(locale, "common.showPassword")}
     >
-      {show ? (
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden className="login-password-icon">
-          <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          <path d="M6.61 6.61A13.52 13.52 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          <line x1="2" x2="22" y1="2" y2="22" stroke="currentColor" strokeWidth="2" />
-        </svg>
-      ) : (
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden className="login-password-icon">
-          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" stroke="currentColor" strokeWidth="2" />
-          <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="2" />
-        </svg>
-      )}
+      <LoginPasswordVisibilityIcon visible={show} />
     </button>
   );
 }
@@ -69,14 +58,7 @@ export function LoginForm({
 
         <div className="login-mfa-head">
           <span className="login-mfa-badge" aria-hidden>
-            <svg viewBox="0 0 24 24" fill="none" className="login-mfa-badge-svg">
-              <path
-                d="M12 3 4 7v6c0 5 3.5 8.5 8 9 4.5-.5 8-4 8-9V7l-8-4z"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <LoginMfaIcon />
           </span>
           <div>
             <p className="login-mfa-title">{t(locale, "login.mfaTitle")}</p>

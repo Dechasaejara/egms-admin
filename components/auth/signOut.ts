@@ -5,7 +5,7 @@ import { getOidcUserManager } from "@/lib/auth/oidc-client";
 import { clearOidcCookieSyncThrottle } from "@/lib/auth/oidc-cookie-sync";
 import { markOidcSignedOut } from "@/lib/auth/signed-out";
 
-const LOGIN_PATH = "/login";
+const LOGIN_AFTER_SIGN_OUT = "/login?signed_out=1";
 
 async function clearOidcBrowserState() {
   clearOidcCookieSyncThrottle();
@@ -17,18 +17,11 @@ async function clearOidcBrowserState() {
   }
 }
 
-/** EGMS POST /auth/logout first, then Keycloak signoutRedirect (update 11/FRONTEND_AUTH.md). */
+/** EGMS POST /auth/logout, clear app cookies, then return to the login page (no Keycloak logout screen). */
 export async function signOutOfApp() {
   const result = await prepareLogoutAction();
   if (result.oidc) {
     await clearOidcBrowserState();
-    try {
-      await getOidcUserManager().signoutRedirect();
-      return;
-    } catch {
-      window.location.assign(LOGIN_PATH);
-      return;
-    }
   }
-  window.location.assign(LOGIN_PATH);
+  window.location.assign(LOGIN_AFTER_SIGN_OUT);
 }
