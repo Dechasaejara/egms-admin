@@ -14,6 +14,7 @@ import type { StampOrder, StampOrderItem, UidPolicy } from "@/lib/api/types";
 import { formatDate, formatQty } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import type { IssuableStampBatch } from "@/lib/platform-lists";
+import { inventoryListHref } from "@/components/inventory/InventoryListTabNav";
 import { stampBatchPath, stampBatchesListPath, stampOrderPath } from "@/lib/stamp-nav";
 import {
   stampOrderBatchPath,
@@ -166,7 +167,13 @@ export function UidStampBatchDetail({
               {remaining <= 0 ? (
                 <LifecycleNextStep>
                   <div className="flex flex-wrap gap-3">
-                    <Link href="/inventory" className="btn btn-primary">
+                    <Link
+                      href={inventoryListHref("stamps", {
+                        organizationId: batch.organizationId ?? order?.organizationId,
+                        batchId: batch.id,
+                      })}
+                      className="btn btn-primary"
+                    >
                       {t(locale, "nav.inventory")}
                     </Link>
                     <Link href={stampBatchesListPath()} className="btn btn-ghost">

@@ -12,7 +12,11 @@ import {
   tokenCookieOptions,
   type AuthProviderKind,
 } from "@/lib/auth-cookies";
-import { fetchRefreshedTokens, isAccessTokenExpired } from "@/lib/auth-refresh";
+import {
+  attemptTokenRefresh,
+  isAccessTokenExpired,
+  isAccessTokenUsable,
+} from "@/lib/auth-refresh";
 import { resolveRefreshProvider } from "@/lib/auth/token-kind";
 
 const PUBLIC_PATHS = ["/login", "/callback", "/auth/callback", "/silent-renew"];
@@ -106,19 +110,20 @@ export async function proxy(request: NextRequest) {
   }
 
   if (!isPublic && shouldRefreshAccess(access, refresh)) {
-    try {
-      const tokens = await fetchRefreshedTokens(refresh!, { provider });
-      if (tokens) {
-        requestHeaders.set(ACCESS_HEADER, tokens.accessToken);
-        const response = nextWithHeaders(requestHeaders);
-        applyTokens(response, tokens, provider);
-        return response;
-      }
-    } catch {
-      /* fall through to login */
+    const refreshAttempt = await attemptTokenRefresh(refresh!, { provider });
+    if (refreshAttempt.ok) {
+      requestHeaders.set(ACCESS_HEADER, refreshAttempt.tokens.accessToken);
+      const response = nextWithHeaders(requestHeaders);
+      applyTokens(response, refreshAttempt.tokens, provider);
+      return response;
     }
-    const response = loginRedirect(request, true);
-    clearSessionCookies(response);
+    if (access && isAccessTokenUsable(access)) {
+      requestHeaders.set(ACCESS_HEADER, access);
+      return nextWithHeaders(requestHeaders);
+    }
+    const invalidSession = refreshAttempt.reason === "invalid";
+    const response = loginRedirect(request, invalidSession);
+    if (invalidSession) clearSessionCookies(response);
     return response;
   }
 

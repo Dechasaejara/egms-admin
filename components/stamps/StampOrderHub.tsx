@@ -41,6 +41,7 @@ import { formatDate, formatQty } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { query, queryRecord } from "@/lib/query";
 import { filterStampsForOrder } from "@/lib/stamp-order";
+import { inventoryListHref } from "@/components/inventory/InventoryListTabNav";
 import { stampBatchesListPath, stampHierarchyCrumbs, stampOrderPath } from "@/lib/stamp-nav";
 import { findStampOrderLineForBatch } from "@/lib/stamp-order";
 import type { IssuableStampBatch } from "@/lib/platform-lists";
@@ -319,7 +320,10 @@ export async function StampOrderHub({
               <LifecycleNextStep>
                 <p className="text-sm text-ink-soft">{t(locale, "stamps.allBatchesIssued")}</p>
                 <div className="flex flex-wrap gap-3">
-                  <Link href="/inventory" className="btn btn-primary">
+                  <Link
+                    href={inventoryListHref("stamps", order.organizationId)}
+                    className="btn btn-primary"
+                  >
                     {t(locale, "nav.inventory")}
                   </Link>
                   <Link href={stampBatchesListPath()} className="btn btn-ghost">

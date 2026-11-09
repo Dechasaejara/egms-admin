@@ -39,6 +39,7 @@ export default async function InventoryPage({
 }: {
   searchParams: Promise<{
     organizationId?: string;
+    batchId?: string;
     page?: string;
     pageSize?: string;
     view?: string;
@@ -48,9 +49,11 @@ export default async function InventoryPage({
   const params = await searchParams;
   const organizationId = await resolveOrganizationScope(params.organizationId);
   const organizationParam = await organizationScopeParam(params.organizationId);
+  const batchId = params.batchId?.trim() || undefined;
   const { view: viewParam } = params;
   const view = parseInventoryListView(viewParam);
   const pagination = parseListPagination(params);
+  const stampListFilters = batchId ? { batchId } : {};
   const { user } = await requireSession();
   const orgFilters = organizationId ? { organizationId } : undefined;
 
@@ -59,12 +62,19 @@ export default async function InventoryPage({
       organizationId
         ? query((token) =>
             listStampsPage(token, organizationId, {
+              ...stampListFilters,
               page: pagination.page,
               pageSize: pagination.pageSize,
             }),
           )
         : Promise.resolve(null),
-      organizationId ? Promise.resolve(null) : query((token) => listAllStamps(token)),
+      organizationId
+        ? Promise.resolve(null)
+        : query((token) =>
+            listAllStamps(token).then((rows) =>
+              batchId ? rows.filter((stamp) => stamp.batchId === batchId) : rows,
+            ),
+          ),
       query((token) => listAllStampReturns(token, orgFilters)),
       query((token) => listAllFacilities(token, organizationId)),
       query((token) => listOrganizationsForScopePicker(token)),
@@ -109,6 +119,7 @@ export default async function InventoryPage({
               organizations={organizations.data}
               value={organizationParam}
               includeAll
+              alsoClear={["batchId"]}
             />
           ) : (
             <SectionFailure locale={locale} error={organizations.error} />
@@ -126,6 +137,7 @@ export default async function InventoryPage({
               locale={locale}
               view={view}
               organizationId={organizationId}
+              batchId={batchId}
               stampCount={stampCount}
               returnCount={returnCount}
             />

@@ -26,6 +26,7 @@ import { t, type Locale } from "@/lib/i18n";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import type { IssuableStampBatch } from "@/lib/platform-lists";
 import { query } from "@/lib/query";
+import { inventoryListHref } from "@/components/inventory/InventoryListTabNav";
 import {
   stampBatchPath,
   stampBatchesListPath,
@@ -251,7 +252,13 @@ export async function StampBatchHub({
               <LifecycleNextStep>
                 <p className="text-sm text-ink-soft">{t(locale, "stamps.batchFullyIssued")}</p>
                 <div className="flex flex-wrap gap-3">
-                  <Link href="/inventory" className="btn btn-primary">
+                  <Link
+                    href={inventoryListHref("stamps", {
+                      organizationId: order.organizationId,
+                      batchId: batch.id,
+                    })}
+                    className="btn btn-primary"
+                  >
                     {t(locale, "nav.inventory")}
                   </Link>
                   {jobs[0] ? (

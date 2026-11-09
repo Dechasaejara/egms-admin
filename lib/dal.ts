@@ -2,13 +2,17 @@ import "server-only";
 
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { getProfileWithRetry, refreshTokens } from "@/lib/api/auth";
+import { getProfileWithRetry } from "@/lib/api/auth";
 import { isRateLimitResponse } from "@/lib/api/rate-limit";
 import { getCachedUserProfile } from "@/lib/auth/session-profile";
 import { ApiError } from "@/lib/api/client";
 import type { AuthUser } from "@/lib/api/types";
 import { canAccessAdminPortal, hasAdminSystem } from "@/lib/auth/permissions";
-import { isAccessTokenExpired } from "@/lib/auth-refresh";
+import {
+  attemptTokenRefresh,
+  isAccessTokenExpired,
+  isAccessTokenUsable,
+} from "@/lib/auth-refresh";
 import { normalizeTokens } from "@/lib/auth-tokens";
 import { resolveRefreshProvider } from "@/lib/auth/token-kind";
 import {
@@ -33,14 +37,16 @@ const ensureFreshAccessToken = cache(async (): Promise<string | null> => {
   if (!refreshToken) return null;
   const accessToken = await getAccessToken();
   const provider = resolveRefreshProvider(await getAuthProvider(), accessToken);
-  try {
-    const tokens = normalizeTokens(await refreshTokens(refreshToken, provider));
+  const refreshed = await attemptTokenRefresh(refreshToken, { provider });
+  if (refreshed.ok) {
+    const tokens = normalizeTokens(refreshed.tokens);
     if (!tokens) return null;
     await storeTokens(tokens, provider);
     return tokens.accessToken;
-  } catch {
-    return null;
   }
+  const existing = await getAccessToken();
+  if (existing && isAccessTokenUsable(existing)) return existing;
+  return null;
 });
 
 async function resolveAccessToken(): Promise<string | undefined> {

@@ -2,7 +2,7 @@ import "server-only";
 import { apiRequest, ApiError } from "@/lib/api/client";
 import type { AuthUser, LoginResult } from "@/lib/api/types";
 import type { AuthProviderKind } from "@/lib/auth-cookies";
-import { fetchRefreshedTokens } from "@/lib/auth-refresh";
+import { attemptTokenRefresh } from "@/lib/auth-refresh";
 
 export type LoginInput = {
   identifier: string;
@@ -46,11 +46,16 @@ export async function refreshTokens(
   refreshToken: string,
   provider?: AuthProviderKind,
 ) {
-  const tokens = await fetchRefreshedTokens(refreshToken, { provider });
-  if (!tokens) {
-    throw new ApiError(401, "REFRESH_FAILED", "Unable to refresh session.");
+  const result = await attemptTokenRefresh(refreshToken, { provider });
+  if (!result.ok) {
+    const code = result.reason === "invalid" ? "REFRESH_FAILED" : "REFRESH_TRANSIENT";
+    throw new ApiError(
+      result.reason === "invalid" ? 401 : 503,
+      code,
+      "Unable to refresh session.",
+    );
   }
-  return tokens;
+  return result.tokens;
 }
 
 /** Profile load — GET /auth/me (auth.md); fall back to POST if the gateway only mounts POST (FRONTEND_AUTH.md). */

@@ -3,9 +3,29 @@ import { t, type Locale } from "@/lib/i18n";
 
 export type InventoryListView = "stamps" | "returns";
 
-export function inventoryListHref(view: InventoryListView, organizationId?: string) {
+export type InventoryListHrefOptions = {
+  organizationId?: string;
+  batchId?: string;
+};
+
+function resolveInventoryListOptions(
+  organizationIdOrOptions?: string | InventoryListHrefOptions,
+): InventoryListHrefOptions | undefined {
+  if (!organizationIdOrOptions) return undefined;
+  if (typeof organizationIdOrOptions === "string") {
+    return { organizationId: organizationIdOrOptions };
+  }
+  return organizationIdOrOptions;
+}
+
+export function inventoryListHref(
+  view: InventoryListView,
+  organizationIdOrOptions?: string | InventoryListHrefOptions,
+) {
+  const options = resolveInventoryListOptions(organizationIdOrOptions);
   const params = new URLSearchParams();
-  if (organizationId) params.set("organizationId", organizationId);
+  if (options?.organizationId) params.set("organizationId", options.organizationId);
+  if (options?.batchId) params.set("batchId", options.batchId);
   if (view === "returns") params.set("view", "returns");
   const query = params.toString();
   return query ? `/inventory?${query}` : "/inventory";
@@ -19,27 +39,30 @@ export function InventoryListTabNav({
   locale,
   view,
   organizationId,
+  batchId,
   stampCount,
   returnCount,
 }: {
   locale: Locale;
   view: InventoryListView;
   organizationId?: string;
+  batchId?: string;
   stampCount: number;
   returnCount: number;
 }) {
+  const scope = { organizationId, batchId };
   const tabs = [
     {
       id: "stamps",
       label: t(locale, "inventory.stamps"),
       count: stampCount,
-      href: inventoryListHref("stamps", organizationId),
+      href: inventoryListHref("stamps", scope),
     },
     {
       id: "returns",
       label: t(locale, "inventory.returns"),
       count: returnCount,
-      href: inventoryListHref("returns", organizationId),
+      href: inventoryListHref("returns", scope),
     },
   ];
 

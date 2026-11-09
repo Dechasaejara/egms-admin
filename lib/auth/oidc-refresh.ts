@@ -1,42 +1,83 @@
 import type { AuthTokens } from "@/lib/api/types";
 import { getOidcClientId, getOidcIssuer } from "@/lib/auth/oidc-config";
 
-export async function fetchOidcRefreshedTokens(
+type RefreshFailureReason = "invalid" | "transient";
+
+export type OidcRefreshResult =
+  | { ok: true; tokens: AuthTokens }
+  | { ok: false; reason: RefreshFailureReason };
+
+function oidcInvalidGrant(payload: Record<string, unknown>) {
+  const error = payload.error;
+  if (typeof error === "string" && error === "invalid_grant") return true;
+  const description = payload.error_description;
+  return (
+    typeof description === "string" &&
+    /invalid\s*(refresh|grant)|session\s*not\s*active/i.test(description)
+  );
+}
+
+function retryAfterMs(response: Response, fallbackMs = 1500) {
+  const header = response.headers.get("retry-after")?.trim();
+  if (!header) return fallbackMs;
+  const seconds = Number(header);
+  if (Number.isFinite(seconds) && seconds >= 0) {
+    return Math.min(Math.ceil(seconds * 1000), 8000);
+  }
+  return fallbackMs;
+}
+
+export async function attemptOidcTokenRefresh(
   refreshToken: string,
-): Promise<AuthTokens | null> {
+): Promise<OidcRefreshResult> {
   const issuer = getOidcIssuer();
   const url = `${issuer}/protocol/openid-connect/token`;
-  let response: Response;
-  try {
-    response = await fetch(url, {
-      method: "POST",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-      body: new URLSearchParams({
-        grant_type: "refresh_token",
-        client_id: getOidcClientId(),
-        refresh_token: refreshToken,
-      }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(8000),
-    });
-  } catch {
-    return null;
-  }
+  let response!: Response;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      response = await fetch(url, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams({
+          grant_type: "refresh_token",
+          client_id: getOidcClientId(),
+          refresh_token: refreshToken,
+        }),
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      });
+    } catch {
+      return { ok: false, reason: "transient" };
+    }
 
-  if (!response.ok) return null;
+    if (response.status === 429 && attempt === 0) {
+      await new Promise((resolve) => setTimeout(resolve, retryAfterMs(response)));
+      continue;
+    }
+
+    if (response.status === 429 || response.status >= 500) {
+      return { ok: false, reason: "transient" };
+    }
+
+    break;
+  }
 
   let payload: Record<string, unknown>;
   try {
     payload = (await response.json()) as Record<string, unknown>;
   } catch {
-    return null;
+    return { ok: false, reason: response.ok ? "transient" : "invalid" };
+  }
+
+  if (!response.ok) {
+    return { ok: false, reason: oidcInvalidGrant(payload) ? "invalid" : "transient" };
   }
 
   const accessToken = typeof payload.access_token === "string" ? payload.access_token : "";
-  if (!accessToken) return null;
+  if (!accessToken) return { ok: false, reason: "transient" };
 
   const expiresIn =
     typeof payload.expires_in === "number"
@@ -49,9 +90,20 @@ export async function fetchOidcRefreshedTokens(
     typeof payload.refresh_token === "string" ? payload.refresh_token : refreshToken;
 
   return {
-    accessToken,
-    refreshToken: nextRefresh,
-    expiresIn: Number.isFinite(expiresIn) ? expiresIn : 300,
-    tokenType: typeof payload.token_type === "string" ? payload.token_type : "Bearer",
+    ok: true,
+    tokens: {
+      accessToken,
+      refreshToken: nextRefresh,
+      expiresIn: Number.isFinite(expiresIn) ? expiresIn : 300,
+      tokenType: typeof payload.token_type === "string" ? payload.token_type : "Bearer",
+    },
   };
+}
+
+/** @deprecated Use attemptOidcTokenRefresh */
+export async function fetchOidcRefreshedTokens(
+  refreshToken: string,
+): Promise<AuthTokens | null> {
+  const result = await attemptOidcTokenRefresh(refreshToken);
+  return result.ok ? result.tokens : null;
 }

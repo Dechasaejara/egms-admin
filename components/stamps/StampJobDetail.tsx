@@ -25,6 +25,7 @@ import { t, type Locale } from "@/lib/i18n";
 import type { StampHierarchyContext } from "@/lib/stamp-hierarchy";
 import { listAllStamps } from "@/lib/platform-lists";
 import { query, queryRecord } from "@/lib/query";
+import { inventoryListHref } from "@/components/inventory/InventoryListTabNav";
 import {
   stampBatchPath,
   stampBatchesListPath,
@@ -232,7 +233,13 @@ export async function StampJobDetail({
                     {t(locale, "nav.dotCode")}
                   </Link>
                 ) : null}
-                <Link href="/inventory" className="btn btn-ghost">
+                <Link
+                  href={inventoryListHref("stamps", {
+                    organizationId: stampOrder?.organizationId,
+                    batchId: batch.stampBatchId ?? stampBatchRecord?.id,
+                  })}
+                  className="btn btn-ghost"
+                >
                   {t(locale, "nav.inventory")}
                 </Link>
               </div>
