@@ -88,7 +88,7 @@ function patch024(html) {
         ["Shell", "Top header (org scope, locale, user, search, notifications) + collapsible sidebar + edge-aligned workspace (<code>AppShell</code>)."],
         ["Primary persona", "<code>super_admin</code> / platform admin; tax and org personas share the same app with different home APIs."],
         ["Content areas", "Overview home, registry, stamps/logistics, compliance, reference data, access (IAM), system config, reports."],
-        ["Source", "<code>data/nav.json</code>, <code>components/layout/AppShell.tsx</code>, <code>docs/14-admin-portal-routes-and-nav.md</code>."],
+        ["Source", "<code>data/nav.json</code>, <code>components/layout/AppShell.tsx</code>, <code>lib/auth/permissions.ts</code>."],
       ], "901"),
     ],
     [
@@ -105,7 +105,7 @@ function patch024(html) {
       table2col([
         ["List pages", "<code>PageHeader</code> → <code>PageListShell</code> → <code>DataGrid</code> (see catalog/facilities references)."],
         ["Detail pages", "<code>DetailLayout</code> + <code>DetailPanel</code> / <code>DetailFieldGrid</code>; workflow in <code>LifecycleAside</code>."],
-        ["Admin home", "<code>DashboardLomeAdmin</code> — metric strip, charts, registry table, activity rail (<code>docs/13-admin-dashboard-ui.md</code>)."],
+        ["Admin home", "<code>DashboardLomeAdmin</code> — metric strip, charts, registry table, activity rail (<code>components/overview/</code>, <code>lib/dashboard.ts</code>)."],
         ["Auth", "<code>/login</code>, <code>/callback</code>, <code>/silent-renew</code>."],
       ], "903"),
     ],
@@ -171,7 +171,7 @@ function patch024(html) {
     [
       "1.10 Content style",
       table2col([
-        ["Tone", "Operational admin copy — short labels, no marketing fluff (<code>docs/UIUPGRADE.md</code>)."],
+        ["Tone", "Operational admin copy — short labels, no marketing fluff (<code>app/globals.css</code>, <code>lib/i18n</code>)."],
         ["Errors", "Show gateway <code>error.message</code>; log <code>correlationId</code> for support."],
         ["Confirmations", "Destructive actions require confirm + <code>reason</code> when API allows."],
         ["Status", "<code>StatusBadge</code> for lifecycle states from API enums."],
@@ -211,13 +211,13 @@ function patch025a(html) {
     fillAfterH2(
       out,
       "1.7 Break-glass local login procedure",
-      `<table data-b="321"><tbody><tr data-r="0"><td data-c="0.0"><p><strong>Production default:</strong> <code>NEXT_PUBLIC_AUTH_MODE=oidc</code> with Keycloak client <code>egms-admin</code>. Users authenticate at the IdP; the console stores tokens in httpOnly cookies (<code>egms_at</code>, <code>egms_rt</code> when hybrid).</p><p><strong>Local/hybrid:</strong> When <code>NEXT_PUBLIC_LOCAL_AUTH_ENABLED=true</code>, <code>POST /auth/login</code> may be used; forced change at <code>/login/change-password</code> when <code>mustChangePassword</code> and provider is not OIDC.</p><p><strong>Break-glass:</strong> Enable local mode only on a controlled workstation; disable after incident. Document gateway user linkage (username/email must match seeded EGMS user). See egms-admin <code>docs/update 10/auth.md</code>.</p></td></tr></tbody></table>`,
+      `<table data-b="321"><tbody><tr data-r="0"><td data-c="0.0"><p><strong>Production default:</strong> <code>NEXT_PUBLIC_AUTH_MODE=oidc</code> with Keycloak client <code>egms-admin</code>. Users authenticate at the IdP; the console stores tokens in httpOnly cookies (<code>egms_at</code>, <code>egms_rt</code> when hybrid).</p><p><strong>Local/hybrid:</strong> When <code>NEXT_PUBLIC_LOCAL_AUTH_ENABLED=true</code>, <code>POST /auth/login</code> may be used; forced change at <code>/login/change-password</code> when <code>mustChangePassword</code> and provider is not OIDC.</p><p><strong>Break-glass:</strong> Enable local mode only on a controlled workstation; disable after incident. Document gateway user linkage (username/email must match seeded EGMS user). See egms-admin <code>lib/auth/</code>, <code>app/login</code>, <code>app/callback</code>.</p></td></tr></tbody></table>`,
     ) ?? out;
   out =
     fillAfterH2(
       out,
       "1.8 Support contact and service hours",
-      `<table data-b="322"><tbody><tr data-r="0"><td data-c="0.0"><p><strong>First line:</strong> MoR EGMS programme operations (internal) — route production admin incidents through the same channel as API/Keycloak outages.</p><p><strong>Self-check:</strong> Verify <code>GET /api/v1/health</code>, Keycloak reachability, and <code>EGMS_API_SERVER_URL</code> from the admin host (<code>GatewayUnreachableScreen</code> indicates profile load failure).</p><p><strong>Deploy reference:</strong> egms-admin <code>docs/QUICK-DEPLOY.md</code> and <code>docs/DEPLOY.md</code> (host <code>102.213.70.114</code>, nginx port 80 → Next.js, pm2 process <code>egms-admin</code>).</p><p><strong>Service hours:</strong> Contributor input required — operations owner to publish official hours and escalation numbers.</p></td></tr></tbody></table>`,
+      `<table data-b="322"><tbody><tr data-r="0"><td data-c="0.0"><p><strong>First line:</strong> MoR EGMS programme operations (internal) — route production admin incidents through the same channel as API/Keycloak outages.</p><p><strong>Self-check:</strong> Verify <code>GET /api/v1/health</code>, Keycloak reachability, and <code>EGMS_API_SERVER_URL</code> from the admin host (<code>GatewayUnreachableScreen</code> indicates profile load failure).</p><p><strong>Deploy reference:</strong> egms-admin <code>scripts/deploy-remote.sh</code>, <code>scripts/nginx-egms-admin.conf.example</code> (host <code>102.213.70.114</code>, nginx port 80 → Next.js, pm2 process <code>egms-admin</code>).</p><p><strong>Service hours:</strong> Contributor input required — operations owner to publish official hours and escalation numbers.</p></td></tr></tbody></table>`,
     ) ?? out;
   return out;
 }
@@ -229,7 +229,7 @@ ${table2col(
     ["Framework", "Next.js 16.3 App Router, React 19, TypeScript 5, Tailwind CSS 4, Recharts 3."],
     ["Repository", "egms-admin (this administration console)."],
     ["Dev origin", "<code>http://localhost:5001</code> (<code>npm run dev</code> via <code>scripts/dev.mjs</code>)."],
-    ["Production", "pm2 <code>egms-admin</code>; nginx TLS/proxy per <code>docs/QUICK-DEPLOY.md</code>."],
+    ["Production", "pm2 <code>egms-admin</code>; nginx TLS/proxy per <code>scripts/deploy-env.production.example</code> and nginx sample."],
     ["Build", "<code>npm ci</code>, <code>npm run build</code>; restart after any <code>NEXT_PUBLIC_*</code> change."],
   ],
   "401",
@@ -245,7 +245,7 @@ ${table2col(
   ],
   "403",
 )}
-<p data-b="404" style="font-size:10pt">Full list: egms-admin <strong>docs/14-admin-portal-routes-and-nav.md</strong>.</p>
+<p data-b="404" style="font-size:10pt">Full list: egms-admin <code>data/nav.json</code>.</p>
 <h2 data-b="405">2.18 Super Admin Portal — navigation</h2>
 ${table2col(
   [
@@ -357,7 +357,7 @@ function patch016(html) {
   const contrib6 = fillAfterHeading(
     out,
     "6. Contribution",
-    `<table data-b="600"><tbody><tr data-r="0"><td data-c="0.0"><p>Backend: pull requests to main/develop with tests/migrations as in README. <strong>egms-admin</strong>: follow <code>docs/DEV_CHECKLIST.md</code>; run <code>npm run check:ui</code> and <code>npm run build</code> on UI changes. Branch naming and reviewer quorum remain programme policy.</p></td></tr></tbody></table>`,
+    `<table data-b="600"><tbody><tr data-r="0"><td data-c="0.0"><p>Backend: pull requests to main/develop with tests/migrations as in README. <strong>egms-admin</strong>: follow <code>README.md</code> and <code>.cursor/rules/egms-admin-ui.mdc</code>; run <code>npm run check:ui</code> and <code>npm run build</code> on UI changes. Branch naming and reviewer quorum remain programme policy.</p></td></tr></tbody></table>`,
     "h1",
   );
   if (contrib6) out = contrib6;
@@ -371,7 +371,7 @@ ${table2col(
     ["Install", "<code>npm install</code>, copy <code>.env.example</code> → <code>.env.local</code>."],
     ["Run", "<code>npm run dev</code> — default <code>http://localhost:5001</code>."],
     ["API", "Set <code>EGMS_API_SERVER_URL</code> and <code>EGMS_API_PROXY_TARGET</code> to running gateway."],
-    ["Auth", "Keycloak client <code>egms-admin</code>; see <code>docs/update 10/auth.md</code>."],
+    ["Auth", "Keycloak client <code>egms-admin</code>; see <code>.env.example</code>, <code>lib/auth/oidc-config.ts</code>, and <code>README.md</code>."],
     ["Verify", "<code>npm run check:ui</code>, <code>npm run build</code>."],
   ],
   "651",

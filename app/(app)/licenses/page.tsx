@@ -17,8 +17,8 @@ import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { PageListShell } from "@/components/ui/PageListShell";
-import { PageSection } from "@/components/ui/PageSection";
+import { ListPagePanel, PageListShell } from "@/components/ui/PageListShell";
+import { PageListTabPanel } from "@/components/ui/TabRail";
 import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { formatDate } from "@/lib/format";
@@ -99,16 +99,22 @@ export default async function LicensesPage({
         }
       />
       <PageListShell>
-        <PageSection>
-          <LicensesListTabNav
-            locale={locale}
-            view={view}
-            organizationId={organizationId}
-            applicationCount={applicationRows.length}
-            issuedCount={licenseRows.length}
-          />
+        <ListPagePanel
+          toolbar={
+            <LicensesListTabNav
+              locale={locale}
+              view={view}
+              organizationId={organizationId}
+              applicationCount={applicationRows.length}
+              issuedCount={licenseRows.length}
+            />
+          }
+        >
           {view === "applications" ? (
-            <div role="tabpanel" id="licenses-panel-applications">
+            <PageListTabPanel
+              panelId="licenses-panel-applications"
+              tabId="applications"
+            >
               <DataGrid
                 locale={locale}
                 features={{ ...LIST_GRID_FEATURES, edit: false }}
@@ -195,9 +201,9 @@ export default async function LicensesPage({
                   return licenseApplicationSort(locale, item, org?.legalNameEn);
                 })}
               />
-            </div>
+            </PageListTabPanel>
           ) : (
-            <div role="tabpanel" id="licenses-panel-issued">
+            <PageListTabPanel panelId="licenses-panel-issued" tabId="issued">
               <DataGrid
                 locale={locale}
                 features={{ ...LIST_GRID_FEATURES, edit: false }}
@@ -269,9 +275,9 @@ export default async function LicensesPage({
                   return issuedLicenseSort(locale, item, org?.legalNameEn);
                 })}
               />
-            </div>
+            </PageListTabPanel>
           )}
-        </PageSection>
+        </ListPagePanel>
       </PageListShell>
     </>
   );

@@ -15,6 +15,7 @@ import {
 } from "@/lib/auth-refresh";
 import { normalizeTokens } from "@/lib/auth-tokens";
 import { resolveRefreshProvider } from "@/lib/auth/token-kind";
+import { ACCESS_REFRESH_LEEWAY_SECONDS } from "@/lib/auth-cookies";
 import {
   clearSession,
   getAccessToken,
@@ -51,7 +52,7 @@ const ensureFreshAccessToken = cache(async (): Promise<string | null> => {
 
 async function resolveAccessToken(): Promise<string | undefined> {
   const existing = await getAccessToken();
-  if (existing && !isAccessTokenExpired(existing)) return existing;
+  if (existing && !isAccessTokenExpired(existing, ACCESS_REFRESH_LEEWAY_SECONDS)) return existing;
   return (await ensureFreshAccessToken()) ?? undefined;
 }
 
@@ -140,9 +141,12 @@ export async function requireAdminPage() {
   return { session, allowed: hasAdminSystem(session.user) };
 }
 
+/** Best-effort token for POST /auth/logout — skip profile load and avoid refresh latency. */
 export async function getAccessTokenForLogout() {
   const existing = await getAccessToken();
-  if (existing && !isAccessTokenExpired(existing)) return existing;
+  if (existing) return existing;
+  const refreshToken = await getRefreshToken();
+  if (!refreshToken) return undefined;
   return (await ensureFreshAccessToken()) ?? undefined;
 }
 

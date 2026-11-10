@@ -6,6 +6,7 @@ import { storeOidcSessionAction } from "@/lib/actions/auth";
 import { assertEgmsBearerToken } from "@/lib/auth/oidc-access-token";
 import { getOidcUserManager } from "@/lib/auth/oidc-client";
 import { isOidcSignedOut } from "@/lib/auth/signed-out";
+import { completeLoginNavigation } from "@/lib/auth/complete-login-navigation";
 import { safeRedirectPath } from "@/lib/auth-refresh";
 import { LoadingIndicator } from "@/components/ui/Feedback";
 import { t, type Locale } from "@/lib/i18n";
@@ -48,8 +49,7 @@ export function OidcSessionResume({
           nextPath: safeRedirectPath(nextPath),
         });
         if (result.errorKey) return;
-        router.replace(result.nextPath ?? "/");
-        router.refresh();
+        completeLoginNavigation(result.nextPath ?? "/");
       } catch {
         /* no Keycloak session — the sign-in button stays */
       } finally {

@@ -9,7 +9,8 @@
     "lint": "eslint",
     "check:ui": "node scripts/check-ui.mjs",
     "check:keycloak": "node scripts/check-keycloak.mjs",
-    "check:api": "node scripts/check-api.mjs"
+    "check:api": "node scripts/check-api.mjs",
+    "doc:submit": "node scripts/doc-submit.mjs"
   },
   "dependencies": {
     "next": "16.3.2",

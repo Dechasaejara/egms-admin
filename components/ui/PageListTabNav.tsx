@@ -1,10 +1,11 @@
-import Link from "next/link";
+import { TabRail, type TabRailItem } from "@/components/ui/TabRail";
 
 export type PageListTabItem = {
   id: string;
   label: string;
   count: number;
   href: string;
+  panelId?: string;
 };
 
 export function PageListTabNav({
@@ -16,27 +17,13 @@ export function PageListTabNav({
   tabs: PageListTabItem[];
   ariaLabel: string;
 }) {
-  return (
-    <nav className="detail-tabs page-list-tabs" aria-label={ariaLabel}>
-      <ul className="detail-tabs-list" role="tablist">
-        {tabs.map((tab) => {
-          const selected = activeId === tab.id;
-          return (
-            <li key={tab.id} role="presentation">
-              <Link
-                href={tab.href}
-                className="detail-tab"
-                role="tab"
-                aria-selected={selected}
-                aria-current={selected ? "page" : undefined}
-              >
-                <span className="detail-tab-label">{tab.label}</span>
-                <span className="detail-tab-count">{tab.count}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
+  const items: TabRailItem[] = tabs.map((tab) => ({
+    id: tab.id,
+    label: tab.label,
+    count: tab.count,
+    href: tab.href,
+    panelId: tab.panelId,
+  }));
+
+  return <TabRail activeId={activeId} items={items} ariaLabel={ariaLabel} variant="page-list" />;
 }

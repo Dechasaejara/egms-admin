@@ -44,7 +44,7 @@ export type OfficerDeviceEnrollmentToken = {
   expiresAt: string;
 };
 
-/** docs/update 11/25-officer-devices.md */
+/** Live gateway — see docs/API.md § Field officer devices */
 export function listOfficerDevicesPage(
   token: string,
   filters: { officerId?: string; trustStatus?: string; page?: number; pageSize?: number } = {},

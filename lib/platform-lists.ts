@@ -27,7 +27,12 @@ import type {
 import { listLicenseApplications, listLicenses } from "@/lib/api/licenses";
 import { listProducts } from "@/lib/api/products";
 import { collectIssuableBatches, collectStampBatches } from "@/lib/uid-policy";
-import { batchesFromStampOrder, enrichStampBatchForMatching } from "@/lib/uid-batch";
+import {
+  batchesFromStampOrder,
+  enrichIssuableStampBatchFromListPayload,
+  enrichStampBatchForMatching,
+  stampBatchListRowNeedsOrderFetch,
+} from "@/lib/uid-batch";
 
 export type IssuableStampBatch = StampBatch & {
   organizationId?: string;
@@ -58,9 +63,11 @@ function enrichIssuableBatches(orders: StampOrder[]): IssuableStampBatch[] {
 }
 
 async function loadStampBatchesForOrders(token: string, orders: StampOrder[]) {
+  const ready = orders.filter((order) => batchesFromOrder(order).length > 0);
+  const pending = orders.filter((order) => batchesFromOrder(order).length === 0);
+  if (!pending.length) return ready;
   const detailed = await Promise.all(
-    orders.map(async (order) => {
-      if (batchesFromOrder(order).length) return order;
+    pending.map(async (order) => {
       try {
         return await getStampOrder(token, order.id);
       } catch {
@@ -68,7 +75,7 @@ async function loadStampBatchesForOrders(token: string, orders: StampOrder[]) {
       }
     }),
   );
-  return detailed;
+  return [...ready, ...detailed];
 }
 
 function enrichStampBatches(orders: StampOrder[]): IssuableStampBatch[] {
@@ -135,30 +142,36 @@ export async function listStampBatchesPageScoped(
 ): Promise<Paginated<IssuableStampBatch>> {
   try {
     const page = await listStampBatchesPage(token, organizationId, filters);
+    let rows = page.data.map((batch) =>
+      enrichIssuableStampBatchFromListPayload(batch, organizationId, batch),
+    );
     const orderIds = [
       ...new Set(
-        page.data
+        rows
+          .filter(stampBatchListRowNeedsOrderFetch)
           .map((batch) => batch.stampOrderId)
           .filter((id): id is string => Boolean(id)),
       ),
     ];
-    const orders = await Promise.all(
-      orderIds.map((id) => getStampOrder(token, id).catch(() => null)),
-    );
-    const orderById = new Map(
-      orders
-        .filter((order): order is StampOrder => Boolean(order))
-        .map((order) => [order.id, order]),
-    );
+    if (orderIds.length) {
+      const orders = await Promise.all(
+        orderIds.map((id) => getStampOrder(token, id).catch(() => null)),
+      );
+      const orderById = new Map(
+        orders
+          .filter((order): order is StampOrder => Boolean(order))
+          .map((order) => [order.id, order]),
+      );
+      rows = rows.map((batch) => {
+        if (!stampBatchListRowNeedsOrderFetch(batch) || !batch.stampOrderId) {
+          return batch;
+        }
+        const order = orderById.get(batch.stampOrderId);
+        return order ? enrichStampBatchForMatching(batch, order) : batch;
+      });
+    }
     return {
-      data: page.data.map((batch) => {
-        const order = batch.stampOrderId
-          ? orderById.get(batch.stampOrderId)
-          : undefined;
-        return order
-          ? enrichStampBatchForMatching(batch, order)
-          : { ...batch, organizationId };
-      }),
+      data: rows,
       pageInfo: page.pageInfo,
     };
   } catch (error) {

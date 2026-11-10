@@ -8,7 +8,7 @@ import type { AuthUser } from "@/lib/api/types";
 import {
   canManageBroadcasts,
   canManageNotifications,
-  canReadOfficerDevices,
+  canAccessOfficerDevicesNav,
   canReadSchedules,
   hasAdminSystem,
   isFieldOfficer,
@@ -197,7 +197,7 @@ export function NavMenu({
   const notificationOps = canManageNotifications(user);
   const fieldOfficer =
     isFieldOfficer(user) && !hasAdminSystem(user) && !isTaxAuthority(user);
-  const officerDevices = canReadOfficerDevices(user);
+  const officerDevices = canAccessOfficerDevicesNav(user);
   const items = useMemo(
     () =>
       filterNav(NAV_TREE, {

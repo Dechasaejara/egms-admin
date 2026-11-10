@@ -9,6 +9,7 @@ import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import {
+  canReadFieldOfficers,
   canReadOfficerDevices,
   canRegisterOfficerDevice,
   displayName,
@@ -31,19 +32,22 @@ export default async function OfficerDevicesPage({
   const officerId = params.officerId?.trim() || undefined;
   const trustStatus = params.trustStatus?.trim() || undefined;
 
-  const [devices, officers] = await Promise.all([
-    query((token) => listAllOfficerDevices(token, { officerId, trustStatus })),
-    query((token) => listAllFieldOfficers(token)),
-  ]);
+  const devices = await query((token) =>
+    listAllOfficerDevices(token, { officerId, trustStatus }),
+  );
+  const officers = canReadFieldOfficers(user)
+    ? await query((token) => listAllFieldOfficers(token))
+    : null;
 
   if (!devices.ok) return <PageFailure locale={locale} error={devices.error} />;
 
-  const officerRows = officers.ok ? officers.data : [];
+  const officerRows = officers?.ok ? officers.data : [];
   const officerById = new Map(officerRows.map((officer) => [officer.id, officer]));
   const canRegister = canRegisterOfficerDevice(user);
   const activeOfficers = officerRows.filter(
     (officer) => (officer.status ?? "").toUpperCase() === "ACTIVE",
   );
+  const registerFormReady = Boolean(officers?.ok && activeOfficers.length);
 
   return (
     <>
@@ -53,7 +57,12 @@ export default async function OfficerDevicesPage({
         description={t(locale, "officerDevices.listBody")}
       />
       <PageListShell>
-        {!officers.ok ? <SectionFailure locale={locale} error={officers.error} /> : null}
+        {officers && !officers.ok ? (
+          <SectionFailure locale={locale} error={officers.error} />
+        ) : null}
+        {officers === null ? (
+          <p className="text-sm text-muted">{t(locale, "officerDevices.fieldOfficersForbidden")}</p>
+        ) : null}
         <OfficerDeviceFilters
           locale={locale}
           officerId={officerId}
@@ -66,13 +75,22 @@ export default async function OfficerDevicesPage({
           exportFilename="egms-officer-devices"
           viewHref="/officer-devices/{id}"
           create={
-            canRegister && activeOfficers.length
+            canRegister
               ? {
                   label: t(locale, "officerDevices.registerReader"),
                   title: t(locale, "officerDevices.registerReader"),
                   description: t(locale, "officerDevices.registerBody"),
-                  form: (
+                  form: registerFormReady ? (
                     <RegisterOfficerDeviceForm locale={locale} officers={activeOfficers} />
+                  ) : (
+                    <p className="text-sm text-muted">
+                      {t(
+                        locale,
+                        officers?.ok
+                          ? "officerDevices.registerNeedsActiveOfficer"
+                          : "officerDevices.registerNeedsFieldOfficers",
+                      )}
+                    </p>
                   ),
                 }
               : undefined

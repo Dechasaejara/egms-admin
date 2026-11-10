@@ -1,13 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import {
-  changePassword,
-  getProfileForLogin,
-  login,
-  loginWithMfa,
-  logout,
-} from "@/lib/api/auth";
+import { changePassword, login, loginWithMfa, logout } from "@/lib/api/auth";
+import { getCachedUserProfile } from "@/lib/auth/session-profile";
 import { ApiError } from "@/lib/api/client";
 import { canAccessAdminPortal } from "@/lib/auth/permissions";
 import { safeRedirectPath } from "@/lib/auth-refresh";
@@ -30,7 +25,7 @@ function redirectAfterLogin(formData: FormData): never {
 }
 
 async function ensureAdminPortalUser(accessToken: string) {
-  const user = await getProfileForLogin(accessToken);
+  const user = await getCachedUserProfile(accessToken);
   if (!canAccessAdminPortal(user)) {
     await clearSession();
     return false;
@@ -38,11 +33,11 @@ async function ensureAdminPortalUser(accessToken: string) {
   return true;
 }
 
-function gatewayLoginErrorKey(error: unknown): string {
-  if (error instanceof ApiError && error.isGatewayError) {
-    return "login.gatewayUnreachable";
+function gatewayLoginErrorState(error: unknown): AuthState {
+  if (error instanceof ApiError) {
+    return apiErrorState(error);
   }
-  return "login.failed";
+  return { errorKey: "login.failed" };
 }
 
 export async function loginAction(
@@ -87,7 +82,7 @@ export async function loginAction(
   } catch (error) {
     rethrowIfNext(error);
     await clearSession();
-    return { errorKey: gatewayLoginErrorKey(error) };
+    return gatewayLoginErrorState(error);
   }
   redirectAfterLogin(formData);
 }
@@ -124,7 +119,7 @@ export async function mfaAction(
   } catch (error) {
     rethrowIfNext(error);
     await clearSession();
-    return { errorKey: gatewayLoginErrorKey(error) };
+    return gatewayLoginErrorState(error);
   }
   redirectAfterLogin(formData);
 }
@@ -185,7 +180,7 @@ export async function storeOidcSessionAction(input: {
   } catch (error) {
     rethrowIfNext(error);
     await clearSession();
-    return { errorKey: gatewayLoginErrorKey(error) };
+    return gatewayLoginErrorState(error);
   }
   return { nextPath: safeRedirectPath(input.nextPath) };
 }
@@ -223,16 +218,17 @@ export async function syncOidcSessionAction(input: {
   } catch (error) {
     rethrowIfNext(error);
     await clearSession();
-    return { ok: false, errorKey: gatewayLoginErrorKey(error) };
+    return { ok: false, ...gatewayLoginErrorState(error) };
   }
   return { ok: true };
 }
 
 /** Call EGMS logout before clearing cookies so audit + Keycloak session revoke run (FRONTEND_AUTH.md). */
 export async function prepareLogoutAction(): Promise<{ oidc: boolean }> {
-  const session = await getSession();
-  const token = session?.token ?? (await getAccessTokenForLogout());
-  const provider = await getAuthProvider();
+  const [provider, token] = await Promise.all([
+    getAuthProvider(),
+    getAccessTokenForLogout(),
+  ]);
   if (token) {
     try {
       await logout(token);

@@ -66,22 +66,22 @@ export default async function ShipmentLoadPage({
           <LifecycleAside locale={locale} title={t(locale, "ops.allocateEntities")}>
             {canUpdate ? (
               <>
-                <MutationForm action={allocateShipmentAction} locale={locale} className="grid gap-4">
+                <MutationForm action={allocateShipmentAction} locale={locale} refreshOnSettle className="grid gap-4">
                   <input type="hidden" name="organizationId" value={organizationId} />
                   <input type="hidden" name="shipmentId" value={row.id} />
                   <Field label={t(locale, "ops.entityIds")}>
-                    <input className="field" name="entityIds" required autoComplete="off" />
+                    <textarea className="field min-h-16 font-mono" name="entityIds" required autoComplete="off" />
                   </Field>
                   <SubmitButton locale={locale}>{t(locale, "ops.allocateEntities")}</SubmitButton>
                 </MutationForm>
-                <MutationForm action={dispatchShipmentAction} locale={locale}>
+                <MutationForm action={dispatchShipmentAction} locale={locale} refreshOnSettle>
                   <input type="hidden" name="organizationId" value={organizationId} />
                   <input type="hidden" name="shipmentId" value={row.id} />
                   <SubmitButton locale={locale} variant="secondary">
                     {t(locale, "ops.dispatch")}
                   </SubmitButton>
                 </MutationForm>
-                <MutationForm action={receiveShipmentAction} locale={locale}>
+                <MutationForm action={receiveShipmentAction} locale={locale} refreshOnSettle>
                   <input type="hidden" name="organizationId" value={organizationId} />
                   <input type="hidden" name="shipmentId" value={row.id} />
                   <SubmitButton locale={locale} variant="secondary">

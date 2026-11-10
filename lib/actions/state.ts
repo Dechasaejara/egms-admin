@@ -21,6 +21,8 @@ export type ActionState = {
   reveal?: string;
   /** Optional link after register (e.g. open new printer detail). */
   detailHref?: string;
+  /** i18n key for detailHref button (defaults to ops.openRegisteredDevice). */
+  detailLabelKey?: string;
 };
 
 export type MutationOptions = {

@@ -1,8 +1,10 @@
 import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { getMarkingTypes, getPorts } from "@/lib/api/reference";
+import { listFacilities } from "@/lib/api/facilities";
 import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
+import { listProducts } from "@/lib/api/products";
 import { listStampOrdersPage } from "@/lib/api/stamps";
-import { listAllFacilities, listAllProducts } from "@/lib/platform-lists";
+import { canOrderStamps } from "@/lib/auth/permissions";
 import { stampOrderCreateGrid } from "@/components/forms/stampOrderCreateGrid";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
@@ -76,24 +78,37 @@ export default async function StampOrdersPage({
     );
   }
 
-  const [ordersPage, organizations, facilities, products, markingTypes, portsResult] =
-    await Promise.all([
-      query((sessionToken) =>
-        listStampOrdersPage(sessionToken, organizationId, {
-          status,
-          page: pagination.page,
-          pageSize: pagination.pageSize,
-        }),
-      ),
-      query((token) => listOrganizationsForScopePicker(token)),
-      query((token) => listAllFacilities(token, organizationId)),
-      query((token) => listAllProducts(token, organizationId)),
-      query((token) => getMarkingTypes(token)),
-      queryPublic(() => getPorts()),
-    ]);
+  const canCreateOrder = canOrderStamps(user);
+  const createLookupsPromise = canCreateOrder
+    ? Promise.all([
+        query((token) => listFacilities(token, organizationId)),
+        query((token) => listProducts(token, organizationId)),
+        query((token) => getMarkingTypes(token)),
+        queryPublic(() => getPorts()),
+      ])
+    : null;
+
+  const [ordersPage, organizations, createLookups] = await Promise.all([
+    query((sessionToken) =>
+      listStampOrdersPage(sessionToken, organizationId, {
+        status,
+        page: pagination.page,
+        pageSize: pagination.pageSize,
+      }),
+    ),
+    query((token) => listOrganizationsForScopePicker(token)),
+    createLookupsPromise ?? Promise.resolve(null),
+  ]);
   if (!ordersPage.ok) {
     return <PageFailure locale={locale} error={ordersPage.error} />;
   }
+
+  const [facilities, products, markingTypes, portsResult] = createLookups ?? [
+    { ok: true as const, data: [] },
+    { ok: true as const, data: [] },
+    { ok: true as const, data: [] },
+    { ok: true as const, data: [] },
+  ];
   const orgById = new Map(
     (organizations.ok ? organizations.data : []).map((org) => [org.id, org]),
   );

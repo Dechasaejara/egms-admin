@@ -11,7 +11,7 @@ import {
 } from "@/lib/actions/operations";
 import { listFacilities } from "@/lib/api/facilities";
 import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
-import { listShipments, listTraceEntities } from "@/lib/api/trace";
+import { queryShipments, queryTraceEntities } from "@/lib/api/trace";
 import type { Facility } from "@/lib/api/types";
 import { Field } from "@/components/ui/Bilingual";
 import { DropdownField } from "@/components/ui/Dropdown";
@@ -55,16 +55,21 @@ export default async function ShipmentsPage({
   const [organizations, facilities, entities, shipments] = await Promise.all([
     query((token) => listOrganizationsForScopePicker(token)),
     organizationId ? query((token) => listFacilities(token, organizationId)) : Promise.resolve(null),
-    organizationId ? query((token) => listTraceEntities(token, organizationId)) : Promise.resolve(null),
-    organizationId ? query((token) => listShipments(token, organizationId)) : Promise.resolve(null),
+    organizationId ? query((token) => queryTraceEntities(token, organizationId)) : Promise.resolve(null),
+    organizationId ? query((token) => queryShipments(token, organizationId)) : Promise.resolve(null),
   ]);
   if (entities && !entities.ok) return <PageFailure locale={locale} error={entities.error} />;
   if (shipments && !shipments.ok) return <PageFailure locale={locale} error={shipments.error} />;
 
   const facilityRows = facilities?.ok ? facilities.data : [];
   const options = facilityOptions(locale, facilityRows);
-  const entityRows = entities?.ok ? entities.data : [];
-  const shipmentRows = shipments?.ok ? shipments.data : [];
+  const entityResult = entities?.ok ? entities.data : { items: [] as const, listUnavailable: false };
+  const shipmentResult = shipments?.ok ? shipments.data : { items: [] as const, listUnavailable: false };
+  const entityRows = entityResult.items;
+  const shipmentRows = shipmentResult.items;
+  const traceListUnavailable =
+    Boolean(organizationId) &&
+    (entityResult.listUnavailable === true || shipmentResult.listUnavailable === true);
   const facilityName = (id?: string | null) =>
     facilityRows.find((facility) => facility.id === id)?.nameEn ?? "—";
 
@@ -88,6 +93,9 @@ export default async function ShipmentsPage({
       />
       <PageListShell>
         {!organizationId ? <p className="ui-section-desc">{t(locale, "ops.selectOrg")}</p> : null}
+        {traceListUnavailable ? (
+          <p className="ui-section-desc mb-4 max-w-3xl">{t(locale, "ops.traceListUnavailable")}</p>
+        ) : null}
         <ListSection title={t(locale, "ops.packs")}>
         <DataGrid
           locale={locale}
@@ -101,7 +109,12 @@ export default async function ShipmentsPage({
                   title: t(locale, "ops.createEntity"),
                   description: t(locale, "ops.shipmentsBody"),
                   form: (
-                    <MutationForm action={createTraceEntityAction} locale={locale} className="grid gap-4">
+                    <MutationForm
+                      action={createTraceEntityAction}
+                      locale={locale}
+                      refreshOnSettle
+                      className="grid gap-4"
+                    >
                       <input type="hidden" name="organizationId" value={organizationId} />
                       <DropdownField
                         locale={locale}
@@ -197,7 +210,12 @@ export default async function ShipmentsPage({
                   title: t(locale, "ops.createShipment"),
                   description: t(locale, "ops.shipmentsBody"),
                   form: (
-                    <MutationForm action={createShipmentAction} locale={locale} className="grid gap-4">
+                    <MutationForm
+                      action={createShipmentAction}
+                      locale={locale}
+                      refreshOnSettle
+                      className="grid gap-4"
+                    >
                       <input type="hidden" name="organizationId" value={organizationId} />
                       <DropdownField
                         locale={locale}
@@ -211,8 +229,11 @@ export default async function ShipmentsPage({
                         name="destinationFacilityId"
                         options={options}
                       />
+                      <Field label={t(locale, "ops.sourceName")}>
+                        <input className="field" name="sourceName" autoComplete="off" />
+                      </Field>
                       <Field label={t(locale, "ops.destinationName")}>
-                        <input className="field" name="destinationName" />
+                        <input className="field" name="destinationName" autoComplete="off" />
                       </Field>
                       <SubmitButton locale={locale} className="w-full sm:ml-auto sm:w-auto">
                         {t(locale, "ops.createShipment")}

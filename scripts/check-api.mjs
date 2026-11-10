@@ -1,5 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
+import {
+  fetchOpenApiSpec,
+  mergeCatalog,
+  scanAdminApiClient,
+  writeApiDoc,
+  endpointsFromOpenApi,
+} from "./lib/api-doc-generate.mjs";
 
 function loadEnv(name) {
   const file = path.join(process.cwd(), name);
@@ -18,10 +25,6 @@ function loadEnv(name) {
   }
 }
 
-function exit(code) {
-  setTimeout(() => process.exit(code), 100);
-}
-
 loadEnv(".env");
 loadEnv(".env.local");
 
@@ -33,18 +36,13 @@ const base = (
     : "")
 ).replace(/\/$/, "");
 
-if (!base) {
-  console.error("Set EGMS_API_SERVER_URL in .env.local");
-  exit(1);
-}
-
 const authority =
   process.env.NEXT_PUBLIC_OIDC_AUTHORITY ||
   process.env.NEXT_PUBLIC_OIDC_ISSUER ||
   "(not set)";
 
 console.log(`OIDC: ${authority}`);
-console.log(`API:  ${base}`);
+console.log(`API:  ${base || "(not set)"}`);
 
 const TIMEOUT_MS = 12_000;
 
@@ -63,38 +61,106 @@ async function timedFetch(label, url, init) {
   }
 }
 
-const health = await timedFetch("health", `${base}/health`, {
-  method: "GET",
-  headers: { Accept: "application/json" },
-});
-if (!health) {
-  console.error(
-    "Cannot reach the EGMS gateway at the configured URL. Check EGMS_API_SERVER_URL, VPN/firewall, and that Nest listens on port 3000.",
-  );
-  process.exit(1);
-}
-if (!health.ok) {
-  console.error("Health check returned a non-OK status. The API process may be unhealthy.");
-  process.exit(1);
+function finalizeDoc(meta, endpoints) {
+  const out = writeApiDoc(meta, endpoints);
+  console.log(`Wrote ${path.relative(process.cwd(), out)} (${endpoints.length} endpoints)`);
 }
 
-const me = await timedFetch("auth/me", `${base}/auth/me`, {
-  method: "GET",
-  headers: { Accept: "application/json" },
-});
-if (!me) {
-  console.error(
-    "Health responded but GET /auth/me did not (timeout or reset). That route is required for OIDC login — check the Nest gateway and any reverse proxy in front of /auth/me.",
+async function main() {
+  const adminEndpoints = scanAdminApiClient();
+
+  if (!base) {
+    console.error("Set EGMS_API_SERVER_URL in .env.local");
+    finalizeDoc(
+      { base: "(not set)", gatewayReachable: false, openApi: null },
+      adminEndpoints.map((e) => ({ ...e, adminUsed: true })),
+    );
+    process.exit(1);
+  }
+
+  let healthStatus;
+  let authMeStatus;
+  let gatewayReachable = false;
+  let openApi = null;
+
+  const health = await timedFetch("health", `${base}/health`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+  });
+  if (health) {
+    gatewayReachable = health.ok;
+    healthStatus = health.status;
+  }
+
+  openApi = await fetchOpenApiSpec(base, TIMEOUT_MS);
+  if (openApi) console.log(`OpenAPI: ${openApi.url}`);
+
+  let exitCode = 0;
+
+  if (!health) {
+    console.error(
+      "Cannot reach the EGMS gateway at the configured URL. Check EGMS_API_SERVER_URL, VPN/firewall, and that Nest listens on port 3000.",
+    );
+    exitCode = 1;
+  } else if (!health.ok) {
+    console.error("Health check returned a non-OK status. The API process may be unhealthy.");
+    exitCode = 1;
+  } else {
+    const me = await timedFetch("auth/me", `${base}/auth/me`, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+    });
+    if (!me) {
+      console.error(
+        "Health responded but GET /auth/me did not (timeout or reset). That route is required for OIDC login — check the Nest gateway and any reverse proxy in front of /auth/me.",
+      );
+      exitCode = 1;
+    } else {
+      authMeStatus = me.status;
+      if (me.status === 404) {
+        console.error("GET /auth/me returned 404. EGMS auth routes are not mounted at this base URL.");
+        exitCode = 1;
+      } else if (me.status === 401 || me.ok) {
+        console.log("EGMS API OK (auth/me reachable; 401 without a token is expected).");
+      } else {
+        console.error(`Unexpected auth/me status ${me.status}.`);
+        exitCode = 1;
+      }
+    }
+  }
+
+  const openApiEndpoints = openApi ? endpointsFromOpenApi(openApi.spec) : [];
+  const catalog = mergeCatalog(openApiEndpoints, adminEndpoints);
+
+  if (!catalog.some((e) => e.path === "/health" && e.method === "GET")) {
+    catalog.unshift({
+      method: "GET",
+      path: "/health",
+      summary: "Gateway liveness (used by check:api)",
+      adminUsed: false,
+    });
+  }
+  if (!catalog.some((e) => e.path === "/auth/me" && e.method === "GET")) {
+    catalog.push({
+      method: "GET",
+      path: "/auth/me",
+      summary: "Session profile after OIDC (required for admin login)",
+      adminUsed: true,
+    });
+  }
+
+  finalizeDoc(
+    {
+      base,
+      gatewayReachable,
+      openApi,
+      healthStatus,
+      authMeStatus,
+    },
+    catalog,
   );
-  process.exit(1);
+
+  process.exit(exitCode);
 }
-if (me.status === 404) {
-  console.error("GET /auth/me returned 404. EGMS auth routes are not mounted at this base URL.");
-  process.exit(1);
-}
-if (me.status === 401 || me.ok) {
-  console.log("EGMS API OK (auth/me reachable; 401 without a token is expected).");
-  process.exit(0);
-}
-console.error(`Unexpected auth/me status ${me.status}.`);
-process.exit(1);
+
+main();

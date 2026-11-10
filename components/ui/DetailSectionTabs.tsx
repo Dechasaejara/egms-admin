@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { NavIcon } from "@/components/layout/NavIcon";
+import { TabRail } from "@/components/ui/TabRail";
 import { t, type Locale } from "@/lib/i18n";
 
 type Section = { id: string; label: string; count: number | null; icon: string | null };
@@ -41,13 +41,13 @@ function sameSections(a: Section[], b: Section[]) {
 }
 
 export function DetailSectionTabs() {
-  const navRef = useRef<HTMLElement>(null);
+  const anchorRef = useRef<HTMLSpanElement>(null);
   const [sections, setSections] = useState<Section[]>([]);
   const [active, setActive] = useState<string | null>(null);
   const [locale, setLocale] = useState<Locale>("en");
 
   useEffect(() => {
-    const main = stageOf(navRef.current);
+    const main = stageOf(anchorRef.current);
     if (!main) return;
     setLocale(document.documentElement.lang === "am" ? "am" : "en");
 
@@ -71,7 +71,7 @@ export function DetailSectionTabs() {
   }, []);
 
   useEffect(() => {
-    const main = stageOf(navRef.current);
+    const main = stageOf(anchorRef.current);
     if (!main) return;
     const panels = Array.from(main.querySelectorAll<HTMLElement>(":scope > .detail-panel"));
     const switchable = sections.length >= 2;
@@ -84,32 +84,22 @@ export function DetailSectionTabs() {
   const current = active ?? sections[0]?.id ?? null;
 
   return (
-    <nav
-      ref={navRef}
-      className="detail-tabs detail-section-tabs"
-      aria-label={t(locale, "common.detailSections")}
+  <>
+    <span ref={anchorRef} className="sr-only" aria-hidden />
+    <TabRail
+      activeId={current ?? ""}
+      items={sections.map((section) => ({
+        id: section.id,
+        label: section.label,
+        count: section.count,
+        icon: section.icon,
+        panelId: section.id,
+      }))}
+      ariaLabel={t(locale, "common.detailSections")}
+      variant="detail-section"
       hidden={sections.length < 2}
-    >
-      <ul className="detail-tabs-list" role="tablist">
-        {sections.map((section) => (
-          <li key={section.id} role="presentation">
-            <button
-              type="button"
-              className="detail-tab"
-              role="tab"
-              aria-selected={section.id === current}
-              aria-controls={section.id}
-              onClick={() => setActive(section.id)}
-            >
-              {section.icon ? <NavIcon name={section.icon} className="detail-tab-icon" /> : null}
-              <span className="detail-tab-label">{section.label}</span>
-              {section.count !== null ? (
-                <span className="detail-tab-count">{section.count}</span>
-              ) : null}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </nav>
+      onSelect={setActive}
+    />
+  </>
   );
 }

@@ -61,9 +61,11 @@ export async function refreshTokens(
   return result.tokens;
 }
 
+const PROFILE_TIMEOUT_MS = 15_000;
+
 /** Profile load — GET /auth/me (auth.md); fall back to POST if the gateway only mounts POST (FRONTEND_AUTH.md). */
 export async function getProfile(token: string) {
-  return getProfileOnce(token);
+  return getProfileOnce(token, { timeoutMs: PROFILE_TIMEOUT_MS });
 }
 
 async function getProfileOnce(
@@ -136,8 +138,14 @@ export async function getProfileWithRetry(token: string): Promise<AuthUser> {
   throw lastError;
 }
 
+const LOGOUT_TIMEOUT_MS = 4_000;
+
 export function logout(token: string) {
-  return apiRequest<unknown>("/auth/logout", { method: "POST", token });
+  return apiRequest<unknown>("/auth/logout", {
+    method: "POST",
+    token,
+    timeoutMs: LOGOUT_TIMEOUT_MS,
+  });
 }
 
 export function changePassword(

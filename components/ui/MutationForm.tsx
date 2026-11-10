@@ -7,6 +7,7 @@ import { useFormStatus } from "react-dom";
 import type { ActionState } from "@/lib/actions/state";
 import { useCreateModalSuccess } from "@/components/ui/CreateModal";
 import { ActionFeedback } from "@/components/ui/ActionFeedback";
+import { MutationReveal } from "@/components/ui/MutationReveal";
 import { Button, type ButtonLayout, type ButtonSize, type ButtonTone, type ButtonVariant } from "@/components/ui/Button";
 import { FormErrors } from "@/components/ui/FormErrors";
 import {
@@ -98,14 +99,10 @@ export function MutationForm({
         }
         pendingMessage={pendingMessage}
       />
-      {state.reveal ? (
-        <p className="mt-3 break-all rounded-[var(--radius-card)] border border-line bg-surface-2 p-3 font-mono text-sm">
-          {state.reveal}
-        </p>
-      ) : null}
+      {state.reveal ? <MutationReveal locale={locale} value={state.reveal} /> : null}
       {state.detailHref ? (
         <Link href={state.detailHref} className="btn btn-secondary mt-3">
-          {t(locale, "ops.openRegisteredDevice")}
+          {t(locale, (state.detailLabelKey as Parameters<typeof t>[1]) ?? "ops.openRegisteredDevice")}
         </Link>
       ) : null}
     </form>

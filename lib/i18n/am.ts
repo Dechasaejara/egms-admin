@@ -153,7 +153,13 @@ export const am: Messages = {
     trustStepEnroll: "የስልክ ምዝገባ",
     trustStepEnrollBody: "መተግበሪያው ቶከኑን ይጠቀማል እና hardware backing ይረጋገጣል።",
     listBody:
-      "የእጅ ማስከበር አንባቢዎችን ይመዝግቡ እና ከACTIVE መስክ መኮንኖች ጋር ያገናኙ። ምዝገባ በስልክ ላይ ይከናወናል፣ በዚህ ኮንሶል ላይ አይደለም።",
+      "የእጅ ማስከበር አንባቢዎችን ይመዝግቡ እና ከACTIVE መስክ መኮንኖች ጋር ያገናኙ። ምዝገባ በስልክ ላይ ይከናወናል፣ በዚህ ኮንሶል ላይ አይደለም። መግቢያው ዝርዝር፣ ምዝገባ፣ enrollment token እና reassign ይደግፋል — አሁን ያለ መዝገብ ላይ አርትዖት ወይም ሰረዝ የለም።",
+    registerNeedsActiveOfficer:
+      "መጀመሪያ ACTIVE መኮንን ይመዝግቡ፣ ከዚያ አንባቢ ለማገናኘት እዚህ ይመለሱ።",
+    registerNeedsFieldOfficers:
+      "መኮንኖች አልተጫኑም። አንባቢ ሲመዘገብ መኮንን ለመምረጥ የመኮንን ዝርዝር መዳረሻ ያስፈልጋል።",
+    fieldOfficersForbidden:
+      "የመኮንን ዝርዝር ለሚናዎ አይታይም። officer-device:read ካለዎት የአንባቢ ዝርዝር አሁንም ይጫናል።",
     readerCardTitle: "የእጅ ማስከበር አንባቢ",
     readerCardBody:
       "የመሣሪያ ኮድ ከመመዝገብ እና በአንባቢ ዝርዝር ገጽ አንድ ጊዜ ቶከን ከመሰጠት በኋላ የመኮንኑ ስልክ ይመዘገባል። enrollment JSON `deviceId` Device ID (record id) ነው — የምዝገብ ኮድ አይደለም።",
@@ -182,6 +188,8 @@ export const am: Messages = {
     reassign: "አንባቢ እንደገና ይመድቡ",
     reassignBody:
       "ይህን አንባቢ ለሌላ ACTIVE መኮንን ያገናኛል። የታመነ አንባቢ እንደገና አይመዘገብም፤ መተግበሪያው አዲሱን assignment id መጠቀም አለበት።",
+    reassignBodyRevoked:
+      "ይህን የተሰረዘ አንባቢ መዝገብ ለሌላ ACTIVE መኮንን ያገናኛል። በዚህ መዝገብ ላይ ምዝገባ አልተገኘም፤ ስልክ እንደገና ሊመዘገብ ከተፈለገ አዲስ device code በ«Register reader» ይመዝግቡ።",
     reassignConfirm: "አንባቢ እንደገና መድብ",
     reassigned: "አንባቢ እንደገና ተመደበ።",
     reassignRevokedHint:
@@ -2487,6 +2495,11 @@ export const am: Messages = {
     dispatch: "ላክ",
     receive: "ተቀበል",
     destinationName: "የመድረሻ ስም",
+    sourceName: "የምንጭ ስም",
+    traceListUnavailable:
+      "በርቀት አገልጋይ የጥቅሎች ወይም የጭነቶች የገጽ ዝርዝር የለም። ፍጠር፣ ከዚያ ጥቅል ወይም ጭነት ክፈት፤ ስራዎች በዝርዝር ገጽ ላይ ይከናወናሉ።",
+    openTraceEntity: "ጥቅል ክፈት",
+    openShipment: "ጭነት ክፈት",
     timeline: "የጊዜ መስመር",
     events: "የክስተት ታሪክ",
     emptyTimeline: "የጊዜ መስመር ክስተት የለም።",

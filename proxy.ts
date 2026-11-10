@@ -6,6 +6,7 @@ import {
   AUTH_PROVIDER_COOKIE,
   ORG_COOKIE,
   REFRESH_COOKIE,
+  ACCESS_REFRESH_LEEWAY_SECONDS,
   REFRESH_MAX_AGE,
   accessCookieMaxAge,
   authProviderCookieOptions,
@@ -83,7 +84,7 @@ function loginRedirect(request: NextRequest, reset = false) {
 function shouldRefreshAccess(access: string | undefined, refresh: string | undefined) {
   if (!refresh) return false;
   if (!access) return true;
-  return isAccessTokenExpired(access);
+  return isAccessTokenExpired(access, ACCESS_REFRESH_LEEWAY_SECONDS);
 }
 
 export async function proxy(request: NextRequest) {

@@ -29,7 +29,11 @@ export function DeviceMonitorPrintPanel({
 
   return (
     <>
-      <DetailPanel title={t(locale, "ops.monitorPrintStats")}>
+      <DetailPanel
+        title={t(locale, "ops.monitorPrintStats")}
+        tabLabel={t(locale, "ops.monitorPrintStats")}
+        tabIcon="line"
+      >
         <DetailFieldGrid>
           <DetailField label={t(locale, "ops.printAcceptedToday")} value={metric(print?.acceptedToday)} />
           <DetailField
@@ -45,7 +49,11 @@ export function DeviceMonitorPrintPanel({
       </DetailPanel>
       {telemetry &&
       (telemetry.consumablePercent != null || telemetry.deviceQueueDepth != null) ? (
-        <DetailPanel title={t(locale, "ops.monitorTelemetry")}>
+        <DetailPanel
+          title={t(locale, "ops.monitorTelemetry")}
+          tabLabel={t(locale, "ops.monitorTelemetry")}
+          tabIcon="overview"
+        >
           <DetailFieldGrid>
             {telemetry.consumablePercent != null ? (
               <DetailField
@@ -69,7 +77,11 @@ export function DeviceMonitorPrintPanel({
         </DetailPanel>
       ) : null}
       {pulls.length > 0 ? (
-        <DetailPanel title={t(locale, "ops.recentPulls")}>
+        <DetailPanel
+          title={t(locale, "ops.recentPulls")}
+          tabLabel={t(locale, "ops.recentPulls")}
+          tabIcon="audit"
+        >
           <div className="table-scroll mt-3">
             <table className="ui-table">
               <thead>

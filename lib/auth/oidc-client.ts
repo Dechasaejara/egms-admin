@@ -44,7 +44,9 @@ export function getOidcUserManager() {
       response_type: "code",
       scope: "openid profile email",
       automaticSilentRenew: true,
-      userStore: new WebStorageStateStore({ store: window.sessionStorage }),
+      accessTokenExpiringNotificationTimeInSeconds: 300,
+      silentRequestTimeoutInSeconds: 30,
+      userStore: new WebStorageStateStore({ store: window.localStorage, prefix: "egms_oidc_" }),
     });
   }
   return userManager;

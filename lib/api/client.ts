@@ -5,6 +5,11 @@ import { stringifyJson, writeDebugPayload, writeDebugResponse } from "@/lib/api/
 
 import { getApiBaseUrl } from "@/lib/api/config";
 import {
+  isGatewayNetworkCode,
+  networkErrorCodeFromCause,
+  networkErrorMessageFromCause,
+} from "@/lib/api/network-error";
+import {
   isRateLimitResponse,
   normalizeRateLimitCode,
   retryAfterMs,
@@ -45,14 +50,7 @@ export class ApiError extends Error {
   }
 
   get isGatewayUnreachable() {
-    return (
-      this.status === 503 &&
-      (      this.code === "ECONNREFUSED" ||
-        this.code === "NETWORK_ERROR" ||
-        this.code === "ETIMEDOUT" ||
-        this.code === "UND_ERR_CONNECT_TIMEOUT" ||
-        this.code === "ENOTFOUND")
-    );
+    return isGatewayNetworkCode(this.code, this.status);
   }
 
   /** Wrong host/port or EGMS Nest routes not mounted (e.g. health OK but no `/auth/me`). */
@@ -165,28 +163,16 @@ export async function apiRequest<T>(
       break;
     }
   } catch (cause) {
-    const code =
-      cause instanceof Error && cause.name === "TimeoutError"
-        ? "ETIMEDOUT"
-        : cause instanceof Error && "cause" in cause
-          ? (cause.cause as { code?: string } | undefined)?.code
-          : undefined;
-    const detail =
-      code === "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
-        ? "The gateway certificate could not be verified by Node."
-        : "Check your connection and try again.";
+    const code = networkErrorCodeFromCause(cause);
+    const message = networkErrorMessageFromCause(cause, code, BASE_URL);
     await writeDebugResponse({
       at: new Date().toISOString(),
       ok: false,
       status: 503,
-      code: code ?? "NETWORK_ERROR",
-      message: `Unable to reach the EGMS gateway. ${detail}`,
+      code,
+      message,
     });
-    throw new ApiError(
-      503,
-      code ?? "NETWORK_ERROR",
-      `Unable to reach the EGMS gateway. ${detail}`,
-    );
+    throw new ApiError(503, code, message);
   }
 
   const text = await response.text();

@@ -6,6 +6,7 @@ import { storeOidcSessionAction } from "@/lib/actions/auth";
 import { assertEgmsBearerToken } from "@/lib/auth/oidc-access-token";
 import { runOidcCallbackOnce } from "@/lib/auth/oidc-callback-run";
 import { getOidcUserManager } from "@/lib/auth/oidc-client";
+import { completeLoginNavigation } from "@/lib/auth/complete-login-navigation";
 import { safeRedirectPath } from "@/lib/auth-refresh";
 import { t, type Locale } from "@/lib/i18n";
 import { ButtonLink } from "@/components/ui/Button";
@@ -63,8 +64,7 @@ export function OidcCallbackClient({ locale }: { locale: Locale }) {
         }
         sessionStorage.setItem(lockKey, "done");
         if (!cancelled) {
-          router.replace(result.nextPath ?? "/");
-          router.refresh();
+          completeLoginNavigation(result.nextPath ?? "/");
         }
       } catch {
         sessionStorage.removeItem(lockKey);

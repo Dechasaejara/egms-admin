@@ -14,12 +14,15 @@ export function OfficerDeviceReassignAside({
   deviceId,
   officers,
   officerId,
+  trustStatus,
 }: {
   locale: Locale;
   deviceId: string;
   officers: QueryResult<AuthUser[]>;
   officerId?: string;
+  trustStatus?: string;
 }) {
+  const revoked = (trustStatus ?? "").toUpperCase() === "REVOKED";
   const options =
     officers.ok ? officers.data.filter((officer) => officer.id !== officerId) : [];
 
@@ -27,7 +30,10 @@ export function OfficerDeviceReassignAside({
     <LifecycleAside
       locale={locale}
       title={t(locale, "officerDevices.reassign")}
-      description={t(locale, "officerDevices.reassignBody")}
+      description={t(
+        locale,
+        revoked ? "officerDevices.reassignBodyRevoked" : "officerDevices.reassignBody",
+      )}
     >
       {!officers.ok ? <SectionFailure locale={locale} error={officers.error} /> : null}
       <LifecycleNextStep>

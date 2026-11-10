@@ -122,7 +122,25 @@ export function stampOrderItemFromBatchPayload(raw: unknown): StampOrderItem | u
   const id = readString(orderItem, "id");
   if (!productId || !markingTypeId) return undefined;
 
-  const markingType = readReferenceItem(record.markingType);
+  const markingType =
+    readReferenceItem(orderItem.markingType) ?? readReferenceItem(record.markingType);
+  const productNode =
+    orderItem.product && typeof orderItem.product === "object"
+      ? (orderItem.product as Record<string, unknown>)
+      : record.product && typeof record.product === "object"
+        ? (record.product as Record<string, unknown>)
+        : undefined;
+  const product =
+    productNode && (readString(productNode, "id") || readString(productNode, "nameEn"))
+      ? {
+          id: readString(productNode, "id") ?? productId,
+          organizationId: readString(productNode, "organizationId") ?? "",
+          goodsCategoryId: readString(productNode, "goodsCategoryId") ?? "",
+          nameEn: readString(productNode, "nameEn") ?? readString(productNode, "name") ?? "",
+          nameAm: readString(productNode, "nameAm"),
+          primaryUnitId: readString(productNode, "primaryUnitId") ?? "",
+        }
+      : undefined;
 
   return {
     id,
@@ -132,6 +150,7 @@ export function stampOrderItemFromBatchPayload(raw: unknown): StampOrderItem | u
       coerceQty(orderItem.requestedQty) ??
       coerceQty(orderItem.approvedQty) ??
       0,
+    product,
     markingType,
   };
 }
@@ -174,6 +193,50 @@ export type StampBatchMatchingContext = StampBatch & {
   markingNameEn?: string;
   markingNameAm?: string;
 };
+
+export function enrichIssuableStampBatchFromListPayload(
+  batch: StampBatch,
+  organizationId: string,
+  raw: unknown = batch,
+): StampBatchMatchingContext {
+  if (!raw || typeof raw !== "object") {
+    return { ...batch, organizationId };
+  }
+  const record = raw as Record<string, unknown>;
+  const line = stampOrderItemFromBatchPayload(raw);
+  const stampOrder =
+    record.stampOrder && typeof record.stampOrder === "object"
+      ? (record.stampOrder as Record<string, unknown>)
+      : undefined;
+  const orderNumber =
+    readString(record, "orderNumber") ?? readString(stampOrder ?? {}, "orderNumber");
+  const orderId =
+    batch.stampOrderId ??
+    readString(stampOrder ?? {}, "id") ??
+    readString(record, "stampOrderId");
+
+  if (line || orderNumber || orderId) {
+    return enrichStampBatchForMatching(
+      batch,
+      {
+        id: orderId ?? "",
+        organizationId,
+        orderNumber,
+        items: line ? [line] : undefined,
+      },
+      line,
+    );
+  }
+  return { ...batch, organizationId };
+}
+
+export function stampBatchListRowNeedsOrderFetch(row: StampBatchMatchingContext): boolean {
+  if (!row.stampOrderId) return false;
+  if (!row.orderNumber) return true;
+  if (row.productId && !row.productNameEn && !row.productNameAm) return true;
+  if (row.markingTypeId && !row.markingNameEn && !row.markingNameAm) return true;
+  return false;
+}
 
 export function enrichStampBatchForMatching(
   batch: StampBatch,

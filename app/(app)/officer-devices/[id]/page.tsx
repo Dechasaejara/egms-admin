@@ -24,6 +24,7 @@ import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import {
   canIssueOfficerEnrollmentToken,
+  canReadFieldOfficers,
   canReadOfficerDevices,
   canReassignOfficerDevice,
   displayName,
@@ -50,10 +51,12 @@ export default async function OfficerDeviceDetailPage({
   if (!canReadOfficerDevices(user)) return <ForbiddenState locale={locale} />;
 
   const { id } = await params;
-  const [device, officers] = await Promise.all([
-    queryRecord((token) => getOfficerDevice(token, id)),
-    query((token) => listAllFieldOfficers(token, { status: "ACTIVE" })),
-  ]);
+  const device = await queryRecord((token) => getOfficerDevice(token, id));
+  const loadReassignOfficers =
+    canReassignOfficerDevice(user) && canReadFieldOfficers(user);
+  const officers = loadReassignOfficers
+    ? await query((token) => listAllFieldOfficers(token, { status: "ACTIVE" }))
+    : null;
 
   if (!device.ok) return <PageFailure locale={locale} error={device.error} />;
 
@@ -72,7 +75,7 @@ export default async function OfficerDeviceDetailPage({
       : "—";
   const canIssue =
     canIssueOfficerEnrollmentToken(user) && trust === "UNKNOWN" && hasEnrollmentIds;
-  const canReassign = canReassignOfficerDevice(user) && trust !== "REVOKED";
+  const canReassign = canReassignOfficerDevice(user);
 
   return (
     <>
@@ -260,12 +263,13 @@ export default async function OfficerDeviceDetailPage({
             >
               <OfficerDeviceTrustRail locale={locale} trustStatus={trust} />
             </LifecycleAside>
-            {canReassign ? (
+            {canReassign && officers ? (
               <OfficerDeviceReassignAside
                 locale={locale}
                 deviceId={deviceId}
                 officers={officers}
                 officerId={officerId}
+                trustStatus={trust}
               />
             ) : null}
           </>

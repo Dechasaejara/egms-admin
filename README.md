@@ -20,22 +20,17 @@ Sign in with a gateway user. Access and refresh tokens are stored in httpOnly co
 
 | Doc | Purpose |
 | --- | --- |
-| [docs/SOURCE_OF_TRUTH.md](docs/SOURCE_OF_TRUTH.md) | **SSOT model** — L1/L2/L3; archive chronology |
-| [docs/CONTRACT_INDEX.md](docs/CONTRACT_INDEX.md) | **L1** — one Effective API doc per topic |
-| [docs/12-admin-console.md](docs/12-admin-console.md) | **L2** — route ↔ API map, gaps |
-| [docs/DEV_CHECKLIST.md](docs/DEV_CHECKLIST.md) | **L3** — theme, i18n, responsive, mutations |
-| [docs/PLATFORM_UI.md](docs/PLATFORM_UI.md) | **L4** — shared UI across portals (standalone DS repo) |
-| [docs/design-system-standalone-blueprint.md](docs/design-system-standalone-blueprint.md) | Bootstrap **`egms-design-system`** + npm consume |
-| [docs/AGILE_DELIVERY.md](docs/AGILE_DELIVERY.md) | Agile slices: align + refactor + quality per page |
-| [UPGRADE_CHECKLIST.md](UPGRADE_CHECKLIST.md) | Page backlog and confirm workflow |
+| [docs/DEVELOP.md](docs/DEVELOP.md) | **Start here** — newbie workflow, stack, design system, deploy |
+| [docs/CONTRACT.md](docs/CONTRACT.md) | Product/API contract; `Sync wave` / `Go` |
+| [docs/APP.md](docs/APP.md) | Routes, APIs, gaps |
+| [docs/API.md](docs/API.md) | Generated endpoint catalog (`npm run check:api`) |
+| [docs/UPGRADE_CHECKLIST.md](docs/UPGRADE_CHECKLIST.md) | Page backlog (`Confirm page NN`) |
 
-Historical backend drops live under `docs/update*`, `docs/backend status/` (read-only archive). Do not treat them as authority — use **CONTRACT_INDEX** Effective paths.
-
-Hosted portal sync (EGMS-DOC-022, …): `PORTAL_TOKEN=… node scripts/patch-portal-admin-fill-all.mjs`.
+New backend waves: merge summaries into **CONTRACT** (*Incoming updates*). Programme portal sync (ops): `npm run doc:submit` — see `scripts/README-doc-portal.md`.
 
 ## UI checklist
 
-Before merging UI work, follow [docs/DEV_CHECKLIST.md](docs/DEV_CHECKLIST.md):
+Before merging UI work, follow [docs/DEVELOP.md](docs/DEVELOP.md):
 
 ```bash
 npm run check:ui
@@ -56,9 +51,9 @@ The UI exposes all live workflows. The gateway still enforces permissions. Typic
 - Stamp orders, inventory transitions, UID lookup, returns
 - UID serialization policies (validate, preview, activate)
 
-Stamp order 404s, batch vs order ids, and UID generate are documented in [docs/STAMPS_AND_UID.md](docs/STAMPS_AND_UID.md).
+Stamp order 404s, batch vs order ids, and UID generate: [docs/APP.md](docs/APP.md) (Stamps section).
 
-Remote deploy: **[QUICK-DEPLOY.md](QUICK-DEPLOY.md)** — `source scripts/deploy-config.sh && ./scripts/deploy-remote.sh`
+Remote deploy: [docs/DEVELOP.md](docs/DEVELOP.md) § Deploy — `source scripts/deploy-config.sh && ./scripts/deploy-remote.sh`
 - Users, roles, sessions
 - Audit events and reference data browsers
 

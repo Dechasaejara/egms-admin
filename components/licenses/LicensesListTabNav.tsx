@@ -34,12 +34,14 @@ export function LicensesListTabNav({
       label: t(locale, "licenses.applications"),
       count: applicationCount,
       href: licensesListHref("applications", organizationId),
+      panelId: "licenses-panel-applications",
     },
     {
       id: "issued",
       label: t(locale, "licenses.issued"),
       count: issuedCount,
       href: licensesListHref("issued", organizationId),
+      panelId: "licenses-panel-issued",
     },
   ];
 

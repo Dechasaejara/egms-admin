@@ -70,17 +70,26 @@ function optionalNumber(formData: FormData, name: string) {
   return Number.isFinite(value) ? value : undefined;
 }
 
+function readDeviceKey(created: { deviceKey?: string } & Record<string, unknown>): string | undefined {
+  for (const field of ["deviceKey", "registrationToken", "token", "secret"] as const) {
+    const value = created[field];
+    if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  return undefined;
+}
+
 async function revealKey(
   path: string | string[],
-  fn: (token: string) => Promise<{ deviceKey?: string }>,
+  fn: (token: string) => Promise<{ deviceKey?: string } & Record<string, unknown>>,
 ): Promise<ActionState> {
   try {
     const created = await withAccessToken(fn, { persist: true });
     for (const item of Array.isArray(path) ? path : [path]) revalidatePath(item);
+    const reveal = readDeviceKey(created);
     return {
       ok: true,
-      okKey: "ops.keyOnce",
-      reveal: created.deviceKey,
+      okKey: reveal ? "ops.keyOnce" : "common.saved",
+      ...(reveal ? { reveal } : {}),
     };
   } catch (error) {
     return mutationError(error);
@@ -254,10 +263,11 @@ export async function registerPrinterAction(
     );
     revalidatePath("/devices");
     const deviceId = created.id ?? (created as { deviceId?: string }).deviceId;
+    const reveal = readDeviceKey(created as { deviceKey?: string } & Record<string, unknown>);
     return {
       ok: true,
-      okKey: "ops.keyOnce",
-      reveal: created.deviceKey,
+      okKey: reveal ? "ops.keyOnce" : "common.saved",
+      ...(reveal ? { reveal } : {}),
       detailHref: deviceId ? `/devices/${deviceId}` : undefined,
     };
   } catch (error) {
@@ -479,13 +489,30 @@ export async function createTraceEntityAction(
   if (typeof entityType !== "string") return entityType;
   const externalIdentifier = requireTextValue(formData, "externalIdentifier", "ops.externalId");
   if (typeof externalIdentifier !== "string") return externalIdentifier;
-  return runMutation("/shipments", (token) =>
-    createTraceEntity(token, organizationId, {
-      entityType,
-      externalIdentifier,
-      facilityId: text(formData, "facilityId") || undefined,
-    }),
-  );
+  try {
+    const created = await withAccessToken(
+      (token) =>
+        createTraceEntity(token, organizationId, {
+          entityType,
+          externalIdentifier,
+          facilityId: text(formData, "facilityId") || undefined,
+          productId: text(formData, "productId") || undefined,
+        }),
+      { persist: true },
+    );
+    revalidatePath("/shipments");
+    const id = created.id;
+    return {
+      ok: true,
+      okKey: "common.saved",
+      detailHref: id
+        ? `/shipments/entities/${id}?organizationId=${encodeURIComponent(organizationId)}`
+        : undefined,
+      detailLabelKey: "ops.openTraceEntity",
+    };
+  } catch (error) {
+    return mutationError(error);
+  }
 }
 
 export async function packEntityAction(
@@ -546,13 +573,30 @@ export async function createShipmentAction(
 ): Promise<ActionState> {
   const organizationId = requireTextValue(formData, "organizationId", "validation.requiredValue");
   if (typeof organizationId !== "string") return organizationId;
-  return runMutation("/shipments", (token) =>
-    createShipment(token, organizationId, {
-      sourceFacilityId: text(formData, "sourceFacilityId") || undefined,
-      destinationFacilityId: text(formData, "destinationFacilityId") || undefined,
-      destinationName: text(formData, "destinationName") || undefined,
-    }),
-  );
+  try {
+    const created = await withAccessToken(
+      (token) =>
+        createShipment(token, organizationId, {
+          sourceFacilityId: text(formData, "sourceFacilityId") || undefined,
+          destinationFacilityId: text(formData, "destinationFacilityId") || undefined,
+          sourceName: text(formData, "sourceName") || undefined,
+          destinationName: text(formData, "destinationName") || undefined,
+        }),
+      { persist: true },
+    );
+    revalidatePath("/shipments");
+    const id = created.id;
+    return {
+      ok: true,
+      okKey: "common.saved",
+      detailHref: id
+        ? `/shipments/loads/${id}?organizationId=${encodeURIComponent(organizationId)}`
+        : undefined,
+      detailLabelKey: "ops.openShipment",
+    };
+  } catch (error) {
+    return mutationError(error);
+  }
 }
 
 export async function allocateShipmentAction(

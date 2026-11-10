@@ -151,7 +151,13 @@ export const en = {
     trustStepEnroll: "Phone enrollment",
     trustStepEnrollBody: "The enforcement app consumes the token and proves hardware backing.",
     listBody:
-      "Register handheld enforcement readers and link them to active field officers. Enrollment happens on the phone, not in this console.",
+      "Register handheld enforcement readers and link them to active field officers. Enrollment happens on the phone, not in this console. The gateway supports list, register, enrollment tokens, and reassign — not edit or delete on an existing reader record.",
+    registerNeedsActiveOfficer:
+      "Register an ACTIVE field officer first, then return here to link a reader.",
+    registerNeedsFieldOfficers:
+      "Could not load field officers. You need field-officer list access to pick an officer when registering.",
+    fieldOfficersForbidden:
+      "Field officer directory is hidden for your role. Reader lists still load when you have officer-device:read.",
     readerCardTitle: "Enforcement reader",
     readerCardBody:
       "The officer’s phone enrolls after you register a device code and issue a one-time token on the reader detail page. Enrollment JSON `deviceId` is the Device ID (record id), not the registration code.",
@@ -180,6 +186,8 @@ export const en = {
     reassign: "Reassign reader",
     reassignBody:
       "Links this reader to another active officer. A trusted reader does not enroll again; the app must use the new assignment id.",
+    reassignBodyRevoked:
+      "Links this revoked reader record to another active officer. Enrollment on this record is still not available; use Register reader with a new device code if the phone must enroll again.",
     reassignConfirm: "Reassign reader",
     reassigned: "Reader reassigned.",
     reassignRevokedHint:
@@ -2506,6 +2514,11 @@ export const en = {
     dispatch: "Dispatch",
     receive: "Receive",
     destinationName: "Destination name",
+    sourceName: "Source name",
+    traceListUnavailable:
+      "No paginated pack or shipment list on the gateway. Use Create, then Open pack or Open shipment; workflows run on the detail page.",
+    openTraceEntity: "Open pack",
+    openShipment: "Open shipment",
     timeline: "Timeline",
     events: "Event history",
     emptyTimeline: "No timeline events.",

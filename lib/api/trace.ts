@@ -1,25 +1,57 @@
 import "server-only";
-import { apiListAllOrEmpty, apiRequest } from "@/lib/api/client";
+import { ApiError, apiListAll, apiRequest } from "@/lib/api/client";
 import type { Shipment, StampTimelineEntry, TraceEntity } from "@/lib/api/types";
 
-export function listTraceEntities(token: string, organizationId: string) {
-  return apiListAllOrEmpty<TraceEntity>(
-    `/organizations/${organizationId}/trace/entities`,
-    { token },
-  );
+export type TraceCollectionResult<T> = {
+  items: T[];
+  /** Gateway exposes POST create + GET by id only (no paginated collection GET). */
+  listUnavailable?: boolean;
+};
+
+async function queryTraceCollection<T>(
+  token: string,
+  organizationId: string,
+  segment: "entities" | "shipments",
+): Promise<TraceCollectionResult<T>> {
+  const path = `/organizations/${organizationId}/trace/${segment}`;
+  try {
+    const items = await apiListAll<T>(path, { token });
+    return { items };
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 404 || error.status === 405)) {
+      return { items: [], listUnavailable: true };
+    }
+    throw error;
+  }
 }
 
+export function queryTraceEntities(token: string, organizationId: string) {
+  return queryTraceCollection<TraceEntity>(token, organizationId, "entities");
+}
+
+export function queryShipments(token: string, organizationId: string) {
+  return queryTraceCollection<Shipment>(token, organizationId, "shipments");
+}
+
+/** @deprecated Use queryTraceEntities — empty on missing list route masked create success. */
+export function listTraceEntities(token: string, organizationId: string) {
+  return queryTraceEntities(token, organizationId).then((result) => result.items);
+}
+
+/** @deprecated Use queryShipments */
 export function listShipments(token: string, organizationId: string) {
-  return apiListAllOrEmpty<Shipment>(
-    `/organizations/${organizationId}/trace/shipments`,
-    { token },
-  );
+  return queryShipments(token, organizationId).then((result) => result.items);
 }
 
 export function createTraceEntity(
   token: string,
   organizationId: string,
-  input: { entityType: string; externalIdentifier: string; facilityId?: string },
+  input: {
+    entityType: string;
+    externalIdentifier: string;
+    facilityId?: string;
+    productId?: string;
+  },
 ) {
   return apiRequest<TraceEntity>(
     `/organizations/${organizationId}/trace/entities`,
@@ -71,6 +103,7 @@ export function createShipment(
   input: {
     sourceFacilityId?: string;
     destinationFacilityId?: string;
+    sourceName?: string;
     destinationName?: string;
   },
 ) {

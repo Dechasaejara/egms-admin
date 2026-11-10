@@ -6,7 +6,21 @@ export type AuthProviderKind = "local" | "oidc";
 export const ALL_ORGS_VALUE = "all";
 export const ACCESS_HEADER = "x-egms-access";
 
-export const REFRESH_MAX_AGE = 60 * 60 * 24 * 7;
+/** Minimum browser session window (refresh cookie + provider cookie). */
+export const SESSION_MIN_SECONDS = 60 * 60 * 24 * 3;
+
+/** Refresh access tokens this many seconds before JWT exp (proxy + DAL). */
+export const ACCESS_REFRESH_LEEWAY_SECONDS = 300;
+
+function resolveRefreshMaxAge() {
+  const fromEnv = Number(process.env.EGMS_SESSION_REFRESH_MAX_AGE);
+  if (Number.isFinite(fromEnv) && fromEnv >= SESSION_MIN_SECONDS) {
+    return Math.floor(fromEnv);
+  }
+  return Math.max(60 * 60 * 24 * 7, SESSION_MIN_SECONDS);
+}
+
+export const REFRESH_MAX_AGE = resolveRefreshMaxAge();
 
 export type CookieTokens = {
   accessToken: string;

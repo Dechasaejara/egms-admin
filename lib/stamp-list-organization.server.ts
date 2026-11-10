@@ -1,8 +1,10 @@
 import "server-only";
 
 import { redirect } from "next/navigation";
-import { listOrganizationsForHeader } from "@/lib/api/organizations";
+import { ALL_ORGS_VALUE } from "@/lib/auth-cookies";
+import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import { ALL_ORGANIZATIONS, scopeOrganizationId } from "@/lib/organization-scope";
+import { getSelectedOrganizationId } from "@/lib/session";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -21,7 +23,13 @@ export async function ensureStampListOrganizationScope(
     if (scoped) return scoped;
   }
 
-  const orgs = await listOrganizationsForHeader(token);
+  const stored = await getSelectedOrganizationId();
+  if (stored && stored !== ALL_ORGS_VALUE) {
+    const scoped = scopeOrganizationId(stored);
+    if (scoped) return scoped;
+  }
+
+  const orgs = await listOrganizationsForScopePicker(token);
   const first = orgs[0]?.id;
   if (!first) return undefined;
 

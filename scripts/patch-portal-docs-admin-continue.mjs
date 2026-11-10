@@ -66,7 +66,7 @@ function patch025a(html) {
 <tr data-r="5"><td data-c="5.0"><p>Quick actions</p></td><td data-c="5.1"><p>Shortcuts to organizations, facilities, stamp orders, inventory, audit, users.</p></td></tr>
 <tr data-r="6"><td data-c="6.0" style="background-color:#F4F7FB"><p>System status</p></td><td data-c="6.1" style="background-color:#F4F7FB"><p>Gateway health from <code>GET /health</code> plus platform mode signals (see §1.4).</p></td></tr>
 </tbody></table>
-<p data-b="303" style="font-size:10pt">If the dashboard request fails, the UI shows an error — not an empty shell. If the gateway is unreachable during profile load, a full-page gateway notice appears. Specification: <strong>EGMS-DOC-022</strong> §2.13–§2.15; egms-admin <strong>docs/13-admin-dashboard-ui.md</strong>.</p>
+<p data-b="303" style="font-size:10pt">If the dashboard request fails, the UI shows an error — not an empty shell. If the gateway is unreachable during profile load, a full-page gateway notice appears. Specification: <strong>EGMS-DOC-022</strong> §2.13–§2.15; egms-admin <code>components/overview/OverviewPanels.tsx</code>, <code>lib/dashboard.ts</code>.</p>
 <h2 data-b="304">1.10 Console areas (sidebar)</h2>
 <table data-b="305"><thead><tr data-r="0"><th data-c="0.0" style="background-color:#1F4E79"><p><strong>Menu group</strong></p></th><th data-c="0.1" style="background-color:#1F4E79"><p><strong>Typical super_admin tasks</strong></p></th></tr></thead><tbody>
 <tr data-r="1"><td data-c="1.0"><p>Registry</p></td><td data-c="1.1"><p>Organizations, facilities, catalog, licenses</p></td></tr>
@@ -76,7 +76,7 @@ function patch025a(html) {
 <tr data-r="5"><td data-c="5.0"><p>Access</p></td><td data-c="5.1"><p>Users, roles, audit log</p></td></tr>
 <tr data-r="6"><td data-c="6.0" style="background-color:#F4F7FB"><p>System</p></td><td data-c="6.1" style="background-color:#F4F7FB"><p>Configuration revisions, feature flags, providers, workflows, templates, job schedules</p></td></tr>
 </tbody></table>
-<p data-b="306" style="font-size:10pt">Navigation is permission-filtered. Items marked admin-only in the app require <code>admin:system</code>. Full route list: egms-admin <strong>docs/14-admin-portal-routes-and-nav.md</strong>.</p>
+<p data-b="306" style="font-size:10pt">Navigation is permission-filtered. Items marked admin-only in the app require <code>admin:system</code>. Full route list: egms-admin <code>data/nav.json</code> and <code>lib/auth/permissions.ts</code>.</p>
 <p data-b="307"><br></p>
 `;
   const marker = '<h1 data-b="50">2. Related documents</h1>';
@@ -109,7 +109,7 @@ function patch018(html) {
   if (html.includes("3.1 egms-admin web client")) return null;
   const block = `
 <h2 data-b="200">3.1 egms-admin web client variables</h2>
-<p data-b="201" style="font-size:10pt">These variables apply to the <strong>Super Admin</strong> Next.js app (repository <strong>egms-admin</strong>). They are not validated by the API Joi schema. Source: <code>.env.example</code> in that repository; detail in egms-admin <strong>docs/15-admin-portal-environment.md</strong>.</p>
+<p data-b="201" style="font-size:10pt">These variables apply to the <strong>Super Admin</strong> Next.js app (repository <strong>egms-admin</strong>). They are not validated by the API Joi schema. Source: <code>.env.example</code> and repository <code>README.md</code>.</p>
 <table data-b="202"><thead><tr data-r="0"><th data-c="0.0" style="background-color:#1F4E79;font-size:9pt;color:#FFFFFF"><p><strong>Name</strong></p></th><th data-c="0.1" style="background-color:#1F4E79;font-size:9pt;color:#FFFFFF"><p><strong>Required</strong></p></th><th data-c="0.2" style="background-color:#1F4E79;font-size:9pt;color:#FFFFFF"><p><strong>Default / example</strong></p></th><th data-c="0.3" style="background-color:#1F4E79;font-size:9pt;color:#FFFFFF"><p><strong>Purpose</strong></p></th></tr></thead><tbody>
 <tr data-r="1"><td data-c="1.0" style="font-size:9pt"><p>PORT</p></td><td data-c="1.1" style="font-size:9pt"><p>No</p></td><td data-c="1.2" style="font-size:9pt"><p>5001</p></td><td data-c="1.3" style="font-size:9pt"><p>Next.js listen port</p></td></tr>
 <tr data-r="2"><td data-c="2.0" style="background-color:#F4F7FB;font-size:9pt"><p>NEXT_PUBLIC_APP_ORIGIN</p></td><td data-c="2.1" style="background-color:#F4F7FB;font-size:9pt"><p>Yes (prod)</p></td><td data-c="2.2" style="background-color:#F4F7FB;font-size:9pt"><p><code>http://localhost:5001</code></p></td><td data-c="2.3" style="background-color:#F4F7FB;font-size:9pt"><p>Canonical admin origin</p></td></tr>

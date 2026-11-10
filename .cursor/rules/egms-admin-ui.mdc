@@ -1,20 +1,108 @@
 ---
-description: EGMS Admin UI checklist — theme, i18n, responsive, API, a11y
+description: EGMS Admin — docs SSOT, Next.js 16, gateway API, UI quality, agent workflow
 alwaysApply: true
 ---
 
-# EGMS Admin development checklist
+# EGMS Admin — agent rules
 
-Read [docs/CURRENT.md](docs/CURRENT.md), [docs/DOC_TO_PAGE.md](docs/DOC_TO_PAGE.md), [docs/WORKFLOW.md](docs/WORKFLOW.md). User says Sync wave / Work doc / Go — not page numbers. Map docs→routes; brief ≤10 bullets; code only on Go. UI: [docs/DEV_CHECKLIST.md](docs/DEV_CHECKLIST.md).
+This app is **Next.js 16** (App Router) + **React 19** — not generic Next 13/14 training data. Before unfamiliar framework APIs, read `node_modules/next/dist/docs/` (deprecations matter).
 
-## Must
+## Documentation (read order — only these under `docs/`)
 
-- **Theme:** colors, radius, and type come from [app/globals.css](app/globals.css) tokens (`bg-surface`, `text-ink`, `.btn`, `.field`, `.card`). No raw hex in TSX. No `zinc`/`slate` palettes.
-- **i18n chrome:** user-visible UI strings go through `t(locale, key)` in [lib/i18n](lib/i18n). Do not hardcode English in pages or client components.
-- **Bilingual data:** EN and AM fields are a pair via `BilingualField`. Lists show both names with `BilingualName`. Geography options show both names.
-- **Responsive:** use `--bp-*` breakpoints in `app/globals.css` (phone ≤ `--bp-phone-max`, tablet+ ≥ `--bp-tablet-min`); no page-level horizontal scroll on phone layouts. Sidebar is not the only nav. Tables scroll. Controls meet `--touch` on small screens.
-- **API:** mutations only in `lib/api/*`. Tokens stay in httpOnly cookies. Reads use `query`/`queryRecord`; mutations use `runMutation`/`MutationForm` with pending and error state.
-- **Destructive actions** need a confirm step and a reason when the DTO has `reason`/`notes`.
+| Step | File | Use |
+| --- | --- | --- |
+| 1 | [docs/DEVELOP.md](docs/DEVELOP.md) | Stack, design system, checklist, workflow, deploy — **before coding** |
+| 2 | [docs/API.md](docs/API.md) | Live endpoint catalog (from `npm run check:api`) — path/method truth |
+| 3 | [docs/CONTRACT.md](docs/CONTRACT.md) | Product contract summaries; **`Sync wave`** / **`Work doc …`** / **`Go`** |
+| 4 | [docs/APP.md](docs/APP.md) | Routes, APIs, gaps, stamp/UID behavior |
+| — | [docs/UPGRADE_CHECKLIST.md](docs/UPGRADE_CHECKLIST.md) | **`Confirm page NN`** backlog (A/B/C slices) |
+
+New devs: [docs/DEVELOP.md](docs/DEVELOP.md) §0 **LOOP + PAGE / WAVE / FIX**. Do **not** read `scripts/README-doc-portal.md` unless the user asks for programme portal ops.
+
+**Truth order:** `check:api` → **API.md** → **CONTRACT** → **APP** → code. Do not invent endpoints; if API.md and code disagree, fix after `check:api` or update `lib/api/*`.
+
+**Chat:** **WAVE** — brief ≤10 bullets, **no code** until **`Go`**. **PAGE** — **`Confirm page NN`** (one WIP): per-page **gateway SSOT**, UI consistency, faster RSC loads, `PageFailure` + mutation **toasts** — see DEVELOP §4 + UPGRADE_CHECKLIST north star. **FIX** — `@file` + one sentence, code immediately (tier S).
+
+## Model & token discipline (use capability wisely)
+
+Match **task shape** to the model the user selected. Stay inside the budget; escalate with words, not repo-wide exploration.
+
+### Task tiers (user should pick model + phrasing together)
+
+| Tier | User intent (examples) | Model fit | Agent scope |
+| --- | --- | --- | --- |
+| **S** | i18n key, typo, single-file style fix, `Check api` | **Fast** | One file (+ its i18n keys). Grep path from APP. No full DEVELOP re-read if rules already apply. |
+| **M** | `Confirm page NN — polish only`, one form bug | **Fast / Default** | That route’s `page.tsx`, linked components, one `lib/api` module. Copy gold list (catalog/facilities) or detail (`organizations/[id]`) — do not redesign. |
+| **L** | `Confirm page NN` (A+B+C), new list+detail slice | **Default / stronger** | Bounded vertical slice only; max ~15 files; brief before code. |
+| **XL** | `Sync wave`, cross-cutting auth, new domain | **Strongest available** | Brief only first turn; **no code** until **`Go`**. User may split into multiple **M/L** chats if token budget is tight. |
+
+If the request is **XL** but the chat model is **Fast**, agent: deliver **brief + file list** and recommend a stronger model or **`Go`** split by route — do not attempt a repo-wide refactor.
+
+### Always (every model)
+
+- **One primary outcome** per turn: brief **or** implement **or** verify — not all three in one reply unless trivial.
+- **No** full-tree reads, no `docs/**` beyond the SSOT list, no archive.
+- **Prefer** `Grep` / targeted `Read` with paths from **APP.md** or the brief; **avoid** explore/subagent for known routes.
+- **Do not** spawn subagents for single-file fixes, lint, or one grep.
+- **Batch** independent reads in one step; do not re-read the same file in the same turn.
+- **Do not** narrate long checklists back to the user — apply rules and show a short delta summary.
+- On **subscription limits**: smallest diff that satisfies **Must**; skip optional refactors unless **`Confirm page`** includes track B.
+
+### Fast model — do more of this
+
+- User supplies **@ file** or **page NN** up front.
+- Skip re-explaining stack; assume this rule file + attached paths.
+- One verification command at end (`check:ui` or `build`), not every intermediate save.
+- Questions to user: **one** multiple-choice block, not a questionnaire.
+
+### Stronger model — still constrain
+
+- Use depth for **correctness** (DTOs, permissions, lifecycle), not drive-by cleanup.
+- **MoSCoW** in brief: Must / Should / Won’t for the slice.
+- After **`Go`**, implement then run gates once; fix failures without restarting discovery.
+
+### When to ask the user (saves tokens)
+
+- Ambiguous route or missing **API.md** path → `check:api` or paste endpoint name.
+- Scope creep (“also fix users while here”) → **`Won’t this slice`** + suggest future **`Confirm page`**.
+- Design undefined → gold list (catalog/facilities) or detail (`organizations/[id]`) + DEVELOP §2; ask one layout choice only if still ambiguous.
+
+### Cursor modes
+
+- **Plan** only for **XL** without **`Go`** — output routes, drift, risks (≤10 bullets), then stop.
+- **Agent** for **M/L** after **`Go`** or **`Confirm page NN`** with explicit scope.
+
+## Quality gates (before merge)
+
+```bash
+npm run check:ui      # theme / i18n / pattern lint
+npm run build
+npm run check:api     # gateway + regenerate API.md — when lib/api or routes change
+npm run check:keycloak  # when OIDC / redirect URLs change
+```
+
+After behavior changes: update **CONTRACT** / **APP** in the same PR as code when the contract or routes shift.
+
+## Next.js 16 App Router (this repo)
+
+- **Default Server Components** in `app/`; add `"use client"` only for browser-only needs (OIDC client, hooks, toasts, interactive grids).
+- **Data on server:** `query` / `queryRecord` / `queryPublic` from [lib/query.ts](lib/query.ts) in Server Components; never `.catch(() => [])` on primary list data.
+- **Gateway HTTP:** [lib/api/client.ts](lib/api/client.ts) + [lib/api/*](lib/api/) with `import "server-only"` — **no** `fetch(EGMS_API…)` from client components; no tokens in `localStorage`.
+- **Mutations:** `"use server"` in [lib/actions/*](lib/actions/) calling `lib/api/*`; UI uses `MutationForm` / `WorkflowForm` / `ActionFeedback` or `useActionToast` — **API errors via toast**, not inline `FormErrors` (client validation lists may stay inline); do not swallow `redirect()`.
+- **API errors:** Surface gateway/Nest **`message`** from `ApiError` ([lib/api/client.ts](lib/api/client.ts), [lib/validation/api-errors.ts](lib/validation/api-errors.ts)) — no generic “check your connection” wrappers; classify with [lib/api/network-error.ts](lib/api/network-error.ts) codes only.
+- **Routing UX:** `loading.tsx` or `Suspense` on navigations; `notFound()` for 404; `error.tsx` for boundaries; primary failures → `PageFailure`, partial → `SectionFailure`, 403 → `ForbiddenState`.
+- **Env:** secrets and server URLs only on server (`EGMS_API_SERVER_URL`); browser uses `NEXT_PUBLIC_*` and cookie session (`egms_at`, `egms_rt`). Match OIDC redirect URIs to `NEXT_PUBLIC_APP_ORIGIN` (incl. `/callback`, `/silent-renew`).
+- **Persona:** **super_admin** admin portal only — `GET /dashboard/admin` on `/`; do not wire tax/org dashboard APIs unless product reopens it ([docs/APP.md](docs/APP.md)).
+
+## UI & design system (must)
+
+- **Theme:** [app/globals.css](app/globals.css) tokens only (`bg-surface`, `text-ink`, `.btn`, `.field`, `.card`). No raw hex in TSX. No `zinc`/`slate`/`neutral` palettes.
+- **Layout patterns:** `PageHeader` → `PageListShell` + `DataGrid` (`LIST_GRID_FEATURES`) or `DetailLayout` + `LifecycleAside`; gold refs in DEVELOP.md §2 (list: catalog/facilities; detail: `organizations/[id]`).
+- **i18n chrome:** `t(locale, key)` in [lib/i18n](lib/i18n); sync `en` / `am` keys; `<html lang>` matches locale cookie `egms_locale`.
+- **Bilingual data:** `BilingualField` / `BilingualName`; geography options show EN + AM.
+- **Responsive:** `--bp-*` in globals.css; drawer nav on phone (not sidebar-only); `--touch` on controls; no page-level horizontal scroll on phone.
+- **API workflows:** match live OpenAPI / API.md; destructive actions → confirm + `reason` when DTO allows.
+- **a11y:** visible labels; icon-only buttons need `aria-label` from `t()`; keep focus ring on brand token.
 
 ```tsx
 // BAD
@@ -27,3 +115,11 @@ Read [docs/CURRENT.md](docs/CURRENT.md), [docs/DOC_TO_PAGE.md](docs/DOC_TO_PAGE.
 <BilingualField nameEn="nameEn" nameAm="nameAm" />
 <button className="btn btn-primary">{t(locale, "common.save")}</button>
 ```
+
+## Common gaps to avoid
+
+- New route without **APP.md** row, **lib/api** module, i18n keys, and permission gate.
+- Contract wave implemented without **CONTRACT** topic/changelog update.
+- Client component importing server-only API code.
+- Fake empty tables when the gateway failed.
+- Hardcoded English strings or English-only entity forms.

@@ -10,6 +10,8 @@ import { loadAppShellData } from "@/lib/app-shell-data";
 import { requireAdminPortalSession } from "@/lib/dal";
 import { getLocale } from "@/lib/i18n/server";
 
+export const dynamic = "force-dynamic";
+
 export default async function AppLayout({
   children,
 }: {

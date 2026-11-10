@@ -57,12 +57,14 @@ export function InventoryListTabNav({
       label: t(locale, "inventory.stamps"),
       count: stampCount,
       href: inventoryListHref("stamps", scope),
+      panelId: "inventory-panel-stamps",
     },
     {
       id: "returns",
       label: t(locale, "inventory.returns"),
       count: returnCount,
       href: inventoryListHref("returns", scope),
+      panelId: "inventory-panel-returns",
     },
   ];
 

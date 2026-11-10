@@ -45,9 +45,6 @@ export default async function FactoryDevicePage({
     legacyRow?.printerClass ??
     monitorRow?.printerClass ??
     (monitorRow?.type === "PRINTER" ? "LINE" : undefined);
-  const canReclassify =
-    canManage && Boolean(printerClass || legacyRow || monitorRow?.type === "PRINTER");
-
   const facilityId = monitorRow?.facility?.id ?? legacyRow?.facilityId;
   const facility = facilityId
     ? await queryRecord((token) => getFacility(token, facilityId))
@@ -79,7 +76,11 @@ export default async function FactoryDevicePage({
       <DetailLayout
         main={
           <>
-            <DetailPanel title={t(locale, "detail.profile")}>
+            <DetailPanel
+              title={t(locale, "detail.profile")}
+              tabLabel={t(locale, "detail.profile")}
+              tabIcon="overview"
+            >
               <DetailFieldGrid>
                 <DetailField label={t(locale, "ops.deviceCode")} value={row.deviceCode} mono />
                 <DetailField
@@ -119,7 +120,7 @@ export default async function FactoryDevicePage({
           </>
         }
         aside={
-          canReclassify ? (
+          canManage ? (
             <LifecycleAside
               locale={locale}
               title={t(locale, "ops.reclassify")}

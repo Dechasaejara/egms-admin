@@ -1,8 +1,9 @@
 import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import type { StampReturn } from "@/lib/api/types";
+import { listFacilities } from "@/lib/api/facilities";
 import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
+import { listProducts } from "@/lib/api/products";
 import { listStampReturnsPage, listStampsPage } from "@/lib/api/stamps";
-import { listAllFacilities, listAllProducts } from "@/lib/platform-lists";
 import { buildStampGridLookups } from "@/lib/stamp-grid";
 import { StampOpsPanel } from "@/components/forms/StampOpsPanel";
 import {
@@ -13,6 +14,7 @@ import { DataGrid } from "@/components/ui/DataGrid";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageEmptyState, PageListShell, ListPagePanel } from "@/components/ui/PageListShell";
+import { PageListTabPanel } from "@/components/ui/TabRail";
 import { PageStat, PageStatGrid } from "@/components/ui/PageSection";
 import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { BilingualName } from "@/components/ui/Bilingual";
@@ -99,7 +101,10 @@ export default async function InventoryPage({
   const returnsPageIndex = view === "returns" ? pagination.page : 1;
   const returnsPageSize = view === "returns" ? pagination.pageSize : 1;
 
-  const [stampsPage, returnsPage, facilities, organizations, products] =
+  const loadFacilities = view === "stamps" || view === "returns";
+  const loadProducts = view === "stamps";
+
+  const [stampsPage, returnsPage, organizations, facilities, products] =
     await Promise.all([
       query((sessionToken) =>
         listStampsPage(sessionToken, organizationId, {
@@ -115,9 +120,13 @@ export default async function InventoryPage({
           pageSize: returnsPageSize,
         }),
       ),
-      query((token) => listAllFacilities(token, organizationId)),
       query((token) => listOrganizationsForScopePicker(token)),
-      query((token) => listAllProducts(token, organizationId)),
+      loadFacilities
+        ? query((token) => listFacilities(token, organizationId))
+        : Promise.resolve({ ok: true as const, data: [] }),
+      loadProducts
+        ? query((token) => listProducts(token, organizationId))
+        : Promise.resolve({ ok: true as const, data: [] }),
     ]);
 
   if (!stampsPage.ok) {
@@ -194,7 +203,7 @@ export default async function InventoryPage({
               }
             >
               {view === "stamps" ? (
-                <div role="tabpanel" id="inventory-panel-stamps">
+                <PageListTabPanel panelId="inventory-panel-stamps" tabId="stamps">
                   <StampOpsPanel
                     locale={locale}
                     stamps={stampRows}
@@ -207,9 +216,9 @@ export default async function InventoryPage({
                     serverPagination={stampPagination}
                     initialPageSize={pagination.pageSize}
                   />
-                </div>
+                </PageListTabPanel>
               ) : (
-                <div role="tabpanel" id="inventory-panel-returns">
+                <PageListTabPanel panelId="inventory-panel-returns" tabId="returns">
                   <DataGrid
                     locale={locale}
                     features={{ ...LIST_GRID_FEATURES, edit: false, search: false, filters: false }}
@@ -303,7 +312,7 @@ export default async function InventoryPage({
                       status: item.status,
                     }))}
                   />
-                </div>
+                </PageListTabPanel>
               )}
             </ListPagePanel>
         </>

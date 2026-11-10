@@ -171,29 +171,48 @@ export function canManageFieldOfficers(user: AuthUser) {
   return (
     hasPermission(user, "field-officer:create") ||
     hasPermission(user, "field-officer:manage") ||
+    hasAdminSystem(user) ||
     isTaxAuthority(user) ||
     isPlatformAdmin(user)
+  );
+}
+
+function officerDeviceOperator(user: AuthUser) {
+  return hasAdminSystem(user) || isPlatformAdmin(user) || isTaxAuthority(user);
+}
+
+export function canReadFieldOfficers(user: AuthUser) {
+  return (
+    hasPermission(user, "field-officer:read") ||
+    hasPermission(user, "field-officer:create") ||
+    hasPermission(user, "field-officer:manage") ||
+    officerDeviceOperator(user)
   );
 }
 
 export function canReadOfficerDevices(user: AuthUser) {
-  return (
-    hasPermission(user, "officer-device:read") ||
-    isTaxAuthority(user) ||
-    isPlatformAdmin(user)
-  );
+  return hasPermission(user, "officer-device:read") || officerDeviceOperator(user);
 }
 
 export function canRegisterOfficerDevice(user: AuthUser) {
-  return hasPermission(user, "officer-device:register") || isPlatformAdmin(user) || isTaxAuthority(user);
+  return hasPermission(user, "officer-device:register") || officerDeviceOperator(user);
 }
 
 export function canIssueOfficerEnrollmentToken(user: AuthUser) {
-  return hasPermission(user, "officer-device:enroll") || isPlatformAdmin(user) || isTaxAuthority(user);
+  return hasPermission(user, "officer-device:enroll") || officerDeviceOperator(user);
 }
 
 export function canReassignOfficerDevice(user: AuthUser) {
-  return hasPermission(user, "officer-device:manage") || isPlatformAdmin(user) || isTaxAuthority(user);
+  return hasPermission(user, "officer-device:manage") || officerDeviceOperator(user);
+}
+
+export function canAccessOfficerDevicesNav(user: AuthUser) {
+  return (
+    canReadOfficerDevices(user) ||
+    canRegisterOfficerDevice(user) ||
+    canIssueOfficerEnrollmentToken(user) ||
+    canReassignOfficerDevice(user)
+  );
 }
 
 export function canConfigureVerification(user: AuthUser) {

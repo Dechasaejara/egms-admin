@@ -67,25 +67,25 @@ export default async function TraceEntityPage({
           <LifecycleAside locale={locale} title={t(locale, "ops.pack")}>
             {canUpdate ? (
               <>
-                <MutationForm action={packEntityAction} locale={locale} className="grid gap-4">
+                <MutationForm action={packEntityAction} locale={locale} refreshOnSettle className="grid gap-4">
                   <input type="hidden" name="organizationId" value={organizationId} />
                   <input type="hidden" name="entityId" value={row.id} />
                   <Field label={t(locale, "ops.stampIds")}>
-                    <input className="field" name="stampIds" autoComplete="off" />
+                    <textarea className="field min-h-16 font-mono" name="stampIds" autoComplete="off" />
                   </Field>
                   <Field label={t(locale, "ops.childEntityIds")}>
-                    <input className="field" name="childEntityIds" autoComplete="off" />
+                    <textarea className="field min-h-16 font-mono" name="childEntityIds" autoComplete="off" />
                   </Field>
                   <SubmitButton locale={locale}>{t(locale, "ops.pack")}</SubmitButton>
                 </MutationForm>
-                <MutationForm action={sealEntityAction} locale={locale}>
+                <MutationForm action={sealEntityAction} locale={locale} refreshOnSettle>
                   <input type="hidden" name="organizationId" value={organizationId} />
                   <input type="hidden" name="entityId" value={row.id} />
                   <SubmitButton locale={locale} variant="secondary">
                     {t(locale, "ops.seal")}
                   </SubmitButton>
                 </MutationForm>
-                <MutationForm action={unpackEntityAction} locale={locale} className="grid gap-4">
+                <MutationForm action={unpackEntityAction} locale={locale} refreshOnSettle className="grid gap-4">
                   <input type="hidden" name="organizationId" value={organizationId} />
                   <input type="hidden" name="entityId" value={row.id} />
                   <Field label={t(locale, "ops.stampIds")}>
