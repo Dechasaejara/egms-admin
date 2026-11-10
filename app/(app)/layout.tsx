@@ -44,7 +44,21 @@ export default async function AppLayout({
     redirect("/login/change-password");
   }
 
-  const shell = await loadAppShellData();
+  let shell;
+  try {
+    shell = await loadAppShellData();
+  } catch (error) {
+    if (error instanceof ApiError && error.isGatewayError) {
+      return (
+        <GatewayUnreachableScreen
+          locale={locale}
+          apiBaseUrl={getApiBaseUrl()}
+          routesMissing={error.isEgmsRoutesMissing}
+        />
+      );
+    }
+    throw error;
+  }
 
   return (
     <AppShell

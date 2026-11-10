@@ -2184,6 +2184,7 @@ export const am: Messages = {
     title: "ችግር ተፈጥሯል",
     retry: "እንደገና ሞክር",
     body: "ይህ ገጽ ሊጫን አልቻለም። እንደገና ይሞክሩ ወይም ቆይተው ይመለሱ።",
+    reference: "የሰርቨር መለያ፦ {digest}",
     notFoundTitle: "አልተገኘም",
     notFoundBody: "ይህ መዝገብ አይገኝም ወይም መዳረሻ የለዎትም።",
     home: "ወደ አጠቃላይ ተመለስ",

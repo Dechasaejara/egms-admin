@@ -22,8 +22,16 @@ export function RouteError({
     <div className="card p-6 sm:p-8" role="alert">
       <h1 className="text-lg font-semibold text-ink">{t(locale, "error.title")}</h1>
       <p className="mt-2 text-sm text-ink-soft">
-        {error.message || t(locale, "error.body")}
+        {error.message?.includes("Minified React error") &&
+        error.message.includes("441")
+          ? t(locale, "error.body")
+          : error.message || t(locale, "error.body")}
       </p>
+      {error.digest ? (
+        <p className="mt-2 font-mono text-xs text-ink-soft">
+          {t(locale, "error.reference", { digest: error.digest })}
+        </p>
+      ) : null}
       <Button type="button" className="mt-4" onClick={reset}>
         {t(locale, "error.retry")}
       </Button>

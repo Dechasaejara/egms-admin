@@ -40,20 +40,44 @@ export function formatDate(iso?: string | null, _locale: Locale = "en") {
   return `${dd}/${mm}/${year}`;
 }
 
+function intlLocaleTag(locale: Locale) {
+  return locale === "am" ? "am-ET" : "en-GB";
+}
+
+/** Production Node images often lack full ICU — never throw from overview chrome. */
+export function formatWithIntl(
+  date: Date,
+  locale: Locale,
+  options: Intl.DateTimeFormatOptions,
+  fallbackTag = "en-GB",
+) {
+  for (const tag of [intlLocaleTag(locale), fallbackTag]) {
+    try {
+      return new Intl.DateTimeFormat(tag, options).format(date);
+    } catch {
+      /* missing locale data */
+    }
+  }
+  return date.toISOString().slice(0, 10);
+}
+
+export function formatWeekday(date: Date, locale: Locale) {
+  return formatWithIntl(date, locale, { weekday: "long" });
+}
+
 export function formatDateTime(iso?: string | null, locale: Locale = "en") {
   if (!iso) return "—";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  const tag = locale === "am" ? "am-ET" : "en-US";
-  const day = new Intl.DateTimeFormat(tag, {
+  const day = formatWithIntl(date, locale, {
     month: "short",
     day: "numeric",
     year: "numeric",
-  }).format(date);
-  const time = new Intl.DateTimeFormat(tag, {
+  }, "en-US");
+  const time = formatWithIntl(date, locale, {
     hour: "numeric",
     minute: "2-digit",
-  }).format(date);
+  }, "en-US");
   return `${day} · ${time}`;
 }
 

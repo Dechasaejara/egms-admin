@@ -1,7 +1,6 @@
 import "server-only";
 
 import { unstable_cache } from "next/cache";
-import { ApiError } from "@/lib/api/client";
 import type { PlatformStatus, ReferenceItem } from "@/lib/api/types";
 import { readSystemStatus } from "@/lib/api/platform";
 import { getLanguages } from "@/lib/api/reference";
@@ -16,9 +15,8 @@ const readPlatformStatusCached = unstable_cache(
 async function readLanguagesForShell(): Promise<ReferenceItem[]> {
   try {
     return await getLanguages();
-  } catch (error) {
-    if (error instanceof ApiError && error.isGatewayError) return [];
-    throw error;
+  } catch {
+    return [];
   }
 }
 

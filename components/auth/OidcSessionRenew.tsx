@@ -24,6 +24,8 @@ async function syncUser(user: User | null | undefined, force = false) {
 
 /** OIDC keepalive while the app shell is open (must be ≤ Keycloak SSO session max). */
 const OIDC_KEEPALIVE_MS = 60 * 60 * 4 * 1000;
+/** Avoid silent-renew storms right after cookie login (full page navigation). */
+const OIDC_KEEPALIVE_START_DELAY_MS = 90_000;
 
 /** Keeps the Keycloak session alive (auth.md silent renew) and mirrors the access token into the httpOnly cookie. */
 export function OidcSessionRenew() {
@@ -51,20 +53,24 @@ export function OidcSessionRenew() {
 
     void (async () => {
       try {
-        let user = await manager.getUser();
-        if (user?.expired) {
-          user = await manager.signinSilent();
+        const user = await manager.getUser();
+        if (user && !user.expired) {
+          await syncUser(user, true);
         }
-        await syncUser(user, true);
       } catch {
-        /* next protected navigation sends the user to login */
+        /* httpOnly cookies + proxy refresh cover the first paint */
       }
     })();
 
-    const keepalive = window.setInterval(renewSilent, OIDC_KEEPALIVE_MS);
+    let keepaliveInterval: number | undefined;
+    const keepaliveStart = window.setTimeout(() => {
+      renewSilent();
+      keepaliveInterval = window.setInterval(renewSilent, OIDC_KEEPALIVE_MS);
+    }, OIDC_KEEPALIVE_START_DELAY_MS);
 
     return () => {
-      window.clearInterval(keepalive);
+      window.clearTimeout(keepaliveStart);
+      if (keepaliveInterval !== undefined) window.clearInterval(keepaliveInterval);
       manager.events.removeUserLoaded(onLoaded);
       manager.events.removeAccessTokenExpiring(onExpiring);
     };

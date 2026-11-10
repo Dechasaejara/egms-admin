@@ -3,7 +3,7 @@ import { DashboardSkeleton } from "@/components/ui/QueryState";
 import { OverviewDashboard } from "@/components/overview/OverviewPanels";
 import { displayName } from "@/lib/auth/permissions";
 import { requireAdminPortalSession } from "@/lib/dal";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatWeekday } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 
@@ -13,9 +13,7 @@ export default async function OverviewPage() {
   const name = displayName(user);
   const now = new Date();
   const today = formatDate(now.toISOString(), locale);
-  const weekday = now.toLocaleDateString(locale === "am" ? "am-ET" : "en-GB", {
-    weekday: "long",
-  });
+  const weekday = formatWeekday(now, locale);
 
   return (
     <>

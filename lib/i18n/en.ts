@@ -2192,6 +2192,7 @@ export const en = {
     title: "Something went wrong",
     retry: "Try again",
     body: "This page could not be loaded. Try again or come back later.",
+    reference: "Server reference: {digest}",
     notFoundTitle: "Not found",
     notFoundBody: "This record is not available or you do not have access to it.",
     home: "Back to overview",

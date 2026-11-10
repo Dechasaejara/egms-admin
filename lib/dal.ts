@@ -3,7 +3,6 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { getProfileWithRetry } from "@/lib/api/auth";
-import { isRateLimitResponse } from "@/lib/api/rate-limit";
 import { getCachedUserProfile } from "@/lib/auth/session-profile";
 import { ApiError } from "@/lib/api/client";
 import type { AuthUser } from "@/lib/api/types";
@@ -92,16 +91,14 @@ export const getSession = cache(async (): Promise<Session | null> => {
     try {
       user = await getCachedUserProfile(token);
     } catch (profileError) {
-      if (
-        profileError instanceof ApiError &&
-        isRateLimitResponse(profileError.status, profileError.code, profileError.message)
-      ) {
+      if (profileError instanceof ApiError && profileError.isGatewayError) {
         throw profileError;
       }
       user = await getProfileWithRetry(token);
     }
     return user ? { token, user } : null;
   } catch (error) {
+    if (error instanceof ApiError && error.isGatewayError) throw error;
     if (!(error instanceof ApiError && error.isUnauthorized)) throw error;
     token = await refreshAndStoreAccessToken();
     if (!token) return null;
@@ -109,7 +106,10 @@ export const getSession = cache(async (): Promise<Session | null> => {
       const user = await getProfileWithRetry(token);
       return user ? { token, user } : null;
     } catch (retryError) {
-      if (retryError instanceof ApiError && retryError.isUnauthorized) return null;
+      if (retryError instanceof ApiError) {
+        if (retryError.isUnauthorized) return null;
+        if (retryError.isGatewayError) throw retryError;
+      }
       throw retryError;
     }
   }
