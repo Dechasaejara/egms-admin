@@ -116,24 +116,18 @@ export default async function DevicesPage({
   );
 
   const presenceOptions = ["ONLINE", "OFFLINE"];
-  const statusOptions = [...new Set(devices.map((item) => item.status).filter(Boolean))].sort();
+  const uniqueOptionValues = (values: Array<string | null | undefined>) =>
+    [...new Set(values.filter((value): value is string => Boolean(value)))].sort();
+  const statusOptions = uniqueOptionValues(devices.map((item) => item.status));
   const typeOptions = useMonitor
-    ? [
-        ...new Set(
-          devices
-            .filter(isMonitorRow)
-            .map((item) => item.type ?? item.printerClass)
-            .filter(Boolean) as string[],
-        ),
-      ].sort()
-    : [
-        ...new Set(
-          devices
-            .filter((item): item is FactoryDevice => !isMonitorRow(item))
-            .map((item) => item.printerClass)
-            .filter(Boolean) as string[],
-        ),
-      ].sort();
+    ? uniqueOptionValues(
+        devices.filter(isMonitorRow).map((item) => item.type ?? item.printerClass),
+      )
+    : uniqueOptionValues(
+        devices
+          .filter((item): item is FactoryDevice => !isMonitorRow(item))
+          .map((item) => item.printerClass),
+      );
 
   return (
     <>
