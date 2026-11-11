@@ -204,6 +204,9 @@ function unwrap(payload: AdminDashboard): Record<string, unknown> {
 
 export function normalizeAdminDashboard(payload: AdminDashboard): DashboardModel {
   const root = unwrap(payload);
+  if (!isRecord(root)) {
+    return { healthItems: [], metrics: [], series: [] };
+  }
   const metrics: DashboardMetric[] = [];
   const series: DashboardSeries[] = [];
   let generatedAt: string | undefined;

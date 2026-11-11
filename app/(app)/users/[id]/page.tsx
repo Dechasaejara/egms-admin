@@ -37,11 +37,10 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure, SectionFailure, ForbiddenState } from "@/components/ui/QueryState";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import { titleCase, formatDate } from "@/lib/format";
-import { requireSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import { query, queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { assignedRoles } from "@/lib/user-roles";
 import {
   canUnlockUserLogin,
@@ -59,15 +58,17 @@ export default async function UserDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const locale = await getLocale();
-  const { user: actor } = await requireSession();
-  if (!canReadUsers(actor)) {
+  const [{ id }, { locale, session }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+  const { user: actor } = session;
+      if (!canReadUsers(actor)) {
     return <ForbiddenState locale={locale} />;
   }
   const admin = hasAdminSystem(actor);
   const canManage = canManageUsers(actor);
-  const { id } = await params;
-  const user = await queryRecord((token) => getUser(token, id));
+    const user = await queryRecord((token) => getUser(token, id));
   if (!user.ok) {
     return <PageFailure locale={locale} error={user.error} />;
   }

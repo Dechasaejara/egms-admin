@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { clearOidcCallbackSessionLock } from "@/lib/auth/oidc-callback-lock";
 import { getOidcUserManager, resetOidcUserManager } from "@/lib/auth/oidc-client";
 import { clearOidcSignedOut } from "@/lib/auth/signed-out";
 import { getOidcIssuer } from "@/lib/auth/oidc-config";
@@ -28,6 +29,7 @@ export function OidcLoginButton({
         return;
       }
       clearOidcSignedOut();
+      clearOidcCallbackSessionLock();
       resetOidcUserManager();
       const manager = getOidcUserManager();
       await manager.removeUser();

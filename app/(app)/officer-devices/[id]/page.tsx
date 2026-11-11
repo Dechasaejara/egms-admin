@@ -29,12 +29,11 @@ import {
   canReassignOfficerDevice,
   displayName,
 } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { resolveOfficerDeviceEnrollmentContext } from "@/lib/officer-device-enrollment-context";
 import { query, queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 function shortId(value?: string | null) {
   if (!value) return "—";
@@ -46,12 +45,14 @@ export default async function OfficerDeviceDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  if (!canReadOfficerDevices(user)) return <ForbiddenState locale={locale} />;
+  const [{ id }, { locale, session }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+      if (!canReadOfficerDevices(user)) return <ForbiddenState locale={locale} />;
 
-  const { id } = await params;
-  const device = await queryRecord((token) => getOfficerDevice(token, id));
+    const device = await queryRecord((token) => getOfficerDevice(token, id));
   const loadReassignOfficers =
     canReassignOfficerDevice(user) && canReadFieldOfficers(user);
   const officers = loadReassignOfficers

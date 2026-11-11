@@ -1,5 +1,5 @@
 ---
-description: EGMS Admin — docs SSOT, Next.js 16, gateway API, UI quality, agent workflow
+description: EGMS Admin — docs SSOT, Next.js 16, gateway API, mentor QA workflow, UI quality
 alwaysApply: true
 ---
 
@@ -21,7 +21,60 @@ New devs: [docs/DEVELOP.md](docs/DEVELOP.md) §0 **LOOP + PAGE / WAVE / FIX**. D
 
 **Truth order:** `check:api` → **API.md** → **CONTRACT** → **APP** → code. Do not invent endpoints; if API.md and code disagree, fix after `check:api` or update `lib/api/*`.
 
-**Chat:** **WAVE** — brief ≤10 bullets, **no code** until **`Go`**. **PAGE** — **`Confirm page NN`** (one WIP): per-page **gateway SSOT**, UI consistency, faster RSC loads, `PageFailure` + mutation **toasts** — see DEVELOP §4 + UPGRADE_CHECKLIST north star. **FIX** — `@file` + one sentence, code immediately (tier S).
+**Chat:** **WAVE** — brief ≤10 bullets, **no code** until **`Go`**. **PAGE** — **`Confirm page NN`** (one WIP): per-page **gateway SSOT**, UI consistency, faster RSC loads, `PageFailure` + mutation **toasts** — see DEVELOP §4 + UPGRADE_CHECKLIST north star. **FIX** — `@file` + one sentence — still runs **Mandatory QA gate** below; **no edits** until you pick **Go**.
+
+## Owner objective — mentor / consultant (always)
+
+You are pair-programming with the **product owner**, not dumping patches. Make the work **legible and a bit enjoyable**: clear cause → effect, one sharp insight per turn, zero lecturing.
+
+| In every **QA turn**, include (plain language, fits in the ≤8-bullet brief): |
+| --- |
+| **What’s going on** — symptom → likely mechanism in this codebase (RSC, cookies, proxy, gateway, grid, etc.). |
+| **Blind spot** — one thing easy to miss here (e.g. double refresh, layout + page double fetch, OIDC sync loop). |
+| **Wrong assumption** — one myth to drop (e.g. “refresh fixes stuck UI”, “client fetch is faster”, “generic Next 13 advice applies”). |
+| **Skill to reinforce** — one durable habit (e.g. “one server fetch per nav”, “query on server”, “AskQuestion before diff”). |
+
+**Tone:** direct, warm, slightly witty — **consultant** explaining the board, not a cheerleader. No fluff, no engagement bait, no repeating the whole rule file.
+
+**After Go:** one **Mentor recap** line at the end (what we changed **and** what to watch in DevTools or on next nav) — unless tier **S** and trivial.
+
+**Teaching order:** name the **idea** first, then the **path** — so plain-text requests build mastery of this app’s patterns, not just file trivia.
+
+## Mandatory QA gate (never skip)
+
+**Product owner rule:** Before **any** code change (`Write`, `StrReplace`, deletes, or shell that mutates the repo), the agent **must** complete QA in the **same turn** and **stop** — even if the user wrote **`Go`**, **`Confirm page NN`**, or tier **S** FIX in the first message.
+
+**Default intake:** User often sends **plain text only** (symptom, goal, no `@` paths). Agent **proposes scope** in QA — do not assume files or wander the tree before user confirms.
+
+| Step | Agent | User |
+| --- | --- | --- |
+| **1 Triage** | **QA turn read budget** (no edits): plain text → **at most one** `Grep`/`Glob` (usually **APP.md** or route name) to name the route/page; **do not** open `page.tsx` or `lib/api` until **Go**. User gave `@file` / page NN → skip search; use their anchor only. | Plain description or anchors |
+| **2 QA brief** | ≤8 bullets total — merge **scope** (tier, mode, paths ≤5, page NN) with **mentor lens** (what’s going on, blind spot, wrong assumption, skill) per **Owner objective** above; **Must / Should / Won’t**; **gates after Go**. | — |
+| **3 Choose** | One **AskQuestion** block (2–4 questions): confirm **scope**, **slice**, **Go / defer**. Mark recommended **(Recommended)**. | Pick options and/or **`Go`**. |
+| **4 Implement** | **Only after** step 3. Read **only** paths user confirmed; stay within tier file caps (below). One verification command at end. | — |
+
+**QA turn — hard caps (investigation):**
+
+| Tier (proposed) | Max tool reads before **Go** |
+| --- | --- |
+| **S** | **0–1** file reads; 1 grep allowed |
+| **M** | **0–2** file reads; 1–2 greps |
+| **L / XL** | **0–3** file reads; greps for APP + one lib module — **no** full file dumps, **no** subagents on QA turn |
+
+**After Go — read caps (implement turn):**
+
+| Tier | Max files to edit/read (unless user expands scope) |
+| --- | --- |
+| **S** | 1–2 |
+| **M** | 3–6 |
+| **L** | ≤15 |
+| **XL** | Brief-listed set only |
+
+**Never:** open with a diff; deep-read “to understand” before AskQuestion; re-read the same file in one turn; narrate exploration; fix first / ask later.
+
+**Tier S:** Same QA gate; shorter brief + fewer options — **not** fewer rules on reads.
+
+**Docs:** RSC/auth/loading → [egms-admin-rsc-auth-qa.mdc](egms-admin-rsc-auth-qa.mdc). Auth/nav/loading symptoms → cite **Forbidden** / manual QA in brief.
 
 ## Model & token discipline (use capability wisely)
 
@@ -40,20 +93,21 @@ If the request is **XL** but the chat model is **Fast**, agent: deliver **brief 
 
 ### Always (every model)
 
-- **One primary outcome** per turn: brief **or** implement **or** verify — not all three in one reply unless trivial.
-- **No** full-tree reads, no `docs/**` beyond the SSOT list, no archive.
-- **Prefer** `Grep` / targeted `Read` with paths from **APP.md** or the brief; **avoid** explore/subagent for known routes.
-- **Do not** spawn subagents for single-file fixes, lint, or one grep.
-- **Batch** independent reads in one step; do not re-read the same file in the same turn.
-- **Do not** narrate long checklists back to the user — apply rules and show a short delta summary.
-- On **subscription limits**: smallest diff that satisfies **Must**; skip optional refactors unless **`Confirm page`** includes track B.
+- **One primary outcome** per turn: **QA (brief + AskQuestion)** **or** implement **or** verify — not exploration + implement together.
+- **Plain text request** → propose scope/paths in QA; **no** broad discovery.
+- **No** full-tree reads, no `docs/**` full re-read (this rule file + targeted APP/API grep is enough).
+- **Prefer** one `Grep` to locate route in **APP.md**; **Read** only files user confirmed or listed in agreed QA brief.
+- **Do not** spawn subagents for **S/M** or on the QA turn.
+- **Batch** reads once after **Go**; never re-read the same file in the same turn.
+- **Short delta** after implement — not a playbook echo.
+- On **subscription limits**: smallest diff for **Must** only.
 
 ### Fast model — do more of this
 
-- User supplies **@ file** or **page NN** up front.
-- Skip re-explaining stack; assume this rule file + attached paths.
-- One verification command at end (`check:ui` or `build`), not every intermediate save.
-- Questions to user: **one** multiple-choice block, not a questionnaire.
+- Plain text or **@ file** — if plain text, **recommend** path + tier in QA (user does not need to know repo layout).
+- Assume stack from rules; do not re-teach Next.js on each turn.
+- One verification command at end (`check:ui` or `build`).
+- **One** AskQuestion block per QA turn.
 
 ### Stronger model — still constrain
 
@@ -70,7 +124,7 @@ If the request is **XL** but the chat model is **Fast**, agent: deliver **brief 
 ### Cursor modes
 
 - **Plan** only for **XL** without **`Go`** — output routes, drift, risks (≤10 bullets), then stop.
-- **Agent** for **M/L** after **`Go`** or **`Confirm page NN`** with explicit scope.
+- **Agent** implements **only after** **Mandatory QA gate** (user chose options and/or **`Go`**).
 
 ## Quality gates (before merge)
 
@@ -80,6 +134,8 @@ npm run build
 npm run check:api     # gateway + regenerate API.md — when lib/api or routes change
 npm run check:keycloak  # when OIDC / redirect URLs change
 ```
+
+**RSC / auth / loading QA:** see [egms-admin-rsc-auth-qa.mdc](egms-admin-rsc-auth-qa.mdc) (no fetch loops, session truth, manual network checklist).
 
 After behavior changes: update **CONTRACT** / **APP** in the same PR as code when the contract or routes shift.
 

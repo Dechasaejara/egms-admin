@@ -1,6 +1,13 @@
 "use client";
 
-import { createContext, useContext, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import { formatDateTime } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import type { PlatformNotice, PlatformStatus } from "@/lib/api/types";
@@ -8,23 +15,51 @@ import type { PlatformNotice, PlatformStatus } from "@/lib/api/types";
 type PlatformModeValue = {
   restrictsWrites: boolean;
   adminBypass: boolean;
+  setRestrictsWrites: (next: boolean) => void;
 };
 
 const PlatformModeContext = createContext<PlatformModeValue>({
   restrictsWrites: false,
   adminBypass: false,
+  setRestrictsWrites: () => {},
 });
 
 export function PlatformModeProvider({
-  restrictsWrites,
+  restrictsWrites: initialRestrictsWrites = false,
   adminBypass,
+  modeSync,
   children,
-}: PlatformModeValue & { children: ReactNode }) {
+}: {
+  restrictsWrites?: boolean;
+  adminBypass: boolean;
+  /** Streamed RSC slot (`ShellPlatformModeNotifier`) — patches write-freeze when platform loads. */
+  modeSync?: ReactNode;
+  children: ReactNode;
+}) {
+  const [restrictsWrites, setRestrictsWrites] = useState(initialRestrictsWrites);
+  const value = useMemo(
+    () => ({ restrictsWrites, adminBypass, setRestrictsWrites }),
+    [adminBypass, restrictsWrites],
+  );
   return (
-    <PlatformModeContext.Provider value={{ restrictsWrites, adminBypass }}>
+    <PlatformModeContext.Provider value={value}>
+      {modeSync}
       {children}
     </PlatformModeContext.Provider>
   );
+}
+
+/** Rendered from streamed shell reference — aligns forms with `PlatformBanner`. */
+export function PlatformModeStatePatch({
+  restrictsWrites,
+}: {
+  restrictsWrites: boolean;
+}) {
+  const { setRestrictsWrites } = useContext(PlatformModeContext);
+  useEffect(() => {
+    setRestrictsWrites(restrictsWrites);
+  }, [restrictsWrites, setRestrictsWrites]);
+  return null;
 }
 
 export function useWritesFrozen(options?: { allow?: boolean; always?: boolean }) {

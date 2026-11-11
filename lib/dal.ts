@@ -7,11 +7,8 @@ import { getCachedUserProfile } from "@/lib/auth/session-profile";
 import { ApiError } from "@/lib/api/client";
 import type { AuthUser } from "@/lib/api/types";
 import { canAccessAdminPortal, hasAdminSystem } from "@/lib/auth/permissions";
-import {
-  attemptTokenRefresh,
-  isAccessTokenExpired,
-  isAccessTokenUsable,
-} from "@/lib/auth-refresh";
+import { isAccessTokenExpired, isAccessTokenUsable } from "@/lib/auth-refresh";
+import { refreshSessionTokens } from "@/lib/auth/refresh-coordinator";
 import { normalizeTokens } from "@/lib/auth-tokens";
 import { resolveRefreshProvider } from "@/lib/auth/token-kind";
 import { ACCESS_REFRESH_LEEWAY_SECONDS } from "@/lib/auth-cookies";
@@ -37,7 +34,7 @@ const ensureFreshAccessToken = cache(async (): Promise<string | null> => {
   if (!refreshToken) return null;
   const accessToken = await getAccessToken();
   const provider = resolveRefreshProvider(await getAuthProvider(), accessToken);
-  const refreshed = await attemptTokenRefresh(refreshToken, { provider });
+  const refreshed = await refreshSessionTokens(refreshToken, { provider });
   if (refreshed.ok) {
     const tokens = normalizeTokens(refreshed.tokens);
     if (!tokens) return null;
@@ -51,7 +48,10 @@ const ensureFreshAccessToken = cache(async (): Promise<string | null> => {
 
 async function resolveAccessToken(): Promise<string | undefined> {
   const existing = await getAccessToken();
-  if (existing && !isAccessTokenExpired(existing, ACCESS_REFRESH_LEEWAY_SECONDS)) return existing;
+  if (!existing) return (await ensureFreshAccessToken()) ?? undefined;
+  if (!isAccessTokenExpired(existing, ACCESS_REFRESH_LEEWAY_SECONDS)) return existing;
+  /** Proxy may have just failed refresh while access is still valid — avoid a second refresh (rotation races). */
+  if (isAccessTokenUsable(existing, 30)) return existing;
   return (await ensureFreshAccessToken()) ?? undefined;
 }
 
@@ -73,8 +73,7 @@ export async function withAccessToken<T>(
     if (error instanceof ApiError && error.isUnauthorized) {
       token = await refreshAndStoreAccessToken();
       if (!token) {
-        const provider = resolveRefreshProvider(await getAuthProvider(), undefined);
-        redirect(provider === "oidc" ? "/login" : "/login?reset=1");
+        redirect("/login");
       }
       return await fn(token);
     }
@@ -98,7 +97,17 @@ export const getSession = cache(async (): Promise<Session | null> => {
     }
     return user ? { token, user } : null;
   } catch (error) {
-    if (error instanceof ApiError && error.isGatewayError) throw error;
+    if (error instanceof ApiError && (error.isGatewayError || error.status >= 500)) {
+      throw error;
+    }
+    if (error instanceof ApiError && error.isRateLimited) {
+      try {
+        const user = await getProfileWithRetry(token);
+        return user ? { token, user } : null;
+      } catch {
+        return null;
+      }
+    }
     if (!(error instanceof ApiError && error.isUnauthorized)) throw error;
     token = await refreshAndStoreAccessToken();
     if (!token) return null;
@@ -118,16 +127,14 @@ export const getSession = cache(async (): Promise<Session | null> => {
 export async function requireSession(): Promise<Session> {
   const session = await getSession();
   if (session) return session;
-  if ((await getAuthProvider()) === "oidc") redirect("/login");
-  redirect((await getRefreshToken()) ? "/login?reset=1" : "/login");
+  redirect("/login");
 }
 
 /** App shell — super_admin only (tax/org/field_officer use other portals). */
 export async function requireAdminPortalSession(): Promise<Session> {
   const session = await getSession();
   if (!session) {
-    if ((await getAuthProvider()) === "oidc") redirect("/login");
-    redirect((await getRefreshToken()) ? "/login?reset=1" : "/login");
+    redirect("/login");
   }
   if (!canAccessAdminPortal(session.user)) {
     await clearSession();

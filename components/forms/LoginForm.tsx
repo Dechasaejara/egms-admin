@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { LoginMfaIcon, LoginPasswordVisibilityIcon } from "@/components/auth/LoginIcons";
 import { loginAction, mfaAction } from "@/lib/actions/auth";
+import { completeLoginNavigation } from "@/lib/auth/complete-login-navigation";
 import { useActionToast } from "@/components/ui/useActionToast";
 import { Button } from "@/components/ui/Button";
 import { t, type Locale } from "@/lib/i18n";
@@ -43,6 +44,11 @@ export function LoginForm({
   useEffect(() => {
     if (loginState.mfaToken) setMfaToken(loginState.mfaToken);
   }, [loginState.mfaToken]);
+
+  useEffect(() => {
+    const target = loginState.navigateTo ?? mfaState.navigateTo;
+    if (target) completeLoginNavigation(target);
+  }, [loginState.navigateTo, mfaState.navigateTo]);
 
   const token = loginState.mfaToken || mfaState.mfaToken || mfaToken;
   const mfaRequired = loginState.mfaRequired || mfaState.mfaRequired;

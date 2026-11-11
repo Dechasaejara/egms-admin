@@ -6,25 +6,26 @@ import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { getReportJob } from "@/lib/api/reports";
 import { canReadReports } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function ReportJobPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  if (!canReadReports(user)) {
+  const [{ id }, { locale, session }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+      if (!canReadReports(user)) {
     return <ForbiddenState locale={locale} />;
   }
 
-  const { id } = await params;
-  const job = await queryRecord((token) => getReportJob(token, id));
+    const job = await queryRecord((token) => getReportJob(token, id));
   if (!job.ok) {
     return <PageFailure locale={locale} error={job.error} />;
   }

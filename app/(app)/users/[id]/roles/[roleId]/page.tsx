@@ -15,10 +15,9 @@ import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
 import { displayName } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { query, queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { assignedRoles } from "@/lib/user-roles";
 
 export default async function UserRolePage({
@@ -26,11 +25,13 @@ export default async function UserRolePage({
 }: {
   params: Promise<{ id: string; roleId: string }>;
 }) {
-  const locale = await getLocale();
-  const { user: actor } = await requireSession();
-  const admin = hasAdminSystem(actor);
-  const { id, roleId } = await params;
-  const user = await queryRecord((token) => getUser(token, id));
+  const [{ id, roleId }, { locale, session }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+  const { user: actor } = session;
+      const admin = hasAdminSystem(actor);
+    const user = await queryRecord((token) => getUser(token, id));
   if (!user.ok) {
     return <PageFailure locale={locale} error={user.error} />;
   }

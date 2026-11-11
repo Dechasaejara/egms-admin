@@ -4,14 +4,12 @@ import { CreateOrganizationForm } from "@/components/forms/CreateOrganizationFor
 import { PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
-import { requireSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { queryPublic } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function OnboardingPage() {
-  await requireSession();
-  const locale = await getLocale();
+  const { locale } = await loadPageBootstrap();
   const [regions, organizationTypes] = await Promise.all([
     queryPublic(() => getRegions()),
     queryPublic(() => getOrganizationTypes()),

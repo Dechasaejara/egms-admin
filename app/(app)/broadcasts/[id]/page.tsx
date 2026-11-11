@@ -19,23 +19,24 @@ import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { canManageBroadcasts } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { formatDateTime } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { query, queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function BroadcastDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  if (!canManageBroadcasts(user)) return <ForbiddenState locale={locale} />;
+  const [{ id }, { locale, session }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+      if (!canManageBroadcasts(user)) return <ForbiddenState locale={locale} />;
 
-  const { id } = await params;
-  const [broadcast, options, organizations] = await Promise.all([
+    const [broadcast, options, organizations] = await Promise.all([
     queryRecord((token) => getBroadcast(token, id)),
     query((token) => getBroadcastOptions(token)),
     query((token) => listOrganizationsForScopePicker(token)),

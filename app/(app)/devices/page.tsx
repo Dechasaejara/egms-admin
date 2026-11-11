@@ -20,14 +20,13 @@ import {
   isPlatformAdmin,
   isTaxAuthority,
 } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import {
   organizationScopeParam,
   resolveOrganizationScope,
 } from "@/lib/organization-scope.server";
 import { query } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import type { DeviceMonitorRow, FactoryDevice } from "@/lib/api/types";
 
 type DeviceRow = DeviceMonitorRow | FactoryDevice;
@@ -65,12 +64,14 @@ export default async function DevicesPage({
 }: {
   searchParams: Promise<{ organizationId?: string }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  if (!canReadDeviceMonitor(user)) return <ForbiddenState locale={locale} />;
+  const [params, { locale, session }] = await Promise.all([
+    searchParams,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+      if (!canReadDeviceMonitor(user)) return <ForbiddenState locale={locale} />;
 
-  const params = await searchParams;
-  const canManage = canApproveStamps(user);
+    const canManage = canApproveStamps(user);
   const showOrganizationFilter = isTaxAuthority(user) || isPlatformAdmin(user);
   const organizationId = showOrganizationFilter
     ? await resolveOrganizationScope(params.organizationId)

@@ -43,7 +43,8 @@ export function getOidcUserManager() {
       post_logout_redirect_uri: getOidcPostLogoutRedirectUrlForBrowser(),
       response_type: "code",
       scope: "openid profile email",
-      automaticSilentRenew: true,
+      /** Off here — `OidcSessionRenew` + proxy refresh; avoids /token storms on /callback. */
+      automaticSilentRenew: false,
       accessTokenExpiringNotificationTimeInSeconds: 300,
       silentRequestTimeoutInSeconds: 30,
       userStore: new WebStorageStateStore({ store: window.localStorage, prefix: "egms_oidc_" }),

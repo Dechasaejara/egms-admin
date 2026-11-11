@@ -15,9 +15,9 @@ import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/Que
 import { requireAdminPage } from "@/lib/dal";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import { query } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { formatConfigValue } from "@/lib/system-config";
 
 export default async function SystemConfigDetailPage({
@@ -25,12 +25,14 @@ export default async function SystemConfigDetailPage({
 }: {
   params: Promise<{ key: string }>;
 }) {
-  const locale = await getLocale();
-  const { allowed } = await requireAdminPage();
+  const [{ key: rawKey }, { locale }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+    const { allowed } = await requireAdminPage();
   if (!allowed) return <ForbiddenState locale={locale} />;
 
-  const { key: rawKey } = await params;
-  const key = decodeURIComponent(rawKey);
+    const key = decodeURIComponent(rawKey);
   const encodedKey = encodeURIComponent(key);
   const [configs, revisions] = await Promise.all([
     query((token) => listSystemConfig(token)),

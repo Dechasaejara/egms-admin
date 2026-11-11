@@ -5,6 +5,7 @@ import type { User } from "oidc-client-ts";
 import { syncOidcSessionAction } from "@/lib/actions/auth";
 import { assertEgmsBearerToken } from "@/lib/auth/oidc-access-token";
 import { shouldSyncOidcCookies } from "@/lib/auth/oidc-cookie-sync";
+import { isWithinFreshLoginWindow } from "@/lib/auth/complete-login-navigation";
 import { getOidcUserManager } from "@/lib/auth/oidc-client";
 
 async function syncUser(user: User | null | undefined, force = false) {
@@ -35,27 +36,23 @@ export function OidcSessionRenew() {
     const renewSilent = () => {
       void manager
         .signinSilent()
-        .then((user) => syncUser(user, true))
+        .then((user) => syncUser(user))
         .catch(() => {
           /* proxy refresh on next navigation */
         });
     };
 
     const onLoaded = (user: User) => {
-      void syncUser(user, true);
+      void syncUser(user);
     };
-    const onExpiring = () => {
-      renewSilent();
-    };
-
     manager.events.addUserLoaded(onLoaded);
-    manager.events.addAccessTokenExpiring(onExpiring);
 
     void (async () => {
+      if (isWithinFreshLoginWindow()) return;
       try {
         const user = await manager.getUser();
         if (user && !user.expired) {
-          await syncUser(user, true);
+          await syncUser(user);
         }
       } catch {
         /* httpOnly cookies + proxy refresh cover the first paint */
@@ -72,7 +69,6 @@ export function OidcSessionRenew() {
       window.clearTimeout(keepaliveStart);
       if (keepaliveInterval !== undefined) window.clearInterval(keepaliveInterval);
       manager.events.removeUserLoaded(onLoaded);
-      manager.events.removeAccessTokenExpiring(onExpiring);
     };
   }, []);
 

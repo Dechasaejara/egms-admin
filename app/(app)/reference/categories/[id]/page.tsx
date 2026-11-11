@@ -11,17 +11,19 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
 import { formatDate, localizedLabel } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { query, queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function ReferenceCategoryDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const locale = await getLocale();
-  const { id } = await params;
-  const [category, categories] = await Promise.all([
+  const [{ id }, { locale }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+      const [category, categories] = await Promise.all([
     queryRecord((token) => findAdminReferenceRow(token, "goods-categories", id)),
     query((token) => listAdminReference(token, "goods-categories")),
   ]);

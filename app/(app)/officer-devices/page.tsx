@@ -14,22 +14,23 @@ import {
   canRegisterOfficerDevice,
   displayName,
 } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { query } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function OfficerDevicesPage({
   searchParams,
 }: {
   searchParams: Promise<{ officerId?: string; trustStatus?: string }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  if (!canReadOfficerDevices(user)) return <ForbiddenState locale={locale} />;
+  const [params, { locale, session }] = await Promise.all([
+    searchParams,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+      if (!canReadOfficerDevices(user)) return <ForbiddenState locale={locale} />;
 
-  const params = await searchParams;
-  const officerId = params.officerId?.trim() || undefined;
+    const officerId = params.officerId?.trim() || undefined;
   const trustStatus = params.trustStatus?.trim() || undefined;
 
   const devices = await query((token) =>

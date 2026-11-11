@@ -27,9 +27,9 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import { localizedLabel } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { packLevelLabel, packagingLevelOptions } from "@/lib/product-packaging";
 import { queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import { productActions } from "@/lib/workflow";
 
@@ -38,9 +38,11 @@ export default async function ProductDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const locale = await getLocale();
-  const { id } = await params;
-  const product = await queryRecord((token) => getProduct(token, id));
+  const [{ id }, { locale }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+      const product = await queryRecord((token) => getProduct(token, id));
   if (!product.ok) {
     return <PageFailure locale={locale} error={product.error} />;
   }

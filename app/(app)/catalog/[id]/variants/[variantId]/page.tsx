@@ -13,17 +13,19 @@ import { PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { localizedLabel } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function ProductVariantPage({
   params,
 }: {
   params: Promise<{ id: string; variantId: string }>;
 }) {
-  const locale = await getLocale();
-  const { id, variantId } = await params;
-  const product = await queryRecord((token) => getProduct(token, id));
+  const [{ id, variantId }, { locale }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+      const product = await queryRecord((token) => getProduct(token, id));
   if (!product.ok) {
     return <PageFailure locale={locale} error={product.error} />;
   }

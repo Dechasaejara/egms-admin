@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { StampBatchHub } from "@/components/stamps/StampOrderBatchDetail";
-import { requireSession, withAccessToken } from "@/lib/dal";
-import { getLocale } from "@/lib/i18n/server";
+import { withAccessToken } from "@/lib/dal";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { getStampHierarchy } from "@/lib/stamp-hierarchy";
 import { alternatePathForStampBatchId } from "@/lib/stamp-entity-resolve";
 
@@ -10,10 +10,12 @@ export default async function StampBatchDetailPage({
 }: {
   params: Promise<{ batchId: string }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  const { batchId } = await params;
-  const hierarchy = await withAccessToken((token) =>
+  const [{ batchId }, { locale, session }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+        const hierarchy = await withAccessToken((token) =>
     getStampHierarchy(token, { batchId }),
   );
   if (!hierarchy?.batch) {

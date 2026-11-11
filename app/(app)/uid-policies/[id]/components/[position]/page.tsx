@@ -10,11 +10,10 @@ import {
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { canReadUid } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { localizedLabel } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 const TYPE_KEYS: Record<string, string> = {
   FIXED_TEXT: "uid.typeFixed",
@@ -32,14 +31,16 @@ export default async function UidPolicyComponentPage({
 }: {
   params: Promise<{ id: string; position: string }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  if (!canReadUid(user)) {
+  const [{ id, position: rawPosition }, { locale, session }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+      if (!canReadUid(user)) {
     return <ForbiddenState locale={locale} />;
   }
 
-  const { id, position: rawPosition } = await params;
-  const position = Number(rawPosition);
+    const position = Number(rawPosition);
   if (!Number.isFinite(position)) notFound();
 
   const policy = await queryRecord((token) => getUidPolicy(token, id));

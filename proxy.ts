@@ -13,11 +13,8 @@ import {
   tokenCookieOptions,
   type AuthProviderKind,
 } from "@/lib/auth-cookies";
-import {
-  attemptTokenRefresh,
-  isAccessTokenExpired,
-  isAccessTokenUsable,
-} from "@/lib/auth-refresh";
+import { isAccessTokenExpired, isAccessTokenUsable } from "@/lib/auth-refresh";
+import { refreshSessionTokens } from "@/lib/auth/refresh-coordinator";
 import { resolveRefreshProvider } from "@/lib/auth/token-kind";
 
 const PUBLIC_PATHS = ["/login", "/callback", "/auth/callback", "/silent-renew"];
@@ -111,25 +108,39 @@ export async function proxy(request: NextRequest) {
   }
 
   if (!isPublic && shouldRefreshAccess(access, refresh)) {
-    const refreshAttempt = await attemptTokenRefresh(refresh!, { provider });
+    const refreshAttempt = await refreshSessionTokens(refresh!, { provider });
     if (refreshAttempt.ok) {
       requestHeaders.set(ACCESS_HEADER, refreshAttempt.tokens.accessToken);
       const response = nextWithHeaders(requestHeaders);
       applyTokens(response, refreshAttempt.tokens, provider);
       return response;
     }
-    if (access && isAccessTokenUsable(access)) {
+    if (access && isAccessTokenUsable(access, 120)) {
       requestHeaders.set(ACCESS_HEADER, access);
       return nextWithHeaders(requestHeaders);
     }
-    const invalidSession = refreshAttempt.reason === "invalid";
-    const response = loginRedirect(request, invalidSession);
-    if (invalidSession) clearSessionCookies(response);
-    return response;
+    if (refreshAttempt.reason === "invalid") {
+      if (access && isAccessTokenUsable(access, 120)) {
+        requestHeaders.set(ACCESS_HEADER, access);
+        return nextWithHeaders(requestHeaders);
+      }
+      const response = loginRedirect(request, true);
+      clearSessionCookies(response);
+      return response;
+    }
+    if (access) {
+      requestHeaders.set(ACCESS_HEADER, access);
+      return nextWithHeaders(requestHeaders);
+    }
+    return loginRedirect(request, false);
   }
 
   if (!isPublic && !access && !refresh) {
     return loginRedirect(request);
+  }
+
+  if (isPublic && access && pathname === "/callback" && isAccessTokenUsable(access, 30)) {
+    return NextResponse.redirect(new URL("/", request.url));
   }
 
   if (isPublic && access && pathname === "/login" && !isAccessTokenExpired(access)) {

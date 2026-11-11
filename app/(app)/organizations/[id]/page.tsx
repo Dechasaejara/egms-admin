@@ -43,11 +43,11 @@ import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import { formatDateTime, titleCase } from "@/lib/format";
 import { isManufacturerOrg } from "@/lib/org-type";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import type { Locale } from "@/lib/i18n";
 import type { Organization } from "@/lib/api/types";
 import { query, queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { orgActions } from "@/lib/workflow";
 
 function OrgTimeline({ locale, org }: { locale: Locale; org: Organization }) {
@@ -113,9 +113,11 @@ export default async function OrganizationDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const locale = await getLocale();
-  const { id } = await params;
-  const organization = await queryRecord((token) => getOrganization(token, id));
+  const [{ id }, { locale }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+      const organization = await queryRecord((token) => getOrganization(token, id));
   if (!organization.ok) {
     return <PageFailure locale={locale} error={organization.error} />;
   }

@@ -14,9 +14,9 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { AdminReferenceRow } from "@/lib/api/types";
 import { requireAdminPage } from "@/lib/dal";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { parseListPagination, toServerPagination } from "@/lib/list-pagination";
 import { query } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 function categoryName(item: AdminReferenceRow) {
   return {
@@ -30,9 +30,12 @@ export default async function ReferenceCategoriesPage({
 }: {
   searchParams: Promise<{ page?: string; pageSize?: string }>;
 }) {
-  const locale = await getLocale();
-  await requireAdminPage();
-  const pagination = parseListPagination(await searchParams);
+  const [params, { locale }] = await Promise.all([
+    searchParams,
+    loadPageBootstrap(),
+  ]);
+    await requireAdminPage();
+  const pagination = parseListPagination(params);
   const [categoriesPage, allCategories] = await Promise.all([
     query((token) =>
       listAdminReferencePage(token, "goods-categories", {

@@ -13,20 +13,22 @@ import { requireAdminPage } from "@/lib/dal";
 import { featureFlagEffectKey } from "@/lib/feature-flag-effects";
 import { featureFlagTargetingDefaults } from "@/lib/feature-flag-form";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { query } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function FeatureFlagDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const locale = await getLocale();
-  const { allowed } = await requireAdminPage();
+  const [{ id }, { locale }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+    const { allowed } = await requireAdminPage();
   if (!allowed) return <ForbiddenState locale={locale} />;
 
-  const { id } = await params;
-  const flags = await query((token) => listFeatureFlags(token));
+    const flags = await query((token) => listFeatureFlags(token));
   if (!flags.ok) {
     return <PageFailure locale={locale} error={flags.error} />;
   }

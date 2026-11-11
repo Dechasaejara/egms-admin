@@ -13,20 +13,22 @@ import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { requireAdminPage } from "@/lib/dal";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function ComplianceRuleDetailPage({
   params,
 }: {
   params: Promise<{ code: string }>;
 }) {
-  const locale = await getLocale();
-  const { allowed } = await requireAdminPage();
+  const [{ code: rawCode }, { locale }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+    const { allowed } = await requireAdminPage();
   if (!allowed) return <ForbiddenState locale={locale} />;
 
-  const { code: rawCode } = await params;
-  const code = decodeURIComponent(rawCode);
+    const code = decodeURIComponent(rawCode);
   const rule = await queryRecord((token) => getComplianceRule(token, code));
   if (!rule.ok) {
     if (rule.error.status === 404) notFound();

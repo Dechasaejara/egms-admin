@@ -13,18 +13,20 @@ import { PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { localizedLabel } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { packLevelLabel } from "@/lib/product-packaging";
 import { queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function ProductPackagingPage({
   params,
 }: {
   params: Promise<{ id: string; packagingId: string }>;
 }) {
-  const locale = await getLocale();
-  const { id, packagingId } = await params;
-  const product = await queryRecord((token) => getProduct(token, id));
+  const [{ id, packagingId }, { locale }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+      const product = await queryRecord((token) => getProduct(token, id));
   if (!product.ok) {
     return <PageFailure locale={locale} error={product.error} />;
   }

@@ -12,9 +12,9 @@ import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { requireAdminPage } from "@/lib/dal";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { complianceRuleGridSummary } from "@/lib/stamp-grid";
 import { query } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 const RULE_CATEGORIES = ["VERIFICATION", "LICENSING", "STAMPS", "GENERAL"] as const;
 
@@ -27,11 +27,14 @@ export default async function ComplianceRulesPage({
 }: {
   searchParams: Promise<{ category?: string }>;
 }) {
-  const locale = await getLocale();
-  const { allowed } = await requireAdminPage();
+  const [params, { locale }] = await Promise.all([
+    searchParams,
+    loadPageBootstrap(),
+  ]);
+    const { allowed } = await requireAdminPage();
   if (!allowed) return <ForbiddenState locale={locale} />;
 
-  const { category: rawCategory } = await searchParams;
+  const { category: rawCategory } = params;
   const category = isRuleCategory(rawCategory) ? rawCategory : undefined;
 
   const rules = await query((token) =>

@@ -3,12 +3,14 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type Dispatch,
   type ReactNode,
   type SetStateAction,
 } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 
 type OrganizationScopeTransitionContextValue = {
   scopeListLoading: boolean;
@@ -23,7 +25,16 @@ export function OrganizationScopeTransitionProvider({
 }: {
   children: ReactNode;
 }) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const organizationScopeKey = searchParams.get("organizationId") ?? "";
   const [scopeListLoading, setScopeListLoading] = useState(false);
+
+  /** Shell persists on client nav — org filter only changes query, not pathname. */
+  useEffect(() => {
+    setScopeListLoading(false);
+  }, [pathname, organizationScopeKey]);
+
   const value = useMemo(
     () => ({ scopeListLoading, setScopeListLoading }),
     [scopeListLoading],

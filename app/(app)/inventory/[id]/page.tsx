@@ -25,11 +25,11 @@ import {
 import { HeaderFact, PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
 import { canApproveStamps, canEnforceCompliance, canManageStamps, canOrderStamps } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
+import type { Locale } from "@/lib/i18n";
 import { query, queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { loadStampBatchContext } from "@/lib/stamp-order-context";
 import { stampBatchPath, stampBatchesListPath, stampOrderPath } from "@/lib/stamp-nav";
 import { stampOrderItemPath } from "@/lib/stamp-order";
@@ -40,10 +40,12 @@ export default async function StampDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const locale = await getLocale();
-  const { id } = await params;
-  const { user } = await requireSession();
-  let stamp = await queryRecord((token) => getStamp(token, id));
+  const [{ id }, { locale, session }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+        let stamp = await queryRecord((token) => getStamp(token, id));
   if (!stamp.ok && stamp.error.status === 404) {
     const byUid = await queryRecord((token) => getStampByUid(token, decodeURIComponent(id)));
     if (byUid.ok) {
@@ -400,7 +402,7 @@ function TimelineList({
   rows,
   empty,
 }: {
-  locale: Awaited<ReturnType<typeof getLocale>>;
+  locale: Locale;
   rows: StampTimelineEntry[];
   empty: string;
 }) {

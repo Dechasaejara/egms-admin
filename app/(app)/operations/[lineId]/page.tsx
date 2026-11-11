@@ -21,22 +21,23 @@ import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
 import { canOperateProductionLine } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { heartbeatIsFresh } from "@/lib/datetime";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function LineOperationsPage({
   params,
 }: {
   params: Promise<{ lineId: string }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  const { lineId } = await params;
-  const line = await queryRecord((token) => getProductionLineOperations(token, lineId));
+  const [{ lineId }, { locale, session }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+        const line = await queryRecord((token) => getProductionLineOperations(token, lineId));
   if (!line.ok) {
     if (line.error.status === 404) notFound();
     return <PageFailure locale={locale} error={line.error} />;

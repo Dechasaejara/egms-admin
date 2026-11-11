@@ -12,16 +12,15 @@ import { PageEmptyState, PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
 import { canManageStamps } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { buildStampGridLookups } from "@/lib/stamp-grid";
 import { query, queryPublic } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function ProductionPage() {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  const [delivered, affixed, facilities, organizations, products, markingTypes, portsResult] =
+  const { locale, session } = await loadPageBootstrap();
+  const { user } = session;
+    const [delivered, affixed, facilities, organizations, products, markingTypes, portsResult] =
     await Promise.all([
       query((token) => listAllStamps(token, { status: "DELIVERED" })),
       query((token) => listAllStamps(token, { status: "AFFIXED" })),

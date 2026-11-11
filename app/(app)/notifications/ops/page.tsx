@@ -6,22 +6,24 @@ import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { canManageNotifications } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { formatDateTime } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { query } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function NotificationOpsPage({
   searchParams,
 }: {
   searchParams: Promise<{ status?: string; channel?: string }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  if (!canManageNotifications(user)) return <ForbiddenState locale={locale} />;
+  const [params, { locale, session }] = await Promise.all([
+    searchParams,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+      if (!canManageNotifications(user)) return <ForbiddenState locale={locale} />;
 
-  const { status, channel } = await searchParams;
+  const { status, channel } = params;
   const [metrics, rows] = await Promise.all([
     query((token) => getAdminNotificationMetrics(token)),
     query((token) => listAdminNotificationsPage(token, { status, channel, limit: 50 })),

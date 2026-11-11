@@ -10,10 +10,10 @@ import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { parseListPagination, toServerPagination } from "@/lib/list-pagination";
 import { resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function AuditPage({
   searchParams,
@@ -24,8 +24,10 @@ export default async function AuditPage({
     pageSize?: string;
   }>;
 }) {
-  const locale = await getLocale();
-  const params = await searchParams;
+  const [params, { locale }] = await Promise.all([
+    searchParams,
+    loadPageBootstrap(),
+  ]);
   const organizationId = await resolveOrganizationScope(params.organizationId);
   const pagination = parseListPagination(params);
 

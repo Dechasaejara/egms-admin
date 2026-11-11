@@ -20,11 +20,10 @@ import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { canApproveStamps, canReadStamps } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function StampReconciliationPage({
   params,
@@ -33,12 +32,14 @@ export default async function StampReconciliationPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ organizationId?: string }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  if (!canReadStamps(user)) return <ForbiddenState locale={locale} />;
+  const [{ id }, { locale, session }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+      if (!canReadStamps(user)) return <ForbiddenState locale={locale} />;
 
-  const { id } = await params;
-  const queryParams = await searchParams;
+    const queryParams = await searchParams;
   const national = canApproveStamps(user);
   let row: StampReconciliation | undefined;
 

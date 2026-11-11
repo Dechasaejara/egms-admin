@@ -1,234 +1,232 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
-import {
-  activateOrganizationMember,
-  approveOrganization,
-  closeOrganization,
-  createOrganization,
-  inviteOrganizationMember,
-  reactivateOrganization,
-  rejectOrganizationKyc,
-  removeOrganizationMember,
-  submitOrganization,
-  submitOrganizationKyc,
-  suspendOrganization,
-  updateOrganization,
-  verifyOrganizationKyc,
-} from "@/lib/api/organizations";
-import type { OrganizationType } from "@/lib/api/types";
-import {
-  runMutation,
-  runRedirect,
-  type ActionState,
-} from "@/lib/actions/state";
-import { ALL_ORGS_VALUE, setSelectedOrganizationId } from "@/lib/session";
-import {
-  optionalTextField,
-  requireAll,
-  textField,
-} from "@/lib/validation/form-data";
-
-export type { ActionState };
-
-function reason(formData: FormData) {
-  return String(formData.get("reason") ?? formData.get("notes") ?? "").trim();
-}
-
-export async function submitOrgAction(
-  id: string,
-  _prev: ActionState,
-  _formData: FormData,
-) {
-  return runMutation(`/organizations/${id}`, (token) => submitOrganization(token, id), {
-    layout: true,
-    okKey: "toast.organizationSubmitted",
-  });
-}
-
-export async function submitKycAction(
-  id: string,
-  _prev: ActionState,
-  _formData: FormData,
-) {
-  return runMutation(`/organizations/${id}`, (token) =>
-    submitOrganizationKyc(token, id),
-  { okKey: "toast.organizationKycSubmitted" });
-}
-
-export async function verifyKycAction(
-  id: string,
-  _prev: ActionState,
-  formData: FormData,
-) {
-  return runMutation(`/organizations/${id}`, (token) =>
-    verifyOrganizationKyc(token, id, { notes: reason(formData) || undefined }),
-  { okKey: "toast.organizationKycVerified" });
-}
-
-export async function rejectKycAction(
-  id: string,
-  _prev: ActionState,
-  formData: FormData,
-) {
-  return runMutation(`/organizations/${id}`, (token) =>
-    rejectOrganizationKyc(token, id, { notes: reason(formData) || undefined }),
-  { okKey: "toast.organizationKycRejected" });
-}
-
-export async function approveOrgAction(
-  id: string,
-  _prev: ActionState,
-  _formData: FormData,
-) {
-  return runMutation(`/organizations/${id}`, (token) => approveOrganization(token, id), {
-    layout: true,
-    okKey: "toast.organizationApproved",
-  });
-}
-
-export async function suspendOrgAction(
-  id: string,
-  _prev: ActionState,
-  formData: FormData,
-) {
-  return runMutation(`/organizations/${id}`, (token) =>
-    suspendOrganization(token, id, reason(formData) || undefined),
-  { okKey: "toast.organizationSuspended" });
-}
-
-export async function reactivateOrgAction(
-  id: string,
-  _prev: ActionState,
-  _formData: FormData,
-) {
-  return runMutation(`/organizations/${id}`, (token) =>
-    reactivateOrganization(token, id),
-  { okKey: "toast.organizationReactivated" });
-}
-
-export async function closeOrgAction(
-  id: string,
-  _prev: ActionState,
-  formData: FormData,
-) {
-  return runMutation(`/organizations/${id}`, (token) =>
-    closeOrganization(token, id, reason(formData) || undefined),
-  { okKey: "toast.organizationClosed" });
-}
-
-export async function inviteMemberAction(
-  organizationId: string,
-  _prev: ActionState,
-  formData: FormData,
-) {
-  const required = requireAll(formData, [
-    { name: "userId", errorKey: "validation.requiredUserId" },
-    { name: "roleCode", errorKey: "validation.requiredRoleCode" },
-  ]);
-  if (required) return required;
-
-  const userId = textField(formData, "userId");
-  const roleCode = textField(formData, "roleCode");
-  return runMutation(`/organizations/${organizationId}`, (token) =>
-    inviteOrganizationMember(token, organizationId, { userId, roleCode }),
-  { okKey: "toast.memberInvited" });
-}
-
-export async function activateMemberAction(
-  organizationId: string,
-  membershipId: string,
-  _prev: ActionState,
-  _formData: FormData,
-) {
-  return runMutation(
-    [
-      `/organizations/${organizationId}`,
-      `/organizations/${organizationId}/members/${membershipId}`,
-    ],
-    (token) => activateOrganizationMember(token, organizationId, membershipId),
-    { okKey: "toast.memberActivated" },
-  );
-}
-
-export async function removeMemberAction(
-  organizationId: string,
-  membershipId: string,
-  _prev: ActionState,
-  _formData: FormData,
-) {
-  return runMutation(
-    [`/organizations/${organizationId}`, `/organizations/${organizationId}/members/${membershipId}`],
-    (token) => removeOrganizationMember(token, organizationId, membershipId),
-    { okKey: "toast.memberRemoved" },
-  );
-}
-
-export async function createOrganizationAction(
-  _prev: ActionState,
-  formData: FormData,
-): Promise<ActionState> {
-  const required = requireAll(formData, [
-    { name: "organizationType", errorKey: "validation.requiredType" },
-    { name: "legalNameEn", errorKey: "validation.requiredNameEn" },
-    { name: "legalNameAm", errorKey: "validation.requiredNameAm" },
-    { name: "tin", errorKey: "validation.requiredTin" },
-  ]);
-  if (required) return required;
-
-  const input = organizationInputFromForm(formData);
-  if (formData.get("_modal") === "1") {
-    return runMutation("/organizations", (token) => createOrganization(token, input), {
-      layout: true,
-      okKey: "toast.organizationCreated",
-    });
-  }
-  return runRedirect(async (token) => {
-    const organization = await createOrganization(token, input);
-    return `/organizations/${organization.id}`;
-  });
-}
-
-function organizationInputFromForm(formData: FormData) {
-  return {
-    organizationType: String(
-      formData.get("organizationType"),
-    ) as OrganizationType,
-    legalNameEn: textField(formData, "legalNameEn"),
-    legalNameAm: textField(formData, "legalNameAm"),
-    tin: textField(formData, "tin"),
-    tradeNameEn: optionalTextField(formData, "tradeNameEn"),
-    tradeNameAm: optionalTextField(formData, "tradeNameAm"),
-    registrationNumber: optionalTextField(formData, "registrationNumber"),
-    website: optionalTextField(formData, "website"),
-    contactEmail: optionalTextField(formData, "contactEmail"),
-    contactPhone: optionalTextField(formData, "contactPhone"),
-    regionId: optionalTextField(formData, "regionId"),
-    zoneId: optionalTextField(formData, "zoneId"),
-    woredaId: optionalTextField(formData, "woredaId"),
-    kebeleId: optionalTextField(formData, "kebeleId"),
-  };
-}
-
-export async function updateOrganizationAction(
-  id: string,
-  _prev: ActionState,
-  formData: FormData,
-) {
-  const raw = organizationInputFromForm(formData);
-  const { tin: _tin, ...input } = raw;
-  return runMutation(
-    `/organizations/${id}`,
-    (token) => updateOrganization(token, id, input),
-    formData.get("_modal") === "1"
-      ? { layout: true, okKey: "toast.organizationUpdated" }
-      : { okKey: "toast.organizationUpdated" },
-  );
-}
-
-export async function setOrganizationAction(formData: FormData) {
-  const id = String(formData.get("organizationId") ?? "").trim();
-  await setSelectedOrganizationId(id || ALL_ORGS_VALUE);
-  revalidatePath("/", "layout");
-}
-
+"use server";
+
+import {
+  activateOrganizationMember,
+  approveOrganization,
+  closeOrganization,
+  createOrganization,
+  inviteOrganizationMember,
+  reactivateOrganization,
+  rejectOrganizationKyc,
+  removeOrganizationMember,
+  submitOrganization,
+  submitOrganizationKyc,
+  suspendOrganization,
+  updateOrganization,
+  verifyOrganizationKyc,
+} from "@/lib/api/organizations";
+import type { OrganizationType } from "@/lib/api/types";
+import {
+  runMutation,
+  runRedirect,
+  type ActionState,
+} from "@/lib/actions/state";
+import { ALL_ORGS_VALUE, setSelectedOrganizationId } from "@/lib/session";
+import {
+  optionalTextField,
+  requireAll,
+  textField,
+} from "@/lib/validation/form-data";
+
+export type { ActionState };
+
+function reason(formData: FormData) {
+  return String(formData.get("reason") ?? formData.get("notes") ?? "").trim();
+}
+
+export async function submitOrgAction(
+  id: string,
+  _prev: ActionState,
+  _formData: FormData,
+) {
+  return runMutation(`/organizations/${id}`, (token) => submitOrganization(token, id), {
+    layout: true,
+    okKey: "toast.organizationSubmitted",
+  });
+}
+
+export async function submitKycAction(
+  id: string,
+  _prev: ActionState,
+  _formData: FormData,
+) {
+  return runMutation(`/organizations/${id}`, (token) =>
+    submitOrganizationKyc(token, id),
+  { okKey: "toast.organizationKycSubmitted" });
+}
+
+export async function verifyKycAction(
+  id: string,
+  _prev: ActionState,
+  formData: FormData,
+) {
+  return runMutation(`/organizations/${id}`, (token) =>
+    verifyOrganizationKyc(token, id, { notes: reason(formData) || undefined }),
+  { okKey: "toast.organizationKycVerified" });
+}
+
+export async function rejectKycAction(
+  id: string,
+  _prev: ActionState,
+  formData: FormData,
+) {
+  return runMutation(`/organizations/${id}`, (token) =>
+    rejectOrganizationKyc(token, id, { notes: reason(formData) || undefined }),
+  { okKey: "toast.organizationKycRejected" });
+}
+
+export async function approveOrgAction(
+  id: string,
+  _prev: ActionState,
+  _formData: FormData,
+) {
+  return runMutation(`/organizations/${id}`, (token) => approveOrganization(token, id), {
+    layout: true,
+    okKey: "toast.organizationApproved",
+  });
+}
+
+export async function suspendOrgAction(
+  id: string,
+  _prev: ActionState,
+  formData: FormData,
+) {
+  return runMutation(`/organizations/${id}`, (token) =>
+    suspendOrganization(token, id, reason(formData) || undefined),
+  { okKey: "toast.organizationSuspended" });
+}
+
+export async function reactivateOrgAction(
+  id: string,
+  _prev: ActionState,
+  _formData: FormData,
+) {
+  return runMutation(`/organizations/${id}`, (token) =>
+    reactivateOrganization(token, id),
+  { okKey: "toast.organizationReactivated" });
+}
+
+export async function closeOrgAction(
+  id: string,
+  _prev: ActionState,
+  formData: FormData,
+) {
+  return runMutation(`/organizations/${id}`, (token) =>
+    closeOrganization(token, id, reason(formData) || undefined),
+  { okKey: "toast.organizationClosed" });
+}
+
+export async function inviteMemberAction(
+  organizationId: string,
+  _prev: ActionState,
+  formData: FormData,
+) {
+  const required = requireAll(formData, [
+    { name: "userId", errorKey: "validation.requiredUserId" },
+    { name: "roleCode", errorKey: "validation.requiredRoleCode" },
+  ]);
+  if (required) return required;
+
+  const userId = textField(formData, "userId");
+  const roleCode = textField(formData, "roleCode");
+  return runMutation(`/organizations/${organizationId}`, (token) =>
+    inviteOrganizationMember(token, organizationId, { userId, roleCode }),
+  { okKey: "toast.memberInvited" });
+}
+
+export async function activateMemberAction(
+  organizationId: string,
+  membershipId: string,
+  _prev: ActionState,
+  _formData: FormData,
+) {
+  return runMutation(
+    [
+      `/organizations/${organizationId}`,
+      `/organizations/${organizationId}/members/${membershipId}`,
+    ],
+    (token) => activateOrganizationMember(token, organizationId, membershipId),
+    { okKey: "toast.memberActivated" },
+  );
+}
+
+export async function removeMemberAction(
+  organizationId: string,
+  membershipId: string,
+  _prev: ActionState,
+  _formData: FormData,
+) {
+  return runMutation(
+    [`/organizations/${organizationId}`, `/organizations/${organizationId}/members/${membershipId}`],
+    (token) => removeOrganizationMember(token, organizationId, membershipId),
+    { okKey: "toast.memberRemoved" },
+  );
+}
+
+export async function createOrganizationAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const required = requireAll(formData, [
+    { name: "organizationType", errorKey: "validation.requiredType" },
+    { name: "legalNameEn", errorKey: "validation.requiredNameEn" },
+    { name: "legalNameAm", errorKey: "validation.requiredNameAm" },
+    { name: "tin", errorKey: "validation.requiredTin" },
+  ]);
+  if (required) return required;
+
+  const input = organizationInputFromForm(formData);
+  if (formData.get("_modal") === "1") {
+    return runMutation("/organizations", (token) => createOrganization(token, input), {
+      layout: true,
+      okKey: "toast.organizationCreated",
+    });
+  }
+  return runRedirect(async (token) => {
+    const organization = await createOrganization(token, input);
+    return `/organizations/${organization.id}`;
+  });
+}
+
+function organizationInputFromForm(formData: FormData) {
+  return {
+    organizationType: String(
+      formData.get("organizationType"),
+    ) as OrganizationType,
+    legalNameEn: textField(formData, "legalNameEn"),
+    legalNameAm: textField(formData, "legalNameAm"),
+    tin: textField(formData, "tin"),
+    tradeNameEn: optionalTextField(formData, "tradeNameEn"),
+    tradeNameAm: optionalTextField(formData, "tradeNameAm"),
+    registrationNumber: optionalTextField(formData, "registrationNumber"),
+    website: optionalTextField(formData, "website"),
+    contactEmail: optionalTextField(formData, "contactEmail"),
+    contactPhone: optionalTextField(formData, "contactPhone"),
+    regionId: optionalTextField(formData, "regionId"),
+    zoneId: optionalTextField(formData, "zoneId"),
+    woredaId: optionalTextField(formData, "woredaId"),
+    kebeleId: optionalTextField(formData, "kebeleId"),
+  };
+}
+
+export async function updateOrganizationAction(
+  id: string,
+  _prev: ActionState,
+  formData: FormData,
+) {
+  const raw = organizationInputFromForm(formData);
+  const { tin: _tin, ...input } = raw;
+  return runMutation(
+    `/organizations/${id}`,
+    (token) => updateOrganization(token, id, input),
+    formData.get("_modal") === "1"
+      ? { layout: true, okKey: "toast.organizationUpdated" }
+      : { okKey: "toast.organizationUpdated" },
+  );
+}
+
+export async function setOrganizationAction(formData: FormData) {
+  const id = String(formData.get("organizationId") ?? "").trim();
+  await setSelectedOrganizationId(id || ALL_ORGS_VALUE);
+}
+

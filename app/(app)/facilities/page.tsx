@@ -13,8 +13,8 @@ import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { titleCase } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { organizationScopeParam, resolveOrganizationScope } from "@/lib/organization-scope.server";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { query, queryPublic } from "@/lib/query";
 
 export default async function FacilitiesPage({
@@ -22,8 +22,7 @@ export default async function FacilitiesPage({
 }: {
   searchParams: Promise<{ organizationId?: string }>;
 }) {
-  const locale = await getLocale();
-  const params = await searchParams;
+  const [params, { locale }] = await Promise.all([searchParams, loadPageBootstrap()]);
   const organizationId = await resolveOrganizationScope(params.organizationId);
   const organizationParam = await organizationScopeParam(params.organizationId);
   const [facilities, organizations, regions] = await Promise.all([

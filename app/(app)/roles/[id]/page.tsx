@@ -14,21 +14,23 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { requireAdminPage } from "@/lib/dal";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import { query, queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function RoleDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const locale = await getLocale();
-  const { allowed } = await requireAdminPage();
+  const [{ id }, { locale }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+    const { allowed } = await requireAdminPage();
   if (!allowed) return <ForbiddenState locale={locale} />;
 
-  const { id } = await params;
-  const [role, permissions] = await Promise.all([
+    const [role, permissions] = await Promise.all([
     queryRecord((token) => getAdminRole(token, id)),
     query((token) => listAdminPermissions(token)),
   ]);

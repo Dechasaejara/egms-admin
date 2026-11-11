@@ -15,8 +15,8 @@ import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { requireAdminPage } from "@/lib/dal";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { query } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { formatConfigValue } from "@/lib/system-config";
 
 export default async function SystemConfigRevisionPage({
@@ -24,12 +24,14 @@ export default async function SystemConfigRevisionPage({
 }: {
   params: Promise<{ key: string; version: string }>;
 }) {
-  const locale = await getLocale();
-  const { allowed } = await requireAdminPage();
+  const [{ key: rawKey, version: rawVersion }, { locale }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+    const { allowed } = await requireAdminPage();
   if (!allowed) return <ForbiddenState locale={locale} />;
 
-  const { key: rawKey, version: rawVersion } = await params;
-  const key = decodeURIComponent(rawKey);
+    const key = decodeURIComponent(rawKey);
   const encodedKey = encodeURIComponent(key);
   const version = Number(rawVersion);
   if (!Number.isFinite(version)) notFound();

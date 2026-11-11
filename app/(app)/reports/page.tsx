@@ -11,11 +11,10 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { listReportDefinitions, listReportJobs } from "@/lib/api/reports";
 import type { ReportDefinition } from "@/lib/api/types";
 import { canCreateReports, canReadReports } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { query } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 function definitionName(definition: ReportDefinition) {
   return {
@@ -29,13 +28,16 @@ export default async function ReportsPage({
 }: {
   searchParams: Promise<{ run?: string }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  if (!canReadReports(user)) {
+  const [params, { locale, session }] = await Promise.all([
+    searchParams,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+      if (!canReadReports(user)) {
     return <ForbiddenState locale={locale} />;
   }
 
-  const { run } = await searchParams;
+  const { run } = params;
   const canRun = canCreateReports(user);
   const [definitions, jobs] = await Promise.all([
     query((token) => listReportDefinitions(token)),

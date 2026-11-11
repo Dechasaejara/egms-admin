@@ -1,10 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { storeOidcSessionAction } from "@/lib/actions/auth";
 import { assertEgmsBearerToken } from "@/lib/auth/oidc-access-token";
 import { runOidcCallbackOnce } from "@/lib/auth/oidc-callback-run";
+import {
+  OIDC_CALLBACK_LOCK_KEY,
+  OIDC_CALLBACK_NEXT_KEY,
+  clearOidcCallbackSessionLock,
+  oidcCallbackUrlHasAuthResponse,
+} from "@/lib/auth/oidc-callback-lock";
 import { getOidcUserManager } from "@/lib/auth/oidc-client";
 import { completeLoginNavigation } from "@/lib/auth/complete-login-navigation";
 import { safeRedirectPath } from "@/lib/auth-refresh";
@@ -12,34 +17,86 @@ import { t, type Locale } from "@/lib/i18n";
 import { ButtonLink } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Feedback";
 
+const PENDING_TTL_MS = 45_000;
+const WAIT_DONE_MS = 200;
+
+function readCallbackLock() {
+  const raw = sessionStorage.getItem(OIDC_CALLBACK_LOCK_KEY);
+  if (!raw) return { status: "none" as const };
+  if (raw === "done") return { status: "done" as const };
+  if (raw.startsWith("pending:")) {
+    const ts = Number(raw.slice("pending:".length));
+    if (Number.isFinite(ts) && Date.now() - ts < PENDING_TTL_MS) {
+      return { status: "pending" as const };
+    }
+    sessionStorage.removeItem(OIDC_CALLBACK_LOCK_KEY);
+  }
+  return { status: "none" as const };
+}
+
+function finishLoginFromStorage() {
+  const next = safeRedirectPath(
+    sessionStorage.getItem(OIDC_CALLBACK_NEXT_KEY) ?? undefined,
+  );
+  completeLoginNavigation(next);
+}
+
+function clearAuthCodeFromUrl() {
+  window.history.replaceState(window.history.state, "", window.location.pathname);
+}
+
 export function OidcCallbackClient({ locale }: { locale: Locale }) {
-  const router = useRouter();
+  const localeRef = useRef(locale);
+  localeRef.current = locale;
+  const started = useRef(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
-    const lockKey = `egms_oidc_cb${window.location.search}`;
-    if (sessionStorage.getItem(lockKey) === "done") {
-      router.replace("/");
-      return;
+    if (started.current) return;
+    started.current = true;
+
+    const freshAuthResponse = oidcCallbackUrlHasAuthResponse();
+    if (freshAuthResponse) {
+      clearOidcCallbackSessionLock();
     }
 
-    void runOidcCallbackOnce(lockKey, async () => {
-      sessionStorage.setItem(lockKey, "pending");
+    const lock = readCallbackLock();
+    if (lock.status === "done" && !freshAuthResponse) {
+      finishLoginFromStorage();
+      return;
+    }
+    if (lock.status === "pending") {
+      const wait = window.setInterval(() => {
+        if (readCallbackLock().status === "done") {
+          window.clearInterval(wait);
+          finishLoginFromStorage();
+        }
+      }, WAIT_DONE_MS);
+      return () => window.clearInterval(wait);
+    }
+
+    let cancelled = false;
+    const loc = () => localeRef.current;
+
+    void runOidcCallbackOnce(OIDC_CALLBACK_LOCK_KEY, async () => {
+      sessionStorage.setItem(OIDC_CALLBACK_LOCK_KEY, `pending:${Date.now()}`);
       try {
         const manager = getOidcUserManager();
         const user = await manager.signinRedirectCallback();
+        clearAuthCodeFromUrl();
         if (!user?.access_token) {
-          if (!cancelled) setError(t(locale, "login.oidcNoAccessToken"));
+          sessionStorage.removeItem(OIDC_CALLBACK_LOCK_KEY);
+          if (!cancelled) setError(t(loc(), "login.oidcNoAccessToken"));
           return;
         }
         try {
           assertEgmsBearerToken(user.access_token);
         } catch (e) {
+          sessionStorage.removeItem(OIDC_CALLBACK_LOCK_KEY);
           if (!cancelled) {
             setError(
               t(
-                locale,
+                loc(),
                 e instanceof Error && e.message === "ID_TOKEN_NOT_ALLOWED"
                   ? "login.oidcIdTokenRejected"
                   : e instanceof Error && e.message === "INVALID_EGMS_ACCESS_TOKEN"
@@ -50,31 +107,33 @@ export function OidcCallbackClient({ locale }: { locale: Locale }) {
           }
           return;
         }
+        const nextPath = safeRedirectPath(
+          typeof user.state === "string" ? user.state : undefined,
+        );
         const result = await storeOidcSessionAction({
           accessToken: user.access_token,
           refreshToken: user.refresh_token ?? "",
           expiresIn: user.expires_in ?? 300,
-          nextPath: safeRedirectPath(
-            typeof user.state === "string" ? user.state : undefined,
-          ),
+          nextPath,
         });
         if (result.errorKey) {
-          if (!cancelled) setError(t(locale, result.errorKey));
+          sessionStorage.removeItem(OIDC_CALLBACK_LOCK_KEY);
+          if (!cancelled) setError(t(loc(), result.errorKey));
           return;
         }
-        sessionStorage.setItem(lockKey, "done");
-        if (!cancelled) {
-          completeLoginNavigation(result.nextPath ?? "/");
-        }
+        sessionStorage.setItem(OIDC_CALLBACK_NEXT_KEY, nextPath);
+        sessionStorage.setItem(OIDC_CALLBACK_LOCK_KEY, "done");
+        completeLoginNavigation(nextPath);
       } catch {
-        sessionStorage.removeItem(lockKey);
-        if (!cancelled) setError(t(locale, "login.oidcCallbackFailed"));
+        sessionStorage.removeItem(OIDC_CALLBACK_LOCK_KEY);
+        if (!cancelled) setError(t(loc(), "login.oidcCallbackFailed"));
       }
     });
+
     return () => {
       cancelled = true;
     };
-  }, [locale, router]);
+  }, []);
 
   if (error) {
     return (

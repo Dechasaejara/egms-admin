@@ -23,9 +23,9 @@ import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import { formatDate } from "@/lib/format";
 import { licenseTypeLabel, t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { isImporterOrg } from "@/lib/org-type";
 import { query, queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { licenseApplicationActions, normalizeStatus } from "@/lib/workflow";
 
 function idList(ids?: string[]) {
@@ -38,9 +38,11 @@ export default async function LicenseApplicationPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const locale = await getLocale();
-  const { id } = await params;
-  const application = await queryRecord((token) =>
+  const [{ id }, { locale }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+      const application = await queryRecord((token) =>
     getLicenseApplication(token, id),
   );
   if (!application.ok) {

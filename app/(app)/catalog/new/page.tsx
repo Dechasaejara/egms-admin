@@ -5,11 +5,11 @@ import { PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { query } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function NewProductPage() {
-  const locale = await getLocale();
+  const { locale } = await loadPageBootstrap();
   const [categories, units, organizations] = await Promise.all([
     query((token) => getGoodsCategories(token)),
     query((token) => getUnitsOfMeasure(token)),

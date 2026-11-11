@@ -5,11 +5,11 @@ import { PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { query, queryPublic } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function NewFacilityPage() {
-  const locale = await getLocale();
+  const { locale } = await loadPageBootstrap();
   const [regions, organizations] = await Promise.all([
     queryPublic(() => getRegions()),
     query((token) => listOrganizationsForScopePicker(token)),

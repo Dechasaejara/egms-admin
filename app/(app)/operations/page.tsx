@@ -16,25 +16,26 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { canCreateProductionLine, canReadProductionBoard } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { heartbeatIsFresh } from "@/lib/datetime";
 import { formatDate, localizedLabel } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function OperationsBoardPage({
   searchParams,
 }: {
   searchParams: Promise<{ organizationId?: string }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  if (!canReadProductionBoard(user)) return <ForbiddenState locale={locale} />;
+  const [params, { locale, session }] = await Promise.all([
+    searchParams,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+      if (!canReadProductionBoard(user)) return <ForbiddenState locale={locale} />;
 
-  const params = await searchParams;
-  const organizationId = await resolveOrganizationScope(params.organizationId);
+    const organizationId = await resolveOrganizationScope(params.organizationId);
   const [organizations, facilities] = await Promise.all([
     query((token) => listOrganizationsForScopePicker(token)),
     organizationId ? query((token) => listFacilities(token, organizationId)) : Promise.resolve(null),

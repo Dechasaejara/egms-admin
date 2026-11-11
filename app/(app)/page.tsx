@@ -1,15 +1,14 @@
 import { Suspense } from "react";
-import { DashboardSkeleton } from "@/components/ui/QueryState";
-import { OverviewDashboard } from "@/components/overview/OverviewPanels";
+import { OverviewDashboardSkeleton } from "@/components/overview/OverviewDashboardSkeleton";
+import { OverviewDashboardSafe } from "@/components/overview/OverviewDashboardSafe";
 import { displayName } from "@/lib/auth/permissions";
-import { requireAdminPortalSession } from "@/lib/dal";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { formatDate, formatWeekday } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 
 export default async function OverviewPage() {
-  const locale = await getLocale();
-  const { user } = await requireAdminPortalSession();
+  const { locale, session } = await loadPageBootstrap(true);
+  const { user } = session;
   const name = displayName(user);
   const now = new Date();
   const today = formatDate(now.toISOString(), locale);
@@ -26,8 +25,8 @@ export default async function OverviewPage() {
           {weekday}
         </p>
       </header>
-      <Suspense fallback={<DashboardSkeleton locale={locale} />}>
-        <OverviewDashboard locale={locale} user={user} />
+      <Suspense fallback={<OverviewDashboardSkeleton />}>
+        <OverviewDashboardSafe locale={locale} user={user} />
       </Suspense>
     </>
   );

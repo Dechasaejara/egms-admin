@@ -8,15 +8,14 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { canReadNotifications } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { query } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function NotificationPreferencesPage() {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  if (!canReadNotifications(user)) return <ForbiddenState locale={locale} />;
+  const { locale, session } = await loadPageBootstrap();
+  const { user } = session;
+    if (!canReadNotifications(user)) return <ForbiddenState locale={locale} />;
 
   const preferences = await query((token) => listNotificationPreferences(token));
   if (!preferences.ok) return <PageFailure locale={locale} error={preferences.error} />;

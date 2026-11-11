@@ -11,17 +11,17 @@ import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { requireAdminPage } from "@/lib/dal";
-import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
+import { t, type Locale } from "@/lib/i18n";
 import { query } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { isDotcodeIssuanceEnabled, dotcodeIssuanceMode } from "@/lib/dotcode-issuance";
 
-function yesNo(locale: Awaited<ReturnType<typeof getLocale>>, value?: boolean) {
+function yesNo(locale: Locale, value?: boolean) {
   return value ? t(locale, "admin.enabled") : "—";
 }
 
 export default async function IssuancePage() {
-  const locale = await getLocale();
+  const { locale } = await loadPageBootstrap();
   const { allowed } = await requireAdminPage();
   if (!allowed) return <ForbiddenState locale={locale} />;
 

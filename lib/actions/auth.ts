@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { changePassword, login, loginWithMfa, logout } from "@/lib/api/auth";
-import { getCachedUserProfile } from "@/lib/auth/session-profile";
+import { getLoginUserProfile } from "@/lib/auth/session-profile";
 import { ApiError } from "@/lib/api/client";
 import { canAccessAdminPortal } from "@/lib/auth/permissions";
 import { safeRedirectPath } from "@/lib/auth-refresh";
@@ -11,21 +11,29 @@ import { getAccessTokenForLogout, getSession } from "@/lib/dal";
 import { rethrowIfNext } from "@/lib/query";
 import { apiErrorState } from "@/lib/validation/api-errors";
 import { assertEgmsBearerToken } from "@/lib/auth/oidc-access-token";
-import { getAuthProvider, clearSession, storeTokens } from "@/lib/session";
+import {
+  clearSession,
+  getAccessToken,
+  getAuthProvider,
+  getRefreshToken,
+  storeTokens,
+} from "@/lib/session";
 
 export type AuthState = {
   error?: string;
   errorKey?: string;
   mfaRequired?: boolean;
   mfaToken?: string;
+  /** Client performs full navigation — avoids RSC soft-nav before cookies settle. */
+  navigateTo?: string;
 };
 
-function redirectAfterLogin(formData: FormData): never {
-  redirect(safeRedirectPath(String(formData.get("next") ?? "")));
+function loginNavigationTarget(formData: FormData) {
+  return safeRedirectPath(String(formData.get("next") ?? ""));
 }
 
 async function ensureAdminPortalUser(accessToken: string) {
-  const user = await getCachedUserProfile(accessToken);
+  const user = await getLoginUserProfile(accessToken);
   if (!canAccessAdminPortal(user)) {
     await clearSession();
     return false;
@@ -84,7 +92,7 @@ export async function loginAction(
     await clearSession();
     return gatewayLoginErrorState(error);
   }
-  redirectAfterLogin(formData);
+  return { navigateTo: loginNavigationTarget(formData) };
 }
 
 export async function mfaAction(
@@ -121,7 +129,7 @@ export async function mfaAction(
     await clearSession();
     return gatewayLoginErrorState(error);
   }
-  redirectAfterLogin(formData);
+  return { navigateTo: loginNavigationTarget(formData) };
 }
 
 export async function changePasswordAction(
@@ -146,7 +154,7 @@ export async function changePasswordAction(
     if (error instanceof ApiError) return apiErrorState(error);
     return { errorKey: "login.changePasswordFailed" };
   }
-  redirect("/");
+  return { navigateTo: "/" };
 }
 
 export async function storeOidcSessionAction(input: {
@@ -202,10 +210,23 @@ export async function syncOidcSessionAction(input: {
     }
     return { ok: false, errorKey: "login.oidcNoAccessToken" };
   }
+  const nextRefresh = input.refreshToken ?? "";
+  const [currentAccess, currentRefresh, provider] = await Promise.all([
+    getAccessToken(),
+    getRefreshToken(),
+    getAuthProvider(),
+  ]);
+  if (
+    provider === "oidc" &&
+    currentAccess === input.accessToken &&
+    (!nextRefresh || currentRefresh === nextRefresh)
+  ) {
+    return { ok: true };
+  }
   await storeTokens(
     {
       accessToken: input.accessToken,
-      refreshToken: input.refreshToken ?? "",
+      refreshToken: nextRefresh,
       expiresIn: input.expiresIn,
       tokenType: "Bearer",
     },

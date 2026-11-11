@@ -101,11 +101,17 @@ function OrganizationScopeFilterInner({
   const showRegistryCount = orgCount > 1;
 
   useEffect(() => {
-    if (!loading) {
+    if (isPending) return;
+    setScopeSaving(false);
+    setScopeListLoading?.(false);
+  }, [isPending, setScopeListLoading]);
+
+  useEffect(() => {
+    return () => {
       setScopeSaving(false);
       setScopeListLoading?.(false);
-    }
-  }, [loading, setScopeListLoading]);
+    };
+  }, [setScopeListLoading]);
 
   const onChange = useCallback(
     (organizationId: string) => {
@@ -132,7 +138,6 @@ function OrganizationScopeFilterInner({
           const query = params.toString();
           startTransition(() => {
             router.push(query ? `${pathname}?${query}` : pathname);
-            router.refresh();
           });
         })
         .catch(() => {

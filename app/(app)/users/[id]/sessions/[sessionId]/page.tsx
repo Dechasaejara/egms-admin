@@ -12,17 +12,19 @@ import { PageFailure } from "@/components/ui/QueryState";
 import { displayName } from "@/lib/auth/permissions";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { query, queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function UserSessionPage({
   params,
 }: {
   params: Promise<{ id: string; sessionId: string }>;
 }) {
-  const locale = await getLocale();
-  const { id, sessionId } = await params;
-  const user = await queryRecord((token) => getUser(token, id));
+  const [{ id, sessionId }, { locale }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+      const user = await queryRecord((token) => getUser(token, id));
   if (!user.ok) {
     return <PageFailure locale={locale} error={user.error} />;
   }

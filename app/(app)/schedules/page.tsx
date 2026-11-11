@@ -18,12 +18,11 @@ import { ListSection, PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { canReadSchedules, canSubmitSchedules } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { formatDateTime } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 function placeName(row: ScheduleWindow, locale: Locale) {
   if (row.productionLine?.nameEn || row.productionLine?.name) {
@@ -93,12 +92,14 @@ export default async function SchedulesPage({
     status?: string;
   }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  if (!canReadSchedules(user)) return <ForbiddenState locale={locale} />;
+  const [params, { locale, session }] = await Promise.all([
+    searchParams,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+      if (!canReadSchedules(user)) return <ForbiddenState locale={locale} />;
 
-  const params = await searchParams;
-  const organizationId = await resolveOrganizationScope(params.organizationId);
+    const organizationId = await resolveOrganizationScope(params.organizationId);
   const { status } = params;
   const upcoming = status !== "CANCELLED";
   const filters = { organizationId, upcoming, status: upcoming ? undefined : "CANCELLED" };

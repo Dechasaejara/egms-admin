@@ -13,24 +13,25 @@ import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { canReadStamps, canReadUid } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { query } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function DotCodePage({
   searchParams,
 }: {
   searchParams: Promise<{ stamp?: string; job?: string; markPage?: string }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  const canStamp = canReadStamps(user);
+  const [params, { locale, session }] = await Promise.all([
+    searchParams,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+      const canStamp = canReadStamps(user);
   const canJob = canReadUid(user);
   if (!canStamp && !canJob) return <ForbiddenState locale={locale} />;
 
-  const params = await searchParams;
-  const stamp = normalizeDotCodeStampInput(params.stamp ?? "");
+    const stamp = normalizeDotCodeStampInput(params.stamp ?? "");
   const job = params.job?.trim() ?? "";
   const markPage = Math.max(1, Number(params.markPage) || 1);
 

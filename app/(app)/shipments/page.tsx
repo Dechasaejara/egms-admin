@@ -23,12 +23,11 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { canCreateTrace, canReadTrace, canUpdateTrace } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { localizedLabel } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 const PACK_TYPES = ["PACKAGE", "CASE", "CARTON", "PALLET"];
 
@@ -44,12 +43,14 @@ export default async function ShipmentsPage({
 }: {
   searchParams: Promise<{ organizationId?: string }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  if (!canReadTrace(user)) return <ForbiddenState locale={locale} />;
+  const [params, { locale, session }] = await Promise.all([
+    searchParams,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+      if (!canReadTrace(user)) return <ForbiddenState locale={locale} />;
 
-  const params = await searchParams;
-  const organizationId = await resolveOrganizationScope(params.organizationId);
+    const organizationId = await resolveOrganizationScope(params.organizationId);
   const canCreate = Boolean(organizationId) && canCreateTrace(user);
   const canUpdate = Boolean(organizationId) && canUpdateTrace(user);
   const [organizations, facilities, entities, shipments] = await Promise.all([

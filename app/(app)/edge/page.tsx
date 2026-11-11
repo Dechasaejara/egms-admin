@@ -15,12 +15,11 @@ import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/Que
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ButtonLink } from "@/components/ui/Button";
 import { canApproveStamps, canReadStamps } from "@/lib/auth/permissions";
-import { requireAdminPortalSession } from "@/lib/dal";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 const DEVICE_TYPES = [
   "SCANNER",
@@ -37,11 +36,13 @@ export default async function EdgePage({
 }: {
   searchParams: Promise<{ organizationId?: string }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireAdminPortalSession();
-  if (!canReadStamps(user)) return <ForbiddenState locale={locale} />;
-  const params = await searchParams;
-  const organizationId = await resolveOrganizationScope(params.organizationId);
+  const [params, { locale, session }] = await Promise.all([
+    searchParams,
+    loadPageBootstrap(true),
+  ]);
+  const { user } = session;
+      if (!canReadStamps(user)) return <ForbiddenState locale={locale} />;
+    const organizationId = await resolveOrganizationScope(params.organizationId);
   const canProvision = canApproveStamps(user);
   const [organizations, facilities] = await Promise.all([
     query((token) => listOrganizationsForScopePicker(token)),

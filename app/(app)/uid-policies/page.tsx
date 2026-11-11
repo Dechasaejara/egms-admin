@@ -12,13 +12,12 @@ import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { canApproveUid, canCreateUid, canReadUid } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { parseListPagination, toServerPagination } from "@/lib/list-pagination";
 import { listAllProducts } from "@/lib/platform-lists";
 import { organizationScopeParam, resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import {
   defaultUidPolicyValues,
   pickUidPolicy,
@@ -35,13 +34,15 @@ export default async function UidPoliciesPage({
     pageSize?: string;
   }>;
 }) {
-  const locale = await getLocale();
-  const params = await searchParams;
+  const [params, { locale, session }] = await Promise.all([
+    searchParams,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
   const organizationId = await resolveOrganizationScope(params.organizationId);
   const organizationParam = await organizationScopeParam(params.organizationId);
   const pagination = parseListPagination(params);
-  const { user } = await requireSession();
-  if (!canReadUid(user)) {
+    if (!canReadUid(user)) {
     return <ForbiddenState locale={locale} />;
   }
 

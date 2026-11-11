@@ -3,10 +3,9 @@ import { UidPolicyWizard } from "@/components/uid/UidPolicyWizard";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { canApproveUid, canCreateUid, canReadUid } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { query, queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { pickUidPolicy, uidPoliciesForScope } from "@/lib/uid-policy";
 import { normalizeStatus } from "@/lib/workflow";
 
@@ -15,14 +14,16 @@ export default async function UidPolicyDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  if (!canReadUid(user)) {
+  const [{ id }, { locale, session }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+      if (!canReadUid(user)) {
     return <ForbiddenState locale={locale} />;
   }
 
-  const { id } = await params;
-  const [policy, allPolicies] = await Promise.all([
+    const [policy, allPolicies] = await Promise.all([
     queryRecord((token) => getUidPolicy(token, id)),
     query((token) => listUidPolicies(token)),
   ]);

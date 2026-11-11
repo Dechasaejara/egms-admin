@@ -31,12 +31,11 @@ import {
   canCreateProductionRun,
   canUpdateProductionLine,
 } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { formatDate, formatQty, localizedLabel } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import { query, queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { normalizeStatus, productionLineActions } from "@/lib/workflow";
 
 export default async function ProductionLineDetailPage({
@@ -44,10 +43,12 @@ export default async function ProductionLineDetailPage({
 }: {
   params: Promise<{ id: string; lineId: string }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  const { id: facilityId, lineId } = await params;
-
+  const [{ id: facilityId, lineId }, { locale, session }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+      
   const [facility, line] = await Promise.all([
     queryRecord((token) => getFacility(token, facilityId)),
     queryRecord((token) => getProductionLine(token, lineId)),

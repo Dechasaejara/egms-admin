@@ -14,20 +14,22 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { requireAdminPage } from "@/lib/dal";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function ExciseTariffDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const locale = await getLocale();
-  const { allowed } = await requireAdminPage();
+  const [{ id }, { locale }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+    const { allowed } = await requireAdminPage();
   if (!allowed) return <ForbiddenState locale={locale} />;
 
-  const { id } = await params;
-  const tariff = await queryRecord((token) => getExciseTariff(token, id));
+    const tariff = await queryRecord((token) => getExciseTariff(token, id));
   if (!tariff.ok) {
     if (tariff.error.status === 404) notFound();
     return <PageFailure locale={locale} error={tariff.error} />;

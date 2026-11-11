@@ -1,0 +1,84 @@
+---
+description: EGMS Admin — RSC data loading, session/OIDC QA gates, anti-patterns (no fetch loops)
+alwaysApply: true
+---
+
+# EGMS Admin — RSC, auth, and loading QA
+
+Companion to `egms-admin-ui.mdc`. **Truth in code:** `lib/dal.ts`, `proxy.ts`, `lib/page-bootstrap.ts`, `lib/auth/refresh-coordinator.ts`, `lib/actions/auth.ts` (`syncOidcSessionAction`).
+
+## North star
+
+Teach these as **skills** in QA briefs (mentor objective in `egms-admin-ui.mdc`), not as jargon dumps.
+
+- **One intentional server fetch per client navigation** for a route’s primary data (plus layout shell once per request).
+- **No client “recovery” that triggers more server work** (`router.refresh` loops, redundant push+refresh, unthrottled cookie sync).
+- **Auth failures are truthful** — `/login?reset=1` only when session is actually dead, not on refresh rotation races.
+
+## RSC data loading (must)
+
+| Practice | Implementation |
+| --- | --- |
+| Bootstrap once per request | `loadPageBootstrap(adminPortal?)` wrapped in React `cache()`; **primitive args only** (no `{ adminPortal: true }` objects). |
+| Parallel independent reads | `Promise.all` in `page.tsx` (params + bootstrap + list queries). |
+| Session dedupe | `getSession` / `withAccessToken` use React `cache()`; layout `requireAdminPortalSession` + page bootstrap share the same request. |
+| Gateway reads on server | `query` / `queryRecord` from [lib/query.ts](lib/query.ts) in Server Components — not client `fetch` to `EGMS_API`. |
+| Shell reference data | `loadAppShellData` via `unstable_cache` (languages, platform) — not per-page refetch. |
+| Profile | `getCachedUserProfile` (short `unstable_cache` keyed by token hash) — not raw `getProfile` on every segment. |
+| Slow subtrees | Route-level `Suspense` + skeleton (e.g. home dashboard), not whole-app hacks. |
+| `loading.tsx` | UX only during nav — **never** pair with timers that call `router.refresh()` when skeleton is visible. |
+| **Page-first dynamic (A + B)** | Layout **session only**; `AppShellReference` streams banner, languages, `PlatformModeStatePatch`; pages use `query` + `Promise.all`. |
+
+## Navigation & mutations (must)
+
+- **Org scope / query change:** `router.push` with new search params — **do not** also `router.refresh()` for the same navigation.
+- **After mutations:** prefer `revalidatePath` in the server action **or** explicit `router.refresh()` from the form success handler — not both for the same user action unless documented.
+- **Login completion:** `completeLoginNavigation` → full `window.location.replace` so httpOnly cookies are visible to the next RSC request.
+- **Grid pagination (server mode):** `router.push` with page params only — no extra refresh.
+
+## Session, proxy, OIDC (must)
+
+| Layer | Rule |
+| --- | --- |
+| Proxy | Proactive refresh via `refreshSessionTokens`; on `invalid` refresh, **continue** if access JWT still usable; `reset=1` only when access is dead. |
+| DAL | Don’t second-refresh when access still usable (rotation race with proxy); 401 retry once via `withAccessToken`. |
+| Refresh | `lib/auth/refresh-coordinator.ts` — one in-flight refresh per refresh token **per runtime** (proxy vs Node are separate). |
+| Leeway | Default `ACCESS_REFRESH_LEEWAY_SECONDS` = 90; env `EGMS_ACCESS_REFRESH_LEEWAY_SECONDS`. |
+| OIDC client | `OidcSessionRenew`: mirror cookies via `syncOidcSessionAction` with **`shouldSyncOidcCookies` throttle** — no `force` on every `userLoaded`. |
+| `syncOidcSessionAction` | **No-op** when access/refresh cookies already match — avoids Next.js soft RSC refresh storms from `storeTokens`. |
+| OIDC renew | No `onAccessTokenExpiring` refresh parallel to proxy; keepalive interval only (long SSO window). |
+
+## Forbidden (agent must not reintroduce)
+
+- `RouteNavigationRecovery`-style: detect skeleton → `router.refresh()` on an interval.
+- `router.push` + `router.refresh()` for the same URL change.
+- Unthrottled `syncOidcSessionAction` / `storeTokens` on every OIDC event.
+- `redirect("/login?reset=1")` when a valid access cookie exists.
+- Client components importing `lib/api/*` server modules or holding tokens in `localStorage`.
+- `router.refresh()` polling except **explicit** job/status UIs (e.g. report job poller) documented on that route.
+
+## Automated gates (agent — before merge)
+
+```bash
+npm run check:ui
+npm run build
+# when lib/api, proxy, OIDC env, or auth paths change:
+npm run check:api
+npm run check:keycloak
+```
+
+## Manual QA (human — required on auth / loading / layout / proxy changes)
+
+1. **Network (Chrome DevTools):** From a logged-in session, client-navigate to 3 list pages. Expect **one** primary RSC flight per nav — **no** repeating identical `_rsc` or full-page refetch every ~8s while idle.
+2. **Session stability:** 10 minutes of mixed navigation — **no** `/login?reset=1` unless idle past IdP session.
+3. **OIDC (if enabled):** Login → home → catalog → users. No burst of `syncOidcSession` server actions on idle shell.
+4. **Org scope:** Change organization filter once — **one** load; grid updates; no double fetch spike.
+5. **Regression:** Hard refresh on a detail page still loads; back/forward works.
+
+## Agent workflow
+
+- **Mandatory QA gate** ([egms-admin-ui.mdc](egms-admin-ui.mdc)): **never** edit code before **AskQuestion** + user choice / **`Go`**.
+- On auth/RSC/loading tasks, step **2 QA brief** must cite risks from **Forbidden** + **Manual QA** (e.g. fetch loops, `reset=1`, OIDC sync storm).
+- **After user Go:** implement → **one** `build` (and `check:ui` if UI touched); offer manual QA steps if browser not verified.
+- Do **not** add new global client “health” components without listing them in **APP.md** and this rule’s forbidden list.
+- Prefer fixing root cause (stuck Suspense, duplicate bootstrap, cookie sync) over new refresh timers.

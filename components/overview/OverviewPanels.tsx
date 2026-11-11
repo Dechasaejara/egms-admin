@@ -1,50 +1,45 @@
+import { Suspense } from "react";
 import { DashboardLomeAdmin } from "@/components/overview/DashboardLomeAdmin";
-import { PageFailure } from "@/components/ui/QueryState";
+import { OverviewHeroTrendPanel } from "@/components/overview/OverviewHeroTrendPanel";
+import { PageFailure, SectionFailure, CardSkeleton } from "@/components/ui/QueryState";
 import {
   adminDashboardExtras,
-  mergeGatewayHealth,
   normalizeAdminDashboard,
 } from "@/lib/admin-dashboard";
 import { getAdminDashboard } from "@/lib/api/dashboard";
-import { getHealth } from "@/lib/api/health";
 import { canReadAnalytics } from "@/lib/auth/permissions";
-import { loadOverviewAnalyticsTrends } from "@/lib/overview-analytics";
-import type { AnalyticsTrend, AuthUser } from "@/lib/api/types";
-import { query, queryPublic } from "@/lib/query";
+import type { AuthUser } from "@/lib/api/types";
+import { query } from "@/lib/query";
 import { t, type Locale } from "@/lib/i18n";
 
 async function loadAdminDashboard() {
-  const [dashboard, health] = await Promise.all([
-    query((token) => getAdminDashboard(token)),
-    queryPublic(() => getHealth()),
-  ]);
-  return { dashboard, health };
+  return query((token) => getAdminDashboard(token));
 }
 
 function AdminOverviewDashboard({
   locale,
   user,
   dashboard,
-  health,
-  trends,
-}: Awaited<ReturnType<typeof loadAdminDashboard>> & {
+}: {
   locale: Locale;
   user: AuthUser;
-  trends: AnalyticsTrend[];
+  dashboard: Awaited<ReturnType<typeof loadAdminDashboard>>;
 }) {
   if (!dashboard.ok) {
     return <PageFailure locale={locale} error={dashboard.error} />;
   }
 
-  const extras = adminDashboardExtras(dashboard.data);
-  const model = mergeGatewayHealth(
-    normalizeAdminDashboard(dashboard.data),
-    health.ok ? health.data : undefined,
-  );
+  let model;
+  let extras;
+  try {
+    extras = adminDashboardExtras(dashboard.data);
+    model = normalizeAdminDashboard(dashboard.data);
+  } catch {
+    return <SectionFailure locale={locale} message={t(locale, "error.unavailable")} />;
+  }
   const empty =
     model.metrics.length === 0 &&
     model.series.length === 0 &&
-    trends.length === 0 &&
     !model.healthStatus &&
     model.healthItems.length === 0 &&
     extras.activeSessions === undefined &&
@@ -60,13 +55,24 @@ function AdminOverviewDashboard({
     );
   }
 
+  const showHeroTrend = canReadAnalytics(user);
+  const heroTrend = showHeroTrend ? (
+    <Suspense fallback={<CardSkeleton />}>
+      <OverviewHeroTrendPanel locale={locale} />
+    </Suspense>
+  ) : undefined;
+
+  const streamGatewayHealth =
+    !model.healthStatus && model.healthItems.length === 0;
+
   return (
     <DashboardLomeAdmin
       locale={locale}
       user={user}
       model={model}
       extras={extras}
-      trends={trends}
+      heroTrend={heroTrend}
+      streamGatewayHealth={streamGatewayHealth}
     />
   );
 }
@@ -79,9 +85,6 @@ export async function OverviewDashboard({
   locale: Locale;
   user: AuthUser;
 }) {
-  const [data, trends] = await Promise.all([
-    loadAdminDashboard(),
-    canReadAnalytics(user) ? loadOverviewAnalyticsTrends() : Promise.resolve([]),
-  ]);
-  return <AdminOverviewDashboard locale={locale} user={user} {...data} trends={trends} />;
+  const dashboard = await loadAdminDashboard();
+  return <AdminOverviewDashboard locale={locale} user={user} dashboard={dashboard} />;
 }

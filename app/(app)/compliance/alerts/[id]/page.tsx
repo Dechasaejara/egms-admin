@@ -16,11 +16,10 @@ import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import { canInspectCompliance, canReadCompliance } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { complianceAlertActions } from "@/lib/workflow";
 
 export default async function ComplianceAlertDetailPage({
@@ -28,14 +27,16 @@ export default async function ComplianceAlertDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  if (!canReadCompliance(user)) {
+  const [{ id }, { locale, session }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+      if (!canReadCompliance(user)) {
     return <ForbiddenState locale={locale} />;
   }
 
-  const { id } = await params;
-  const alert = await queryRecord((token) => getComplianceAlert(token, id));
+    const alert = await queryRecord((token) => getComplianceAlert(token, id));
   if (!alert.ok) {
     return <PageFailure locale={locale} error={alert.error} />;
   }

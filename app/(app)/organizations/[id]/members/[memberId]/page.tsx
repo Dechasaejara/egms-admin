@@ -24,17 +24,19 @@ import { PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { localizedLabel } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { query, queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function OrganizationMemberPage({
   params,
 }: {
   params: Promise<{ id: string; memberId: string }>;
 }) {
-  const locale = await getLocale();
-  const { id, memberId } = await params;
-  const organization = await queryRecord((token) => getOrganization(token, id));
+  const [{ id, memberId }, { locale }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+      const organization = await queryRecord((token) => getOrganization(token, id));
   if (!organization.ok) {
     return <PageFailure locale={locale} error={organization.error} />;
   }

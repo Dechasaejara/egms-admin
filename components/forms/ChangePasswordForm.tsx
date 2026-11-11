@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { changePasswordAction } from "@/lib/actions/auth";
+import { completeLoginNavigation } from "@/lib/auth/complete-login-navigation";
 import { useActionToast } from "@/components/ui/useActionToast";
 import { Button } from "@/components/ui/Button";
 import { t, type Locale } from "@/lib/i18n";
@@ -9,6 +10,10 @@ import { t, type Locale } from "@/lib/i18n";
 export function ChangePasswordForm({ locale }: { locale: Locale }) {
   const [state, formAction, pending] = useActionState(changePasswordAction, {});
   useActionToast({ locale, pending, state });
+
+  useEffect(() => {
+    if (state.navigateTo) completeLoginNavigation(state.navigateTo);
+  }, [state.navigateTo]);
 
   const errorMessage = state.errorKey
     ? t(locale, state.errorKey)

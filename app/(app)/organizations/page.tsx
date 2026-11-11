@@ -12,10 +12,9 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { titleCase } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { isPlatformAdmin } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { parseListPagination, toServerPagination } from "@/lib/list-pagination";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { query, queryPublic } from "@/lib/query";
 
 export default async function OrganizationsPage({
@@ -23,9 +22,11 @@ export default async function OrganizationsPage({
 }: {
   searchParams: Promise<{ q?: string; page?: string; pageSize?: string }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  const params = await searchParams;
+  const [params, { locale, session }] = await Promise.all([
+    searchParams,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
   const canRegisterOrganization = !isPlatformAdmin(user);
   const search = params.q?.trim() || undefined;
   const pagination = parseListPagination(params);

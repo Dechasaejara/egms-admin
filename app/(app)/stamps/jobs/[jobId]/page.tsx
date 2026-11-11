@@ -3,9 +3,9 @@ import { getUidBatch } from "@/lib/api/uid";
 import { StampJobDetail } from "@/components/stamps/StampJobDetail";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { canReadUid } from "@/lib/auth/permissions";
-import { requireSession, withAccessToken } from "@/lib/dal";
-import { getLocale } from "@/lib/i18n/server";
+import { withAccessToken } from "@/lib/dal";
 import { query } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { getStampHierarchy } from "@/lib/stamp-hierarchy";
 import { isUuid } from "@/lib/uid-batch";
 
@@ -14,14 +14,16 @@ export default async function StampJobDetailPage({
 }: {
   params: Promise<{ jobId: string }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  if (!canReadUid(user)) {
+  const [{ jobId }, { locale, session }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+      if (!canReadUid(user)) {
     return <ForbiddenState locale={locale} />;
   }
 
-  const { jobId } = await params;
-  if (!isUuid(jobId)) notFound();
+    if (!isUuid(jobId)) notFound();
 
   const uidBatch = await query((token) => getUidBatch(token, jobId));
   if (!uidBatch.ok) {

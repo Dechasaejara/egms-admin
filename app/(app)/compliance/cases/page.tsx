@@ -14,25 +14,27 @@ import {
   canReadCompliance,
   isFieldOfficer,
 } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { query } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function ComplianceCasesPage({
   searchParams,
 }: {
   searchParams: Promise<{ status?: string }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  const officerView = isFieldOfficer(user) && canInspectCompliance(user) && !canReadCompliance(user);
+  const [params, { locale, session }] = await Promise.all([
+    searchParams,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+      const officerView = isFieldOfficer(user) && canInspectCompliance(user) && !canReadCompliance(user);
   if (!canReadCompliance(user) && !officerView) {
     return <ForbiddenState locale={locale} />;
   }
 
-  const { status } = await searchParams;
+  const { status } = params;
   const cases = await query((token) =>
     officerView
       ? listOfficerComplianceCases(token)

@@ -17,11 +17,10 @@ import {
   canReadDistribution,
   canUpdateDistribution,
 } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query, queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function DistributionPartnerPage({
   params,
@@ -30,12 +29,14 @@ export default async function DistributionPartnerPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ organizationId?: string }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  if (!canReadDistribution(user)) return <ForbiddenState locale={locale} />;
+  const [{ id }, { locale, session }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+      if (!canReadDistribution(user)) return <ForbiddenState locale={locale} />;
 
-  const { id } = await params;
-  const queryParams = await searchParams;
+    const queryParams = await searchParams;
   const organizationId = await resolveOrganizationScope(queryParams.organizationId);
   if (!organizationId) notFound();
 

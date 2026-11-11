@@ -26,6 +26,9 @@ export function AppShell({
   locale,
   languages,
   platform,
+  platformBanner,
+  localeSwitcher,
+  platformModeSync,
   children,
 }: {
   user: AuthUser;
@@ -33,6 +36,12 @@ export function AppShell({
   locale: Locale;
   languages: ReferenceItem[];
   platform: PlatformStatus | null;
+  /** Server `Suspense` slot — platform banner streams after session. */
+  platformBanner?: ReactNode;
+  /** Server `Suspense` slot — language options from reference API. */
+  localeSwitcher?: ReactNode;
+  /** Server `Suspense` slot — write-freeze synced with platform status. */
+  platformModeSync?: ReactNode;
   children: ReactNode;
 }) {
   const isDesktop = useMediaQuery("(min-width: 768px)");
@@ -92,12 +101,16 @@ export function AppShell({
             <HeaderChromeCluster>
               {showNotifications ? <NotificationBell locale={locale} /> : null}
               <ThemeSwitcher locale={locale} />
-              <LocaleSwitcher locale={locale} languages={languages} />
+              {localeSwitcher ?? (
+                <LocaleSwitcher locale={locale} languages={languages} />
+              )}
               <HeaderProfileMenu locale={locale} user={user} />
             </HeaderChromeCluster>
           </div>
         </div>
-        <PlatformBanner locale={locale} status={platform} />
+        {platformBanner ?? (
+          <PlatformBanner locale={locale} status={platform} />
+        )}
       </header>
       <div className="app-body">
         <Sidebar
@@ -117,6 +130,7 @@ export function AppShell({
             <PlatformModeProvider
               restrictsWrites={Boolean(platform?.restrictsWrites)}
               adminBypass={isPlatformAdmin(user)}
+              modeSync={platformModeSync}
             >
               <div className="app-workspace">
                 <div className="page-shell">

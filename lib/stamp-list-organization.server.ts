@@ -2,7 +2,7 @@ import "server-only";
 
 import { redirect } from "next/navigation";
 import { ALL_ORGS_VALUE } from "@/lib/auth-cookies";
-import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
+import { loadStampScopeOrganizations } from "@/lib/stamps/scope-organizations";
 import { ALL_ORGANIZATIONS, scopeOrganizationId } from "@/lib/organization-scope";
 import { getSelectedOrganizationId } from "@/lib/session";
 
@@ -29,7 +29,7 @@ export async function ensureStampListOrganizationScope(
     if (scoped) return scoped;
   }
 
-  const orgs = await listOrganizationsForScopePicker(token);
+  const orgs = await loadStampScopeOrganizations(token);
   const first = orgs[0]?.id;
   if (!first) return undefined;
 

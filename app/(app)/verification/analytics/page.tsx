@@ -10,24 +10,26 @@ import { PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { canReadVerificationAnalytics } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { formatQty } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function VerificationAnalyticsPage({
   searchParams,
 }: {
   searchParams: Promise<{ days?: string }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  if (!canReadVerificationAnalytics(user)) {
+  const [params, { locale, session }] = await Promise.all([
+    searchParams,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+      if (!canReadVerificationAnalytics(user)) {
     return <ForbiddenState locale={locale} />;
   }
 
-  const { days: daysParam } = await searchParams;
+  const { days: daysParam } = params;
   const days = daysParam ? Number(daysParam) : 7;
   const analytics = await queryRecord((token) => getVerificationAnalytics(token, days));
   if (!analytics.ok) {

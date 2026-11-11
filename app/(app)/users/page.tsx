@@ -11,11 +11,10 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { requireSession } from "@/lib/dal";
 import { titleCase } from "@/lib/format";
 import { statusLabel, t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { query } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { isUserLoginLocked, userAccountProvider } from "@/lib/user-account";
 
 function accountProviderLabel(locale: Parameters<typeof t>[0], provider: string) {
@@ -24,8 +23,8 @@ function accountProviderLabel(locale: Parameters<typeof t>[0], provider: string)
 }
 
 export default async function UsersPage() {
-  const locale = await getLocale();
-  const { user: actor } = await requireSession();
+  const { locale, session } = await loadPageBootstrap();
+  const { user: actor } = session;
   if (!canReadUsers(actor)) {
     return <ForbiddenState locale={locale} />;
   }

@@ -16,24 +16,27 @@
 
 ## 0. Workflow (agent-assisted)
 
-### LOOP — four steps
+### LOOP — five steps
 
 | Step | You | Agent |
 | --- | --- | --- |
-| **1 Scope** | One job: page **NN**, route, or contract topic. Attach `@docs/APP.md` + `@app/.../page.tsx` when it’s a screen. | — |
-| **2 Brief** | Ask for brief only on **L/XL** or contract work. | ≤10 bullets; **no code** until **`Go`**. |
-| **3 Go** | **`Go`** or **`Confirm page NN`** (+ optional slice). Add **Must / Won’t** one line when scope is fuzzy. | Implement bounded slice; run gates once at end. |
-| **4 Ship** | `check:ui` + `build` (+ `check:api` if `lib/api` or routes changed). | Update **APP** / **CONTRACT** in same PR when behavior changed. |
+| **1 Scope** | **Plain text is fine** — describe symptom or goal. Optional: page **NN**, `@` files, route. | Proposes **tier**, **mode**, **paths** (≤5), page **NN** if found — you confirm in step 3. |
+| **2 Brief** | Ask for brief only on **L/XL** or contract work. | ≤10 bullets; **no code** yet. |
+| **3 QA gate** | Answer **AskQuestion** (scope, approach, **Go** / defer). | **Mandatory:** proposed scope + paths, gaps/risks, **Must/Should/Won’t**, **minimal reads** on QA turn (see `.cursor/rules/egms-admin-ui.mdc`) — **no edits** until you **Go**. Loading/auth: `egms-admin-rsc-auth-qa.mdc`. |
+| **4 Go** | **`Go`** or pick **Go — implement** in the form (+ optional **Must / Won’t** line). | Implement bounded slice; run gates once at end. |
+| **5 Ship** | `check:ui` + `build` (+ `check:api` if `lib/api` or routes changed). | Update **APP** / **CONTRACT** in same PR when behavior changed. |
 
 **Rules:** one chat = one job · one **Confirmed** page on [UPGRADE_CHECKLIST.md](UPGRADE_CHECKLIST.md) · copy **list** from `catalog/page.tsx` / `facilities/page.tsx` · copy **detail** from `organizations/[id]/page.tsx`.
+
+**Agent persona:** **mentor / consultant** — each QA turn explains what’s going on, one blind spot, one wrong assumption to drop, and one skill this repo rewards (see `.cursor/rules/egms-admin-ui.mdc` **Owner objective**). Plain text from you is enough; agent proposes scope and teaches in the same breath.
 
 ### Three chat modes (pick one)
 
 | Mode | First message | Code when |
 | --- | --- | --- |
-| **PAGE** | `Confirm page 17 — polish only` (+ `@` files) | Same message, or **`Go`** after brief |
-| **WAVE** | `@docs/CONTRACT.md` + `Sync wave` or `Work doc 24-device-monitor` | **`Go`** only |
-| **FIX** | `@path/to/file.tsx` + one sentence (typo, i18n, single bug) | Immediately (size **S**) |
+| **PAGE** | `Confirm page 17 — polish only` (+ `@` files) | After **QA gate** → **`Go`** |
+| **WAVE** | `@docs/CONTRACT.md` + `Sync wave` or `Work doc 24-device-monitor` | After **QA gate** → **`Go`** |
+| **FIX** | `@path/to/file.tsx` + one sentence (typo, i18n, single bug) | After **QA gate** → **`Go`** (shorter options, same rule) |
 
 **Slices** ([UPGRADE_CHECKLIST.md](UPGRADE_CHECKLIST.md)): default **A+B+C** (align · refactor · polish) · `— align only` · `— polish only`.
 
@@ -70,6 +73,18 @@ lib/query.ts         RSC reads · lib/i18n/ chrome · data/nav.json menu
 ```
 
 Reads: RSC → `query` (cookies) → `lib/api`. Writes: form → server action → `lib/api` → revalidate.
+
+### Data loading — page-first dynamic (strategy A + B)
+
+| Layer | Responsibility |
+| --- | --- |
+| **Layout** | Session + pathname + locale only (`requireAdminPortalSession`). |
+| **Suspense chrome** | `AppShellReference` — platform banner + language list (`getShellReference` / `unstable_cache`). |
+| **Write-freeze (B)** | `ShellPlatformModeNotifier` → `PlatformModeStatePatch` inside `PlatformModeProvider` (streams with banner; page RSC not blocked). |
+| **Page** | `loadPageBootstrap` + `Promise.all` + `query()` for route data. |
+| **Slow blocks** | Route `loading.tsx` and/or in-page `<Suspense>` (e.g. home dashboard). |
+
+Do **not** await gateway list data in the layout. Segment `app/(app)/loading.tsx` uses `RouteSkeleton` (home / list / detail via `x-pathname`); gold lists may add `ListRouteLoading` beside `page.tsx`. **Stamp core lists** (`stamps/orders`, `stamps/batches`, `inventory`): header + org scope first, grid in `<Suspense>` via `components/stamps/*PageContent.tsx`; org picker deduped in `lib/stamps/scope-organizations.ts`. Full matrix: `.cursor/rules/egms-admin-rsc-auth-qa.mdc`.
 
 ### Copy-paste starters
 

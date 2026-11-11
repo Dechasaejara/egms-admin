@@ -20,8 +20,8 @@ import { PageFailure } from "@/components/ui/QueryState";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import { formatDate } from "@/lib/format";
 import { licenseTypeLabel, t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { issuedLicenseActions } from "@/lib/workflow";
 
 export default async function LicenseDetailPage({
@@ -29,9 +29,11 @@ export default async function LicenseDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const locale = await getLocale();
-  const { id } = await params;
-  const license = await queryRecord((token) => getLicense(token, id));
+  const [{ id }, { locale }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+      const license = await queryRecord((token) => getLicense(token, id));
   if (!license.ok) {
     return <PageFailure locale={locale} error={license.error} />;
   }

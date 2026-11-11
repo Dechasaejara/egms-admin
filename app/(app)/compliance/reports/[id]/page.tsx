@@ -13,11 +13,10 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { canInspectCompliance, canReadCompliance } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { SUSPICIOUS_REPORT_STATUSES } from "@/lib/workflow";
 
 export default async function SuspiciousReportDetailPage({
@@ -25,14 +24,16 @@ export default async function SuspiciousReportDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  if (!canReadCompliance(user)) {
+  const [{ id }, { locale, session }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+      if (!canReadCompliance(user)) {
     return <ForbiddenState locale={locale} />;
   }
 
-  const { id } = await params;
-  const report = await queryRecord((token) => getSuspiciousReport(token, id));
+    const report = await queryRecord((token) => getSuspiciousReport(token, id));
   if (!report.ok) {
     return <PageFailure locale={locale} error={report.error} />;
   }

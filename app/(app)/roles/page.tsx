@@ -9,20 +9,23 @@ import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { requireAdminPage } from "@/lib/dal";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { parseListPagination, toServerPagination } from "@/lib/list-pagination";
 import { query } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function RolesPage({
   searchParams,
 }: {
   searchParams: Promise<{ page?: string; pageSize?: string }>;
 }) {
-  const locale = await getLocale();
-  const { allowed } = await requireAdminPage();
+  const [params, { locale }] = await Promise.all([
+    searchParams,
+    loadPageBootstrap(),
+  ]);
+    const { allowed } = await requireAdminPage();
   if (!allowed) return <ForbiddenState locale={locale} />;
 
-  const pagination = parseListPagination(await searchParams);
+  const pagination = parseListPagination(params);
   const [roles, permissions] = await Promise.all([
     query((token) =>
       listAdminRolesPage(token, {

@@ -29,11 +29,10 @@ import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import { canReadProductionRun, canUpdateProductionRun } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { formatDate, formatQty, localizedLabel } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { query, queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { normalizeStatus, productionRunActions } from "@/lib/workflow";
 
 export default async function ProductionRunDetailPage({
@@ -41,10 +40,12 @@ export default async function ProductionRunDetailPage({
 }: {
   params: Promise<{ id: string; lineId: string; runId: string }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  const { id: facilityId, lineId, runId } = await params;
-
+  const [{ id: facilityId, lineId, runId }, { locale, session }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+      
   const [facility, line, run] = await Promise.all([
     queryRecord((token) => getFacility(token, facilityId)),
     queryRecord((token) => getProductionLine(token, lineId)),

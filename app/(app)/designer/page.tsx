@@ -13,17 +13,19 @@ import {
   resolveDesignerStamp,
 } from "@/lib/cap-designer/registry";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function DesignerPage({
   searchParams,
 }: {
   searchParams: Promise<{ organizationId?: string; productId?: string }>;
 }) {
-  const locale = await getLocale();
-  const params = await searchParams;
+  const [params, { locale }] = await Promise.all([
+    searchParams,
+    loadPageBootstrap(),
+  ]);
   const organizationId = await resolveOrganizationScope(params.organizationId);
   const { productId } = params;
 

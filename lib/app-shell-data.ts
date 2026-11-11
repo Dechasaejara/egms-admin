@@ -8,17 +8,20 @@ import { getLanguages } from "@/lib/api/reference";
 const readPlatformStatusCached = unstable_cache(
   async (): Promise<PlatformStatus | null> => readSystemStatus(),
   ["egms-platform-status"],
-  { revalidate: 30 },
+  { revalidate: 60 },
 );
 
-/** Uses fetch cache on `getLanguages` only — avoid stacking `unstable_cache` (noisy revalidate + gateway timeouts). */
-async function readLanguagesForShell(): Promise<ReferenceItem[]> {
-  try {
-    return await getLanguages();
-  } catch {
-    return [];
-  }
-}
+const readLanguagesCached = unstable_cache(
+  async (): Promise<ReferenceItem[]> => {
+    try {
+      return await getLanguages();
+    } catch {
+      return [];
+    }
+  },
+  ["egms-reference-languages"],
+  { revalidate: 300, tags: ["reference"] },
+);
 
 export type AppShellData = {
   languages: ReferenceItem[];
@@ -27,7 +30,7 @@ export type AppShellData = {
 
 export async function loadAppShellData(): Promise<AppShellData> {
   const [languages, platform] = await Promise.all([
-    readLanguagesForShell(),
+    readLanguagesCached(),
     readPlatformStatusCached(),
   ]);
 

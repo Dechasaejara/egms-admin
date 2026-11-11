@@ -23,11 +23,10 @@ import {
   canInspectCompliance,
   canReadCompliance,
 } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n/server";
 import { queryRecord } from "@/lib/query";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { complianceCaseActions } from "@/lib/workflow";
 
 export default async function ComplianceCaseDetailPage({
@@ -35,14 +34,16 @@ export default async function ComplianceCaseDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const locale = await getLocale();
-  const { user } = await requireSession();
-  if (!canInspectCompliance(user) && !canReadCompliance(user)) {
+  const [{ id }, { locale, session }] = await Promise.all([
+    params,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+      if (!canInspectCompliance(user) && !canReadCompliance(user)) {
     return <ForbiddenState locale={locale} />;
   }
 
-  const { id } = await params;
-  const complianceCase = await queryRecord((token) => getComplianceCase(token, id));
+    const complianceCase = await queryRecord((token) => getComplianceCase(token, id));
   if (!complianceCase.ok) {
     return <PageFailure locale={locale} error={complianceCase.error} />;
   }

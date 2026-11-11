@@ -1,7 +1,3 @@
-import { ListPageSkeleton } from "@/components/ui/QueryState";
-import { getLocale } from "@/lib/i18n/server";
+import { ListRouteLoading } from "@/components/layout/ListRouteLoading";
 
-export default async function DevicesLoading() {
-  const locale = await getLocale();
-  return <ListPageSkeleton locale={locale} />;
-}
+export default ListRouteLoading;
