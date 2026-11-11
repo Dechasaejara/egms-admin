@@ -148,7 +148,7 @@ export async function StampInventoryPageContent({
           <PageListTabPanel panelId="inventory-panel-returns" tabId="returns">
             <DataGrid
               locale={locale}
-              features={{ ...LIST_GRID_FEATURES, edit: false, search: false, filters: false }}
+              features={{ ...LIST_GRID_FEATURES, edit: false }}
               serverPagination={returnPagination}
               initialPageSize={pagination.pageSize}
               exportFilename="egms-stamp-returns"

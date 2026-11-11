@@ -89,7 +89,7 @@ export async function StampOrdersPageContent({
     <PageListShell locale={locale}>
       <DataGrid
         locale={locale}
-        features={{ ...LIST_GRID_FEATURES, edit: false, search: false, filters: false }}
+        features={{ ...LIST_GRID_FEATURES, edit: false }}
         serverPagination={serverPagination}
         initialPageSize={pagination.pageSize}
         exportFilename="egms-stamp-orders"

@@ -1,6 +1,5 @@
 import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { RegisterOfficerDeviceForm } from "@/components/forms/RegisterOfficerDeviceForm";
-import { OfficerDeviceFilters } from "@/components/officer-devices/OfficerDeviceFilters";
 import { listAllOfficerDevices } from "@/lib/api/officer-devices";
 import { listAllFieldOfficers } from "@/lib/api/field-officers";
 import { DataGrid } from "@/components/ui/DataGrid";
@@ -18,24 +17,14 @@ import { t } from "@/lib/i18n";
 import { query } from "@/lib/query";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
-export default async function OfficerDevicesPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ officerId?: string; trustStatus?: string }>;
-}) {
-  const [params, { locale, session }] = await Promise.all([
-    searchParams,
-    loadPageBootstrap(),
-  ]);
+const TRUST_STATUSES = ["UNKNOWN", "TRUSTED", "REVOKED"] as const;
+
+export default async function OfficerDevicesPage() {
+  const { locale, session } = await loadPageBootstrap();
   const { user } = session;
-      if (!canReadOfficerDevices(user)) return <ForbiddenState locale={locale} />;
+  if (!canReadOfficerDevices(user)) return <ForbiddenState locale={locale} />;
 
-    const officerId = params.officerId?.trim() || undefined;
-  const trustStatus = params.trustStatus?.trim() || undefined;
-
-  const devices = await query((token) =>
-    listAllOfficerDevices(token, { officerId, trustStatus }),
-  );
+  const devices = await query((token) => listAllOfficerDevices(token));
   const officers = canReadFieldOfficers(user)
     ? await query((token) => listAllFieldOfficers(token))
     : null;
@@ -49,6 +38,14 @@ export default async function OfficerDevicesPage({
     (officer) => (officer.status ?? "").toUpperCase() === "ACTIVE",
   );
   const registerFormReady = Boolean(officers?.ok && activeOfficers.length);
+
+  const trustOptions = Array.from(
+    new Set(
+      devices.data
+        .map((row) => (row.trustStatus ?? "").toUpperCase())
+        .filter(Boolean),
+    ),
+  ).sort();
 
   return (
     <>
@@ -64,12 +61,6 @@ export default async function OfficerDevicesPage({
         {officers === null ? (
           <p className="text-sm text-muted">{t(locale, "officerDevices.fieldOfficersForbidden")}</p>
         ) : null}
-        <OfficerDeviceFilters
-          locale={locale}
-          officerId={officerId}
-          trustStatus={trustStatus}
-          officers={officerRows}
-        />
         <DataGrid
           locale={locale}
           features={{ ...LIST_GRID_FEATURES, edit: false }}
@@ -108,11 +99,31 @@ export default async function OfficerDevicesPage({
               .filter(Boolean)
               .join(" ");
           })}
+          sortValues={devices.data.map((row) => {
+            const officer = row.officerId ? officerById.get(row.officerId) : undefined;
+            return {
+              deviceCode: row.deviceCode ?? row.id,
+              displayName: row.displayName ?? "",
+              officer: officer ? displayName(officer) : (row.officerId ?? ""),
+              trustStatus: row.trustStatus ?? "",
+            };
+          })}
           columns={[
-            t(locale, "officerDevices.deviceCode"),
-            t(locale, "officerDevices.displayName"),
-            t(locale, "officerDevices.fieldOfficer"),
-            t(locale, "officerDevices.trustStatus"),
+            { id: "deviceCode", label: t(locale, "officerDevices.deviceCode") },
+            { id: "displayName", label: t(locale, "officerDevices.displayName") },
+            {
+              id: "officer",
+              label: t(locale, "officerDevices.fieldOfficer"),
+              filterable: true,
+              filter: "select",
+            },
+            {
+              id: "trustStatus",
+              label: t(locale, "officerDevices.trustStatus"),
+              filterable: true,
+              filter: "select",
+              filterOptions: trustOptions.length ? trustOptions : [...TRUST_STATUSES],
+            },
           ]}
           empty={t(locale, "officerDevices.emptyList")}
           rows={devices.data.map((row) => {

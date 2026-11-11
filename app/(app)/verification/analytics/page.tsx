@@ -70,7 +70,7 @@ export default async function VerificationAnalyticsPage({
         <DetailPanel title={t(locale, "verification.channels")}>
           <DataGrid
             locale={locale}
-            features={{ ...LIST_GRID_FEATURES, filters: false }}
+            features={{ ...LIST_GRID_FEATURES, edit: false }}
             exportFilename="egms-verification-channels"
             columns={[t(locale, "verification.channel"), t(locale, "verification.count")]}
             rowIds={channelRows.map(([channel]) => channel)}

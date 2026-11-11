@@ -283,8 +283,6 @@ export function StampOpsPanel({
           export: true,
           edit: false,
           print: true,
-          search: !serverPagination,
-          filters: !serverPagination,
         }}
         selectedRowIds={selectedRowIds}
         onSelectionChange={onSelectionChange}
