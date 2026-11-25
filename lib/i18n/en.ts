@@ -654,6 +654,9 @@ export const en = {
     mfaNoTokens: "MFA succeeded but no tokens were returned.",
     sessionExpired: "Your session expired. Sign in again.",
     signInRejected: "Invalid credentials or roles.",
+    accountInactive:
+      "This account is not active in EGMS, or it is not linked to your identity provider user. Ask an administrator to activate the user or run keycloak-link.",
+    sessionEnded: "Your EGMS session ended. Sign in again.",
     oidcSignIn: "Sign in",
     oidcRedirecting: "Redirecting…",
     oidcRedirectFailed: "Could not start sign-in. Try again.",

@@ -12,11 +12,10 @@ export function isUserLoginLocked(user: AuthUser, now = Date.now()) {
   return new Date(user.lockedUntil).getTime() > now;
 }
 
-/** Wave 8 — local lock fields and OIDC IdP brute-force when the account is linked. */
+/** Wave 9 — `POST /users/:id/unlock-login` is LOCAL only (OIDC → 400). */
 export function canUnlockUserLogin(user: AuthUser, now = Date.now()) {
   if (!isUserLoginLocked(user, now)) return false;
-  const provider = userAccountProvider(user);
-  return provider === "LOCAL" || provider === "OIDC";
+  return userAccountProvider(user) === "LOCAL";
 }
 
 export function isIdentityProviderLinked(user: AuthUser) {

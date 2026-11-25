@@ -44,16 +44,30 @@ export function listUsers(
   );
 }
 
+/** Wave 9 — GET /users accepts `page` + `limit` (not `pageSize`). */
+const USERS_LIST_PAGE_SIZE = 20;
+
 const listUsersCached = cache(
-  async (token: string, search: string, status: string, userType: string) =>
-    apiListAll<AuthUser>("/users", {
-      token,
-      query: {
-        search: search || undefined,
-        status: status || undefined,
-        userType: userType || undefined,
-      },
-    }),
+  async (token: string, search: string, status: string, userType: string) => {
+    const rows: AuthUser[] = [];
+    for (let page = 1; page <= 50; page += 1) {
+      const result = await apiPage<AuthUser>("/users", {
+        token,
+        query: {
+          search: search || undefined,
+          status: status || undefined,
+          userType: userType || undefined,
+          page,
+          limit: USERS_LIST_PAGE_SIZE,
+        },
+      });
+      rows.push(...result.data);
+      if (!result.pageInfo.hasNextPage || result.data.length < USERS_LIST_PAGE_SIZE) {
+        break;
+      }
+    }
+    return rows;
+  },
 );
 
 export function listUsersPage(
@@ -73,7 +87,7 @@ export function listUsersPage(
       status: filters.status || undefined,
       userType: filters.userType || undefined,
       page: filters.page,
-      pageSize: filters.pageSize,
+      limit: filters.pageSize,
     },
   });
 }

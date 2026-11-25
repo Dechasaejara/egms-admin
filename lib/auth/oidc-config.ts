@@ -83,17 +83,22 @@ export function getOidcRegisteredRedirectUris() {
   ];
 }
 
-/** Registered on Keycloak if you still use RP-initiated logout elsewhere; app sign-out uses EGMS /auth/logout + /login. */
+/**
+ * Keycloak Valid post logout redirect URIs must include this (FRONTEND_AUTH.md).
+ * App sign-out: EGMS `/auth/logout` then `UserManager.signoutRedirect` → here.
+ */
 export function getOidcPostLogoutRedirectUrl() {
   return (
     trimUrl(process.env.NEXT_PUBLIC_OIDC_POST_LOGOUT_REDIRECT_URL) ||
-    `${adminOrigin()}${LOGIN_PATH}`
+    `${adminOrigin()}${LOGIN_PATH}?signed_out=1`
   );
 }
 
 export function getOidcPostLogoutRedirectUrlForBrowser() {
   if (typeof window !== "undefined") {
-    return `${window.location.origin.replace(/\/$/, "")}${LOGIN_PATH}`;
+    const configured = trimUrl(process.env.NEXT_PUBLIC_OIDC_POST_LOGOUT_REDIRECT_URL);
+    if (configured) return configured;
+    return `${window.location.origin.replace(/\/$/, "")}${LOGIN_PATH}?signed_out=1`;
   }
   return getOidcPostLogoutRedirectUrl();
 }

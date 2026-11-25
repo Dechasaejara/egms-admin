@@ -3,6 +3,10 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { getProfileWithRetry } from "@/lib/api/auth";
+import {
+  isPermanentAuthRejection,
+  permanentAuthRejectionLoginError,
+} from "@/lib/auth/permanent-auth-rejection";
 import { isSignInCheckConflict } from "@/lib/auth/sign-in-check-conflict";
 import { stickyProfileForToken } from "@/lib/auth/sticky-profile";
 import { getCachedUserProfile } from "@/lib/auth/session-profile";
@@ -19,11 +23,18 @@ import { resolveRefreshProvider } from "@/lib/auth/token-kind";
 import { ACCESS_REFRESH_LEEWAY_SECONDS } from "@/lib/auth-cookies";
 import { rethrowIfNext } from "@/lib/query";
 import {
+  clearSession,
   getAccessToken,
   getAuthProvider,
   getRefreshToken,
   persistSessionTokens,
 } from "@/lib/session";
+
+async function rejectPermanentAuth(error: unknown): Promise<never> {
+  const kind = permanentAuthRejectionLoginError(error) ?? "account_inactive";
+  await clearSession();
+  redirect(`/login?reset=1&error=${kind}`);
+}
 
 export type Session = {
   token: string;
@@ -156,13 +167,23 @@ export const getSession = cache(async (): Promise<Session | null> => {
     try {
       user = await getCachedUserProfile(token);
     } catch (profileError) {
+      if (isPermanentAuthRejection(profileError)) {
+        await rejectPermanentAuth(profileError);
+      }
       if (profileError instanceof ApiError && profileError.isGatewayError) {
+        throw profileError;
+      }
+      // Do not stack another /auth/me for ordinary 401 — refresh path handles it.
+      if (profileError instanceof ApiError && profileError.isUnauthorized) {
         throw profileError;
       }
       user = await getProfileWithRetry(token);
     }
     return user ? { token, user } : null;
   } catch (error) {
+    if (isPermanentAuthRejection(error)) {
+      await rejectPermanentAuth(error);
+    }
     if (error instanceof ApiError && (error.isGatewayError || error.status >= 500)) {
       throw error;
     }
@@ -171,6 +192,9 @@ export const getSession = cache(async (): Promise<Session | null> => {
         const user = await getProfileWithRetry(token);
         return user ? { token, user } : null;
       } catch (retryError) {
+        if (isPermanentAuthRejection(retryError)) {
+          await rejectPermanentAuth(retryError);
+        }
         const sticky = stickyProfileForToken(token);
         if (sticky) return { token, user: sticky };
         if (isSignInCheckConflict(retryError) || isSignInCheckConflict(error)) {
@@ -200,6 +224,9 @@ export const getSession = cache(async (): Promise<Session | null> => {
       const user = await getProfileWithRetry(token);
       return user ? { token, user } : null;
     } catch (retryError) {
+      if (isPermanentAuthRejection(retryError)) {
+        await rejectPermanentAuth(retryError);
+      }
       if (retryError instanceof ApiError) {
         if (retryError.isUnauthorized) return null;
         if (retryError.isGatewayError) throw retryError;

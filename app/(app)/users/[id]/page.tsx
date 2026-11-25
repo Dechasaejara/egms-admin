@@ -91,9 +91,6 @@ export default async function UserDetailPage({
   const showUnlock = canManage && canUnlockUserLogin(profile);
   const identityLinked = isIdentityProviderLinked(profile);
   const showLinkIdentity = canManage && canLinkIdentityAccount(profile);
-  const unlockHintKey =
-    provider === "OIDC" ? "users.unlockLoginHintOidc" : "users.unlockLoginHintLocal";
-
   return (
     <>
       <PageHeader
@@ -170,7 +167,9 @@ export default async function UserDetailPage({
                   action={unlockUserLoginAction.bind(null, id)}
                   className="mt-4"
                 >
-                  <p className="mb-3 text-sm text-muted">{t(locale, unlockHintKey)}</p>
+                  <p className="mb-3 text-sm text-muted">
+                    {t(locale, "users.unlockLoginHintLocal")}
+                  </p>
                   <SubmitButton locale={locale} variant="ghost">
                     {t(locale, "users.unlockLogin")}
                   </SubmitButton>

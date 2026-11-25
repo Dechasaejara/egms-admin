@@ -3,9 +3,11 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
-import { getProfileForLogin, getProfileOnce, getProfileWithRetry } from "@/lib/api/auth";
+import { getProfileForLogin, getProfileOnce } from "@/lib/api/auth";
+import { isPermanentAuthRejection } from "@/lib/auth/permanent-auth-rejection";
 import { rememberStickyProfile, stickyProfileForToken } from "@/lib/auth/sticky-profile";
 import type { AuthUser } from "@/lib/api/types";
+import { ApiError } from "@/lib/api/client";
 
 const PROFILE_REVALIDATE_SECONDS = 45;
 /** After OIDC/password login, avoid a second stacked /auth/me on the first app shell load. */
@@ -26,6 +28,8 @@ async function readProfileCached(token: string): Promise<AuthUser> {
         rememberStickyProfile(token, user);
         return user;
       } catch (error) {
+        if (isPermanentAuthRejection(error)) throw error;
+        if (error instanceof ApiError && error.isUnauthorized) throw error;
         const sticky = stickyProfileForToken(token);
         if (sticky) return sticky;
         throw error;

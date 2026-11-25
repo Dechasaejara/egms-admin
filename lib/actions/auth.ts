@@ -9,6 +9,7 @@ import { safeRedirectPath } from "@/lib/auth/access-token";
 import { normalizeLoginTokens } from "@/lib/auth-tokens";
 import { getAccessTokenForLogout, getSession } from "@/lib/dal";
 import { rethrowIfNext } from "@/lib/query";
+import { isPermanentAuthRejection } from "@/lib/auth/permanent-auth-rejection";
 import {
   isSignInCheckConflict,
   isTransientSessionProfileError,
@@ -47,6 +48,9 @@ async function ensureAdminPortalUser(accessToken: string) {
 }
 
 function gatewayLoginErrorState(error: unknown): AuthState {
+  if (isPermanentAuthRejection(error)) {
+    return { errorKey: "login.accountInactive" };
+  }
   if (error instanceof ApiError) {
     return apiErrorState(error);
   }
@@ -255,7 +259,7 @@ export async function syncOidcSessionAction(input: {
   await storeTokens(
     {
       accessToken: input.accessToken,
-      refreshToken: nextRefresh || undefined,
+      refreshToken: nextRefresh,
       expiresIn: input.expiresIn,
       tokenType: "Bearer",
     },

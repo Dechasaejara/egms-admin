@@ -24,21 +24,21 @@ describe("canUnlockUserLogin", () => {
     ).toBe(true);
   });
 
-  it("allows unlock for locked OIDC accounts", () => {
+  it("denies unlock for locked OIDC accounts", () => {
     expect(
       canUnlockUserLogin({
         ...base,
         accountProvider: "OIDC",
         lockedUntil: new Date(Date.now() + 60_000).toISOString(),
       }),
-    ).toBe(true);
+    ).toBe(false);
   });
 
   it("denies unlock when not locked", () => {
     expect(
       canUnlockUserLogin({
         ...base,
-        accountProvider: "OIDC",
+        accountProvider: "LOCAL",
         failedLoginCount: 0,
         lockedUntil: null,
       }),

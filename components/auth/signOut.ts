@@ -13,15 +13,31 @@ async function clearOidcBrowserState() {
   try {
     await getOidcUserManager().removeUser();
   } catch {
-    /* sessionStorage already cleared */
+    /* sessionStorage / localStorage already cleared */
   }
 }
 
-/** EGMS POST /auth/logout, clear app cookies, then return to the login page (no Keycloak logout screen). */
+/**
+ * EGMS POST /auth/logout (audit + sid denylist), clear app cookies, then Keycloak
+ * RP-initiated logout so the next sign-in gets a new sid (FRONTEND_AUTH.md).
+ * Skipping IdP logout reuses the denylisted sid → 401 Session ended on /auth/me.
+ */
 export async function signOutOfApp() {
   const result = await prepareLogoutAction();
   if (result.oidc) {
-    await clearOidcBrowserState();
+    clearOidcCookieSyncThrottle();
+    markOidcSignedOut();
+    try {
+      const manager = getOidcUserManager();
+      const user = await manager.getUser();
+      await manager.signoutRedirect({
+        id_token_hint: user?.id_token,
+        post_logout_redirect_uri: `${window.location.origin.replace(/\/$/, "")}${LOGIN_AFTER_SIGN_OUT}`,
+      });
+      return;
+    } catch {
+      await clearOidcBrowserState();
+    }
   }
   window.location.assign(LOGIN_AFTER_SIGN_OUT);
 }

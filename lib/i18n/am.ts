@@ -651,6 +651,9 @@ export const am: Messages = {
     mfaNoTokens: "ኤምኤፍኤ ተሳክቷል ግን ቶከን አልተመለሰም።",
     sessionExpired: "የእርስዎ ክፍለ ጊዜ አልቋል። እንደገና ይግቡ።",
     signInRejected: "ልክ ያልሆኑ የመግቢያ መረጃዎች ወይም ሚናዎች።",
+    accountInactive:
+      "ይህ መለያ በ EGMS ንቁ አይደለም፣ ወይም ከማንነት አቅራቢ ተጠቃሚ ጋር አልተገናኘም። አስተዳዳሪ መለያውን እንዲያንቁ ወይም keycloak-link እንዲያሄዱ ይጠይቁ።",
+    sessionEnded: "የ EGMS ክፍለ ጊዜዎ አልቋል። እንደገና ይግቡ።",
     oidcSignIn: "ይግቡ",
     oidcRedirecting: "በመሄድ…",
     oidcRedirectFailed: "መግቢያ ሊጀመር አልተሳካም። እንደገና ይሞክሩ።",
