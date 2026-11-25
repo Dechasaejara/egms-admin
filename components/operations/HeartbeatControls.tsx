@@ -10,10 +10,13 @@ import { t, type Locale } from "@/lib/i18n";
 export function HeartbeatControls({
   locale,
   productionLineId,
+  canOperate = true,
 }: {
   locale: Locale;
   productionLineId: string;
+  canOperate?: boolean;
 }) {
+  if (!canOperate) return null;
   const router = useRouter();
   const [auto, setAuto] = useState(false);
 

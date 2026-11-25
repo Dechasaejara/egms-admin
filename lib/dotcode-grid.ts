@@ -2,16 +2,28 @@
 
 const GRID = 32;
 
-export function decodeDotGrid(encoded: string): boolean[] | null {
-  const cleaned = encoded.trim();
-  if (!cleaned) return null;
-  let bytes: Uint8Array;
+function bytesFromBase64(cleaned: string): Uint8Array | null {
   try {
-    const buffer = Buffer.from(cleaned, "base64");
-    bytes = new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+    if (typeof Buffer !== "undefined") {
+      const buffer = Buffer.from(cleaned, "base64");
+      return new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+    }
+    const binary = atob(cleaned.replace(/\s/g, ""));
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index += 1) {
+      bytes[index] = binary.charCodeAt(index);
+    }
+    return bytes;
   } catch {
     return null;
   }
+}
+
+export function decodeDotGrid(encoded: string): boolean[] | null {
+  const cleaned = encoded.trim();
+  if (!cleaned) return null;
+  const bytes = bytesFromBase64(cleaned);
+  if (!bytes) return null;
   if (bytes.length < (GRID * GRID) / 8) return null;
   const cells = new Array<boolean>(GRID * GRID);
   for (let index = 0; index < cells.length; index += 1) {

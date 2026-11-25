@@ -85,12 +85,12 @@ export function HeaderProfileMenu({
             <ul className="header-chrome-menu-list">
               <li>
                 <Link
-                  href={`/users/${user.id}`}
+                  href="/account"
                   className="header-chrome-menu-item"
                   onClick={() => setOpen(false)}
                 >
                   <NavIcon name="users" className="header-chrome-menu-icon" />
-                  {t(locale, "app.profile")}
+                  {t(locale, "account.menu")}
                 </Link>
               </li>
               {showSettings ? (

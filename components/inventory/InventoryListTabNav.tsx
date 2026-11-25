@@ -47,8 +47,9 @@ export function InventoryListTabNav({
   view: InventoryListView;
   organizationId?: string;
   batchId?: string;
-  stampCount: number;
-  returnCount: number;
+  /** Omitted on the inactive tab to avoid an extra list fetch per navigation. */
+  stampCount?: number;
+  returnCount?: number;
 }) {
   const scope = { organizationId, batchId };
   const tabs = [

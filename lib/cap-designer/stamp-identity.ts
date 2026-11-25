@@ -15,7 +15,19 @@ export function syncStampIdentity(stampUid: string) {
   };
 }
 
+export const EMPTY_STAMP_IDENTITY = {
+  stampUid: "",
+  dotCode: "",
+  uiId: "",
+} as const;
+
+export function hasDesignerStampIdentity(
+  state: Pick<{ stampUid: string }, "stampUid">,
+) {
+  return Boolean(state.stampUid.trim());
+}
+
 export function stampQrPayload(stampUid: string) {
   const trimmed = stampUid.trim();
-  return trimmed || "EGMS-SAMPLE";
+  return trimmed;
 }

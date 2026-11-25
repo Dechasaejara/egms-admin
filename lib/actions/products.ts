@@ -13,7 +13,14 @@ import {
   updateProduct,
   type CreateVariantInput,
 } from "@/lib/api/products";
-import type { ProductVariant } from "@/lib/api/types";
+import type { AuthUser, ProductVariant } from "@/lib/api/types";
+import {
+  assertProductApprove,
+  assertProductCreate,
+  assertProductUpdate,
+  isActionState,
+  resolveActionUser,
+} from "@/lib/actions/action-auth";
 import { withAccessToken } from "@/lib/dal";
 import {
   optionalNumberField,
@@ -31,6 +38,30 @@ function reason(formData: FormData) {
   return String(formData.get("reason") ?? "").trim();
 }
 
+async function requireProductCreate(): Promise<AuthUser | ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertProductCreate(auth);
+  if (denied) return denied;
+  return auth;
+}
+
+async function requireProductUpdate(): Promise<AuthUser | ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertProductUpdate(auth);
+  if (denied) return denied;
+  return auth;
+}
+
+async function requireProductApprove(): Promise<AuthUser | ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertProductApprove(auth);
+  if (denied) return denied;
+  return auth;
+}
+
 export async function loadProductVariants(productId: string): Promise<ProductVariant[]> {
   if (!productId) return [];
   try {
@@ -45,6 +76,8 @@ export async function createProductAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await requireProductCreate();
+  if (isActionState(auth)) return auth;
   const required = requireAll(formData, [
     { name: "organizationId", errorKey: "common.selectOrganization" },
     { name: "goodsCategoryId", errorKey: "common.selectCategory" },
@@ -92,6 +125,8 @@ export async function updateProductAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await requireProductUpdate();
+  if (isActionState(auth)) return auth;
   return runMutation(
     `/catalog/${id}`,
     (token) =>
@@ -117,6 +152,8 @@ export async function submitProductAction(
   _p: ActionState,
   _f: FormData,
 ) {
+  const auth = await requireProductCreate();
+  if (isActionState(auth)) return auth;
   return runMutation(`/catalog/${id}`, (token) => submitProduct(token, id), {
     okKey: "toast.productSubmitted",
   });
@@ -127,6 +164,8 @@ export async function approveProductAction(
   _p: ActionState,
   formData: FormData,
 ) {
+  const auth = await requireProductApprove();
+  if (isActionState(auth)) return auth;
   return runMutation(`/catalog/${id}`, (token) =>
     approveProduct(token, id, reason(formData) || undefined),
   { okKey: "toast.productApproved" });
@@ -137,6 +176,8 @@ export async function rejectProductAction(
   _p: ActionState,
   formData: FormData,
 ) {
+  const auth = await requireProductApprove();
+  if (isActionState(auth)) return auth;
   return runMutation(`/catalog/${id}`, (token) =>
     rejectProduct(token, id, reason(formData) || undefined),
   { okKey: "toast.productRejected" });
@@ -147,6 +188,8 @@ export async function suspendProductAction(
   _p: ActionState,
   formData: FormData,
 ) {
+  const auth = await requireProductApprove();
+  if (isActionState(auth)) return auth;
   return runMutation(`/catalog/${id}`, (token) =>
     suspendProduct(token, id, reason(formData) || undefined),
   { okKey: "toast.productUpdated" });
@@ -157,6 +200,8 @@ export async function discontinueProductAction(
   _p: ActionState,
   _f: FormData,
 ) {
+  const auth = await requireProductApprove();
+  if (isActionState(auth)) return auth;
   return runMutation(`/catalog/${id}`, (token) => discontinueProduct(token, id), {
     okKey: "toast.productDiscontinued",
   });
@@ -167,6 +212,8 @@ export async function addVariantAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await requireProductUpdate();
+  if (isActionState(auth)) return auth;
   const required = requireAll(formData, [
     { name: "code", errorKey: "validation.requiredCode" },
     { name: "nameEn", errorKey: "validation.requiredNameEn" },
@@ -193,6 +240,8 @@ export async function addPackagingAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await requireProductUpdate();
+  if (isActionState(auth)) return auth;
   const required = requireAll(formData, [
     { name: "level", errorKey: "validation.requiredType" },
     { name: "code", errorKey: "validation.requiredCode" },

@@ -9,6 +9,12 @@ import {
   suspendProductionLine,
   updateProductionLine,
 } from "@/lib/api/production-lines";
+import {
+  assertProductionLineCreate,
+  assertProductionLineUpdate,
+  isActionState,
+  resolveActionUser,
+} from "@/lib/actions/action-auth";
 import { runMutation, runRedirect, type ActionState } from "@/lib/actions/state";
 import type { ProductionLine } from "@/lib/api/types";
 import { withAccessToken } from "@/lib/dal";
@@ -22,6 +28,18 @@ function reason(formData: FormData) {
   return String(formData.get("reason") ?? "").trim();
 }
 
+async function gateProductionLineCreate(): Promise<ActionState | null> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  return assertProductionLineCreate(auth);
+}
+
+async function gateProductionLineUpdate(): Promise<ActionState | null> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  return assertProductionLineUpdate(auth);
+}
+
 function facilityPaths(facilityId: string, lineId?: string) {
   const paths = [`/facilities/${facilityId}`];
   if (lineId) paths.push(`/facilities/${facilityId}/production-lines/${lineId}`);
@@ -32,6 +50,8 @@ export async function createBoardProductionLineAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const denied = await gateProductionLineCreate();
+  if (denied) return denied;
   const facilityId = textField(formData, "facilityId");
   if (!facilityId) return { errorKey: "validation.requiredValue" };
   const required = requireAll(formData, [
@@ -53,6 +73,8 @@ export async function createProductionLineAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const denied = await gateProductionLineCreate();
+  if (denied) return denied;
   const required = requireAll(formData, [
     { name: "lineCode", errorKey: "productionLines.lineCodeRequired" },
     { name: "name", errorKey: "validation.requiredNameEn" },
@@ -83,6 +105,8 @@ export async function updateProductionLineAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const denied = await gateProductionLineUpdate();
+  if (denied) return denied;
   return runMutation(facilityPaths(facilityId, lineId), (token) =>
     updateProductionLine(token, lineId, {
       name: optionalTextField(formData, "name"),
@@ -97,6 +121,8 @@ export async function commissionProductionLineAction(
   _p: ActionState,
   _f: FormData,
 ) {
+  const denied = await gateProductionLineUpdate();
+  if (denied) return denied;
   return runMutation(facilityPaths(facilityId, lineId), (token) =>
     commissionProductionLine(token, lineId),
   { okKey: "toast.productionLineCommissioned" });
@@ -108,6 +134,8 @@ export async function suspendProductionLineAction(
   _p: ActionState,
   formData: FormData,
 ) {
+  const denied = await gateProductionLineUpdate();
+  if (denied) return denied;
   return runMutation(facilityPaths(facilityId, lineId), (token) =>
     suspendProductionLine(token, lineId, reason(formData) || undefined),
   { okKey: "toast.productionLineSuspended" });
@@ -119,6 +147,8 @@ export async function reactivateProductionLineAction(
   _p: ActionState,
   _f: FormData,
 ) {
+  const denied = await gateProductionLineUpdate();
+  if (denied) return denied;
   return runMutation(facilityPaths(facilityId, lineId), (token) =>
     reactivateProductionLine(token, lineId),
   { okKey: "toast.productionLineReactivated" });
@@ -141,6 +171,8 @@ export async function decommissionProductionLineAction(
   _p: ActionState,
   formData: FormData,
 ) {
+  const denied = await gateProductionLineUpdate();
+  if (denied) return denied;
   return runMutation(facilityPaths(facilityId, lineId), (token) =>
     decommissionProductionLine(token, lineId, reason(formData) || undefined),
   { okKey: "toast.productionLineDecommissioned" });

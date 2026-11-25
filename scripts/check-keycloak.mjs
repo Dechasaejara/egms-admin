@@ -27,26 +27,41 @@ const issuer = (
   "http://localhost:8080/realms/egms"
 ).replace(/\/$/, "");
 
-const url = `${issuer}/.well-known/openid-configuration`;
+const origin = (process.env.NEXT_PUBLIC_APP_ORIGIN || "http://localhost:5001").replace(
+  /\/$/,
+  "",
+);
+const proxyTarget = process.env.EGMS_KEYCLOAK_PROXY_TARGET?.trim();
+const realmMatch = issuer.match(/\/realms\/([^/]+)/);
+const realm = realmMatch?.[1] ?? "egms";
 
-try {
+async function probe(label, url) {
   const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
   if (!response.ok) {
-    console.error(`HTTP ${response.status} ${url}`);
-    process.exit(1);
+    throw new Error(`HTTP ${response.status} [${label}] ${url}`);
   }
-  const body = await response.json();
+  return response.json();
+}
+
+try {
+  let body;
+  let label = "issuer";
+  try {
+    body = await probe("issuer", `${issuer}/.well-known/openid-configuration`);
+  } catch (directError) {
+    if (!proxyTarget) throw directError;
+    const viaApp = `${origin}/realms/${realm}/.well-known/openid-configuration`;
+    console.warn(`Direct Keycloak probe failed; trying app proxy at ${viaApp}`);
+    body = await probe("app-proxy", viaApp);
+    label = "app-proxy";
+  }
   const clientId =
     process.env.NEXT_PUBLIC_OIDC_CLIENT_ID?.trim() || "egms-admin";
-  const origin = (process.env.NEXT_PUBLIC_APP_ORIGIN || "http://localhost:5001").replace(
-    /\/$/,
-    "",
-  );
   const callback =
     process.env.NEXT_PUBLIC_OIDC_REDIRECT_URL?.trim() || `${origin}/callback`;
   const silent =
     process.env.NEXT_PUBLIC_OIDC_SILENT_RENEW_URL?.trim() || `${origin}/silent-renew`;
-  console.log("Keycloak OK");
+  console.log(`Keycloak OK (${label})`);
   console.log(`issuer: ${body.issuer}`);
   console.log(`admin client_id: ${clientId}`);
   console.log(`Valid redirect URIs: ${callback}, ${silent}`);

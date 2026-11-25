@@ -132,6 +132,13 @@ export function unlockUserLogin(token: string, id: string) {
   });
 }
 
+export function linkKeycloakUser(token: string, id: string) {
+  return apiRequest<AuthUser>(`/users/${id}/keycloak-link`, {
+    method: "POST",
+    token,
+  });
+}
+
 export function listUserSessions(token: string, id: string) {
   return apiListAll<UserSessionInfo>(`/users/${id}/sessions`, { token });
 }

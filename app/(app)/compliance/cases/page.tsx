@@ -12,7 +12,6 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import {
   canInspectCompliance,
   canReadCompliance,
-  isFieldOfficer,
 } from "@/lib/auth/permissions";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
@@ -29,7 +28,7 @@ export default async function ComplianceCasesPage({
     loadPageBootstrap(),
   ]);
   const { user } = session;
-      const officerView = isFieldOfficer(user) && canInspectCompliance(user) && !canReadCompliance(user);
+      const officerView = canInspectCompliance(user) && !canReadCompliance(user);
   if (!canReadCompliance(user) && !officerView) {
     return <ForbiddenState locale={locale} />;
   }

@@ -4,6 +4,7 @@ import {
   createOfficerDeviceEnrollmentToken,
   registerOfficerDevice,
   reassignOfficerDevice,
+  resetOfficerDeviceEnrollment,
 } from "@/lib/api/officer-devices";
 import { officerEnrollmentPayloadFromTokenResponse } from "@/lib/officer-enrollment-payload";
 import { mutationError, type ActionState } from "@/lib/actions/state";
@@ -67,6 +68,38 @@ export async function issueOfficerDeviceEnrollmentTokenAction(
     return {
       ok: true,
       okKey: "officerDevices.tokenIssued",
+      reveal: officerEnrollmentPayloadFromTokenResponse(payload),
+    };
+  } catch (error) {
+    return mutationError(error);
+  }
+}
+
+export async function resetOfficerDeviceEnrollmentAction(
+  deviceId: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const reason = text(formData, "reason");
+  if (reason.length < 10 || reason.length > 300) {
+    return { ok: false, errorKey: "officerDevices.resetReasonInvalid" };
+  }
+  const expiresRaw = optionalText(formData, "expiresInMinutes");
+  const expiresInMinutes = expiresRaw ? Number(expiresRaw) : undefined;
+  try {
+    const payload = await withAccessToken(
+      (token) =>
+        resetOfficerDeviceEnrollment(token, deviceId, {
+          reason,
+          expiresInMinutes,
+        }),
+      { persist: true },
+    );
+    revalidatePath(`/officer-devices/${deviceId}`);
+    revalidatePath("/officer-devices");
+    return {
+      ok: true,
+      okKey: "officerDevices.resetIssued",
       reveal: officerEnrollmentPayloadFromTokenResponse(payload),
     };
   } catch (error) {

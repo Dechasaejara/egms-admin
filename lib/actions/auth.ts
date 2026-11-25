@@ -5,12 +5,17 @@ import { changePassword, login, loginWithMfa, logout } from "@/lib/api/auth";
 import { getLoginUserProfile } from "@/lib/auth/session-profile";
 import { ApiError } from "@/lib/api/client";
 import { canAccessAdminPortal } from "@/lib/auth/permissions";
-import { safeRedirectPath } from "@/lib/auth-refresh";
+import { safeRedirectPath } from "@/lib/auth/access-token";
 import { normalizeLoginTokens } from "@/lib/auth-tokens";
 import { getAccessTokenForLogout, getSession } from "@/lib/dal";
 import { rethrowIfNext } from "@/lib/query";
+import {
+  isSignInCheckConflict,
+  isTransientSessionProfileError,
+} from "@/lib/auth/sign-in-check-conflict";
 import { apiErrorState } from "@/lib/validation/api-errors";
 import { assertEgmsBearerToken } from "@/lib/auth/oidc-access-token";
+import { rememberStickyProfile } from "@/lib/auth/sticky-profile";
 import {
   clearSession,
   getAccessToken,
@@ -48,6 +53,11 @@ function gatewayLoginErrorState(error: unknown): AuthState {
   return { errorKey: "login.failed" };
 }
 
+/** Profile check during OIDC cookie sync — do not wipe httpOnly session on blips. */
+function isBenignSessionProfileError(error: unknown) {
+  return isTransientSessionProfileError(error);
+}
+
 export async function loginAction(
   _prev: AuthState,
   formData: FormData,
@@ -80,15 +90,21 @@ export async function loginAction(
   const tokens = normalizeLoginTokens(result.tokens ?? result);
   if (!tokens) return { errorKey: "login.noTokens" };
   if (result.user && !canAccessAdminPortal(result.user)) {
-    return { errorKey: "login.adminPortalOnly" };
+    return { errorKey: "login.signInRejected" };
   }
   await storeTokens(tokens, "local");
   try {
-    if (!(await ensureAdminPortalUser(tokens.accessToken))) {
-      return { errorKey: "login.adminPortalOnly" };
+    const portalUser = result.user;
+    if (portalUser && canAccessAdminPortal(portalUser)) {
+      rememberStickyProfile(tokens.accessToken, portalUser);
+    } else if (!(await ensureAdminPortalUser(tokens.accessToken))) {
+      return { errorKey: "login.signInRejected" };
     }
   } catch (error) {
     rethrowIfNext(error);
+    if (isSignInCheckConflict(error)) {
+      return { navigateTo: loginNavigationTarget(formData) };
+    }
     await clearSession();
     return gatewayLoginErrorState(error);
   }
@@ -121,11 +137,17 @@ export async function mfaAction(
   if (!tokens) return { errorKey: "login.mfaNoTokens" };
   await storeTokens(tokens, "local");
   try {
-    if (!(await ensureAdminPortalUser(tokens.accessToken))) {
-      return { errorKey: "login.adminPortalOnly" };
+    const portalUser = result.user;
+    if (portalUser && canAccessAdminPortal(portalUser)) {
+      rememberStickyProfile(tokens.accessToken, portalUser);
+    } else if (!(await ensureAdminPortalUser(tokens.accessToken))) {
+      return { errorKey: "login.signInRejected" };
     }
   } catch (error) {
     rethrowIfNext(error);
+    if (isSignInCheckConflict(error)) {
+      return { navigateTo: loginNavigationTarget(formData) };
+    }
     await clearSession();
     return gatewayLoginErrorState(error);
   }
@@ -183,10 +205,16 @@ export async function storeOidcSessionAction(input: {
   await storeTokens(tokens, "oidc");
   try {
     if (!(await ensureAdminPortalUser(tokens.accessToken))) {
-      return { errorKey: "login.adminPortalOnly" };
+      return { errorKey: "login.signInRejected" };
     }
   } catch (error) {
     rethrowIfNext(error);
+    if (isSignInCheckConflict(error)) {
+      return { nextPath: safeRedirectPath(input.nextPath) };
+    }
+    if (isBenignSessionProfileError(error)) {
+      return { errorKey: "login.gatewayUnreachable" };
+    }
     await clearSession();
     return gatewayLoginErrorState(error);
   }
@@ -210,37 +238,33 @@ export async function syncOidcSessionAction(input: {
     }
     return { ok: false, errorKey: "login.oidcNoAccessToken" };
   }
-  const nextRefresh = input.refreshToken ?? "";
   const [currentAccess, currentRefresh, provider] = await Promise.all([
     getAccessToken(),
     getRefreshToken(),
     getAuthProvider(),
   ]);
+  /** Never wipe an existing refresh cookie when the client omits refresh_token. */
+  const nextRefresh = input.refreshToken?.trim() || currentRefresh || "";
   if (
     provider === "oidc" &&
     currentAccess === input.accessToken &&
-    (!nextRefresh || currentRefresh === nextRefresh)
+    (!input.refreshToken?.trim() || currentRefresh === input.refreshToken.trim())
   ) {
     return { ok: true };
   }
   await storeTokens(
     {
       accessToken: input.accessToken,
-      refreshToken: nextRefresh,
+      refreshToken: nextRefresh || undefined,
       expiresIn: input.expiresIn,
       tokenType: "Bearer",
     },
     "oidc",
   );
-  try {
-    if (!(await ensureAdminPortalUser(input.accessToken))) {
-      return { ok: false, errorKey: "login.adminPortalOnly" };
-    }
-  } catch (error) {
-    rethrowIfNext(error);
-    await clearSession();
-    return { ok: false, ...gatewayLoginErrorState(error) };
-  }
+  /**
+   * Cookie mirror only — do not re-run portal profile gates or clearSession here.
+   * Layout `requireAdminPortalSession` owns access; sync blips must not log the user out.
+   */
   return { ok: true };
 }
 

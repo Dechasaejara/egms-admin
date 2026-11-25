@@ -18,7 +18,7 @@ export function OverviewTrendCharts({
   if (trends.length === 0) return null;
 
   return (
-    <section className="card ui-surface-pad">
+    <section className="card">
       <DashboardSection
         title={t(locale, titleKey)}
         description={t(locale, descriptionKey)}

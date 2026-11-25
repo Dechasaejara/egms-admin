@@ -30,6 +30,7 @@ import {
   type DashboardTabId,
   visibleDashboardTabs,
 } from "@/lib/dashboard-tabs";
+import { TabRail, tabDomId } from "@/components/ui/TabRail";
 import { useMemo, useState } from "react";
 
 export const CHART_COLORS = [
@@ -336,19 +337,24 @@ function ChartTypeRail({
   onChange: (type: DashboardChartType) => void;
 }) {
   return (
-    <div className="dashboard-chart-type-rail" role="group" aria-label={t(locale, "overview.chartTypeLabel")}>
-      {DASHBOARD_CHART_TYPES.map((type) => (
-        <button
-          key={type}
-          type="button"
-          className="dashboard-chart-type"
-          data-state={value === type ? "active" : "idle"}
-          aria-pressed={value === type}
-          onClick={() => onChange(type)}
-        >
-          {chartTypeLabel(locale, type)}
-        </button>
-      ))}
+    <div className="dashboard-chart-type-rail" role="tablist" aria-label={t(locale, "overview.chartTypeLabel")}>
+      {DASHBOARD_CHART_TYPES.map((type) => {
+        const selected = value === type;
+        return (
+          <button
+            key={type}
+            type="button"
+            role="tab"
+            className="dashboard-chart-type"
+            data-state={selected ? "active" : "idle"}
+            aria-selected={selected}
+            tabIndex={selected ? 0 : -1}
+            onClick={() => onChange(type)}
+          >
+            {chartTypeLabel(locale, type)}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -369,7 +375,7 @@ function DashboardChartCard({
   const presentation = dashboardSeriesPresentation(locale, entry);
 
   return (
-    <article className="card dashboard-chart-card ui-surface-pad">
+    <article className="card dashboard-chart-card">
       <h3 className="font-semibold text-ink">{presentation.title}</h3>
       {presentation.description ? (
         <p className="mt-1 text-sm text-ink-soft">{presentation.description}</p>
@@ -401,43 +407,39 @@ export function DashboardChartTabs({
 
   if (series.length === 0) {
     return (
-      <section className="card ui-surface-pad">
+      <section className="card">
         <p className="text-sm text-ink-soft">{t(locale, "overview.noChart")}</p>
       </section>
     );
   }
 
   return (
-    <section className="card ui-surface-pad">
+    <section className="">
       <DashboardSection
         title={t(locale, "overview.chartsTitle")}
         description={t(locale, "overview.chartsDescription")}
       />
 
       {tabs.length > 1 ? (
-        <div className="dashboard-tab-rail mt-5" role="tablist" aria-label={t(locale, "overview.analytics")}>
-          {tabs.map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              role="tab"
-              id={`dashboard-tab-${tab}`}
-              aria-selected={resolvedTab === tab}
-              aria-controls={`dashboard-panel-${tab}`}
-              className="dashboard-tab"
-              data-state={resolvedTab === tab ? "active" : "idle"}
-              onClick={() => setActiveTab(tab)}
-            >
-              {tabLabel(locale, tab)}
-            </button>
-          ))}
+        <div className="dashboard-charts-tab-rail mt-5">
+          <TabRail
+            activeId={resolvedTab}
+            items={tabs.map((tab) => ({
+              id: tab,
+              label: tabLabel(locale, tab),
+              panelId: `dashboard-panel-${tab}`,
+            }))}
+            ariaLabel={t(locale, "overview.analytics")}
+            variant="page-list"
+            onSelect={(id) => setActiveTab(id as DashboardTabId)}
+          />
         </div>
       ) : null}
 
       <div
         id={resolvedTab ? `dashboard-panel-${resolvedTab}` : undefined}
         role="tabpanel"
-        aria-labelledby={resolvedTab ? `dashboard-tab-${resolvedTab}` : undefined}
+        aria-labelledby={resolvedTab ? tabDomId(resolvedTab) : undefined}
         className="dashboard-tab-panel mt-5"
       >
         <div className="grid gap-4 lg:grid-cols-2">

@@ -3,7 +3,6 @@ import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { ListPagePanel, PageListShell } from "@/components/ui/PageListShell";
-import { PageStat, PageStatGrid } from "@/components/ui/PageSection";
 import { PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { canCreateUid } from "@/lib/auth/permissions";
@@ -56,28 +55,11 @@ export async function StampBatchesPageContent({
   const serverPagination = toServerPagination(
     batchesPage.data.pageInfo,
     pagination.pageSize,
-  );
-  const totals = rows.reduce(
-    (sum, batch) => {
-      sum.quantity += batch.quantity ?? 0;
-      sum.issued += batch.issuedQuantity ?? 0;
-      sum.remaining += remainingIssueQty(batch);
-      return sum;
-    },
-    { quantity: 0, issued: 0, remaining: 0 },
+    pagination.page,
   );
 
   return (
     <PageListShell locale={locale}>
-      <PageStatGrid>
-        <PageStat
-          label={t(locale, "common.batch")}
-          value={formatQty(serverPagination?.totalItems ?? rows.length, locale)}
-        />
-        <PageStat label={t(locale, "common.quantity")} value={formatQty(totals.quantity, locale)} />
-        <PageStat label={t(locale, "common.issuedQty")} value={formatQty(totals.issued, locale)} />
-        <PageStat label={t(locale, "common.remaining")} value={formatQty(totals.remaining, locale)} />
-      </PageStatGrid>
       {canGenerate ? (
         <p className="list-page-note">{t(locale, "uid.batchesGenerateHint")}</p>
       ) : null}

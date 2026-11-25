@@ -25,7 +25,7 @@ export function DashboardHeroTrendChart({
   const hasData = data.some((row) => row.value > 0);
 
   return (
-    <section className="card dashboard-lome-chart-card ui-surface-pad">
+    <section className="card dashboard-lome-chart-card">
       <DashboardSection
         title={t(locale, "overview.trendsTitle")}
         description={t(locale, "overview.trendsDescription")}

@@ -1,6 +1,12 @@
 import "server-only";
 import { ApiError, apiPage, apiRequest } from "@/lib/api/client";
+import { getFactoryDevice } from "@/lib/api/factory-print";
 import type { DeviceMonitorListMeta, DeviceMonitorRow } from "@/lib/api/types";
+import {
+  applyFactoryDeviceRegistry,
+  coerceMonitorRow,
+  mergeMonitorRows,
+} from "@/lib/monitor-normalize";
 
 export type DeviceMonitorFilters = {
   page?: number;
@@ -30,9 +36,43 @@ export function listDeviceMonitorPage(token: string, filters: DeviceMonitorFilte
 }
 
 export function getDeviceMonitor(token: string, id: string) {
-  return apiRequest<DeviceMonitorRow & DeviceMonitorListMeta>(`/devices/${id}/monitor`, {
+  return apiRequest<unknown>(`/devices/${id}/monitor`, {
     token,
   });
+}
+
+function matchMonitorId(row: DeviceMonitorRow, id: string) {
+  return row.id === id || row.deviceCode === id;
+}
+
+/** Detail row with list + registry hydration when the monitor payload is sparse. */
+export async function loadDeviceMonitorDetail(token: string, id: string) {
+  const raw = await getDeviceMonitor(token, id);
+  let row = coerceMonitorRow(raw, id);
+
+  try {
+    const page = await listDeviceMonitorPage(token, { limit: 100, page: 1, sortBy: "lastSeenAt", sortOrder: "desc" });
+    const listRow = page.data
+      .map((item) => coerceMonitorRow(item, pickListRowId(item, id)))
+      .find((item) => matchMonitorId(item, id));
+    if (listRow) row = mergeMonitorRows(row, listRow);
+  } catch (error) {
+    if (!(error instanceof ApiError && (error.status === 404 || error.status === 405))) throw error;
+  }
+
+  try {
+    const registered = await getFactoryDevice(token, id);
+    row = applyFactoryDeviceRegistry(row, registered);
+  } catch (error) {
+    if (!(error instanceof ApiError && (error.status === 404 || error.status === 405))) throw error;
+  }
+
+  return row;
+}
+
+function pickListRowId(item: DeviceMonitorRow, fallback: string) {
+  const extended = item as DeviceMonitorRow & { deviceId?: string };
+  return item.id ?? extended.deviceId ?? fallback;
 }
 
 export type DeviceMonitorListResult = {

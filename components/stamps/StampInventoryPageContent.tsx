@@ -1,18 +1,20 @@
 import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import type { StampReturn } from "@/lib/api/types";
-import { listFacilities } from "@/lib/api/facilities";
-import { listProducts } from "@/lib/api/products";
+import {
+  readCachedOrgFacilities,
+  readCachedOrgProducts,
+} from "@/lib/stamps/reference-lists";
 import { listStampReturnsPage, listStampsPage } from "@/lib/api/stamps";
 import { buildStampGridLookups } from "@/lib/stamp-grid";
 import { StampOpsPanel } from "@/components/forms/StampOpsPanel";
 import {
   InventoryListTabNav,
+  inventoryListHref,
   type InventoryListView,
 } from "@/components/inventory/InventoryListTabNav";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { ListPagePanel, PageListShell } from "@/components/ui/PageListShell";
 import { PageListTabPanel } from "@/components/ui/TabRail";
-import { PageStat, PageStatGrid } from "@/components/ui/PageSection";
 import { PageFailure } from "@/components/ui/QueryState";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -52,57 +54,66 @@ export async function StampInventoryPageContent({
   status?: string;
   stampListFilters: Record<string, string>;
 }) {
-  const stampsPageIndex = view === "stamps" ? pagination.page : 1;
-  const stampsPageSize = view === "stamps" ? pagination.pageSize : 1;
-  const returnsPageIndex = view === "returns" ? pagination.page : 1;
-  const returnsPageSize = view === "returns" ? pagination.pageSize : 1;
+  const organizations = await queryStampScopeOrganizations();
 
-  const [stampsPage, returnsPage, organizations] = await Promise.all([
-    query((sessionToken) =>
-      listStampsPage(sessionToken, organizationId, {
-        ...stampListFilters,
-        page: stampsPageIndex,
-        pageSize: stampsPageSize,
-      }),
-    ),
-    query((sessionToken) =>
-      listStampReturnsPage(sessionToken, organizationId, {
-        status,
-        page: returnsPageIndex,
-        pageSize: returnsPageSize,
-      }),
-    ),
-    queryStampScopeOrganizations(),
-  ]);
+  const stampsPage =
+    view === "stamps"
+      ? await query((sessionToken) =>
+          listStampsPage(sessionToken, organizationId, {
+            ...stampListFilters,
+            page: pagination.page,
+            pageSize: pagination.pageSize,
+          }),
+        )
+      : null;
+  const returnsPage =
+    view === "returns"
+      ? await query((sessionToken) =>
+          listStampReturnsPage(sessionToken, organizationId, {
+            status,
+            page: pagination.page,
+            pageSize: pagination.pageSize,
+          }),
+        )
+      : null;
 
-  if (!stampsPage.ok) {
+  if (stampsPage && !stampsPage.ok) {
     return <PageFailure locale={locale} error={stampsPage.error} />;
   }
-  if (!returnsPage.ok) {
+  if (returnsPage && !returnsPage.ok) {
     return <PageFailure locale={locale} error={returnsPage.error} />;
   }
 
-  const facilitiesResult =
+  const facilitiesPromise =
     view === "stamps" || view === "returns"
-      ? await query((token) => listFacilities(token, organizationId))
-      : { ok: true as const, data: [] };
-  const productsResult =
+      ? query((token) => readCachedOrgFacilities(token, organizationId))
+      : Promise.resolve({ ok: true as const, data: [] });
+  const productsPromise =
     view === "stamps"
-      ? await query((token) => listProducts(token, organizationId))
-      : { ok: true as const, data: [] };
+      ? query((token) => readCachedOrgProducts(token, organizationId))
+      : Promise.resolve({ ok: true as const, data: [] });
+  const [facilitiesResult, productsResult] = await Promise.all([facilitiesPromise, productsPromise]);
 
-  const stampRows = view === "stamps" ? stampsPage.data.data : [];
-  const stampPagination =
-    view === "stamps"
-      ? toServerPagination(stampsPage.data.pageInfo, pagination.pageSize)
-      : undefined;
-  const returnRows = view === "returns" ? returnsPage.data.data : [];
-  const returnPagination =
-    view === "returns"
-      ? toServerPagination(returnsPage.data.pageInfo, pagination.pageSize)
-      : undefined;
-  const stampCount = stampsPage.data.pageInfo.totalItems;
-  const returnCount = returnsPage.data.pageInfo.totalItems;
+  const stampRows = stampsPage?.ok ? stampsPage.data.data : [];
+  const stampPagination = stampsPage?.ok
+    ? toServerPagination(
+        stampsPage.data.pageInfo,
+        pagination.pageSize,
+        pagination.page,
+      )
+    : undefined;
+  const returnRows = returnsPage?.ok ? returnsPage.data.data : [];
+  const returnPagination = returnsPage?.ok
+    ? toServerPagination(
+        returnsPage.data.pageInfo,
+        pagination.pageSize,
+        pagination.page,
+      )
+    : undefined;
+  const stampCount =
+    view === "stamps" && stampsPage?.ok ? stampsPage.data.pageInfo.totalItems : undefined;
+  const returnCount =
+    view === "returns" && returnsPage?.ok ? returnsPage.data.pageInfo.totalItems : undefined;
   const stampLookups = buildStampGridLookups({
     organizations: organizations.ok ? organizations.data : [],
     products: productsResult.ok ? productsResult.data : [],
@@ -110,13 +121,11 @@ export async function StampInventoryPageContent({
   });
   const orgById = stampLookups.organizations;
   const facilityById = stampLookups.facilities;
-
   return (
     <PageListShell locale={locale}>
-      <PageStatGrid>
-        <PageStat label={t(locale, "inventory.stamps")} value={stampCount} />
-        <PageStat label={t(locale, "inventory.returns")} value={returnCount} />
-      </PageStatGrid>
+      {view === "stamps" ? (
+        <p className="list-page-note">{t(locale, "inventory.factoryPrintHint")}</p>
+      ) : null}
       <ListPagePanel
         toolbar={
           <InventoryListTabNav

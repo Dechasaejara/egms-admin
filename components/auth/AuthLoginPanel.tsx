@@ -3,7 +3,7 @@
 import { LoginForm } from "@/components/forms/LoginForm";
 import { LoginShieldIcon } from "@/components/auth/LoginIcons";
 import { OidcLoginButton } from "@/components/auth/OidcLoginButton";
-import { OidcSessionResume } from "@/components/auth/OidcSessionResume";
+import { useOidcSessionResume } from "@/components/auth/useOidcSessionResume";
 import { t, type Locale } from "@/lib/i18n";
 
 export function AuthLoginPanel({
@@ -19,16 +19,24 @@ export function AuthLoginPanel({
   localLoginEnabled: boolean;
   skipOidcResume?: boolean;
 }) {
+  const resumeCompleting = useOidcSessionResume(
+    nextPath,
+    oidcPrimary && !skipOidcResume,
+  );
+
   return (
-    <div className="login-signin-panel">
-      <h2 className="login-signin-title">{t(locale, "login.signInTitle")}</h2>
+    <section className="login-signin-panel" aria-labelledby="login-signin-heading">
+      <h2 id="login-signin-heading" className="login-signin-title">
+        {t(locale, "login.signInTitle")}
+      </h2>
       <p className="login-signin-lead">{t(locale, "login.body")}</p>
 
       <div className="login-auth-stack">
-        {oidcPrimary ? (
-          <OidcSessionResume locale={locale} nextPath={nextPath} skip={skipOidcResume} />
-        ) : null}
-        <OidcLoginButton locale={locale} nextPath={nextPath} />
+        <OidcLoginButton
+          locale={locale}
+          nextPath={nextPath}
+          resumeCompleting={oidcPrimary ? resumeCompleting : false}
+        />
 
         {localLoginEnabled ? (
           <>
@@ -51,6 +59,6 @@ export function AuthLoginPanel({
           </p>
         )}
       </div>
-    </div>
+    </section>
   );
 }

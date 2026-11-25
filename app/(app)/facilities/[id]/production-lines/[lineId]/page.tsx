@@ -36,6 +36,7 @@ import { t } from "@/lib/i18n";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import { query, queryRecord } from "@/lib/query";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
+import { LinePrintersPanel } from "@/components/operations/LinePrintersPanel";
 import { normalizeStatus, productionLineActions } from "@/lib/workflow";
 
 export default async function ProductionLineDetailPage({
@@ -68,6 +69,7 @@ export default async function ProductionLineDetailPage({
   }
 
   const lineActive = normalizeStatus(item.status) === "ACTIVE";
+  const lineCommissioned = Boolean(item.commissionedAt);
   const [productionRuns, products] = await Promise.all([
     query((token) => listProductionRuns(token, lineId)),
     lineActive
@@ -209,6 +211,14 @@ export default async function ProductionLineDetailPage({
                 </p>
               ) : null}
             </DetailPanel>
+
+            <LinePrintersPanel
+              locale={locale}
+              user={user}
+              facilityId={facilityId}
+              productionLineId={lineId}
+              lineCommissioned={lineCommissioned}
+            />
           </>
         }
         aside={

@@ -45,11 +45,8 @@ next-env.d.ts
 ./.cursor
 ./.debug
 
-# docs — tracked SSOT + generated API; everything else ignored
+# docs — track handbook + QA overlay; API.md from check:api stays local
 docs/**
-docs/CONTRACT.md
-docs/APP.md
-docs/DEVELOP.md
-docs/API.md
-docs/UPGRADE_CHECKLIST.md
+docs/DEV.md
+docs/EGMS.md
 

@@ -40,6 +40,7 @@ export default async function StampJobDetailPage({
   return (
     <StampJobDetail
       locale={locale}
+      user={user}
       batch={uidBatch.data}
       stampHierarchy={stampHierarchy}
     />

@@ -944,27 +944,7 @@ export function DataGrid({
                   return (
                     <label key={column.id} className="data-grid-filter-field">
                       <span className="label">{column.label}</span>
-                      {meta?.exact ? (
-                        <Dropdown
-                          locale={locale}
-                          value={columnFilters[column.id] ?? ""}
-                          placeholder={t(locale, "grid.allValues")}
-                          options={[
-                            { value: "", label: t(locale, "grid.allValues") },
-                            ...meta.options.map((option) => ({
-                              value: option,
-                              label: option,
-                            })),
-                          ]}
-                          onValueChange={(next) => {
-                            setColumnFilters((current) => ({
-                              ...current,
-                              [column.id]: next,
-                            }));
-                            setPage(1);
-                          }}
-                        />
-                      ) : (
+                      {column.filter === "text" ? (
                         <input
                           className="field"
                           value={columnFilters[column.id] ?? ""}
@@ -973,6 +953,27 @@ export function DataGrid({
                             setColumnFilters((current) => ({
                               ...current,
                               [column.id]: event.target.value,
+                            }));
+                            setPage(1);
+                          }}
+                        />
+                      ) : (
+                        <Dropdown
+                          locale={locale}
+                          searchable
+                          value={columnFilters[column.id] ?? ""}
+                          placeholder={t(locale, "grid.allValues")}
+                          options={[
+                            { value: "", label: t(locale, "grid.allValues") },
+                            ...(meta?.options ?? []).map((option) => ({
+                              value: option,
+                              label: option,
+                            })),
+                          ]}
+                          onValueChange={(next) => {
+                            setColumnFilters((current) => ({
+                              ...current,
+                              [column.id]: next,
                             }));
                             setPage(1);
                           }}

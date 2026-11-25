@@ -3,21 +3,26 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { getProfileWithRetry } from "@/lib/api/auth";
+import { isSignInCheckConflict } from "@/lib/auth/sign-in-check-conflict";
+import { stickyProfileForToken } from "@/lib/auth/sticky-profile";
 import { getCachedUserProfile } from "@/lib/auth/session-profile";
 import { ApiError } from "@/lib/api/client";
 import type { AuthUser } from "@/lib/api/types";
 import { canAccessAdminPortal, hasAdminSystem } from "@/lib/auth/permissions";
-import { isAccessTokenExpired, isAccessTokenUsable } from "@/lib/auth-refresh";
+import {
+  accessValidForGateway,
+  isAccessTokenExpired,
+} from "@/lib/auth/access-token";
 import { refreshSessionTokens } from "@/lib/auth/refresh-coordinator";
 import { normalizeTokens } from "@/lib/auth-tokens";
 import { resolveRefreshProvider } from "@/lib/auth/token-kind";
 import { ACCESS_REFRESH_LEEWAY_SECONDS } from "@/lib/auth-cookies";
+import { rethrowIfNext } from "@/lib/query";
 import {
-  clearSession,
   getAccessToken,
   getAuthProvider,
   getRefreshToken,
-  storeTokens,
+  persistSessionTokens,
 } from "@/lib/session";
 
 export type Session = {
@@ -31,28 +36,75 @@ export type AccessOptions = {
 
 const ensureFreshAccessToken = cache(async (): Promise<string | null> => {
   const refreshToken = await getRefreshToken();
-  if (!refreshToken) return null;
-  const accessToken = await getAccessToken();
+  let accessToken = await getAccessToken();
   const provider = resolveRefreshProvider(await getAuthProvider(), accessToken);
-  const refreshed = await refreshSessionTokens(refreshToken, { provider });
+
+  if (accessToken && accessValidForGateway(accessToken)) {
+    return accessToken;
+  }
+
+  if (!refreshToken) return null;
+
+  let refreshed = await refreshSessionTokens(refreshToken, { provider });
   if (refreshed.ok) {
     const tokens = normalizeTokens(refreshed.tokens);
     if (!tokens) return null;
-    await storeTokens(tokens, provider);
+    await persistSessionTokens(tokens, provider);
     return tokens.accessToken;
   }
-  const existing = await getAccessToken();
-  if (existing && isAccessTokenUsable(existing)) return existing;
-  return null;
+
+  /**
+   * Rotation race: proxy or silent-renew may have already consumed this refresh token
+   * and written a newer cookie — retry once with the latest value before giving up.
+   */
+  if (refreshed.reason === "invalid") {
+    const latestRefresh = await getRefreshToken();
+    if (latestRefresh && latestRefresh !== refreshToken) {
+      refreshed = await refreshSessionTokens(latestRefresh, { provider });
+      if (refreshed.ok) {
+        const tokens = normalizeTokens(refreshed.tokens);
+        if (!tokens) return null;
+        await persistSessionTokens(tokens, provider);
+        return tokens.accessToken;
+      }
+    }
+  }
+
+  accessToken = await getAccessToken();
+  if (accessToken && accessValidForGateway(accessToken)) {
+    return accessToken;
+  }
+  if (refreshed.reason === "transient" && accessToken) {
+    return accessToken;
+  }
+  if (refreshed.reason === "invalid") {
+    return null;
+  }
+  return accessToken ?? null;
 });
 
 async function resolveAccessToken(): Promise<string | undefined> {
   const existing = await getAccessToken();
   if (!existing) return (await ensureFreshAccessToken()) ?? undefined;
-  if (!isAccessTokenExpired(existing, ACCESS_REFRESH_LEEWAY_SECONDS)) return existing;
-  /** Proxy may have just failed refresh while access is still valid — avoid a second refresh (rotation races). */
-  if (isAccessTokenUsable(existing, 30)) return existing;
-  return (await ensureFreshAccessToken()) ?? undefined;
+
+  if (!accessValidForGateway(existing)) {
+    return (await ensureFreshAccessToken()) ?? undefined;
+  }
+
+  if (!isAccessTokenExpired(existing, ACCESS_REFRESH_LEEWAY_SECONDS)) {
+    return existing;
+  }
+
+  /**
+   * Inside proactive leeway but still valid for the gateway — avoid a second refresh (OIDC rotation races).
+   * `OidcSessionRenew` / proxy keep cookies fresh; refresh here when `exp` is actually past.
+   */
+  const provider = resolveRefreshProvider(await getAuthProvider(), existing);
+  if (provider === "oidc") {
+    return existing;
+  }
+
+  return (await ensureFreshAccessToken()) ?? existing;
 }
 
 async function refreshAndStoreAccessToken(): Promise<string | undefined> {
@@ -65,6 +117,16 @@ export async function withAccessToken<T>(
 ): Promise<T> {
   void options.persist;
   let token = await resolveAccessToken();
+  if (!token) {
+    const refreshToken = await getRefreshToken();
+    if (refreshToken) {
+      token =
+        (await refreshAndStoreAccessToken()) ??
+        (await getAccessToken()) ??
+        undefined;
+    }
+  }
+  if (!token && !(await getRefreshToken())) redirect("/login");
   if (!token) redirect("/login");
 
   try {
@@ -73,8 +135,12 @@ export async function withAccessToken<T>(
     if (error instanceof ApiError && error.isUnauthorized) {
       token = await refreshAndStoreAccessToken();
       if (!token) {
+        token = (await getAccessToken()) ?? undefined;
+      }
+      if (!token && !(await getRefreshToken())) {
         redirect("/login");
       }
+      if (!token) throw error;
       return await fn(token);
     }
     throw error;
@@ -100,17 +166,36 @@ export const getSession = cache(async (): Promise<Session | null> => {
     if (error instanceof ApiError && (error.isGatewayError || error.status >= 500)) {
       throw error;
     }
-    if (error instanceof ApiError && error.isRateLimited) {
+    if (error instanceof ApiError && (error.isRateLimited || isSignInCheckConflict(error))) {
       try {
         const user = await getProfileWithRetry(token);
         return user ? { token, user } : null;
-      } catch {
-        return null;
+      } catch (retryError) {
+        const sticky = stickyProfileForToken(token);
+        if (sticky) return { token, user: sticky };
+        if (isSignInCheckConflict(retryError) || isSignInCheckConflict(error)) {
+          const stickyRetry = stickyProfileForToken(token);
+          if (stickyRetry) return { token, user: stickyRetry };
+          const access = await getAccessToken();
+          if (access && accessValidForGateway(access)) {
+            throw error;
+          }
+        }
+        rethrowIfNext(retryError);
+        throw retryError;
       }
     }
     if (!(error instanceof ApiError && error.isUnauthorized)) throw error;
     token = await refreshAndStoreAccessToken();
-    if (!token) return null;
+    if (!token) {
+      const refresh = await getRefreshToken();
+      const cookieAccess = await getAccessToken();
+      if (refresh && cookieAccess) {
+        const sticky = stickyProfileForToken(cookieAccess);
+        if (sticky) return { token: cookieAccess, user: sticky };
+      }
+      return null;
+    }
     try {
       const user = await getProfileWithRetry(token);
       return user ? { token, user } : null;
@@ -131,30 +216,25 @@ export async function requireSession(): Promise<Session> {
 }
 
 /** App shell — super_admin only (tax/org/field_officer use other portals). */
-export async function requireAdminPortalSession(): Promise<Session> {
+export const requireAdminPortalSession = cache(async (): Promise<Session> => {
   const session = await getSession();
   if (!session) {
     redirect("/login");
   }
   if (!canAccessAdminPortal(session.user)) {
-    await clearSession();
-    redirect("/login?error=admin_portal_only");
+    redirect("/login?reset=1&error=sign_in_rejected");
   }
   return session;
-}
+});
 
 export async function requireAdminPage() {
-  const session = await requireSession();
+  const session = await requireAdminPortalSession();
   return { session, allowed: hasAdminSystem(session.user) };
 }
 
-/** Best-effort token for POST /auth/logout — skip profile load and avoid refresh latency. */
+/** Best-effort token for POST /auth/logout — skip profile load and refresh (local clear is the source of truth). */
 export async function getAccessTokenForLogout() {
-  const existing = await getAccessToken();
-  if (existing) return existing;
-  const refreshToken = await getRefreshToken();
-  if (!refreshToken) return undefined;
-  return (await ensureFreshAccessToken()) ?? undefined;
+  return (await getAccessToken()) ?? undefined;
 }
 
 export { normalizeTokens };

@@ -3,7 +3,7 @@
 import { UserManager, WebStorageStateStore } from "oidc-client-ts";
 import {
   getOidcClientId,
-  getOidcIssuer,
+  getOidcIssuerForBrowser,
   getOidcPostLogoutRedirectUrlForBrowser,
   getOidcRedirectUrlForBrowser,
   getOidcSilentRenewUrlForBrowser,
@@ -14,7 +14,7 @@ let userManagerKey = "";
 
 function oidcSettingsKey() {
   return [
-    getOidcIssuer(),
+    getOidcIssuerForBrowser(),
     getOidcClientId(),
     getOidcRedirectUrlForBrowser(),
     getOidcSilentRenewUrlForBrowser(),
@@ -35,7 +35,7 @@ export function getOidcUserManager() {
   if (!userManager || userManagerKey !== key) {
     userManagerKey = key;
     userManager = new UserManager({
-      authority: getOidcIssuer(),
+      authority: getOidcIssuerForBrowser(),
       // update 11/FRONTEND_AUTH.md — admin portal uses egms-admin, not egms-web (API audience only).
       client_id: getOidcClientId(),
       redirect_uri: getOidcRedirectUrlForBrowser(),

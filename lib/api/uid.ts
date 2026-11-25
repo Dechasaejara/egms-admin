@@ -152,6 +152,14 @@ export async function generateUidBatch(
   return normalizeUidBatch(raw);
 }
 
-export function getUidBatch(token: string, id: string) {
-  return apiRequest<UidBatch>(`/admin/uid-batches/${id}`, { token });
+export async function getUidBatch(token: string, id: string) {
+  const raw = await apiRequest<unknown>(`/admin/uid-batches/${id}`, { token });
+  return normalizeUidBatch(raw) as UidBatch;
+}
+
+export function retryUidBatch(token: string, id: string) {
+  return apiRequest<unknown>(`/admin/uid-batches/${id}/retry`, {
+    method: "POST",
+    token,
+  });
 }

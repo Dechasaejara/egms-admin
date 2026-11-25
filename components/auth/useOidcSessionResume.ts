@@ -10,35 +10,20 @@ import {
 import { getOidcUserManager } from "@/lib/auth/oidc-client";
 import { isOidcSignedOut } from "@/lib/auth/signed-out";
 import { completeLoginNavigation } from "@/lib/auth/complete-login-navigation";
-import { safeRedirectPath } from "@/lib/auth-refresh";
-import { LoadingIndicator } from "@/components/ui/Feedback";
-import { t, type Locale } from "@/lib/i18n";
+import { safeRedirectPath } from "@/lib/auth/access-token";
 
-/** Avoid banner flash on fast "no SSO session" — show UI only if resume takes longer. */
-const RESUME_UI_DELAY_MS = 500;
-
-/** If Keycloak still has a session, renew it instead of showing the login form again. */
-export function OidcSessionResume({
-  locale,
-  nextPath,
-  skip,
-}: {
-  locale: Locale;
-  nextPath: string;
-  skip?: boolean;
-}) {
+/** Silent SSO resume — drives the primary sign-in button loading state (no layout swap). */
+export function useOidcSessionResume(nextPath: string, enabled: boolean) {
   const started = useRef(false);
-  const [showResumeUi, setShowResumeUi] = useState(false);
+  const [completing, setCompleting] = useState(false);
 
   useEffect(() => {
-    if (started.current || skip || !shouldAttemptOidcResume()) return;
+    if (!enabled || started.current || !shouldAttemptOidcResume()) return;
     started.current = true;
-
-    const showTimer = window.setTimeout(() => {
-      setShowResumeUi(true);
-    }, RESUME_UI_DELAY_MS);
+    let active = true;
 
     void (async () => {
+      let keepLoading = false;
       try {
         const manager = getOidcUserManager();
         if (isOidcSignedOut()) {
@@ -51,6 +36,7 @@ export function OidcSessionResume({
           return;
         }
 
+        if (active) setCompleting(true);
         assertEgmsBearerToken(user.access_token);
         const result = await storeOidcSessionAction({
           accessToken: user.access_token,
@@ -60,29 +46,26 @@ export function OidcSessionResume({
         });
         if (result.errorKey) return;
         markOidcResumeAttempt();
+        keepLoading = true;
         completeLoginNavigation(result.nextPath ?? "/");
-      } catch {
-        /* no Keycloak session — the sign-in button stays */
+      } catch (e) {
+        const manager = getOidcUserManager();
+        const wrongClient =
+          e instanceof Error &&
+          (e.message === "INVALID_EGMS_ACCESS_TOKEN" ||
+            e.message === "ID_TOKEN_NOT_ALLOWED");
+        if (wrongClient) {
+          void manager.removeUser();
+        }
       } finally {
-        window.clearTimeout(showTimer);
-        setShowResumeUi(false);
+        if (active && !keepLoading) setCompleting(false);
       }
     })();
 
     return () => {
-      window.clearTimeout(showTimer);
+      active = false;
     };
-  }, [nextPath, skip]);
+  }, [enabled, nextPath]);
 
-  if (!showResumeUi) return null;
-
-  return (
-    <div className="login-session-resume" role="status" aria-live="polite">
-      <LoadingIndicator
-        layout="compact"
-        size="sm"
-        label={t(locale, "login.oidcResumingSession")}
-      />
-    </div>
-  );
+  return completing;
 }

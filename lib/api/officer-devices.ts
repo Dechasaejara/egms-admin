@@ -44,7 +44,17 @@ export type OfficerDeviceEnrollmentToken = {
   expiresAt: string;
 };
 
-/** Live gateway — see docs/API.md § Field officer devices */
+export type OfficerDeviceEnrollmentResetInput = {
+  reason: string;
+  expiresInMinutes?: number;
+};
+
+export type OfficerDeviceEnrollmentReset = OfficerDeviceEnrollmentToken & {
+  revokedCertificateId?: string;
+  revokedFingerprintSha256?: string;
+};
+
+/** Live gateway — see lib/api/officer-devices + check:api */
 export function listOfficerDevicesPage(
   token: string,
   filters: { officerId?: string; trustStatus?: string; page?: number; pageSize?: number } = {},
@@ -91,5 +101,17 @@ export function reassignOfficerDevice(token: string, id: string, officerId: stri
     method: "POST",
     token,
     body: { officerId },
+  });
+}
+
+export function resetOfficerDeviceEnrollment(
+  token: string,
+  id: string,
+  input: OfficerDeviceEnrollmentResetInput,
+) {
+  return apiRequest<OfficerDeviceEnrollmentReset>(`/officer-devices/${id}/enrollment-reset`, {
+    method: "POST",
+    token,
+    body: input,
   });
 }

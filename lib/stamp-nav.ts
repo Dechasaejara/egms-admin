@@ -1,5 +1,6 @@
 import type { StampBatch, StampOrder, StampOrderItem } from "@/lib/api/types";
 import { t, type Locale } from "@/lib/i18n";
+import { DEFAULT_PAGE_SIZE } from "@/lib/list-pagination";
 import { stampOrderItemLabel } from "@/lib/stamp-order";
 
 export type StampCrumb = {
@@ -18,8 +19,23 @@ export function stampBatchesListPath() {
   return STAMP_BATCHES_LIST;
 }
 
-export function stampOrderPath(orderId: string) {
-  return `${STAMP_ORDERS_LIST}/${orderId}`;
+export type StampOrderPathQuery = {
+  page?: number;
+  pageSize?: number;
+  stampBatchId?: string;
+};
+
+export function stampOrderPath(orderId: string, query?: StampOrderPathQuery) {
+  const base = `${STAMP_ORDERS_LIST}/${orderId}`;
+  if (!query) return base;
+  const params = new URLSearchParams();
+  if (query.stampBatchId) params.set("stampBatchId", query.stampBatchId);
+  if (query.page != null && query.page > 1) params.set("page", String(query.page));
+  if (query.pageSize != null && query.pageSize !== DEFAULT_PAGE_SIZE) {
+    params.set("pageSize", String(query.pageSize));
+  }
+  const q = params.toString();
+  return q ? `${base}?${q}` : base;
 }
 
 export function stampBatchPath(batchId: string) {

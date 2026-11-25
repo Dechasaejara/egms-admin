@@ -18,7 +18,11 @@ import { PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { canApproveStamps, canReadStamps, hasAdminSystem } from "@/lib/auth/permissions";
+import {
+  canApproveStampReconciliation,
+  canReadStampReconciliation,
+  hasAdminSystem,
+} from "@/lib/auth/permissions";
 import { t } from "@/lib/i18n";
 import { organizationScopeParam, resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query } from "@/lib/query";
@@ -34,11 +38,11 @@ export default async function StampReconciliationsPage({
     loadPageBootstrap(),
   ]);
   const { user } = session;
-      if (!canReadStamps(user)) return <ForbiddenState locale={locale} />;
+      if (!canReadStampReconciliation(user)) return <ForbiddenState locale={locale} />;
 
     const organizationId = await resolveOrganizationScope(params.organizationId);
   const organizationParam = await organizationScopeParam(params.organizationId);
-  const national = canApproveStamps(user);
+  const national = canApproveStampReconciliation(user);
   const { status } = params;
   const [rowsResult, organizations] = await Promise.all([
     national

@@ -75,12 +75,22 @@ export const SUSPICIOUS_REPORT_STATUSES = [
   "DISMISSED",
 ] as const;
 
-export function productActions(status?: string | null) {
+export function productActions(
+  status?: string | null,
+  options?: { hasDraftVariants?: boolean; hasPendingVariants?: boolean },
+) {
   const value = normalizeStatus(status);
+  const isActive = value === "ACTIVE";
   return {
-    submit: ["DRAFT", ""].includes(value),
-    approve: ["SUBMITTED", "UNDER_REVIEW", "PENDING_APPROVAL"].includes(value),
-    reject: ["SUBMITTED", "UNDER_REVIEW"].includes(value),
+    submit:
+      ["DRAFT", ""].includes(value) ||
+      Boolean(isActive && options?.hasDraftVariants),
+    approve:
+      ["SUBMITTED", "UNDER_REVIEW", "PENDING_APPROVAL"].includes(value) ||
+      Boolean(isActive && options?.hasPendingVariants),
+    reject:
+      ["SUBMITTED", "UNDER_REVIEW"].includes(value) ||
+      Boolean(isActive && options?.hasPendingVariants),
     suspend: value === "ACTIVE",
     discontinue: ["ACTIVE", "SUSPENDED"].includes(value),
   };

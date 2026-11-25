@@ -1,18 +1,8 @@
 import "server-only";
 
-/** Undici / Node fetch transport codes — classify only; user-facing text comes from the cause. */
-export const GATEWAY_NETWORK_CODES = new Set([
-  "ECONNREFUSED",
-  "NETWORK_ERROR",
-  "ETIMEDOUT",
-  "UND_ERR_CONNECT_TIMEOUT",
-  "UND_ERR_HEADERS_TIMEOUT",
-  "UND_ERR_SOCKET",
-  "ENOTFOUND",
-  "ECONNRESET",
-  "EAI_AGAIN",
-  "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
-]);
+import { GATEWAY_NETWORK_CODES } from "@/lib/api/gateway-error-codes";
+
+export { GATEWAY_NETWORK_CODES };
 
 type SocketCause = { code?: string; address?: string; port?: number };
 
@@ -77,4 +67,17 @@ export function networkErrorMessageFromCause(
 
 export function isGatewayNetworkCode(code: string, status: number): boolean {
   return status === 503 && GATEWAY_NETWORK_CODES.has(code);
+}
+
+/** TCP/DNS timeouts — retry once at the HTTP client; do not stack profile/session retries. */
+export function isRetriableConnectFailure(code: string): boolean {
+  return (
+    code === "ECONNREFUSED" ||
+    code === "ENOTFOUND" ||
+    code === "ETIMEDOUT" ||
+    code === "UND_ERR_CONNECT_TIMEOUT" ||
+    code === "UND_ERR_HEADERS_TIMEOUT" ||
+    code === "UND_ERR_SOCKET" ||
+    code === "NETWORK_ERROR"
+  );
 }

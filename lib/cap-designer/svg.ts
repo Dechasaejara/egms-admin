@@ -2,8 +2,14 @@ import { artboardSize } from "@/lib/cap-designer/layout";
 import { resolvePhysicalSize } from "@/lib/cap-designer/physical-size";
 import { printFontStack } from "@/lib/cap-designer/print-fonts";
 import { GUIDE_STROKE } from "@/lib/cap-designer/print-tokens";
+import { officialDotMarkSvgFragment } from "@/lib/cap-designer/official-dot-mark";
 import { qrMarkPath } from "@/lib/cap-designer/qr-mark";
+import {
+  resolveStampMarkFrame,
+  type StampMarkCell,
+} from "@/lib/cap-designer/stamp-mark-layout";
 import type { CapDesignRegistryContext } from "@/lib/cap-designer/registry";
+import { hasDesignerStampIdentity } from "@/lib/cap-designer/stamp-identity";
 import type { CapDesignState } from "@/lib/cap-designer/types";
 
 function esc(value: string) {
@@ -31,37 +37,74 @@ function substrate(state: CapDesignState) {
   return state.stampBgTransparent ? "none" : state.stampBgColor;
 }
 
-function generateDotCodeSvg(
+function dotMarkInCell(state: CapDesignState, cell: StampMarkCell) {
+  const bits = state.dotBitsBase64.trim();
+  if (!bits) return "";
+  return officialDotMarkSvgFragment(bits, cell.x, cell.y, cell.w, cell.h, state.inkColor);
+}
+
+function qrMarkInCell(data: string, cell: StampMarkCell, ink: string) {
+  const size = Math.min(cell.w, cell.h);
+  const offsetX = (cell.w - size) / 2;
+  const offsetY = (cell.h - size) / 2;
+  return `<g transform="translate(${cell.x + offsetX}, ${cell.y + offsetY})">${qrMarkPath(data, size, ink)}</g>`;
+}
+
+function buildStampMarkBlock(
   state: CapDesignState,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
+  baseSize: number,
+  ink: string,
+  fill: string,
+  strokeW: number,
 ) {
-  const rows = state.dotDensity;
-  const cols = state.dotDensity;
-  const cellW = w / cols;
-  const cellH = h / rows;
-  const isCircle = state.dotShape === "circle";
-  const radius = Math.min(cellW, cellH) * 0.38;
-  const text = val(state.stampUid, "EGMS-SAMPLE");
-  let svg = `<g transform="translate(${x}, ${y})">`;
-  for (let r = 0; r < rows; r += 1) {
-    for (let c = 0; c < cols; c += 1) {
-      const cx = c * cellW + cellW / 2;
-      const cy = r * cellH + cellH / 2;
-      const charIdx = (r * cols + c) % text.length;
-      const code = text.charCodeAt(charIdx) || 65;
-      if ((code + r * 3 + c * 7) % 5 === 0) continue;
-      if (isCircle) {
-        svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${radius.toFixed(1)}" fill="${state.inkColor}"/>`;
-      } else {
-        const rw = radius * 1.8;
-        svg += `<rect x="${(cx - rw / 2).toFixed(1)}" y="${(cy - rw / 2).toFixed(1)}" width="${rw.toFixed(1)}" height="${rw.toFixed(1)}" fill="${state.inkColor}"/>`;
+  const frame = resolveStampMarkFrame(
+    state.stampMarkLayout,
+    baseSize,
+    state.showQr,
+    state.showDotCode,
+  );
+  if (!hasDesignerStampIdentity(state)) {
+    return { frameW: 0, frameH: 0, svg: "" };
+  }
+
+  if (!state.showQr && !state.showDotCode) {
+    return { frameW: 0, frameH: 0, svg: "" };
+  }
+
+  const stampUid = state.stampUid.trim();
+  const nestedQrDominant = state.stampMarkLayout === "nested_corner";
+  const nestedDotDominant = state.stampMarkLayout === "nested_dot_emphasis";
+  const nestedMerged = nestedQrDominant || nestedDotDominant;
+  const split = state.showQr && state.showDotCode && !nestedMerged;
+  let inner = "";
+
+  if (nestedDotDominant && frame.dot && state.showDotCode) {
+    inner += dotMarkInCell(state, frame.dot);
+    if (frame.qr && state.showQr) {
+      const pad = 2;
+      const qr = frame.qr;
+      inner += `<rect x="${qr.x - pad}" y="${qr.y - pad}" width="${qr.w + pad * 2}" height="${qr.h + pad * 2}" fill="${fill}" stroke="${ink}" stroke-width="${strokeW * 0.65}" rx="3"/>`;
+      inner += qrMarkInCell(stampUid, qr, ink);
+    }
+  } else {
+    if (frame.qr && state.showQr) {
+      inner += qrMarkInCell(stampUid, frame.qr, ink);
+    }
+    if (frame.dot && state.showDotCode) {
+      if (nestedQrDominant) {
+        const pad = 2;
+        inner += `<rect x="${frame.dot.x - pad}" y="${frame.dot.y - pad}" width="${frame.dot.w + pad * 2}" height="${frame.dot.h + pad * 2}" fill="${fill}" stroke="${ink}" stroke-width="${strokeW * 0.65}" rx="3"/>`;
       }
+      inner += dotMarkInCell(state, frame.dot);
     }
   }
-  return `${svg}</g>`;
+  if (split && frame.qr && frame.dot) {
+    const splitX = frame.qr.x + frame.qr.w + 2;
+    inner += `<line x1="${splitX}" y1="4" x2="${splitX}" y2="${frame.frameH - 4}" stroke="${ink}" stroke-width="${strokeW * 0.5}" opacity="0.35"/>`;
+  }
+
+  const svg = `<g class="stamp-mark-block"><rect x="0" y="0" width="${frame.frameW}" height="${frame.frameH}" fill="${fill}" stroke="${ink}" stroke-width="${strokeW * 0.8}"/>${inner}</g>`;
+  return { frameW: frame.frameW, frameH: frame.frameH, svg };
 }
 
 function logoSvg(
@@ -106,12 +149,11 @@ function renderCapSvg(state: CapDesignState, previewGuides: boolean) {
   const dividerWidth = outerR - innerR;
   const dividerHeight = 52;
   const qrBoxSize = state.qrSize;
-  const qrX = cx - qrBoxSize / 2;
   const qrY = cy - 75 + state.qrOffsetY;
-  const qrPath = state.showQr ? qrMarkPath(val(state.stampUid, "EGMS-SAMPLE"), qrBoxSize, ink) : "";
-  const dotBoxSize = Math.min(36, qrBoxSize * 0.35);
-  const dotCodeSvg = state.showDotCode
-    ? generateDotCodeSvg(state, qrX + qrBoxSize - dotBoxSize + 2, qrY + 2, dotBoxSize - 4, dotBoxSize - 4)
+  const stampBlock = buildStampMarkBlock(state, qrBoxSize, ink, fill, strokeW);
+  const qrX = cx - stampBlock.frameW / 2;
+  const stampBlockSvg = stampBlock.svg
+    ? `<g transform="translate(${qrX}, ${qrY})">${stampBlock.svg}</g>`
     : "";
   const topArcD = `M ${cx - state.companyRadius},${cy} A ${state.companyRadius},${state.companyRadius} 0 0,1 ${cx + state.companyRadius},${cy}`;
   const bottomArcD = `M ${cx - state.authorityRadius},${cy} A ${state.authorityRadius},${state.authorityRadius} 0 0,0 ${cx + state.authorityRadius},${cy}`;
@@ -127,13 +169,9 @@ function renderCapSvg(state: CapDesignState, previewGuides: boolean) {
     state.showAuthority
       ? `<text font-family="${printFontStack(state.authorityFont)}" font-weight="${state.authorityWeight}" font-size="${state.authoritySize}px" fill="${ink}" letter-spacing="${state.authoritySpacing}px"><textPath href="#bottomTextArc" startOffset="50%" text-anchor="middle">${esc(val(state.authorityName, "MINISTRY OF REVENUE"))}</textPath></text>`
       : ""
-  }${
-    state.showQr || state.showDotCode
-      ? `<g transform="translate(${qrX}, ${qrY})"><rect x="0" y="0" width="${qrBoxSize}" height="${qrBoxSize}" fill="${fill}" stroke="${ink}" stroke-width="${strokeW * 0.8}"/>${qrPath}${state.showDotCode ? `<rect x="${qrBoxSize - dotBoxSize}" y="0" width="${dotBoxSize}" height="${dotBoxSize}" fill="${fill}" stroke="${ink}" stroke-width="${strokeW * 0.8}"/>` : ""}</g>`
-      : ""
-  }${dotCodeSvg}${
-    state.showUiId
-      ? `<text x="${cx}" y="${qrY + qrBoxSize + 12 + state.uiIdOffsetY}" font-family="${printFontStack(state.uiIdFont)}" font-weight="${state.uiIdWeight}" font-size="${state.uiIdSize}px" fill="${ink}" text-anchor="middle">${esc(val(state.uiId, "UIID-000000"))}</text>`
+  }${stampBlockSvg}${
+    state.showUiId && hasDesignerStampIdentity(state)
+      ? `<text x="${cx}" y="${qrY + stampBlock.frameH + 12 + state.uiIdOffsetY}" font-family="${printFontStack(state.uiIdFont)}" font-weight="${state.uiIdWeight}" font-size="${state.uiIdSize}px" fill="${ink}" text-anchor="middle">${esc(state.stampUid.trim())}</text>`
       : ""
   }${
     state.showProductName
@@ -156,12 +194,11 @@ function renderStickerSvg(state: CapDesignState, previewGuides: boolean) {
   const fill = substrate(state);
   const leftWidth = splitX - 5;
   const qrSize = Math.min(130, state.qrSize * 1.05);
-  const qrX = Math.max(12, 5 + (leftWidth - qrSize) / 2);
   const qrY = Math.max(12, (height - qrSize) / 2 - 10 + state.qrOffsetY);
-  const qrPath = state.showQr ? qrMarkPath(val(state.stampUid, "EGMS-SAMPLE"), qrSize, ink) : "";
-  const dotBoxSize = Math.min(42, Math.max(28, qrSize * 0.35));
-  const dotCodeSvg = state.showDotCode
-    ? generateDotCodeSvg(state, qrX + qrSize - dotBoxSize + 2, qrY + 2, dotBoxSize - 4, dotBoxSize - 4)
+  const stampBlock = buildStampMarkBlock(state, qrSize, ink, fill, strokeW);
+  const qrX = Math.max(12, 5 + (leftWidth - stampBlock.frameW) / 2);
+  const stampBlockSvg = stampBlock.svg
+    ? `<g transform="translate(${qrX}, ${qrY})">${stampBlock.svg}</g>`
     : "";
   const bottomRowY = 150;
   const logoSplitX = splitX + (width - splitX) / 2;
@@ -169,13 +206,9 @@ function renderStickerSvg(state: CapDesignState, previewGuides: boolean) {
     ? `<g id="AlignmentGrid"><line x1="0" y1="110" x2="500" y2="110" stroke="${GUIDE_STROKE}" stroke-width="0.5" stroke-dasharray="2 2" opacity="0.3"/><line x1="${splitX}" y1="0" x2="${splitX}" y2="220" stroke="${GUIDE_STROKE}" stroke-width="0.5" stroke-dasharray="2 2" opacity="0.3"/></g>`
     : "";
 
-  return `${guides}<rect x="5" y="5" width="${width - 10}" height="${height - 10}" rx="${radius}" fill="${fill}" stroke="${ink}" stroke-width="${strokeW * 1.2}"/><line x1="${splitX}" y1="5" x2="${splitX}" y2="${height - 5}" stroke="${ink}" stroke-width="${strokeW}"/>${
-    state.showQr || state.showDotCode
-      ? `<g transform="translate(${qrX}, ${qrY})"><rect x="0" y="0" width="${qrSize}" height="${qrSize}" fill="${fill}" stroke="${ink}" stroke-width="${strokeW * 0.8}"/>${qrPath}${state.showDotCode ? `<rect x="${qrSize - dotBoxSize}" y="0" width="${dotBoxSize}" height="${dotBoxSize}" fill="${fill}" stroke="${ink}" stroke-width="${strokeW * 0.8}"/>` : ""}</g>`
-      : ""
-  }${dotCodeSvg}${
-    state.showUiId
-      ? `<text x="${qrX + qrSize / 2}" y="${qrY + qrSize + 14 + state.uiIdOffsetY}" font-family="${printFontStack(state.uiIdFont)}" font-weight="${state.uiIdWeight}" font-size="${state.uiIdSize}px" fill="${ink}" text-anchor="middle">${esc(val(state.uiId, "UIID-000000"))}</text>`
+  return `${guides}<rect x="5" y="5" width="${width - 10}" height="${height - 10}" rx="${radius}" fill="${fill}" stroke="${ink}" stroke-width="${strokeW * 1.2}"/><line x1="${splitX}" y1="5" x2="${splitX}" y2="${height - 5}" stroke="${ink}" stroke-width="${strokeW}"/>${stampBlockSvg}${
+    state.showUiId && hasDesignerStampIdentity(state)
+      ? `<text x="${qrX + stampBlock.frameW / 2}" y="${qrY + stampBlock.frameH + 14 + state.uiIdOffsetY}" font-family="${printFontStack(state.uiIdFont)}" font-weight="${state.uiIdWeight}" font-size="${state.uiIdSize}px" fill="${ink}" text-anchor="middle">${esc(state.stampUid.trim())}</text>`
       : ""
   }${
     state.showAuthority

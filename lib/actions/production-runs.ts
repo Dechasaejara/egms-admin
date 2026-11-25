@@ -9,6 +9,12 @@ import {
   startProductionRun,
   updateProductionRun,
 } from "@/lib/api/production-runs";
+import {
+  assertProductionRunCreate,
+  assertProductionRunUpdate,
+  isActionState,
+  resolveActionUser,
+} from "@/lib/actions/action-auth";
 import { runMutation, runRedirect, type ActionState } from "@/lib/actions/state";
 import {
   optionalTextField,
@@ -19,6 +25,18 @@ import {
 
 function reason(formData: FormData) {
   return String(formData.get("reason") ?? "").trim();
+}
+
+async function gateProductionRunCreate(): Promise<ActionState | null> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  return assertProductionRunCreate(auth);
+}
+
+async function gateProductionRunUpdate(): Promise<ActionState | null> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  return assertProductionRunUpdate(auth);
 }
 
 function runPaths(facilityId: string, lineId: string, runId?: string) {
@@ -38,6 +56,8 @@ export async function createProductionRunAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const denied = await gateProductionRunCreate();
+  if (denied) return denied;
   const required = requireAll(formData, [
     { name: "productId", errorKey: "common.selectProduct" },
   ]);
@@ -74,6 +94,8 @@ export async function updateProductionRunAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const denied = await gateProductionRunUpdate();
+  if (denied) return denied;
   const plannedQuantity = requirePositiveNumber(
     formData,
     "plannedQuantity",
@@ -93,6 +115,8 @@ export async function startProductionRunAction(
   _p: ActionState,
   _f: FormData,
 ) {
+  const denied = await gateProductionRunUpdate();
+  if (denied) return denied;
   return runMutation(runPaths(facilityId, lineId, runId), (token) =>
     startProductionRun(token, runId),
   { okKey: "toast.productionRunStarted" });
@@ -105,6 +129,8 @@ export async function pauseProductionRunAction(
   _p: ActionState,
   formData: FormData,
 ) {
+  const denied = await gateProductionRunUpdate();
+  if (denied) return denied;
   return runMutation(runPaths(facilityId, lineId, runId), (token) =>
     pauseProductionRun(token, runId, reason(formData) || undefined),
   { okKey: "toast.productionRunPaused" });
@@ -117,6 +143,8 @@ export async function resumeProductionRunAction(
   _p: ActionState,
   _f: FormData,
 ) {
+  const denied = await gateProductionRunUpdate();
+  if (denied) return denied;
   return runMutation(runPaths(facilityId, lineId, runId), (token) =>
     resumeProductionRun(token, runId),
   { okKey: "toast.productionRunResumed" });
@@ -129,6 +157,8 @@ export async function completeProductionRunAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const denied = await gateProductionRunUpdate();
+  if (denied) return denied;
   const actualQuantity = requirePositiveNumber(
     formData,
     "actualQuantity",
@@ -148,6 +178,8 @@ export async function cancelProductionRunAction(
   _p: ActionState,
   formData: FormData,
 ) {
+  const denied = await gateProductionRunUpdate();
+  if (denied) return denied;
   return runMutation(runPaths(facilityId, lineId, runId), (token) =>
     cancelProductionRun(token, runId, reason(formData) || optionalTextField(formData, "reason")),
   { okKey: "toast.productionRunCancelled" });

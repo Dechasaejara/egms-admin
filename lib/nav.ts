@@ -10,9 +10,9 @@ export type NavNode = {
   scheduleOnly?: boolean;
   broadcastOnly?: boolean;
   notifyOpsOnly?: boolean;
-  /** docs/update 11/24-device-monitor.md */
+  /** docs/wave 2/24-device-monitor (2).md */
   fieldOfficerExcluded?: boolean;
-  /** docs/update 11/25-officer-devices.md */
+  /** docs/wave/25-officer-devices.md */
   officerDevicesOnly?: boolean;
   children?: NavNode[];
 };

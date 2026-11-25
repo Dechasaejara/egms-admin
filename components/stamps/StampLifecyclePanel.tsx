@@ -39,7 +39,7 @@ export function StampLifecyclePanel({
     if (normalizeStatus(status) === "PULLED") {
       return (
         <LifecycleAside locale={locale} title={t(locale, "inventory.lifecycle")}>
-          <p className="text-sm text-ink-soft">{t(locale, "inventory.pulledHint")}</p>
+          <p className="text-sm text-ink-soft">{t(locale, "inventory.pulledAsideEmpty")}</p>
         </LifecycleAside>
       );
     }

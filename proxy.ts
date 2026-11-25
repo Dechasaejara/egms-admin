@@ -13,7 +13,12 @@ import {
   tokenCookieOptions,
   type AuthProviderKind,
 } from "@/lib/auth-cookies";
-import { isAccessTokenExpired, isAccessTokenUsable } from "@/lib/auth-refresh";
+import {
+  accessValidForGateway,
+  isAccessTokenExpired,
+  isAccessTokenUsable,
+} from "@/lib/auth/access-token";
+import { shouldRedirectAuthenticatedCallbackHome } from "@/lib/auth/navigation-policy";
 import { refreshSessionTokens } from "@/lib/auth/refresh-coordinator";
 import { resolveRefreshProvider } from "@/lib/auth/token-kind";
 
@@ -108,6 +113,11 @@ export async function proxy(request: NextRequest) {
   }
 
   if (!isPublic && shouldRefreshAccess(access, refresh)) {
+    /**
+     * Refresh in proxy so Set-Cookie lands on the response.
+     * RSC/DAL cannot persist rotated refresh tokens — skipping OIDC here caused
+     * invalid_grant on the next navigation and sudden logout.
+     */
     const refreshAttempt = await refreshSessionTokens(refresh!, { provider });
     if (refreshAttempt.ok) {
       requestHeaders.set(ACCESS_HEADER, refreshAttempt.tokens.accessToken);
@@ -115,21 +125,18 @@ export async function proxy(request: NextRequest) {
       applyTokens(response, refreshAttempt.tokens, provider);
       return response;
     }
-    if (access && isAccessTokenUsable(access, 120)) {
+    /** Rotation race or blip — keep going while the access JWT is still usable. */
+    if (access && accessValidForGateway(access)) {
       requestHeaders.set(ACCESS_HEADER, access);
       return nextWithHeaders(requestHeaders);
     }
     if (refreshAttempt.reason === "invalid") {
-      if (access && isAccessTokenUsable(access, 120)) {
-        requestHeaders.set(ACCESS_HEADER, access);
-        return nextWithHeaders(requestHeaders);
-      }
       const response = loginRedirect(request, true);
       clearSessionCookies(response);
       return response;
     }
-    if (access) {
-      requestHeaders.set(ACCESS_HEADER, access);
+    /** Transient IdP/gateway failure with a dead access token — do not wipe the session. */
+    if (refresh) {
       return nextWithHeaders(requestHeaders);
     }
     return loginRedirect(request, false);
@@ -139,7 +146,15 @@ export async function proxy(request: NextRequest) {
     return loginRedirect(request);
   }
 
-  if (isPublic && access && pathname === "/callback" && isAccessTokenUsable(access, 30)) {
+  if (
+    shouldRedirectAuthenticatedCallbackHome({
+      isPublic,
+      pathname,
+      hasAccessCookie: Boolean(access),
+      accessUsable: access ? isAccessTokenUsable(access, 30) : false,
+      searchParams,
+    })
+  ) {
     return NextResponse.redirect(new URL("/", request.url));
   }
 

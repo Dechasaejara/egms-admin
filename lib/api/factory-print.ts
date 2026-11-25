@@ -134,3 +134,53 @@ export function getPrintReconciliation(token: string, stampBatchId: string) {
     { token },
   );
 }
+
+/** Super admin — `admin:system`; wave 17 */
+export function setPrintConfirmation(
+  token: string,
+  deviceId: string,
+  required: boolean,
+) {
+  return apiRequest<FactoryDevice>(`/admin/devices/${deviceId}/print-confirmation`, {
+    method: "POST",
+    token,
+    body: { required },
+  });
+}
+
+export function attachLinePrinter(
+  token: string,
+  productionLineId: string,
+  deviceId: string,
+) {
+  return apiRequest<unknown>(`/production-lines/${productionLineId}/printers`, {
+    method: "POST",
+    token,
+    body: { deviceId },
+  });
+}
+
+export function createLinePhysicalProfile(
+  token: string,
+  productionLineId: string,
+  deviceId: string,
+  input: { pitchMm: number; speedMPerMin: number },
+) {
+  return apiRequest<unknown>(
+    `/production-lines/${productionLineId}/printers/${deviceId}/profiles`,
+    { method: "POST", token, body: input },
+  );
+}
+
+/** docs/wave 2/17-factory-print (2).md — portal start/stop (not the laser socket). */
+export function postPrinterRunCommand(
+  token: string,
+  deviceId: string,
+  command: "START" | "STOP",
+) {
+  return apiRequest<unknown>(`/printers/${deviceId}/run`, {
+    method: "POST",
+    token,
+    body: { command },
+  });
+}

@@ -1,6 +1,11 @@
 let inflightKey = "";
 let inflight: Promise<unknown> | null = null;
 
+export function resetOidcCallbackInflight() {
+  inflight = null;
+  inflightKey = "";
+}
+
 export function runOidcCallbackOnce<T>(
   key: string,
   run: () => Promise<T>,

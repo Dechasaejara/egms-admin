@@ -1,8 +1,18 @@
+import "server-only";
+
 import type { AuthTokens } from "@/lib/api/types";
 import { getApiBaseUrl } from "@/lib/api/config";
 import type { AuthProviderKind } from "@/lib/auth-cookies";
 import { attemptOidcTokenRefresh } from "@/lib/auth/oidc-refresh";
 import { normalizeTokens } from "@/lib/auth-tokens";
+
+export {
+  accessValidForGateway,
+  GATEWAY_ACCESS_SKEW_SECONDS,
+  isAccessTokenExpired,
+  isAccessTokenUsable,
+  safeRedirectPath,
+} from "@/lib/auth/access-token";
 
 function refreshRetryAfterMs(response: Response, fallbackMs = 1500) {
   const header = response.headers.get("retry-after")?.trim();
@@ -25,32 +35,6 @@ export type RefreshFailureReason = "invalid" | "transient";
 export type RefreshAttemptResult =
   | { ok: true; tokens: AuthTokens }
   | { ok: false; reason: RefreshFailureReason };
-
-function decodeJwtPayload(token: string): { exp?: number } | null {
-  const parts = token.split(".");
-  if (parts.length < 2 || !parts[1]) return null;
-  try {
-    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
-    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "=");
-    return JSON.parse(atob(padded)) as { exp?: number };
-  } catch {
-    return null;
-  }
-}
-
-export function isAccessTokenExpired(token: string, leewaySeconds = 30) {
-  const payload = decodeJwtPayload(token);
-  if (!payload || typeof payload.exp !== "number") return false;
-  return payload.exp * 1000 <= Date.now() + leewaySeconds * 1000;
-}
-
-/** True while the JWT is still within its exp (small clock-skew allowance). */
-export function isAccessTokenUsable(token: string, skewSeconds = 5) {
-  if (!token.trim()) return false;
-  const payload = decodeJwtPayload(token);
-  if (!payload || typeof payload.exp !== "number") return true;
-  return payload.exp * 1000 > Date.now() - skewSeconds * 1000;
-}
 
 function unwrapRefreshBody(payload: unknown): unknown {
   if (!payload || typeof payload !== "object") return payload;
@@ -131,11 +115,4 @@ export async function fetchRefreshedTokens(
 ): Promise<AuthTokens | null> {
   const result = await attemptTokenRefresh(refreshToken, options);
   return result.ok ? result.tokens : null;
-}
-
-export function safeRedirectPath(value: string | null | undefined) {
-  if (!value) return "/";
-  if (!value.startsWith("/") || value.startsWith("//")) return "/";
-  if (value.startsWith("/login")) return "/";
-  return value;
 }

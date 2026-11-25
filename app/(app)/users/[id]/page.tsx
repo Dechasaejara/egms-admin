@@ -2,6 +2,7 @@ import {
   activateUserAction,
   assignRolesAction,
   deleteUserAction,
+  linkKeycloakIdentityAction,
   removeRoleAction,
   revokeSessionsAction,
   suspendUserAction,
@@ -15,7 +16,7 @@ import {
   hasAdminSystem,
   canManageUsers,
   canReadUsers,
-  isFieldOfficer,
+  profileIsFieldOfficer,
   roleCodes,
 } from "@/lib/auth/permissions";
 import { UserAssignRolesOrganizationField } from "@/components/forms/UserAssignRolesOrganizationField";
@@ -43,7 +44,9 @@ import { query, queryRecord } from "@/lib/query";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { assignedRoles } from "@/lib/user-roles";
 import {
+  canLinkIdentityAccount,
   canUnlockUserLogin,
+  isIdentityProviderLinked,
   isUserLoginLocked,
   userAccountProvider,
 } from "@/lib/user-account";
@@ -86,6 +89,10 @@ export default async function UserDetailPage({
   const provider = userAccountProvider(profile);
   const loginLocked = isUserLoginLocked(profile);
   const showUnlock = canManage && canUnlockUserLogin(profile);
+  const identityLinked = isIdentityProviderLinked(profile);
+  const showLinkIdentity = canManage && canLinkIdentityAccount(profile);
+  const unlockHintKey =
+    provider === "OIDC" ? "users.unlockLoginHintOidc" : "users.unlockLoginHintLocal";
 
   return (
     <>
@@ -138,9 +145,24 @@ export default async function UserDetailPage({
                       : t(locale, "users.loginUnlocked")
                   }
                 />
+                <DetailField
+                  label={t(locale, "users.identityLink")}
+                  value={
+                    identityLinked
+                      ? t(locale, "users.identityLinked")
+                      : t(locale, "users.identityNotLinked")
+                  }
+                />
+                {identityLinked && profile.externalSubject ? (
+                  <DetailField
+                    label={t(locale, "users.identitySubject")}
+                    value={profile.externalSubject}
+                    mono
+                  />
+                ) : null}
               </DetailFieldGrid>
               {provider === "OIDC" ? (
-                <p className="mt-4 text-sm text-muted">{t(locale, "users.keycloakHint")}</p>
+                <p className="mt-4 text-sm text-muted">{t(locale, "users.oidcSignInHint")}</p>
               ) : null}
               {showUnlock ? (
                 <MutationForm
@@ -148,17 +170,29 @@ export default async function UserDetailPage({
                   action={unlockUserLoginAction.bind(null, id)}
                   className="mt-4"
                 >
-                  <p className="mb-3 text-sm text-muted">
-                    {t(locale, "users.unlockLoginHint")}
-                  </p>
+                  <p className="mb-3 text-sm text-muted">{t(locale, unlockHintKey)}</p>
                   <SubmitButton locale={locale} variant="ghost">
                     {t(locale, "users.unlockLogin")}
                   </SubmitButton>
                 </MutationForm>
               ) : null}
+              {showLinkIdentity ? (
+                <MutationForm
+                  locale={locale}
+                  action={linkKeycloakIdentityAction.bind(null, id)}
+                  className="mt-4"
+                >
+                  <p className="mb-3 text-sm text-muted">
+                    {t(locale, "users.linkIdentityHint")}
+                  </p>
+                  <SubmitButton locale={locale} variant="ghost">
+                    {t(locale, "users.linkIdentity")}
+                  </SubmitButton>
+                </MutationForm>
+              ) : null}
             </DetailPanel>
 
-            {isFieldOfficer(profile) ? (
+            {profileIsFieldOfficer(profile) ? (
               <OfficerReaderSection locale={locale} actor={actor} officer={profile} />
             ) : null}
 
@@ -187,52 +221,54 @@ export default async function UserDetailPage({
                 empty={t(locale, "users.emptyRoles")}
               />
 
-              <DetailSubpanel title={t(locale, "common.assign")}>
-                {admin && catalog && !catalog.ok ? (
-                  <SectionFailure locale={locale} error={catalog.error} />
-                ) : null}
-                <MutationForm
-                  action={assignRolesAction.bind(null, id)}
-                  locale={locale}
-                  className="page-form-grid"
-                >
-                  {admin && catalog?.ok ? (
-                    <fieldset className="page-form-grid-span-2 stack-rows space-y-0">
-                      <legend className="label">{t(locale, "users.roles")}</legend>
-                      {catalog.data.map((role) => (
-                        <label
-                          key={role.id}
-                          className="stack-row flex min-h-[var(--touch)] items-center gap-3 py-2"
-                        >
-                          <input
-                            type="checkbox"
-                            name="roleIds"
-                            value={role.id}
-                            defaultChecked={assignedIds.has(role.id) || assignedCodes.has(role.code)}
-                          />
-                          <span>
-                            <span className="font-medium">{role.name}</span>
-                            <span className="ml-2 font-mono text-xs text-muted">{role.code}</span>
-                          </span>
-                        </label>
-                      ))}
-                    </fieldset>
-                  ) : (
-                    <Field label={t(locale, "users.roleIds")}>
-                      <input className="field" name="roleIds" required />
-                    </Field>
-                  )}
-                  {organizations?.ok ? (
-                    <UserAssignRolesOrganizationField
-                      locale={locale}
-                      organizations={organizations.data}
-                    />
+              {canManage ? (
+                <DetailSubpanel title={t(locale, "common.assign")}>
+                  {admin && catalog && !catalog.ok ? (
+                    <SectionFailure locale={locale} error={catalog.error} />
                   ) : null}
-                  <SubmitButton locale={locale} className="page-form-grid-span-2 sm:w-fit">
-                    {t(locale, "common.assign")}
-                  </SubmitButton>
-                </MutationForm>
-              </DetailSubpanel>
+                  <MutationForm
+                    action={assignRolesAction.bind(null, id)}
+                    locale={locale}
+                    className="page-form-grid"
+                  >
+                    {admin && catalog?.ok ? (
+                      <fieldset className="page-form-grid-span-2 stack-rows space-y-0">
+                        <legend className="label">{t(locale, "users.roles")}</legend>
+                        {catalog.data.map((role) => (
+                          <label
+                            key={role.id}
+                            className="stack-row flex min-h-[var(--touch)] items-center gap-3 py-2"
+                          >
+                            <input
+                              type="checkbox"
+                              name="roleIds"
+                              value={role.id}
+                              defaultChecked={assignedIds.has(role.id) || assignedCodes.has(role.code)}
+                            />
+                            <span>
+                              <span className="font-medium">{role.name}</span>
+                              <span className="ml-2 font-mono text-xs text-muted">{role.code}</span>
+                            </span>
+                          </label>
+                        ))}
+                      </fieldset>
+                    ) : (
+                      <Field label={t(locale, "users.roleIds")}>
+                        <input className="field" name="roleIds" required />
+                      </Field>
+                    )}
+                    {organizations?.ok ? (
+                      <UserAssignRolesOrganizationField
+                        locale={locale}
+                        organizations={organizations.data}
+                      />
+                    ) : null}
+                    <SubmitButton locale={locale} className="page-form-grid-span-2 sm:w-fit">
+                      {t(locale, "common.assign")}
+                    </SubmitButton>
+                  </MutationForm>
+                </DetailSubpanel>
+              ) : null}
             </DetailPanel>
 
             <DetailPanel title={t(locale, "users.sessions")}>

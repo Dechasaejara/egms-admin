@@ -32,18 +32,19 @@ export const en = {
     lost: "Connection lost. Check your network.",
     restored: "Connection restored.",
     offlineBanner: "You are offline. Some actions may not work until your connection returns.",
-    gatewayUnreachableTitle: "EGMS gateway unavailable",
+    gatewayUnreachableTitle: "Sign-in could not be completed",
+    signInCheckConflictTitle: "Finishing sign-in",
     gatewayIssuerUnknown: "Keycloak (issuer not configured)",
     gatewayUnreachableBody:
-      "Keycloak sign-in succeeded at {issuer}, but this console cannot reach the EGMS API at {url}.",
+      "The service is temporarily unavailable. Try again in a moment.",
     gatewayUnreachableHint:
-      "The console uses only EGMS_API_BASE_URL. Ensure the EGMS Nest gateway at that URL is running and reachable from your network, then refresh.",
+      "If this continues, contact your administrator.",
     gatewayMisconfiguredHint:
-      "Keycloak uses port 8082 (/realms/egms). EGMS REST uses EGMS_API_BASE_URL only — not the Keycloak port. Restart npm run dev after env changes.",
+      "If this continues, contact your administrator.",
     gatewayEgmsRoutesMissingHint:
-      "This URL answers /health but not POST /api/v1/auth/me. The Nest EGMS API is not mounted here (health may show egms: disconnected). Point EGMS_API_BASE_URL at the real EGMS gateway or enable EGMS on the server.",
+      "If this continues, contact your administrator.",
     gatewayLocalDevHint:
-      "Run npm run check:api from this machine. If it fails, the gateway at EGMS_API_BASE_URL is down, firewalled, or not bound to a public interface on the server.",
+      "If this continues, contact your administrator.",
     gatewayRetry: "Try again",
   },
   notifications: {
@@ -129,8 +130,18 @@ export const en = {
     broadcasts: "Broadcasts",
     notificationOps: "Notification queue",
     shipments: "Shipments",
-    factoryDevices: "Printers",
-    edgeGateways: "Edge gateways",
+    factoryDevices: "Factory device monitor",
+    supplyChain: "Supply chain",
+    supplyPlanning: "Planning",
+    supplyGeneration: "Mark generation",
+    supplyStock: "Stock & fulfilment",
+    supplyFees: "Fees & reconciliation",
+    factory: "Factory",
+    factoryMonitor: "Device monitor",
+    deviceMonitorNavHint:
+      "Live factory devices — presence, print codes/batches, telemetry (GET …/monitor). Line pools and pulls:",
+    erpConnections: "ERP connections",
+    edgeGateways: "Edge & gateways",
     integrations: "Integrations",
     issuance: "Issuance",
     officerReaders: "Field readers",
@@ -151,7 +162,9 @@ export const en = {
     trustStepEnroll: "Phone enrollment",
     trustStepEnrollBody: "The enforcement app consumes the token and proves hardware backing.",
     listBody:
-      "Register handheld enforcement readers and link them to active field officers. Enrollment happens on the phone, not in this console. The gateway supports list, register, enrollment tokens, and reassign — not edit or delete on an existing reader record.",
+      "Register handheld enforcement readers and link them to active field officers. Enrollment happens on the phone, not in this console. The gateway supports list, register, enrollment tokens, enrollment reset, and reassign — not edit or delete on an existing reader record.",
+    factorySeparateHint:
+      "Enforcement handheld readers are not factory LINE/HANDHELD printers — those register under",
     registerNeedsActiveOfficer:
       "Register an ACTIVE field officer first, then return here to link a reader.",
     registerNeedsFieldOfficers:
@@ -182,6 +195,17 @@ export const en = {
     tokenHint:
       "The token and ids below are shown once. Copy them to the approved channel for the phone app.",
     tokenIssued: "Enrollment token issued. Copy the values below now.",
+    resetEnrollment: "Reset enrollment",
+    resetEnrollmentConfirm: "Reset enrollment",
+    resetEnrollmentWarn:
+      "The phone’s current hardware key stops working as soon as you submit. Use only after reinstall — not for lost or stolen devices (register a new device code instead).",
+    resetEnrollmentBody:
+      "Revokes the trusted certificate, returns trust to UNKNOWN, and issues a new one-time token (shown once below).",
+    resetIssued:
+      "Enrollment reset. Trust is UNKNOWN until the phone enrolls again — copy the new token now.",
+    resetReason: "Reason (required)",
+    resetReasonPlaceholder: "App reinstalled on the phone",
+    resetReasonInvalid: "Reason must be between 10 and 300 characters.",
     expiresInMinutes: "Expires in minutes (5–1440)",
     reassign: "Reassign reader",
     reassignBody:
@@ -228,6 +252,7 @@ export const en = {
     working: "Working…",
     pleaseWait: "Please wait…",
     actionFailed: "Something went wrong. Try again.",
+    forbiddenAction: "You do not have permission for this action.",
     verifying: "Verifying…",
     signingIn: "Signing in…",
     previewing: "Previewing…",
@@ -447,7 +472,8 @@ export const en = {
     userUpdated: "User profile updated.",
     userActivated: "User account activated.",
     userSuspended: "User account suspended.",
-    userLoginUnlocked: "Local login lock cleared.",
+    userLoginUnlocked: "Login lock cleared.",
+    userIdentityLinked: "Identity account linked.",
     userRoleAssigned: "Role assigned to user.",
     userRoleRemoved: "Role removed from user.",
     sessionsRevoked: "Active sessions revoked.",
@@ -608,16 +634,18 @@ export const en = {
   },
   login: {
     title: "Sign in",
-    tagline: "— Better Revenue | Stronger Economy",
+    tagline: "Platform super administration · Ethiopian Goods Marking System",
     ministryEyebrow: "Ministry of Revenues",
     welcome: "Welcome back!",
-    welcomeLead: "Sign in to access the Ethiopian Goods Marking System.",
-    signInTitle: "EGMS Sign in",
+    welcomeLead:
+      "Super administrator access to national policy, operators, and platform configuration.",
+    signInTitle: "Continue with your identity provider",
     visualFooter: "Transparent • Compliant • Trusted",
-    body: "Administration console for the Ethiopian Goods Marking System.",
-    panelTitle: "National goods marking administration",
+    body: "Use your organization SSO account. Only super administrators may use this console.",
+    panelTitle: "EGMS platform administration",
     panelBody:
-      "Review operators, licenses, stamps, and serialization policy from one console.",
+      "Oversight for organizations, serialization, factory operations, and system-wide controls.",
+    signedOut: "You signed out successfully.",
     missingCredentials: "Enter your username or email and password.",
     failed: "Unable to sign in.",
     noTokens: "Login succeeded but no tokens were returned.",
@@ -625,39 +653,42 @@ export const en = {
     mfaFailed: "Unable to verify MFA.",
     mfaNoTokens: "MFA succeeded but no tokens were returned.",
     sessionExpired: "Your session expired. Sign in again.",
-    adminPortalOnly:
-      "This application is the Admin Portal. Only super_admin accounts may sign in here. Tax authority, organization, and field officer users must use their own portal (egms-tax, egms-org, or the mobile app).",
-    oidcSignIn: "Sign in with Keycloak",
+    signInRejected: "Invalid credentials or roles.",
+    oidcSignIn: "Sign in",
     oidcRedirecting: "Redirecting…",
-    oidcRedirectFailed: "Could not start Keycloak sign-in.",
+    oidcRedirectFailed: "Could not start sign-in. Try again.",
+    oidcFetchBlocked:
+      "Could not reach the identity provider. Check your network connection and try again.",
+    oidcFetchBlockedViaProxy:
+      "Could not reach the identity provider. Try again in a moment or contact your administrator.",
     oidcInsecureContext:
-      "Keycloak sign-in needs a secure browser context. Open the admin over HTTPS, or use http://localhost for development. Plain HTTP on a LAN or public IP cannot run OIDC (PKCE).",
+      "Sign-in needs a secure browser context. Open this console over HTTPS, or use http://localhost for local development.",
     oidcKeycloakMixedContent:
-      "This admin is HTTPS but NEXT_PUBLIC_OIDC_AUTHORITY is HTTP ({authority}). The browser blocks Keycloak. Use an https:// Keycloak URL (or proxy Keycloak behind HTTPS on the same domain), then rebuild the app.",
+      "Sign-in is blocked because this page and the identity provider use mismatched security settings. Contact your administrator.",
     oidcCallbackTitle: "Completing sign-in",
     oidcCompleting: "Finishing sign-in…",
     oidcResumingSession: "Checking your session…",
     oidcCallbackFailed: "Sign-in callback failed. Try again from the login page.",
+    oidcStateMismatch:
+      "This sign-in step expired or another application used the same browser session. Close extra tabs and sign in again.",
+    signInCheckConflict:
+      "Another sign-in request is finishing for this account. Retrying — you do not need to log in again.",
     gatewayUnreachable:
-      "Keycloak sign-in succeeded, but this console could not reach the EGMS API to load your profile. Check EGMS_API_SERVER_URL (or EGMS_API_PROXY_TARGET) from the machine running npm run dev, then try again.",
-    oidcNoAccessToken: "Keycloak did not return an access token.",
+      "Unable to complete sign-in. Try again in a moment.",
+    oidcNoAccessToken: "Sign-in did not return an access token. Try again.",
     oidcIdTokenRejected:
       "Received an ID token instead of an access token. EGMS requires the OAuth access token in Authorization.",
     oidcInvalidAccessToken:
       "Access token is not valid for EGMS (expected audience egms-web or client egms-admin).",
     oidcRedirectUriHint:
-      "Keycloak rejected redirect_uri. The value sent must match Valid redirect URIs exactly.",
-    oidcKeycloakRegister:
-      "Keycloak client “{clientId}”: Valid redirect URIs “{redirectUri}”, Web origin “{webOrigin}”. Restart npm run dev after .env changes.",
-    oidcOnlyHint:
-      "This environment uses Keycloak only. Do not send passwords to the EGMS API.",
+      "Sign-in could not be completed due to a configuration problem. Contact your administrator.",
+    oidcOnlyHint: "Use your organization sign-in above.",
     oidcOriginMismatch:
-      "Open this app at {required} (not {current}) so Keycloak can return to the registered callback URL.",
+      "Open this console at the address your administrator registered for sign-in (expected {required}, not {current}).",
     localDevDivider: "Local development",
     localDevHint:
-      "Username/password uses EGMS /auth/login (hybrid mode only). Tax and admin users should use Keycloak above.",
-    localAuthDisabled:
-      "Local sign-in is disabled on this API. Use Sign in with Keycloak (AUTH_MODE=oidc).",
+      "Username and password are for controlled local development only. Use organization sign-in above.",
+    localAuthDisabled: "Local sign-in is not available. Use organization sign-in.",
     changePasswordTitle: "Replace your password",
     changePasswordBody:
       "Your account requires a new password before you can use the console.",
@@ -671,12 +702,12 @@ export const en = {
     mfaTitle: "Two-step verification",
     mfaBody: "Enter the 6-digit code from your authenticator app.",
     features: {
-      registry: "Operator registry",
-      registryDesc: "Organizations, facilities, products, and licenses.",
-      stamps: "Stamp serialization",
-      stampsDesc: "Orders, UID batches, and national inventory.",
-      audit: "Platform oversight",
-      auditDesc: "Audit events, compliance rules, and system config.",
+      governance: "Governance",
+      governanceDesc: "Roles, users, audit trail, and compliance policy.",
+      operators: "National operators",
+      operatorsDesc: "Organizations, facilities, catalog, and licenses.",
+      platform: "Platform controls",
+      platformDesc: "System config, broadcasts, jobs, and reference data.",
     },
   },
   layoutShowcase: {
@@ -789,6 +820,8 @@ export const en = {
     trendsTitle: "Platform trends",
     trendsDescription:
       "Daily snapshots for verification volume, compliance workload, and registry activity.",
+    userActivityTitle: "User activity",
+    userActivityDescription: "Platform accounts grouped by account status.",
     trendsWindow: "Last 30 days",
     taxAnalyticsTitle: "Platform trends",
     taxAnalyticsDescription:
@@ -971,12 +1004,22 @@ export const en = {
       "Design a crown cap or excise sticker with merged QR and dot code, Ministry of Revenue and company emblems, product name, and optional expiry.",
     selectOrgHint:
       "Choose an organization in the studio toolbar to load stamps, products, and dates into the artwork fields.",
+    sourceTitle: "Inventory source",
+    organization: "Organization",
+    organizationPlaceholder: "Select organization",
+    stampPlaceholder: "Select stamp",
+    sourceIdentityNote:
+      "Templates are keyed by organization, product, and variant. Pick a sample stamp only when you need a real signed dot grid.",
+    sourceStampLimit: "Up to {count} stamps shown per product (UIDs first).",
     registryHint:
       "Fields are prefilled from the selected organization, product, and stamp. You can still edit them before export.",
     product: "Product",
     productPlaceholder: "Filter by product",
     productDefault: "Organization default",
     stampRecord: "Stamp",
+    productVariant: "Variant",
+    productVariantPlaceholder: "Select variant",
+    stampSample: "Sample stamp (optional)",
     meta: "Cap Ø 30 mm · sticker 15 × 35 mm",
     format: {
       cap: "Cap",
@@ -988,7 +1031,23 @@ export const en = {
     stampBlockHint:
       "One stamp block: scannable QR and the dot-code mark both encode the same stamp ID. UI ID is derived automatically.",
     stampIdentityHint:
-      "QR and dot-code fields stay linked. Scan the preview with your phone to verify the stamp ID.",
+      "Stamp ID comes from inventory source above. QR, dot grid, and UI ID always match that ID.",
+    qrDotCard: "QR + dot code",
+    stampMarkComposition: "Layout",
+    stampMarkCompositionOptions: {
+      qr_only: "QR only — full block",
+      dot_only: "Dot code only — full block",
+      side_by_side: "QR and dot — half and half",
+      merged_qr_dominant: "Merged — QR dominant (dot inset)",
+      merged_dot_dominant: "Merged — dot dominant (QR top-left)",
+    },
+    stampIdentityValue: "Stamp ID",
+    stampIdentityDerived: "UI {uiId} · serial {dotCode}",
+    dotMarkHint: "Dot grid loads from the gateway when the stamp is issued and signed.",
+    dotMarkPickStamp: "Select a sample stamp in Inventory source to load QR, UI ID, and dot grid.",
+    dotMarkLoading: "Loading signed dot grid…",
+    dotMarkMissing: "No signed dot grid for this UID yet.",
+    dotMarkReady: "EGMS dot grid · {pitch} mm pitch",
     showDotCode: "Show nested dot-code mark",
     stickerArtboard: "80 × 30 mm sticker",
     stickerSize: "80 × 30 mm",
@@ -1494,6 +1553,27 @@ export const en = {
     generateHint:
       "Creates ISSUED stamps for a REQUESTED batch. Use Max to issue the remaining quantity, unless super admin set a per-call cap.",
     generateAfterApprove: "Approve this order to create stamp batches, then generate UIDs per batch.",
+    autoGenerationTitle: "Auto UID generation",
+    autoGenerationBody:
+      "When auto-generate is on, tax approval also runs UID generation for new batches using the policy super admin selected.",
+    autoGenerationPartial:
+      "Some batches failed or still need manual generation. Use Issue UIDs for REQUESTED batches.",
+    autoGenerationManual: "Open Issue UIDs",
+    autoGenerationJobLink: "Generation job",
+    generationProgressTitle: "Chunked generation progress",
+    generationProgressBody:
+      "Large batches run as chunk jobs. Print and mark export stay off until the stamp batch is ISSUED.",
+    generationPolling: "Refreshing progress every few seconds…",
+    generationHeaderLabel: "Generation",
+    generationHeaderPercent: "{percent}",
+    generationHeaderChunks: "{count} chunks",
+    generationHeaderLive: "Live",
+    generationHeaderInFlight: "In flight",
+    generationHeaderFraction: "Chunks completed of total",
+    issuedOfRequested: "{issued} of {total} issued",
+    chunksTotal: "Chunks total",
+    chunksCompleted: "Chunks completed",
+    chunksFailed: "Chunks failed",
     batchesPending: "Order is approved. Reload if batches are not shown yet.",
     batchFullyIssued: "This batch is fully issued.",
     allBatchesIssued: "All batches are fully issued. Stamps are in inventory at ISSUED status.",
@@ -1543,7 +1623,17 @@ export const en = {
     releaseQuarantine: "Release quarantine",
     recall: "Recall",
     seize: "Seize",
-    pulledHint: "This stamp is reserved by a printer. Wait for print results or pull expiry. Do not affix or activate it here.",
+    pulledHint:
+      "This stamp is on an open printer pull. Wait for print results or pull expiry — do not affix or activate here (factory print activates via the device).",
+    pulledOpenBatch: "Open batch print pool",
+    pulledOpenLineOps: "Line operations console",
+    pulledRowTitle: "On a printer pull — not selectable for bulk lifecycle",
+    pulledAsideEmpty: "No manual lifecycle steps while status is Pulled.",
+    factoryPrintHint:
+      "Stamps on an open factory pull show status Pulled here — use batch print pool or line ops for the job; bulk affix/activate stays disabled. Open pulls are not listed from this screen.",
+    showPulledOnly: "Show PULLED only",
+    pulledFilterActive: "Filtering stamp list to PULLED.",
+    clearStatusFilter: "Clear status filter",
     returns: "Stamp returns",
     returnSelectionHint: "Submit a return for {count} selected stamps.",
     emptyReturns: "No stamp returns.",
@@ -1595,17 +1685,29 @@ export const en = {
     security: "Account security",
     accountProvider: "Sign-in provider",
     accountProviderLocal: "Local (EGMS password)",
-    accountProviderOidc: "Keycloak (OIDC)",
+    accountProviderOidc: "Organization SSO (OIDC)",
     failedLoginCount: "Failed login attempts",
     lockedUntil: "Locked until",
     loginLock: "Login lock",
     loginLocked: "Locked",
     loginUnlocked: "Not locked",
     unlockLogin: "Unlock login",
-    unlockLoginHint:
+    unlockLoginHintLocal:
       "Clears failed password attempts and the local lock timer. Does not reset IP rate limits.",
-    keycloakHint:
-      "This account signs in through Keycloak. Reset access in the Keycloak Admin Console.",
+    unlockLoginHintOidc:
+      "Clears failed sign-in counters and the identity provider lock when this account is linked. Does not reset IP rate limits.",
+    oidcSignInHint:
+      "This account signs in through your organization identity provider. Password and MFA are managed there.",
+    identityLink: "Identity link",
+    identityLinked: "Linked",
+    identityNotLinked: "Not linked",
+    identitySubject: "Identity subject",
+    linkIdentity: "Link identity account",
+    linkIdentityHint:
+      "Looks up this username in the identity provider and stores the link when email matches.",
+    linkIdentityNotFound:
+      "No matching identity account was found for this username and email.",
+    linkIdentityConflict: "That identity account is already linked to another user.",
     revokeSessions: "Revoke all sessions",
     delete: "Delete user",
     roleIds: "Role IDs, comma separated",
@@ -1689,6 +1791,15 @@ export const en = {
       "Approved stamp batches ready for UID generation. Open a batch to generate or review progress.",
     batchesEmpty: "No issuable stamp batches.",
     batchesGenerateHint: "Open a batch to generate UIDs against an active matching policy.",
+    autoGenerateTitle: "Auto-generate on approve",
+    autoGenerateBody:
+      "When enabled, stamp order approval generates UIDs for every new batch using the selected ACTIVE policy.",
+    autoGenerateEnable: "Auto-generate UIDs when orders are approved",
+    autoGenerateOnHint: "Approvals will attempt UID generation using the saved policy.",
+    autoGeneratePolicy: "Active UID policy",
+    autoGeneratePolicyPlaceholder: "Select policy",
+    autoGeneratePolicyRequired: "Choose an ACTIVE UID policy before turning auto-generate on.",
+    autoGenerateSaved: "Auto-generate settings saved.",
     stampBatchTitle: "Batch",
     stampBatchBody: "Approved batch ready for UID generation.",
     batchTitle: "Generation job",
@@ -1697,6 +1808,10 @@ export const en = {
     batchNextStep: "New stamps are created at ISSUED status. Review them in stamp inventory.",
     generateStarted: "UID generation started.",
     generateComplete: "UIDs generated successfully. Remaining quantity updated.",
+    retryGeneration: "Retry failed generation",
+    retryGenerationHint:
+      "Retries a failed chunk when the gateway supports it. Stamps without marks cannot be retried — generate manually instead.",
+    retrySubmitted: "Generation retry queued.",
     issueMax: "Max",
     issueMaxDisabled:
       "Max is unavailable because {remaining} stamps remain and the per-call cap is {cap}. Enter a quantity up to the cap.",
@@ -1830,6 +1945,7 @@ export const en = {
     PROCESSING: "Processing",
     SUCCESSFUL: "Paid",
     VARIANCE: "Variance",
+    PLANNED: "Planned",
     QUEUED: "Queued",
     RESERVED: "Reserved",
     GENERATED: "Generated",
@@ -1895,13 +2011,54 @@ export const en = {
     assign: "Assign officer",
     resolve: "Resolve case",
   },
+  account: {
+    menu: "Account",
+    title: "Your account",
+    description: "Contact details and preferences stored in EGMS for your signed-in user.",
+    securityNav: "Sign-in & security",
+    securityTitle: "Sign-in & security",
+    securityDescription:
+      "Password, profile, and authenticator changes go through your organization identity provider.",
+    backToAccount: "Back to account",
+    identityTitle: "Identity",
+    nameEmailIdpHint:
+      "Legal name and email are managed at your organization identity provider. After updating there, refresh this page or sign in again.",
+    egmsFieldsTitle: "EGMS preferences",
+    egmsFieldsLead: "Phone, middle name, and preferred language are saved with PATCH /auth/me.",
+    middleName: "Middle name",
+    preferredLanguage: "Preferred language",
+    profileSaved: "Account preferences saved.",
+    notificationsTitle: "Notifications",
+    notificationsLead: "Manage in-app notification categories and quiet hours.",
+    idpSecurityTitle: "Identity provider",
+    idpSecurityLead:
+      "You will be redirected to complete the action, then returned here. Your console session stays open.",
+    changePasswordIdp: "Change password",
+    updateProfileIdp: "Update name and email",
+    updateProfileIdpHint: "After success, refresh this page to see updated name or email in EGMS.",
+    configureTotpIdp: "Set up authenticator app",
+    idpRedirectNote:
+      "The redirect URI /account/security must be registered on the egms-admin identity client.",
+    idpActionCompleting: "Completing identity provider step…",
+    idpActionSuccess: "Identity provider action completed.",
+    idpActionCancelled: "Identity provider action was cancelled.",
+    idpActionError: "Identity provider action could not be completed.",
+    idpActionFailed: "Could not complete the identity provider step. Try again.",
+    localPasswordTitle: "Password",
+    localPasswordLead: "This account uses local EGMS credentials. Replace the password before continuing if prompted.",
+  },
   audit: {
     title: "Audit events",
     description: "Platform audit trail from the EGMS gateway.",
     empty: "No audit events.",
     organizationId: "Organization ID",
     outcome: "Outcome",
-    filtersRequired: "Select an organization to load audit events.",
+    applyRange: "Apply range",
+    queryWindow: "Queried {from} through {to}",
+    rangeInvalid: "Choose a date range of 1 to 92 days (inclusive).",
+    pageOffsetLimit: "This page is too far into the result set. Narrow the date range or use export.",
+    correlationId: "Correlation",
+    userAgent: "User agent",
   },
   reference: {
     title: "Reference data",
@@ -2191,6 +2348,9 @@ export const en = {
   error: {
     title: "Something went wrong",
     retry: "Try again",
+    technicalDetails: "Technical details",
+    gatewayBody:
+      "The admin console could not reach the EGMS API in time. Wait a moment and try again. If this keeps happening, ask operations to check gateway load or your network.",
     body: "This page could not be loaded. Try again or come back later.",
     reference: "Server reference: {digest}",
     notFoundTitle: "Not found",
@@ -2207,6 +2367,24 @@ export const en = {
       "The server is receiving too many requests. Wait a moment and try again.",
     THROTTLER_EXCEPTION:
       "The server is receiving too many requests. Wait a moment and try again.",
+    GATEWAY_UNAVAILABLE:
+      "The EGMS API is temporarily unreachable. Wait a moment and try again.",
+    ETIMEDOUT:
+      "The request timed out before the server responded. Wait a moment and try again.",
+    ECONNREFUSED:
+      "The EGMS API refused the connection. It may be down or blocked on the network.",
+    ENOTFOUND: "The EGMS API host could not be resolved. Check network or VPN.",
+    NETWORK_ERROR:
+      "A network error occurred while calling the EGMS API. Try again shortly.",
+    UND_ERR_CONNECT_TIMEOUT:
+      "The connection to the EGMS API timed out. Try again shortly.",
+    UND_ERR_HEADERS_TIMEOUT:
+      "The EGMS API responded too slowly. Try again shortly.",
+    UND_ERR_SOCKET: "The connection to the EGMS API was interrupted. Try again.",
+    ECONNRESET: "The connection to the EGMS API was reset. Try again.",
+    EAI_AGAIN: "DNS lookup for the EGMS API failed temporarily. Try again.",
+    UNABLE_TO_VERIFY_LEAF_SIGNATURE:
+      "TLS certificate verification failed for the EGMS API. Contact operations.",
     REQUEST_FAILED: "The request could not be completed.",
     VALIDATION_ERROR: "Please check the form and try again.",
     DUPLICATE_RESOURCE: "This record already exists.",
@@ -2315,6 +2493,82 @@ export const en = {
     quietEnd: "Quiet hours end",
     preferenceSaved: "Preference saved.",
   },
+  devicesHub: {
+    title: "Devices",
+    body: "Factory monitors, edge gateways and fleet registration, and field officer readers — each backed by its own API.",
+    tabFactory: "Factory monitor",
+    tabOfficers: "Field readers",
+    tabEdge: "Edge & fleet",
+    tabsAria: "Device categories",
+    openHub: "Open unified devices hub",
+  },
+  devicesDetail: {
+    headerSubtitle: "Live operating view from GET /devices/:id/monitor.",
+    backToList: "Back to device monitor",
+    operatingMonitor: "Operating monitor",
+    typePrinter: "Printer",
+    printerClassHandheld: "Handheld",
+    printerClassLine: "Print line",
+    telemetryReported: "Telemetry reported",
+    printerQueueDepth: "Printer queue depth",
+    productionLinesHeading: "Production lines",
+    livePullActivity: "Live pull activity",
+    livePullActivityHint:
+      "Stamp pull counters and queue depth from the device monitor payload.",
+    telemetryIdle: "Idle",
+    fleetTelemetryEyebrow: "Fleet device",
+    overviewTitle: "Device overview",
+    overviewHint: "Identity, presence, and printer pull activity for this factory device.",
+    openOrganization: "Open organization",
+    openFacility: "Open facility",
+    openLineOps: "Line operations",
+    fleetActionsHint: "Suspend, revoke, or rotate the device key using admin routes.",
+    printerLifecycleHint: "Suspend or revoke this printer using admin routes (tax and super admin).",
+    lifecycleStatus: "Lifecycle (stored)",
+    tabOverview: "Overview",
+    tabPrinting: "Printing",
+    tabPrint: "Print activity",
+    tabHealth: "Health",
+    tabLines: "Production lines",
+    tabTelemetry: "Telemetry",
+    tabPulls: "Recent pulls",
+    printingTabHint:
+      "Stamp results, recent pulls, and line membership — refreshes with the live monitor poll.",
+    printStatsHint: "Counts from stamp pools and pull results — not live until the next refresh.",
+    telemetryHint: "Values stay empty until the device reports them on heartbeat.",
+    telemetryEmpty: "No machine telemetry reported yet.",
+    linesHint: "Line membership, queue depth, and profile status for factory print.",
+    recentPullsHint:
+      "Latest printer pull jobs on this device (up to 20) from the device monitor API.",
+    noRecentPulls: "No pull history on this device yet.",
+    printPullStatus: "Printer pull",
+    printPullIdle: "No open pull on this device",
+    printPullNotInventory:
+      "Track open printer pulls here and on line or batch consoles — not via stamp inventory list filters.",
+    printCodesTitle: "Stamp results (codes)",
+    printCodesHint: "Counts stamp attempts — do not add these to batch/pull counts.",
+    printBatchesTitle: "Pull batches",
+    printBatchesHint: "Pull-level batch outcomes (timed out, not stamp validity).",
+    printAcceptedAllTime: "Printed (all time)",
+    printReturnedToPool: "Returned to pool",
+    printingNow: "Printing now",
+    waitingOnLine: "Waiting on the line",
+    batchesTimedOut: "Batches timed out",
+    printRunTitle: "Print run",
+    printRunActive: "Run active on device",
+    printRunRequest: "Last run order",
+    printRunOn: "On",
+    printRunOff: "Off",
+    printStatsUnavailable:
+      "Print counters are not in the monitor response for this device yet — they are not zero.",
+    startPrintRun: "Start run",
+    stopPrintRun: "Stop after this mark",
+    startPrintRunDone: "Start run order sent.",
+    stopPrintRunDone: "Stop run order sent.",
+    printRunAsideHint:
+      "Orders the printer PC via the gateway. Start is blocked while print confirmation is required.",
+    pullCompletedAt: "Completed at",
+  },
   ops: {
     cadence: {
       DAILY: "Daily",
@@ -2369,6 +2623,12 @@ export const en = {
     edgeTitle: "Edge gateways",
     edgeBody:
       "Gateways buffer factory observations. They do not mint UIDs. The device key is shown once.",
+    edgePrintersHint:
+      "LINE and handheld printers belong on the factory device monitor — not edge fleet.",
+    edgeRegisterDeviceHint:
+      "Edge fleet devices only (scanners, cameras, controllers). Use CAMERA when the device inspects LINE print. Optional production line links the device to a line.",
+    edgeBackToFleet: "Back to edge fleet",
+    edgeKeyRotateHint: "Provision and rotate reveal a one-time key in the success toast.",
     emptyGateways: "No gateways for this organization.",
     emptyDevices: "No fleet devices for this organization.",
     selectOrg: "Select an organization.",
@@ -2393,6 +2653,7 @@ export const en = {
     integrationsTitle: "Integration requests",
     integrationsBody:
       "License approval, stamp-batch ready, and shipment dispatch enqueue these rows. No send-to-SIGTAS action.",
+    integrationsBackToList: "All ERP connections",
     emptyIntegrations: "No integration requests.",
     operation: "Operation",
     correlation: "Correlation",
@@ -2400,7 +2661,7 @@ export const en = {
     idempotencyKey: "Idempotency key",
     devicesTitle: "Factory device monitor",
     devicesBody:
-      "Operating view for printers, cameras, and other factory devices. Presence and print counts come from device heartbeats and stamp pools.",
+      "GET /devices/monitor — printers, cameras, and factory fleet. Presence and print codes/batches come from the gateway (docs/wave 2/24).",
     facilityIdFilter: "Facility UUID",
     presenceAll: "All presence (incl. degraded)",
     monitorPrintStats: "Print activity",
@@ -2416,7 +2677,22 @@ export const en = {
     recentPulls: "Recent pulls",
     pulledAt: "Pulled at",
     expiresAt: "Expires at",
-    deviceDetailBody: "Registered printer at a facility. Reclassify LINE or HANDHELD when the deployment changes.",
+    deviceDetailBody:
+      "Operating detail from the device monitor. Presence is derived from heartbeat freshness; stored status stays for suspended or revoked devices.",
+    monitorLiveRefreshHint: "Refreshing every 5 seconds while this page is open.",
+    lineOpsLiveRefreshHint:
+      "Live factory print: refreshing every 5 seconds while pulls are in progress.",
+    monitorOfflineThreshold: "Offline when last seen is older than {seconds} seconds.",
+    monitorPrintedTodayTz: "“Accepted today” uses {tz}.",
+    reportedAt: "Reported at",
+    emptyMonitorDevices: "No factory devices match these filters.",
+    filterAllFacilities: "All facilities",
+    filterAllTypes: "All types",
+    filterPresenceAll: "All (includes degraded when online)",
+    filterPresenceOnline: "Online",
+    filterPresenceOffline: "Offline",
+    devicesMonitorRouteMissing:
+      "GET /devices/monitor is not available on this gateway. Deploy the update-12 monitor routes before using this screen.",
     registeredPrintersSection: "Registered printers",
     physicalProfilesSection: "Physical profiles",
     registerPrinter: "Register printer",
@@ -2438,6 +2714,9 @@ export const en = {
     printPoolBody:
       "Factory print uses printer pulls (device key), not manual affix or activate. Printers register under Factory device monitor — not edge fleet devices.",
     edgeMonitorLink: "Open factory device monitor",
+    batchInventoryLink: "Stamp inventory for this batch",
+    printPoolReadOnly:
+      "You can view reconciliation here. Opening or closing pools is not available for your role.",
     edgeNoOfflinePull:
       "Edge gateways buffer observations when the WAN is down. They do not mint UIDs or download marks offline.",
     edgeGatewayOptional: "Edge gateway (optional)",
@@ -2449,6 +2728,55 @@ export const en = {
     accepted: "Accepted",
     rejected: "Rejected",
     leftover: "Leftover",
+    perDevicePulls: "Pulls by device",
+    pullTtlHint: "Expired pulls return stamps to ISSUED for any line printer.",
+    pullTtlDefault: "Default pull lifetime is {seconds} seconds (configurable on the gateway).",
+    pullExpiresIn: "Next pending pull expires in {time}.",
+    pullJobOpen: "Open pull",
+    pullJobPending: "Pull pending",
+    pullJobCompleted: "Pull finished",
+    printReconciliationLiveHint:
+      "Live reconciliation: refreshing every 5 seconds while pulls are pending.",
+    pullExpiredHint: "Oldest pending pull window has expired — stamps return to ISSUED.",
+    factoryPrintConsole: "Factory print",
+    factoryPrintConsoleHint:
+      "Pool counts and pulls use the printer device key. This screen shows which printers may pull on this line.",
+    lineFactoryPrintNavHint:
+      "Line print workflow (wave 17): pool remaining, pull gates, printing-now totals. Device telemetry and print.run live on Device monitor.",
+    printPoolNavHint:
+      "Batch print pools and reconciliation (wave 17). Per-device pull jobs and print.run — Device monitor.",
+    factoryMonitorLink: "Device monitor",
+    linePrinters: "Line printers",
+    linePrintersHint: "Attach registered printers, then draft LINE physical profiles for tax approval.",
+    attachPrinter: "Attach printer",
+    attachPrinterHint: "Pick a printer at this facility that is not already on another line pool.",
+    noAttachablePrinters: "No printers available to attach",
+    physicalProfile: "Physical profile",
+    physicalProfileDraft: "LINE physical profile",
+    physicalProfileDraftHint:
+      "Creates a draft profile for a LINE printer on this line. Tax approves it from Factory device monitor.",
+    createPhysicalProfile: "Create profile draft",
+    pitchMm: "Pitch (mm)",
+    speedMPerMin: "Speed (m/min)",
+    printPullGate: "Pull gate",
+    printPullReady: "Pull allowed",
+    printGateNotAttached: "Not attached to this line",
+    printGateProfile: "Approve physical profile first",
+    noLinePrinters: "No printers attached to this line yet.",
+    noPendingProfiles:
+      "No pending LINE profiles on the monitor. Create a draft on the production line, then approve by profile ID.",
+    lineProfileGateHint:
+      "LINE printers need an approved physical profile on the production line before pull succeeds (409 otherwise).",
+    printConfirmationRequired: "Print confirmation",
+    printConfirmationTitle: "Print confirmation",
+    printConfirmationAsideHint:
+      "Super admin only. When off, finished prints auto-activate without camera or scan check.",
+    printConfirmationOnHint: "Camera or scan check is required before activation.",
+    printConfirmationOffHint: "Printer auto-activates after a finished print (AUTO_PRINT).",
+    printConfirmationEnable: "Require confirmation",
+    printConfirmationDisable: "Allow auto-activation",
+    printConfirmationOn: "Required",
+    printConfirmationOff: "Auto (no check)",
     distributionTitle: "Distribution partners",
     distributionBody:
       "Distributors and agents used as declared destinations. Warehouses are facilities of type warehouse.",
@@ -2478,6 +2806,9 @@ export const en = {
     operationsTitle: "Line operations",
     operationsBody:
       "Live machine state. Tax can read the board. Start and heartbeat need production-line operate.",
+    operationsFactoryHint:
+      "Line operations (wave 17): factory print console per line. For presence, codes/batches, and recent pulls use",
+    lineSetupLink: "Line setup (commissioning, runs, printers)",
     emptyOperations: "No lines on the operations board.",
     heartbeat: "Send heartbeat",
     reportFault: "Report fault",
@@ -2526,7 +2857,8 @@ export const en = {
     auditExport: "Export range",
     auditFrom: "From",
     auditTo: "To",
-    auditExportHint: "Both dates are required. The range cannot exceed 92 days.",
+    auditExportHint:
+      "Export uses the applied list range (max 92 days, up to 5,000 rows). Adjust dates above, then export.",
     cleanupUploads: "Fail expired uploads",
     cleanupDone: "Expired pending uploads were marked failed.",
     signingMarks: "Signing marks. Print stays off until the job is generated.",

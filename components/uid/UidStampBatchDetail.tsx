@@ -169,7 +169,7 @@ export function UidStampBatchDetail({
                   <div className="flex flex-wrap gap-3">
                     <Link
                       href={inventoryListHref("stamps", {
-                        organizationId: batch.organizationId ?? order?.organizationId,
+                        organizationId: order?.organizationId ?? batch.organizationId,
                         batchId: batch.id,
                       })}
                       className="btn btn-primary"

@@ -1,5 +1,6 @@
 import { DEFAULT_INK_COLOR, DEFAULT_STAMP_BG, type CanvasBgMode } from "@/lib/cap-designer/print-tokens";
 import type { CapDiameterPresetId, StickerSizePresetId } from "@/lib/cap-designer/physical-size";
+import type { StampMarkLayout } from "@/lib/cap-designer/stamp-mark-layout";
 
 export const ARTWORK_FORMATS = ["cap", "sticker"] as const;
 export type ArtworkFormat = (typeof ARTWORK_FORMATS)[number];
@@ -53,6 +54,7 @@ export type CapDesignState = {
   stampUid: string;
   qrSize: number;
   qrOffsetY: number;
+  stampMarkLayout: StampMarkLayout;
   showQr: boolean;
 
   uiId: string;
@@ -63,6 +65,8 @@ export type CapDesignState = {
   showUiId: boolean;
 
   dotCode: string;
+  dotBitsBase64: string;
+  dotMarkPitchMm: number;
   dotDensity: DotDensity;
   dotShape: DotShape;
   showDotCode: boolean;
@@ -123,19 +127,22 @@ export const DEFAULT_CAP_DESIGN: CapDesignState = {
   expiryOffsetY: 0,
   showExpiry: true,
 
-  stampUid: "EGMS-ETH-2026-984201938",
+  stampUid: "",
   qrSize: 100,
   qrOffsetY: 0,
+  stampMarkLayout: "nested_corner",
   showQr: true,
 
-  uiId: "UIID-8839210492",
+  uiId: "",
   uiIdFont: "JetBrains Mono",
   uiIdWeight: "700",
   uiIdSize: 10,
   uiIdOffsetY: 0,
   showUiId: true,
 
-  dotCode: "DC-883921",
+  dotCode: "",
+  dotBitsBase64: "",
+  dotMarkPitchMm: 0.25,
   dotDensity: 5,
   dotShape: "circle",
   showDotCode: true,

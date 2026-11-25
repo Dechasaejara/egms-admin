@@ -33,62 +33,56 @@ function hasPermission(user: AuthUser, permission: string) {
   return list.includes(permission.toLowerCase()) || list.includes("*");
 }
 
-export function isPlatformAdmin(user: AuthUser) {
+/** Seeded `super_admin` role — not broad `PLATFORM_ADMIN` userType alone. */
+export function isSuperAdmin(user: AuthUser) {
   const roles = codes(user);
-  return (
-    user.userType === "PLATFORM_ADMIN" ||
-    roles.some((role) => role.includes("SUPER_ADMIN") || role === "SUPERADMIN")
-  );
+  return roles.some((role) => role === "SUPER_ADMIN" || role === "SUPERADMIN");
 }
 
-/** egms-admin portal — only seeded super_admin (Admin Portal / egms-admin Keycloak client). */
+/** Super-admin checks in product UI (permissions still gate individual actions). */
+export function isPlatformAdmin(user: AuthUser) {
+  return isSuperAdmin(user);
+}
+
+/** egms-admin portal — only `super_admin` (dedicated Keycloak client / `admin` local login). */
 export function canAccessAdminPortal(user: AuthUser) {
-  return isPlatformAdmin(user);
+  return isSuperAdmin(user);
 }
 
 export function hasAdminSystem(user: AuthUser) {
   return hasPermission(user, "admin:system") || isPlatformAdmin(user);
 }
 
-export function isTaxAuthority(user: AuthUser) {
-  const roles = codes(user);
-  return (
-    user.userType === "TAX_AUTHORITY" ||
-    roles.some((role) => role.includes("TAX") || role.includes("AUTHORITY"))
-  );
+/** Display-only — field officer user record (not a permission gate). */
+export function profileIsFieldOfficer(user: AuthUser) {
+  if (user.userType === "FIELD_OFFICER") return true;
+  return codes(user).some((role) => role.includes("FIELD_OFFICER"));
 }
 
-export function isOrganizationUser(user: AuthUser) {
-  const roles = codes(user);
-  return (
-    user.userType === "ORGANIZATION_USER" ||
-    roles.some((role) => role.includes("ORG"))
-  );
-}
-
+/** docs/wave 7/10-super-admin.md — user administration */
 export function canManageUsers(user: AuthUser) {
-  return (
-    hasPermission(user, "user:manage") ||
-    isPlatformAdmin(user) ||
-    isTaxAuthority(user) ||
-    codes(user).some((role) => role.includes("ADMIN"))
-  );
+  return hasPermission(user, "user:manage") || isPlatformAdmin(user);
 }
 
 export function canReadUsers(user: AuthUser) {
   return (
     hasPermission(user, "user:read") ||
     hasPermission(user, "user:manage") ||
-    canManageUsers(user)
+    isPlatformAdmin(user)
   );
 }
 
+/** Admin audit + reference console routes — `admin:system`. */
+export function canReadAdminAudit(user: AuthUser) {
+  return hasAdminSystem(user);
+}
+
 export function canReviewRegistry(user: AuthUser) {
-  return canManageUsers(user) || isTaxAuthority(user);
+  return hasAdminSystem(user);
 }
 
 export function canReadUid(user: AuthUser) {
-  return hasPermission(user, "uid:read") || isTaxAuthority(user) || isPlatformAdmin(user);
+  return hasPermission(user, "uid:read") || isPlatformAdmin(user);
 }
 
 export function canCreateUid(user: AuthUser) {
@@ -96,28 +90,23 @@ export function canCreateUid(user: AuthUser) {
 }
 
 export function canApproveUid(user: AuthUser) {
-  return hasPermission(user, "uid:approve") || isTaxAuthority(user) || isPlatformAdmin(user);
+  return hasPermission(user, "uid:approve") || isPlatformAdmin(user);
 }
 
 export function canOrderStamps(user: AuthUser) {
-  return (
-    hasPermission(user, "stamp:order") ||
-    isOrganizationUser(user) ||
-    isPlatformAdmin(user)
-  );
+  return hasPermission(user, "stamp:order") || isPlatformAdmin(user);
 }
 
 export function canReadStamps(user: AuthUser) {
   return (
     hasPermission(user, "stamp:read") ||
     canOrderStamps(user) ||
-    isTaxAuthority(user) ||
     isPlatformAdmin(user)
   );
 }
 
 export function canApproveStamps(user: AuthUser) {
-  return hasPermission(user, "stamp:approve") || isTaxAuthority(user) || isPlatformAdmin(user);
+  return hasPermission(user, "stamp:approve") || isPlatformAdmin(user);
 }
 
 export function canManageStamps(user: AuthUser) {
@@ -127,58 +116,48 @@ export function canManageStamps(user: AuthUser) {
 export function canHandleCompliance(user: AuthUser) {
   return (
     hasPermission(user, "compliance:read") ||
-    isTaxAuthority(user) ||
-    isPlatformAdmin(user) ||
-    user.userType === "FIELD_OFFICER"
+    hasPermission(user, "compliance:inspect") ||
+    hasPermission(user, "compliance:enforce") ||
+    isPlatformAdmin(user)
   );
 }
 
 export function canReadCompliance(user: AuthUser) {
-  return hasPermission(user, "compliance:read") || isTaxAuthority(user) || isPlatformAdmin(user);
+  return hasPermission(user, "compliance:read") || isPlatformAdmin(user);
 }
 
 export function canInspectCompliance(user: AuthUser) {
-  return (
-    hasPermission(user, "compliance:inspect") ||
-    isTaxAuthority(user) ||
-    isPlatformAdmin(user) ||
-    user.userType === "FIELD_OFFICER"
-  );
+  return hasPermission(user, "compliance:inspect") || isPlatformAdmin(user);
 }
 
 export function canEnforceCompliance(user: AuthUser) {
-  return hasPermission(user, "compliance:enforce") || isTaxAuthority(user) || isPlatformAdmin(user);
+  return hasPermission(user, "compliance:enforce") || isPlatformAdmin(user);
 }
 
-export function isFieldOfficer(user: AuthUser) {
-  const roles = codes(user);
-  return user.userType === "FIELD_OFFICER" || roles.some((role) => role.includes("FIELD_OFFICER"));
+/** docs/wave 7/24-device-monitor.md + 19-edge-and-integrations.md */
+export function canReadFactoryDevice(user: AuthUser) {
+  return hasPermission(user, "factory-device:read") || isPlatformAdmin(user);
 }
 
-/** docs/update 11/24-device-monitor.md — field_officer gets 403 even with stamp:read */
+export function canManageFactoryDevice(user: AuthUser) {
+  return hasPermission(user, "factory-device:manage") || isPlatformAdmin(user);
+}
+
+export function canRegisterFactoryDevice(user: AuthUser) {
+  return hasPermission(user, "factory-device:register") || isPlatformAdmin(user);
+}
+
+/** Monitor list/detail — same gate as `canReadFactoryDevice`. */
 export function canReadDeviceMonitor(user: AuthUser) {
-  if (
-    isFieldOfficer(user) &&
-    !isPlatformAdmin(user) &&
-    !isTaxAuthority(user)
-  ) {
-    return false;
-  }
-  return canReadStamps(user);
+  return canReadFactoryDevice(user);
 }
 
 export function canManageFieldOfficers(user: AuthUser) {
   return (
     hasPermission(user, "field-officer:create") ||
     hasPermission(user, "field-officer:manage") ||
-    hasAdminSystem(user) ||
-    isTaxAuthority(user) ||
     isPlatformAdmin(user)
   );
-}
-
-function officerDeviceOperator(user: AuthUser) {
-  return hasAdminSystem(user) || isPlatformAdmin(user) || isTaxAuthority(user);
 }
 
 export function canReadFieldOfficers(user: AuthUser) {
@@ -186,24 +165,24 @@ export function canReadFieldOfficers(user: AuthUser) {
     hasPermission(user, "field-officer:read") ||
     hasPermission(user, "field-officer:create") ||
     hasPermission(user, "field-officer:manage") ||
-    officerDeviceOperator(user)
+    isPlatformAdmin(user)
   );
 }
 
 export function canReadOfficerDevices(user: AuthUser) {
-  return hasPermission(user, "officer-device:read") || officerDeviceOperator(user);
+  return hasPermission(user, "officer-device:read") || isPlatformAdmin(user);
 }
 
 export function canRegisterOfficerDevice(user: AuthUser) {
-  return hasPermission(user, "officer-device:register") || officerDeviceOperator(user);
+  return hasPermission(user, "officer-device:register") || isPlatformAdmin(user);
 }
 
 export function canIssueOfficerEnrollmentToken(user: AuthUser) {
-  return hasPermission(user, "officer-device:enroll") || officerDeviceOperator(user);
+  return hasPermission(user, "officer-device:enroll") || isPlatformAdmin(user);
 }
 
 export function canReassignOfficerDevice(user: AuthUser) {
-  return hasPermission(user, "officer-device:manage") || officerDeviceOperator(user);
+  return hasPermission(user, "officer-device:manage") || isPlatformAdmin(user);
 }
 
 export function canAccessOfficerDevicesNav(user: AuthUser) {
@@ -216,73 +195,94 @@ export function canAccessOfficerDevicesNav(user: AuthUser) {
 }
 
 export function canConfigureVerification(user: AuthUser) {
-  return (
-    hasPermission(user, "verification:configure") ||
-    isTaxAuthority(user) ||
-    isPlatformAdmin(user)
-  );
+  return hasPermission(user, "verification:configure") || isPlatformAdmin(user);
 }
 
 export function canReadVerificationAnalytics(user: AuthUser) {
-  return (
-    hasPermission(user, "verification:analytics") ||
-    isTaxAuthority(user) ||
-    isPlatformAdmin(user)
-  );
+  return hasPermission(user, "verification:analytics") || isPlatformAdmin(user);
 }
 
 export function canReadSearch(user: AuthUser) {
-  return (
-    hasPermission(user, "search:read") ||
-    isTaxAuthority(user) ||
-    isPlatformAdmin(user)
-  );
+  return hasPermission(user, "search:read") || isPlatformAdmin(user);
 }
 
 export function canReadReports(user: AuthUser) {
-  return hasPermission(user, "report:read") || isTaxAuthority(user) || isPlatformAdmin(user);
+  return hasPermission(user, "report:read") || isPlatformAdmin(user);
 }
 
 export function canReadNotifications(user: AuthUser) {
-  return (
-    hasPermission(user, "notification:read") ||
-    isTaxAuthority(user) ||
-    isPlatformAdmin(user) ||
-    isOrganizationUser(user) ||
-    isFieldOfficer(user)
-  );
+  return hasPermission(user, "notification:read") || isPlatformAdmin(user);
 }
 
 export function canManageNotifications(user: AuthUser) {
-  return (
-    hasPermission(user, "notification:manage") ||
-    isTaxAuthority(user) ||
-    isPlatformAdmin(user)
-  );
+  return hasPermission(user, "notification:manage") || isPlatformAdmin(user);
 }
 
 export function canCreateReports(user: AuthUser) {
-  return hasPermission(user, "report:create") || isTaxAuthority(user) || isPlatformAdmin(user);
+  return hasPermission(user, "report:create") || isPlatformAdmin(user);
 }
 
 export function canReadAnalytics(user: AuthUser) {
   return canReadReports(user);
 }
 
+/** docs/wave 7/03-facilities-and-products.md */
+export function canCreateFacility(user: AuthUser) {
+  return hasPermission(user, "facility:create") || isPlatformAdmin(user);
+}
+
+export function canReadFacility(user: AuthUser) {
+  return hasPermission(user, "facility:read") || isPlatformAdmin(user);
+}
+
+export function canUpdateFacility(user: AuthUser) {
+  return hasPermission(user, "facility:update") || isPlatformAdmin(user);
+}
+
+/** Approve, suspend, and close — seeded org_admin does not receive this. */
 export function canApproveFacility(user: AuthUser) {
-  return isTaxAuthority(user) || isPlatformAdmin(user);
+  return hasPermission(user, "facility:approve") || isPlatformAdmin(user);
+}
+
+/** docs/wave 7/03-facilities-and-products.md — products */
+export function canCreateProduct(user: AuthUser) {
+  return hasPermission(user, "product:create") || isPlatformAdmin(user);
+}
+
+export function canUpdateProduct(user: AuthUser) {
+  return hasPermission(user, "product:update") || isPlatformAdmin(user);
+}
+
+/** Approve, reject, suspend, discontinue — seeded org_admin has `product:update` only. */
+export function canApproveProduct(user: AuthUser) {
+  return hasPermission(user, "product:approve") || isPlatformAdmin(user);
+}
+
+export function canReadProduct(user: AuthUser) {
+  return (
+    hasPermission(user, "product:read") ||
+    canCreateProduct(user) ||
+    canUpdateProduct(user) ||
+    canApproveProduct(user) ||
+    isPlatformAdmin(user)
+  );
 }
 
 export function canCreateProductionLine(user: AuthUser) {
   return hasPermission(user, "production-line:create") || isPlatformAdmin(user);
 }
 
-export function canUpdateProductionLine(user: AuthUser) {
+export function canReadProductionLine(user: AuthUser) {
   return (
-    hasPermission(user, "production-line:update") ||
-    isTaxAuthority(user) ||
+    hasPermission(user, "production-line:read") ||
+    canCreateProductionLine(user) ||
+    canUpdateProductionLine(user) ||
     isPlatformAdmin(user)
   );
+}
+
+export function canUpdateProductionLine(user: AuthUser) {
+  return hasPermission(user, "production-line:update") || isPlatformAdmin(user);
 }
 
 export function canCreateProductionRun(user: AuthUser) {
@@ -290,100 +290,127 @@ export function canCreateProductionRun(user: AuthUser) {
 }
 
 export function canUpdateProductionRun(user: AuthUser) {
-  return (
-    hasPermission(user, "production-run:update") ||
-    isTaxAuthority(user) ||
-    isPlatformAdmin(user)
-  );
+  return hasPermission(user, "production-run:update") || isPlatformAdmin(user);
 }
 
 export function canReadProductionRun(user: AuthUser) {
   return (
     hasPermission(user, "production-run:read") ||
     canUpdateProductionRun(user) ||
-    isTaxAuthority(user) ||
     isPlatformAdmin(user)
   );
 }
 
-export function isOrgAdmin(user: AuthUser) {
-  return codes(user).some(
-    (role) => role.includes("ORG_ADMIN") || role === "ORGANIZATION_ADMIN",
-  );
-}
-
-export function canReadSchedules(user: AuthUser) {
+/** docs/wave 7/23-platform-mode.md */
+export function canReadCipWindows(user: AuthUser) {
   return (
     hasPermission(user, "cip:read") ||
     hasPermission(user, "cip:submit") ||
-    isTaxAuthority(user) ||
-    isPlatformAdmin(user) ||
-    isOrgAdmin(user)
+    isPlatformAdmin(user)
   );
+}
+
+export function canSubmitCipWindows(user: AuthUser) {
+  return hasPermission(user, "cip:submit") || isPlatformAdmin(user);
+}
+
+export function canReadMaintenanceWindows(user: AuthUser) {
+  return (
+    hasPermission(user, "maintenance:read") ||
+    hasPermission(user, "maintenance:submit") ||
+    isPlatformAdmin(user)
+  );
+}
+
+export function canSubmitMaintenanceWindows(user: AuthUser) {
+  return hasPermission(user, "maintenance:submit") || isPlatformAdmin(user);
+}
+
+export function canReadSchedules(user: AuthUser) {
+  return canReadCipWindows(user) || canReadMaintenanceWindows(user);
 }
 
 export function canSubmitSchedules(user: AuthUser) {
-  return (
-    hasPermission(user, "cip:submit") ||
-    isPlatformAdmin(user) ||
-    isOrgAdmin(user)
-  );
+  return canSubmitCipWindows(user) || canSubmitMaintenanceWindows(user);
 }
 
 export function canManageBroadcasts(user: AuthUser) {
-  return hasPermission(user, "broadcast:manage") || isTaxAuthority(user) || isPlatformAdmin(user);
+  return hasPermission(user, "broadcast:manage") || isPlatformAdmin(user);
+}
+
+/** docs/wave 7/16-production-line-operations.md — printers on one line */
+export function canReadLineDevice(user: AuthUser) {
+  return (
+    hasPermission(user, "line-device:read") ||
+    canUpdateProductionLine(user) ||
+    canOperateProductionLine(user) ||
+    isPlatformAdmin(user)
+  );
+}
+
+/** docs/wave 7/17-factory-print.md — pools and LINE profile drafts */
+export function canManagePrintPool(user: AuthUser) {
+  return hasPermission(user, "print-pool:manage") || isPlatformAdmin(user);
+}
+
+export function canReadPrintReconciliation(user: AuthUser) {
+  return canReadFactoryDevice(user) || canManagePrintPool(user);
+}
+
+/** docs/wave 7/20-payments.md */
+export function canReadPayments(user: AuthUser) {
+  return hasPermission(user, "payment:read") || canManagePayments(user) || isPlatformAdmin(user);
+}
+
+export function canManagePayments(user: AuthUser) {
+  return hasPermission(user, "payment:manage") || isPlatformAdmin(user);
+}
+
+/** docs/wave 7/21-stamp-reconciliation.md */
+export function canReadStampReconciliation(user: AuthUser) {
+  return (
+    hasPermission(user, "reconciliation:read") ||
+    canApproveStampReconciliation(user) ||
+    isPlatformAdmin(user)
+  );
+}
+
+export function canApproveStampReconciliation(user: AuthUser) {
+  return hasPermission(user, "reconciliation:approve") || isPlatformAdmin(user);
 }
 
 export function canOperateProductionLine(user: AuthUser) {
-  return (
-    hasPermission(user, "production-line:operate") ||
-    isPlatformAdmin(user) ||
-    roleCodes(user).some((role) => role.toUpperCase().includes("ORG_ADMIN"))
-  );
+  return hasPermission(user, "production-line:operate") || isPlatformAdmin(user);
 }
 
 export function canReadProductionBoard(user: AuthUser) {
   return (
     hasPermission(user, "production-line:read") ||
     canOperateProductionLine(user) ||
-    isTaxAuthority(user) ||
-    isPlatformAdmin(user) ||
-    isOrganizationUser(user)
+    canCreateProductionLine(user) ||
+    canUpdateProductionLine(user) ||
+    isPlatformAdmin(user)
   );
 }
 
 export function canCreateDistribution(user: AuthUser) {
-  return (
-    hasPermission(user, "distribution:create") ||
-    isOrgAdmin(user) ||
-    isPlatformAdmin(user)
-  );
+  return hasPermission(user, "distribution:create") || isPlatformAdmin(user);
 }
 
 export function canUpdateDistribution(user: AuthUser) {
-  return (
-    hasPermission(user, "distribution:update") ||
-    isOrgAdmin(user) ||
-    isPlatformAdmin(user)
-  );
+  return hasPermission(user, "distribution:update") || isPlatformAdmin(user);
 }
 
 export function canReadDistribution(user: AuthUser) {
   return (
     hasPermission(user, "distribution:read") ||
     canCreateDistribution(user) ||
-    isTaxAuthority(user) ||
     isPlatformAdmin(user)
   );
 }
 
 export function canCreateTrace(user: AuthUser) {
-  return (
-    hasPermission(user, "trace:create") ||
-    isOrgAdmin(user) ||
-    isTaxAuthority(user) ||
-    isPlatformAdmin(user)
-  );
+  return hasPermission(user, "trace:create") || isPlatformAdmin(user);
 }
 
 export function canUpdateTrace(user: AuthUser) {
@@ -400,7 +427,13 @@ export function canReadTrace(user: AuthUser) {
   );
 }
 
-/** Header org scope picker — cross-tenant oversight roles only. */
+/** National org filter — cross-tenant claims, not role names. */
 export function needsOrganizationScopePicker(user: AuthUser) {
-  return isPlatformAdmin(user) || isTaxAuthority(user);
+  return (
+    isPlatformAdmin(user) ||
+    hasAdminSystem(user) ||
+    canManagePayments(user) ||
+    canApproveStampReconciliation(user) ||
+    canManageFactoryDevice(user)
+  );
 }

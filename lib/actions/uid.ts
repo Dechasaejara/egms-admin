@@ -6,7 +6,9 @@ import {
   approveUidPolicy,
   createUidPolicy,
   generateUidBatch,
+  getUidBatch,
   previewUidPolicy,
+  retryUidBatch,
   retireUidPolicy,
   submitUidPolicy,
   validateUidPolicy,
@@ -273,5 +275,27 @@ function revalidateGeneratedUids(
   revalidateStampHierarchy({ batchId: stampBatchId, jobId });
   if (returnPath?.startsWith("/") && !returnPath.startsWith("//")) {
     revalidatePath(returnPath);
+  }
+}
+
+export async function retryUidBatchAction(
+  uidBatchId: string,
+  _prev: ActionState,
+  _formData: FormData,
+): Promise<ActionState> {
+  try {
+    const raw = await withAccessToken((token) => retryUidBatch(token, uidBatchId), {
+      persist: true,
+    });
+    const batch = await withAccessToken((token) => getUidBatch(token, uidBatchId));
+    if (batch.stampBatchId) {
+      revalidateGeneratedUids(batch.stampBatchId, undefined, uidBatchId);
+      revalidatePath(`/stamps/batches/${batch.stampBatchId}`);
+    }
+    revalidatePath(`/stamps/jobs/${uidBatchId}`);
+    const nextId = resolveUidBatchId(raw) ?? uidBatchId;
+    return { ok: true, okKey: "uid.retrySubmitted", detailHref: stampJobPath(nextId) };
+  } catch (error) {
+    return mutationError(error);
   }
 }

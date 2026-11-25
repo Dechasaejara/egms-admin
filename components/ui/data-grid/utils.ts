@@ -116,14 +116,10 @@ export function uniqueCellValues(values: Array<string | undefined>) {
   );
 }
 
-export function usesSelectFilter(column: DataGridColumn, options: string[]) {
-  if (column.filter === "select") return true;
+/** Column filters use searchable dropdowns by default; global grid search stays text. */
+export function usesSelectFilter(column: DataGridColumn, _options: string[]) {
   if (column.filter === "text") return false;
-  return (
-    options.length > 0 &&
-    options.length <= 12 &&
-    options.every((value) => value.length <= 32)
-  );
+  return true;
 }
 
 export function normalizeColumns(columns: Array<string | DataGridColumn>) {

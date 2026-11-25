@@ -18,6 +18,7 @@ import {
   importAdminReference,
   upsertJobSchedule,
   upsertNotificationTemplate,
+  getSystemConfig,
   upsertSystemConfig,
   upsertWorkflow,
 } from "@/lib/api/admin";
@@ -33,6 +34,7 @@ import { buildWorkflowDefinition } from "@/lib/workflow-form";
 import { requireAll } from "@/lib/validation/form-data";
 import { organizationalRoleAllowed } from "@/lib/admin-roles";
 import { parseSystemConfigValueFromForm } from "@/lib/validation/system-config";
+import { businessStampOrderValueForPut } from "@/lib/system-config";
 
 function text(formData: FormData, name: string) {
   return String(formData.get(name) ?? "").trim();
@@ -396,6 +398,36 @@ export async function importReferenceAction(
   formData.get("_modal") === "1"
     ? { layout: true, okKey: "toast.referenceImported" }
     : { okKey: "toast.referenceImported" });
+}
+
+export async function updateStampAutoGenerateAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const enabled = formData.get("autoGenerateEnabled") === "on";
+  const policyId = text(formData, "autoGenerateSerializationRuleId");
+  if (enabled && !policyId) {
+    return { errorKey: "uid.autoGeneratePolicyRequired" };
+  }
+
+  return runMutation(
+    ["/stamps/batches", "/system-config/business.stampOrder"],
+    async (token) => {
+      const current = await getSystemConfig(token, "business.stampOrder");
+      const value = businessStampOrderValueForPut(current.value, {
+        autoGenerateEnabled: enabled,
+        ...(enabled ? { autoGenerateSerializationRuleId: policyId } : {}),
+      });
+      return upsertSystemConfig(token, {
+        key: "business.stampOrder",
+        environment: current.environment ?? "default",
+        description: current.description,
+        isSensitive: current.isSensitive,
+        value,
+      });
+    },
+    { okKey: "toast.systemConfigUpdated" },
+  );
 }
 
 export async function upsertConfigAction(

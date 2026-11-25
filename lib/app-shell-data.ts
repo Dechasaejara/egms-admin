@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import type { PlatformStatus, ReferenceItem } from "@/lib/api/types";
 import { readSystemStatus } from "@/lib/api/platform";
@@ -28,11 +29,18 @@ export type AppShellData = {
   platform: PlatformStatus | null;
 };
 
-export async function loadAppShellData(): Promise<AppShellData> {
+/** Shared shell chrome — request-deduped; durable TTL via unstable_cache (EGMS §9.1). */
+export const loadAppShellData = cache(async (): Promise<AppShellData> => {
   const [languages, platform] = await Promise.all([
     readLanguagesCached(),
     readPlatformStatusCached(),
   ]);
 
   return { languages, platform };
+});
+
+/** Language options for forms that share shell reference (e.g. /account) — not admin CRUD lists. */
+export async function getShellLanguages(): Promise<ReferenceItem[]> {
+  const { languages } = await loadAppShellData();
+  return languages;
 }

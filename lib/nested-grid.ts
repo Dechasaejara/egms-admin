@@ -5,6 +5,13 @@ export const LIST_GRID_FEATURES: DataGridFeatures = {
   selection: true,
 };
 
+/** Server-driven lists: toolbar owns search/facets — no misleading column filters. */
+export const SERVER_LIST_GRID_FEATURES: DataGridFeatures = {
+  ...LIST_GRID_FEATURES,
+  search: false,
+  filters: false,
+};
+
 export const NESTED_GRID_FEATURES: DataGridFeatures = {
   filters: true,
   sorting: true,

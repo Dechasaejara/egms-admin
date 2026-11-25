@@ -1,5 +1,6 @@
 import { statusKey, titleCase, licenseTypeValue } from "@/lib/format";
 import type { LicenseType } from "@/lib/api/types";
+import { GATEWAY_NETWORK_CODES } from "@/lib/api/gateway-error-codes";
 import { isInternalErrorMessage } from "@/lib/api/error-envelope";
 import type { ApiErrorMeta } from "@/lib/validation/api-errors";
 import { am } from "@/lib/i18n/am";
@@ -155,10 +156,64 @@ function isRateLimitBoilerplate(message: string) {
   );
 }
 
+function isRawGatewayTransportMessage(message: string) {
+  return (
+    /timed out connecting to/i.test(message) ||
+    /connection refused/i.test(message) ||
+    /network error \(/i.test(message) ||
+    /host not found for/i.test(message) ||
+    /tls certificate verification failed for/i.test(message)
+  );
+}
+
+export function queryFailureTechnicalLines(error: {
+  message: string;
+  code: string;
+  status?: number;
+  details?: string[];
+  correlationId?: string;
+  traceId?: string;
+}): string[] {
+  const lines: string[] = [];
+  const showTransport =
+    GATEWAY_NETWORK_CODES.has(error.code) ||
+    error.status === 503 ||
+    isRawGatewayTransportMessage(error.message);
+  if (
+    showTransport &&
+    error.message &&
+    error.message !== error.code &&
+    !isInternalErrorMessage(error.message)
+  ) {
+    lines.push(error.message);
+  }
+  if (error.code && error.code !== "UNKNOWN") {
+    lines.push(`Code: ${error.code}`);
+  }
+  if (error.status) lines.push(`HTTP ${error.status}`);
+  if (error.correlationId) lines.push(`Correlation: ${error.correlationId}`);
+  if (error.traceId) lines.push(`Trace: ${error.traceId}`);
+  if (error.details?.length) {
+    for (const detail of error.details) {
+      if (detail.trim() && !lines.includes(detail)) lines.push(detail);
+    }
+  }
+  return lines;
+}
+
 export function queryFailureMessage(
   locale: Locale,
   error: { message: string; code: string; status?: number; details?: string[] },
 ) {
+  if (GATEWAY_NETWORK_CODES.has(error.code) || (error.status === 503 && error.code)) {
+    const codeLabel = apiErrorLabel(locale, error.code);
+    if (codeLabel) return codeLabel;
+    return t(locale, "apiError.GATEWAY_UNAVAILABLE");
+  }
+  if (error.message && isRawGatewayTransportMessage(error.message)) {
+    return t(locale, "error.gatewayBody");
+  }
+
   const rateLimited =
     error.status === 429 ||
     error.code === "TOO_MANY_REQUESTS" ||

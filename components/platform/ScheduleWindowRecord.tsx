@@ -17,8 +17,13 @@ import { LifecycleAside } from "@/components/ui/LifecycleAside";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
-import { canReadSchedules, canSubmitSchedules } from "@/lib/auth/permissions";
-import { requireSession } from "@/lib/dal";
+import {
+  canReadCipWindows,
+  canReadMaintenanceWindows,
+  canSubmitCipWindows,
+  canSubmitMaintenanceWindows,
+} from "@/lib/auth/permissions";
+import { requireAdminPortalSession } from "@/lib/dal";
 import { formatDateTime } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
@@ -42,8 +47,10 @@ export async function ScheduleWindowRecord({
   kind: "cip" | "maintenance";
 }) {
   const locale = await getLocale();
-  const { user } = await requireSession();
-  if (!canReadSchedules(user)) return <ForbiddenState locale={locale} />;
+  const { user } = await requireAdminPortalSession();
+  const canRead =
+    kind === "cip" ? canReadCipWindows(user) : canReadMaintenanceWindows(user);
+  if (!canRead) return <ForbiddenState locale={locale} />;
 
   const record = await queryRecord((token) =>
     kind === "cip" ? getCipWindow(token, id) : getMaintenanceWindow(token, id),
@@ -52,8 +59,10 @@ export async function ScheduleWindowRecord({
 
   const row = record.data;
   const submitted = (row.status ?? "").toUpperCase() === "SUBMITTED";
-  const canCancel = submitted && canSubmitSchedules(user);
-  const canRecurrence = submitted && canSubmitSchedules(user);
+  const canSubmit =
+    kind === "cip" ? canSubmitCipWindows(user) : canSubmitMaintenanceWindows(user);
+  const canCancel = submitted && canSubmit;
+  const canRecurrence = submitted && canSubmit;
   const cancel = kind === "cip" ? cancelCipWindowAction : cancelMaintenanceWindowAction;
   const setRecurrence =
     kind === "cip" ? setCipWindowRecurrenceAction : setMaintenanceWindowRecurrenceAction;

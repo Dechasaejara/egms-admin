@@ -9,11 +9,16 @@ import { DataGrid } from "@/components/ui/DataGrid";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";
-import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
+import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { t } from "@/lib/i18n";
 import { organizationScopeParam, resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query } from "@/lib/query";
+import {
+  canCreateProduct,
+  canReadProduct,
+  canUpdateProduct,
+} from "@/lib/auth/permissions";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function CatalogPage({
@@ -21,10 +26,16 @@ export default async function CatalogPage({
 }: {
   searchParams: Promise<{ organizationId?: string }>;
 }) {
-  const [params, { locale }] = await Promise.all([
+  const [params, { locale, session }] = await Promise.all([
     searchParams,
     loadPageBootstrap(),
   ]);
+  const { user } = session;
+  if (!canReadProduct(user)) {
+    return <ForbiddenState locale={locale} />;
+  }
+  const allowCreate = canCreateProduct(user);
+  const allowUpdate = canUpdateProduct(user);
   const organizationId = await resolveOrganizationScope(params.organizationId);
   const organizationParam = await organizationScopeParam(params.organizationId);
   const [products, organizations, categories, units] = await Promise.all([
@@ -65,7 +76,7 @@ export default async function CatalogPage({
           features={LIST_GRID_FEATURES}
           exportFilename="egms-products"
           create={
-            categories.ok && units.ok
+            allowCreate && categories.ok && units.ok
               ? {
                   label: t(locale, "catalog.register"),
                   title: t(locale, "catalog.register"),
@@ -82,21 +93,25 @@ export default async function CatalogPage({
                 }
               : undefined
           }
-          edit={{
-            title: t(locale, "catalog.editTitle"),
-            description: t(locale, "catalog.editBody"),
-            forms: Object.fromEntries(
-              products.data.map((product) => [
-                product.id,
-                <EditProductForm
-                  key={product.id}
-                  locale={locale}
-                  product={product}
-                  modal
-                />,
-              ]),
-            ),
-          }}
+          edit={
+            allowUpdate
+              ? {
+                  title: t(locale, "catalog.editTitle"),
+                  description: t(locale, "catalog.editBody"),
+                  forms: Object.fromEntries(
+                    products.data.map((product) => [
+                      product.id,
+                      <EditProductForm
+                        key={product.id}
+                        locale={locale}
+                        product={product}
+                        modal
+                      />,
+                    ]),
+                  ),
+                }
+              : undefined
+          }
           rowIds={products.data.map((product) => product.id)}
           viewHref="/catalog/{id}"
           searchValues={products.data.map((product) => {

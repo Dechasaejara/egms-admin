@@ -1,4 +1,4 @@
-import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
+import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { getRegions } from "@/lib/api/reference";
 import { listOrganizationsPage, getOrganizationTypes } from "@/lib/api/organizations";
 import { CreateOrganizationForm } from "@/components/forms/CreateOrganizationForm";
@@ -7,12 +7,16 @@ import { DataGrid } from "@/components/ui/DataGrid";
 import { PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
-import { ServerGridSearch } from "@/components/ui/ServerGridSearch";
+import { ServerListToolbar } from "@/components/ui/ServerListToolbar";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { titleCase } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { isPlatformAdmin } from "@/lib/auth/permissions";
+import {
+  organizationStatusFacetOptions,
+  parseOrganizationListStatus,
+} from "@/lib/organizations-list";
 import { parseListPagination, toServerPagination } from "@/lib/list-pagination";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { query, queryPublic } from "@/lib/query";
@@ -20,20 +24,27 @@ import { query, queryPublic } from "@/lib/query";
 export default async function OrganizationsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; page?: string; pageSize?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    status?: string;
+    page?: string;
+    pageSize?: string;
+  }>;
 }) {
   const [params, { locale, session }] = await Promise.all([
     searchParams,
     loadPageBootstrap(),
   ]);
   const { user } = session;
-  const canRegisterOrganization = !isPlatformAdmin(user);
+  const canRegisterOrganization = isPlatformAdmin(user);
   const search = params.q?.trim() || undefined;
+  const status = parseOrganizationListStatus(params.status);
   const pagination = parseListPagination(params);
   const [organizations, regions, organizationTypes] = await Promise.all([
     query((token) =>
       listOrganizationsPage(token, {
         search,
+        status,
         page: pagination.page,
         pageSize: pagination.pageSize,
       }),
@@ -64,13 +75,23 @@ export default async function OrganizationsPage({
       <PageListShell>
         <DataGrid
           locale={locale}
-          features={{ ...LIST_GRID_FEATURES, search: false }}
+          features={SERVER_LIST_GRID_FEATURES}
           serverPagination={serverPagination}
           toolbar={
-            <ServerGridSearch
+            <ServerListToolbar
               locale={locale}
-              defaultValue={search ?? ""}
-              placeholder={t(locale, "orgs.search")}
+              search={{
+                defaultValue: search ?? "",
+                placeholder: t(locale, "orgs.search"),
+              }}
+              facets={[
+                {
+                  value: status ?? "",
+                  options: organizationStatusFacetOptions(locale),
+                  placeholder: t(locale, "grid.allValues"),
+                  ariaLabel: t(locale, "common.status"),
+                },
+              ]}
             />
           }
           exportFilename="egms-organizations"
@@ -118,7 +139,7 @@ export default async function OrganizationsPage({
             t(locale, "common.status"),
           ]}
           empty={
-            search
+            search || status
               ? t(locale, "grid.noResults")
               : t(locale, "orgs.empty")
           }

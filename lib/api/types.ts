@@ -62,6 +62,8 @@ export type AuthUser = {
   organizations?: { id: string; organizationId?: string; name?: string }[];
   preferredLanguageId?: string;
   mustChangePassword?: boolean;
+  /** OIDC subject when linked to the organization identity provider (wave 8). */
+  externalSubject?: string | null;
 };
 
 export type UnlockUserLoginResult = {
@@ -305,6 +307,7 @@ export type EdgeDevice = {
   organizationId?: string;
   facilityId?: string;
   edgeGatewayId?: string | null;
+  productionLineId?: string | null;
   deviceCode?: string;
   type?: string;
   status?: string;
@@ -332,7 +335,7 @@ export type FactoryDevice = {
   deviceKey?: string;
 };
 
-/** Factory device monitor — docs/update 11/24-device-monitor.md */
+/** Factory device monitor — docs/wave 2/24-device-monitor (2).md */
 export type DeviceMonitorTelemetry = {
   reportedState?: string | null;
   errorCode?: string | null;
@@ -342,7 +345,31 @@ export type DeviceMonitorTelemetry = {
   deviceQueueDepth?: number | null;
 };
 
+export type DeviceMonitorPrintCodeStats = {
+  acceptedToday?: number;
+  acceptedAllTime?: number;
+  rejected?: number;
+  returnedToPool?: number;
+  inProgress?: number;
+  lineQueue?: number;
+};
+
+export type DeviceMonitorPrintBatchStats = {
+  timedOut?: number;
+};
+
+export type DeviceMonitorPrintRunState = {
+  active?: boolean | null;
+  request?: string | null;
+};
+
+/** docs/wave 2/24-device-monitor (2).md — nested print on printers only */
 export type DeviceMonitorPrintStats = {
+  codes?: DeviceMonitorPrintCodeStats;
+  batches?: DeviceMonitorPrintBatchStats;
+  run?: DeviceMonitorPrintRunState;
+  recentPulls?: unknown[];
+  /** Legacy flat shape (pre–wave-2 gateways); prefer codes/batches/run */
   acceptedToday?: number;
   acceptedAllTime?: number;
   inProgress?: number;
@@ -350,7 +377,8 @@ export type DeviceMonitorPrintStats = {
   rejected?: number;
   failed?: number;
   expired?: number;
-  recentPulls?: unknown[];
+  returnedToPool?: number;
+  timedOut?: number;
 };
 
 export type DeviceMonitorRow = {
@@ -358,6 +386,8 @@ export type DeviceMonitorRow = {
   deviceCode?: string;
   type?: string;
   printerClass?: string;
+  /** When false, finished prints auto-activate (super_admin only toggle). */
+  printConfirmationRequired?: boolean;
   status?: string;
   presence?: string;
   lastSeenAt?: string | null;
@@ -369,7 +399,15 @@ export type DeviceMonitorRow = {
     tin?: string;
   };
   facility?: { id: string; nameEn?: string; nameAm?: string };
-  productionLines?: Array<{ id: string; nameEn?: string; nameAm?: string; lineQueue?: number }>;
+  productionLines?: Array<{
+    id: string;
+    nameEn?: string;
+    nameAm?: string;
+    lineQueue?: number;
+    physicalProfileStatus?: string;
+    physicalProfileId?: string;
+    profileId?: string;
+  }>;
   telemetry?: DeviceMonitorTelemetry;
   print?: DeviceMonitorPrintStats;
 };
@@ -385,6 +423,19 @@ export type PrintReconciliation = {
   acceptedByClass?: Record<string, number | string>;
   rejected?: number | string;
   leftover?: number | string;
+  perDevicePulls?: Array<{
+    deviceId?: string;
+    deviceCode?: string;
+    pulls?: number | string;
+  }>;
+  /** Earliest open pull expiry when the gateway sends it (factory print doc 17). */
+  pendingPullExpiresAt?: string | null;
+  pullTtlSeconds?: number;
+  openPools?: Array<{
+    id: string;
+    productionLineId?: string;
+    status?: string;
+  }>;
 };
 
 export type DistributionPartner = {
@@ -419,7 +470,7 @@ export type ProductionLineBoardRow = {
     status?: string;
     afterCount?: string;
   } | null;
-  /** docs/update 11/16-production-line-operations.md */
+  /** docs/wave/16-production-line-operations.md */
   maintenanceTag?: MaintenanceTag | null;
   /** @deprecated gateway may still send until migration completes */
   changeoverTag?: MaintenanceTag | null;
@@ -560,6 +611,18 @@ export type AuditEvent = {
   createdAt?: string;
   timestamp?: string;
   message?: string;
+  ipAddress?: string;
+  userAgent?: string;
+  correlationId?: string;
+};
+
+export type AuditQueryWindow = {
+  from: string;
+  to: string;
+};
+
+export type AuditEventsPage = Paginated<AuditEvent> & {
+  queryWindow?: AuditQueryWindow;
 };
 
 export const STAMP_RETURN_REASON_CODES = [
@@ -825,6 +888,22 @@ export type StampOrderItem = {
   batches?: StampBatch[];
 };
 
+export type StampOrderAutoGenerationBatch = {
+  stampBatchId: string;
+  status?: string;
+  jobId?: string;
+  generationIds?: string[];
+  message?: string;
+};
+
+export type StampOrderAutoGeneration = {
+  enabled?: boolean;
+  serializationRuleId?: string;
+  status?: "DISABLED" | "COMPLETED" | "PARTIAL";
+  message?: string;
+  batches?: StampOrderAutoGenerationBatch[];
+};
+
 export type StampOrder = {
   id: string;
   organizationId: string;
@@ -840,6 +919,7 @@ export type StampOrder = {
   facility?: Facility;
   port?: ReferenceItem;
   batches?: StampBatch[];
+  autoGeneration?: StampOrderAutoGeneration;
 };
 
 export type StampBatch = {

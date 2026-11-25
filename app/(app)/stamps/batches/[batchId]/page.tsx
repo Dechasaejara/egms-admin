@@ -15,7 +15,7 @@ export default async function StampBatchDetailPage({
     loadPageBootstrap(),
   ]);
   const { user } = session;
-        const hierarchy = await withAccessToken((token) =>
+  const hierarchy = await withAccessToken((token) =>
     getStampHierarchy(token, { batchId }),
   );
   if (!hierarchy?.batch) {

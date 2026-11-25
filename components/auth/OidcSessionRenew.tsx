@@ -36,14 +36,15 @@ export function OidcSessionRenew() {
     const renewSilent = () => {
       void manager
         .signinSilent()
-        .then((user) => syncUser(user))
+        .then((user) => syncUser(user, true))
         .catch(() => {
-          /* proxy refresh on next navigation */
+          /* proxy refresh on next navigation persists cookies */
         });
     };
 
     const onLoaded = (user: User) => {
-      void syncUser(user);
+      /** Force when tokens actually loaded from renew — throttle must not skip RT rotation. */
+      void syncUser(user, true);
     };
     manager.events.addUserLoaded(onLoaded);
 

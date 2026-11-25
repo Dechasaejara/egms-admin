@@ -38,6 +38,7 @@ export function capDesignDataJson(
           showQr: state.showQr,
           showUiId: state.showUiId,
           showDotCode: state.showDotCode,
+          stampMarkLayout: state.stampMarkLayout,
           showMorLogo: state.showMorLogo,
           showCompanyLogo: state.showCompanyLogo,
         },

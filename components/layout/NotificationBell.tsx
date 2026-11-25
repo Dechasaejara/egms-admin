@@ -28,7 +28,6 @@ import { LoadingIndicator } from "@/components/ui/Feedback";
 
 const RECONNECT_MS_MIN = 5000;
 const RECONNECT_MS_MAX = 60_000;
-const UNREAD_REFRESH_MS = 30_000;
 const INBOX_LIMIT = 20;
 
 function parseStreamPayload(raw: string): NotificationStreamPayload | null {
@@ -51,16 +50,12 @@ export function NotificationBell({ locale }: { locale: Locale }) {
   const [streamPaused, setStreamPaused] = useState(false);
   const reconnectTimerRef = useRef<number | undefined>(undefined);
   const reconnectDelayRef = useRef(RECONNECT_MS_MIN);
-  const lastUnreadFetchRef = useRef(0);
   const sourceRef = useRef<EventSource | null>(null);
   const mountedRef = useRef(true);
   const openRef = useRef(open);
   openRef.current = open;
 
-  const refreshUnread = useCallback(async (force = false) => {
-    const now = Date.now();
-    if (!force && now - lastUnreadFetchRef.current < UNREAD_REFRESH_MS) return;
-    lastUnreadFetchRef.current = now;
+  const refreshUnread = useCallback(async () => {
     const result = await getUnreadNotificationCountAction();
     if (!mountedRef.current || !result.ok) return;
     setUnreadCount(result.data);
@@ -77,8 +72,8 @@ export function NotificationBell({ locale }: { locale: Locale }) {
       return;
     }
     setItems(result.data.items);
-    await refreshUnread();
-  }, [locale, refreshUnread]);
+    setUnreadCount(result.data.unreadTotal);
+  }, [locale]);
 
   const handleMarkRead = useCallback(
     async (notification: Notification) => {
@@ -95,9 +90,9 @@ export function NotificationBell({ locale }: { locale: Locale }) {
             : item,
         ),
       );
-      setUnreadCount((current) => Math.max(0, current - 1));
+      void refreshUnread();
     },
-    [locale, toast],
+    [locale, refreshUnread, toast],
   );
 
   const connectStream = useCallback(async () => {
@@ -128,7 +123,7 @@ export function NotificationBell({ locale }: { locale: Locale }) {
       if (!mountedRef.current) return;
       const payload = parseStreamPayload(event.data);
       if (!payload) return;
-      setUnreadCount((current) => current + 1);
+      void refreshUnread();
       const title = payload.subject?.trim() || payload.body?.trim();
       if (title) toast.show(title, "ok");
       if (openRef.current) void refreshInbox();
@@ -148,9 +143,12 @@ export function NotificationBell({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     mountedRef.current = true;
-    void refreshUnread(true);
-    void connectStream();
+    const defer = window.setTimeout(() => {
+      void refreshUnread();
+      void connectStream();
+    }, 150);
     return () => {
+      window.clearTimeout(defer);
       mountedRef.current = false;
       sourceRef.current?.close();
       if (reconnectTimerRef.current) {
@@ -189,6 +187,7 @@ export function NotificationBell({ locale }: { locale: Locale }) {
           expanded={open}
           aria-controls={panelId}
           badge={badge}
+          showChevron={false}
           onClick={() => setOpen((current) => !current)}
         >
           <GridIcon name="bell" className="header-chrome-icon" />

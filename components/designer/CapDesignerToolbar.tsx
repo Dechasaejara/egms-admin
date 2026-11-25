@@ -1,13 +1,12 @@
 "use client";
 
 import { CapDesignerDownloadMenu } from "@/components/designer/CapDesignerDownloadMenu";
-import { CapDesignerProductFilter } from "@/components/designer/CapDesignerProductFilter";
-import { CapDesignerSelect } from "@/components/designer/CapDesignerParts";
-import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
-import {
-  DESIGNER_PRESET_IDS,
-  type DesignerPresetId,
-} from "@/lib/cap-designer/presets";
+import { CapDesignerSourceFilters } from "@/components/designer/CapDesignerSourceFilters";
+import type { ProductVariant, Stamp } from "@/lib/api/types";
+import type {
+  DesignerSourceLoadingFacet,
+  DesignerSourcePatch,
+} from "@/components/designer/CapDesignerStudio";
 import type { CapDesignRegistryContext } from "@/lib/cap-designer/registry";
 import type { CapDesignState } from "@/lib/cap-designer/types";
 import { t, type Locale } from "@/lib/i18n";
@@ -30,12 +29,16 @@ export function CapDesignerToolbar({
   locale,
   design,
   registryContext,
-  presetId,
   organizations,
   organizationId,
   products,
   productId,
-  onPresetChange,
+  variants,
+  productVariantId,
+  stampPickerStamps,
+  stampId,
+  sourceLoadingFacet,
+  onSourceChange,
   onNotify,
   onError,
   includePreviewCard,
@@ -43,12 +46,16 @@ export function CapDesignerToolbar({
   locale: Locale;
   design: CapDesignState;
   registryContext: CapDesignRegistryContext;
-  presetId: DesignerPresetId;
   organizations: OrganizationOption[];
   organizationId: string;
   products: ProductOption[];
   productId: string;
-  onPresetChange: (preset: DesignerPresetId) => void;
+  variants: ProductVariant[];
+  productVariantId: string;
+  stampPickerStamps: Stamp[];
+  stampId: string;
+  sourceLoadingFacet: DesignerSourceLoadingFacet;
+  onSourceChange: (patch: DesignerSourcePatch) => void;
   onNotify: (
     key: "designer.toastSvg" | "designer.toastPng" | "designer.toastSpec" | "designer.toastDataJson",
   ) => void;
@@ -57,7 +64,12 @@ export function CapDesignerToolbar({
 }) {
   const contextLine =
     registryContext.organizationName || registryContext.productName
-      ? [registryContext.organizationName, registryContext.productName].filter(Boolean).join(" · ")
+      ? [
+          registryContext.organizationName,
+          registryContext.productVariantName || registryContext.productName,
+        ]
+          .filter(Boolean)
+          .join(" · ")
       : null;
 
   return (
@@ -70,31 +82,20 @@ export function CapDesignerToolbar({
       </div>
 
       <div className="cap-designer-toolbar-scope">
-        <OrganizationScopeFilter
+        <CapDesignerSourceFilters
           locale={locale}
           organizations={organizations}
-          value={organizationId}
-          includeAll
-          alsoClear={["productId"]}
-        />
-        <CapDesignerProductFilter
-          locale={locale}
+          organizationId={organizationId}
           products={products}
-          value={productId}
-          disabled={!organizationId}
+          productId={productId}
+          variants={variants}
+          productVariantId={productVariantId}
+          stamps={stampPickerStamps}
+          stampId={stampId}
+          loadingFacet={sourceLoadingFacet}
+          onSourceChange={onSourceChange}
         />
-        <label className="cap-designer-preset cap-designer-toolbar-field">
-          <span className="label">{t(locale, "designer.presetLabel")}</span>
-          <CapDesignerSelect
-            locale={locale}
-            value={presetId}
-            onChange={(value) => onPresetChange(value as DesignerPresetId)}
-            options={DESIGNER_PRESET_IDS.map((id) => ({
-              value: id,
-              label: t(locale, `designer.preset.${id}`),
-            }))}
-          />
-        </label>
+        <div className="cap-designer-toolbar-actions">
         <div className="cap-designer-toolbar-download">
           <span className="label cap-designer-toolbar-download-label">{t(locale, "designer.downloadMenu")}</span>
           <CapDesignerDownloadMenu
@@ -105,6 +106,7 @@ export function CapDesignerToolbar({
             onNotify={onNotify}
             onError={onError}
           />
+        </div>
         </div>
       </div>
     </header>

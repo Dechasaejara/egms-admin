@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   issueOfficerDeviceEnrollmentTokenAction,
+  resetOfficerDeviceEnrollmentAction,
 } from "@/lib/actions/officer-devices";
 import { getOfficerDevice } from "@/lib/api/officer-devices";
 import { listAllFieldOfficers } from "@/lib/api/field-officers";
@@ -10,6 +11,7 @@ import { OfficerDeviceTrustRail } from "@/components/officer-devices/OfficerDevi
 import { OfficerEnrollmentCallout } from "@/components/officer-devices/OfficerEnrollmentCallout";
 import { OfficerEnrollmentPayloadPanel } from "@/components/officer-devices/OfficerEnrollmentPayloadPanel";
 import { OfficerIssueEnrollmentSection } from "@/components/officer-devices/OfficerIssueEnrollmentSection";
+import { OfficerResetEnrollmentSection } from "@/components/officer-devices/OfficerResetEnrollmentSection";
 import {
   DetailField,
   DetailFieldGrid,
@@ -50,14 +52,16 @@ export default async function OfficerDeviceDetailPage({
     loadPageBootstrap(),
   ]);
   const { user } = session;
-      if (!canReadOfficerDevices(user)) return <ForbiddenState locale={locale} />;
+  if (!canReadOfficerDevices(user)) return <ForbiddenState locale={locale} />;
 
-    const device = await queryRecord((token) => getOfficerDevice(token, id));
   const loadReassignOfficers =
     canReassignOfficerDevice(user) && canReadFieldOfficers(user);
-  const officers = loadReassignOfficers
-    ? await query((token) => listAllFieldOfficers(token, { status: "ACTIVE" }))
-    : null;
+  const [device, officers] = await Promise.all([
+    queryRecord((token) => getOfficerDevice(token, id)),
+    loadReassignOfficers
+      ? query((token) => listAllFieldOfficers(token, { status: "ACTIVE" }))
+      : Promise.resolve(null),
+  ]);
 
   if (!device.ok) return <PageFailure locale={locale} error={device.error} />;
 
@@ -76,6 +80,8 @@ export default async function OfficerDeviceDetailPage({
       : "—";
   const canIssue =
     canIssueOfficerEnrollmentToken(user) && trust === "UNKNOWN" && hasEnrollmentIds;
+  const canReset =
+    canReassignOfficerDevice(user) && trust === "TRUSTED" && hasEnrollmentIds;
   const canReassign = canReassignOfficerDevice(user);
 
   return (
@@ -86,6 +92,7 @@ export default async function OfficerDeviceDetailPage({
         description={t(locale, "officerDevices.detailBody")}
         status={row.trustStatus}
         icon="line"
+        breadcrumbLabels={{ [id]: row.deviceCode ?? id.slice(0, 8) }}
         action={{ href: "/officer-devices", label: t(locale, "officerDevices.backToList") }}
         meta={
           <>
@@ -211,6 +218,14 @@ export default async function OfficerDeviceDetailPage({
                   assignmentId={assignmentId}
                   officerId={officerId}
                   issueAction={issueOfficerDeviceEnrollmentTokenAction.bind(null, deviceId)}
+                />
+              ) : canReset ? (
+                <OfficerResetEnrollmentSection
+                  locale={locale}
+                  deviceId={deviceId}
+                  assignmentId={assignmentId}
+                  officerId={officerId}
+                  resetAction={resetOfficerDeviceEnrollmentAction.bind(null, deviceId)}
                 />
               ) : (
                 <OfficerEnrollmentPayloadPanel

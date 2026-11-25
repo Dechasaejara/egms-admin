@@ -4,18 +4,26 @@ import { PageFailure } from "@/components/ui/QueryState";
 import { getStampOrder } from "@/lib/api/stamps";
 import { withAccessToken } from "@/lib/dal";
 import { queryRecord } from "@/lib/query";
+import { parseListPagination } from "@/lib/list-pagination";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { alternatePathForStampOrderId } from "@/lib/stamp-entity-resolve";
 
 export default async function StampOrderDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ orderId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [{ orderId }, { locale, session }] = await Promise.all([
+  const [{ orderId }, { locale, session }, sp] = await Promise.all([
     params,
     loadPageBootstrap(),
+    searchParams,
   ]);
+  const pagination = parseListPagination(sp);
+  const stampBatchId = (
+    Array.isArray(sp.stampBatchId) ? sp.stampBatchId[0] : sp.stampBatchId
+  )?.trim();
   const { user } = session;
         const order = await queryRecord((token) => getStampOrder(token, orderId));
   if (!order.ok) {
@@ -29,5 +37,13 @@ export default async function StampOrderDetailPage({
     return <PageFailure locale={locale} error={order.error} />;
   }
 
-  return <StampOrderHub locale={locale} user={user} order={order.data} />;
+  return (
+    <StampOrderHub
+      locale={locale}
+      user={user}
+      order={order.data}
+      pagination={pagination}
+      stampBatchId={stampBatchId || undefined}
+    />
+  );
 }

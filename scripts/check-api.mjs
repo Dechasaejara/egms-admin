@@ -43,6 +43,12 @@ const authority =
 
 console.log(`OIDC: ${authority}`);
 console.log(`API:  ${base || "(not set)"}`);
+const swaggerUser = process.env.EGMS_SWAGGER_BASIC_USER?.trim();
+console.log(
+  swaggerUser
+    ? `OpenAPI auth: Basic (${swaggerUser})`
+    : "OpenAPI auth: none (set EGMS_SWAGGER_BASIC_USER / EGMS_SWAGGER_BASIC_PASSWORD if /docs-json is protected)",
+);
 
 const TIMEOUT_MS = 12_000;
 

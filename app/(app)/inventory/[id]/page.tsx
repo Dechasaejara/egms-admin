@@ -8,6 +8,8 @@ import { getProduct } from "@/lib/api/products";
 import { getFacility, listFacilities } from "@/lib/api/facilities";
 import { NavIcon } from "@/components/layout/NavIcon";
 import { StampLifecyclePanel } from "@/components/stamps/StampLifecyclePanel";
+import { StampPulledNotice } from "@/components/stamps/StampPulledNotice";
+import { isPrintPoolLockedStampStatus } from "@/lib/factory-print-path";
 import {
   StampReturnRequestPanel,
   StampReturnWorkflowPanel,
@@ -144,6 +146,14 @@ export default async function StampDetailPage({
       <DetailLayout
         main={
           <>
+          {isPrintPoolLockedStampStatus(item.status) ? (
+            <StampPulledNotice
+              locale={locale}
+              status={item.status}
+              batchHref={batchHref}
+              productionLineId={batchNav?.line?.productionLineId ?? null}
+            />
+          ) : null}
           <DetailPanel
             title={t(locale, "detail.profile")}
             tabIcon="overview"

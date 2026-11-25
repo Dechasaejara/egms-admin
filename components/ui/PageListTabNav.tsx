@@ -3,7 +3,7 @@ import { TabRail, type TabRailItem } from "@/components/ui/TabRail";
 export type PageListTabItem = {
   id: string;
   label: string;
-  count: number;
+  count?: number;
   href: string;
   panelId?: string;
 };

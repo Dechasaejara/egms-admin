@@ -37,8 +37,13 @@ export function getPorts(token?: string) {
   return apiListAll<ReferenceItem>("/reference/ports", { token, ...CACHE });
 }
 
+/** Shell locale switcher — one page, not apiListAll drain. */
 export function getLanguages(token?: string) {
-  return apiListAll<ReferenceItem>("/reference/languages", { token, ...CACHE });
+  return apiList<ReferenceItem>("/reference/languages", {
+    token,
+    query: { page: 1, pageSize: 100 },
+    ...CACHE,
+  });
 }
 
 export function getRegions(token?: string) {

@@ -2,7 +2,7 @@ import { LoginFeatureIcon } from "@/components/auth/LoginIcons";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { t, type Locale } from "@/lib/i18n";
 
-const FEATURES = ["registry", "stamps", "audit"] as const;
+const FEATURES = ["governance", "operators", "platform"] as const;
 
 export function LoginVisualPanel({ locale, name }: { locale: Locale; name: string }) {
   return (

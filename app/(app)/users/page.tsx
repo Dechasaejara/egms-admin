@@ -1,9 +1,9 @@
 import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { USER_TYPES } from "@/lib/api/types";
 import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
-import { listUsers } from "@/lib/api/users";
+import { listUsersPage } from "@/lib/api/users";
 import { ACCOUNT_PROVIDERS } from "@/lib/user-account";
-import { canReadUsers, displayName } from "@/lib/auth/permissions";
+import { canManageUsers, canReadUsers, displayName } from "@/lib/auth/permissions";
 import { CreateUserForm } from "@/components/forms/CreateUserForm";
 import { EditUserForm } from "@/components/forms/EditUserForm";
 import { DataGrid } from "@/components/ui/DataGrid";
@@ -12,7 +12,8 @@ import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { titleCase } from "@/lib/format";
-import { statusLabel, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+import { parseListPagination, toServerPagination } from "@/lib/list-pagination";
 import { query } from "@/lib/query";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { isUserLoginLocked, userAccountProvider } from "@/lib/user-account";
@@ -22,33 +23,44 @@ function accountProviderLabel(locale: Parameters<typeof t>[0], provider: string)
   return t(locale, "users.accountProviderLocal");
 }
 
-export default async function UsersPage() {
-  const { locale, session } = await loadPageBootstrap();
+export default async function UsersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; pageSize?: string }>;
+}) {
+  const [params, { locale, session }] = await Promise.all([
+    searchParams,
+    loadPageBootstrap(),
+  ]);
   const { user: actor } = session;
   if (!canReadUsers(actor)) {
     return <ForbiddenState locale={locale} />;
   }
+  const allowManage = canManageUsers(actor);
 
+  const pagination = parseListPagination(params);
   const [users, organizations] = await Promise.all([
-    query((token) => listUsers(token)),
+    query((token) =>
+      listUsersPage(token, {
+        page: pagination.page,
+        pageSize: pagination.pageSize,
+      }),
+    ),
     query((token) => listOrganizationsForScopePicker(token)),
   ]);
   if (!users.ok) {
     return <PageFailure locale={locale} error={users.error} />;
   }
 
-  const rows = users.data;
+  const rows = users.data.data;
+  const serverPagination = toServerPagination(users.data.pageInfo, pagination.pageSize);
   const typeOptions = USER_TYPES.map((type) => titleCase(type));
   const providerOptions = ACCOUNT_PROVIDERS.map((provider) =>
     accountProviderLabel(locale, provider),
   );
   const lockOptions = [t(locale, "users.loginLocked"), t(locale, "users.loginUnlocked")].sort();
   const statusOptions = [
-    ...new Set(
-      rows
-        .map((user) => (user.status ? statusLabel(locale, user.status) : ""))
-        .filter(Boolean),
-    ),
+    ...new Set(rows.map((user) => user.status).filter(Boolean) as string[]),
   ].sort();
 
   return (
@@ -59,7 +71,7 @@ export default async function UsersPage() {
         locale={locale}
         meta={
           <span>
-            {t(locale, "grid.recordCount", { count: rows.length })}
+            {t(locale, "grid.recordCount", { count: serverPagination.totalItems })}
           </span>
         }
       />
@@ -70,25 +82,39 @@ export default async function UsersPage() {
         <DataGrid
           locale={locale}
           features={LIST_GRID_FEATURES}
+          serverPagination={serverPagination}
+          initialPageSize={pagination.pageSize}
           exportFilename="egms-users"
-          create={{
-            label: t(locale, "users.create"),
-            title: t(locale, "users.create"),
-            description: t(locale, "users.description"),
-            form: (
-              <CreateUserForm locale={locale} organizations={organizations} modal />
-            ),
-          }}
-          edit={{
-            title: t(locale, "users.editTitle"),
-            description: t(locale, "users.editBody"),
-            forms: Object.fromEntries(
-              rows.map((user) => [
-                user.id,
-                <EditUserForm key={user.id} locale={locale} user={user} modal />,
-              ]),
-            ),
-          }}
+          create={
+            allowManage && organizations.ok
+              ? {
+                  label: t(locale, "users.create"),
+                  title: t(locale, "users.create"),
+                  description: t(locale, "users.description"),
+                  form: (
+                    <CreateUserForm
+                      locale={locale}
+                      organizations={organizations}
+                      modal
+                    />
+                  ),
+                }
+              : undefined
+          }
+          edit={
+            allowManage
+              ? {
+                  title: t(locale, "users.editTitle"),
+                  description: t(locale, "users.editBody"),
+                  forms: Object.fromEntries(
+                    rows.map((user) => [
+                      user.id,
+                      <EditUserForm key={user.id} locale={locale} user={user} modal />,
+                    ]),
+                  ),
+                }
+              : undefined
+          }
           rowIds={rows.map((user) => user.id)}
           viewHref="/users/{id}"
           searchValues={rows.map((user) =>

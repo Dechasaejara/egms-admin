@@ -105,6 +105,19 @@ export function SystemConfigValueSummary({
           value={formatProductUnitPrices(business.productUnitPrices) || "—"}
           mono
         />
+        <DetailField
+          label={t(locale, "uid.autoGenerateEnable")}
+          value={business.autoGenerateEnabled ? t(locale, "admin.enabled") : "—"}
+        />
+        <DetailField
+          label={t(locale, "uid.autoGeneratePolicy")}
+          value={
+            business.autoGenerateSerializationRuleId
+              ? business.autoGenerateSerializationRuleId.slice(0, 8)
+              : "—"
+          }
+          mono
+        />
       </DetailFieldGrid>
     );
   }

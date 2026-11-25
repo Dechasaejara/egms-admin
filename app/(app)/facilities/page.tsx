@@ -1,4 +1,4 @@
-import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
+import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import { getRegions } from "@/lib/api/reference";
 import { listAllFacilities } from "@/lib/platform-lists";
@@ -9,24 +9,44 @@ import { DataGrid } from "@/components/ui/DataGrid";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";
-import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
+import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
+import { ServerListToolbar } from "@/components/ui/ServerListToolbar";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { titleCase } from "@/lib/format";
+import { facilityStatusFacetOptions, facilityTypeFacetOptions } from "@/lib/facilities-list";
 import { t } from "@/lib/i18n";
 import { organizationScopeParam, resolveOrganizationScope } from "@/lib/organization-scope.server";
+import {
+  canCreateFacility,
+  canReadFacility,
+  canUpdateFacility,
+} from "@/lib/auth/permissions";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { query, queryPublic } from "@/lib/query";
 
 export default async function FacilitiesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ organizationId?: string }>;
+  searchParams: Promise<{ organizationId?: string; status?: string; type?: string }>;
 }) {
-  const [params, { locale }] = await Promise.all([searchParams, loadPageBootstrap()]);
+  const [params, { locale, session }] = await Promise.all([
+    searchParams,
+    loadPageBootstrap(),
+  ]);
+  const { user } = session;
+  if (!canReadFacility(user)) {
+    return <ForbiddenState locale={locale} />;
+  }
+  const allowCreate = canCreateFacility(user);
+  const allowUpdate = canUpdateFacility(user);
   const organizationId = await resolveOrganizationScope(params.organizationId);
   const organizationParam = await organizationScopeParam(params.organizationId);
+  const status = params.status?.trim() || undefined;
+  const type = params.type?.trim() || undefined;
   const [facilities, organizations, regions] = await Promise.all([
-    query((token) => listAllFacilities(token, organizationId)),
+    query((token) =>
+      listAllFacilities(token, { organizationId, status, type }),
+    ),
     query((token) => listOrganizationsForScopePicker(token)),
     queryPublic(() => getRegions()),
   ]);
@@ -36,6 +56,7 @@ export default async function FacilitiesPage({
   const orgById = new Map(
     (organizations.ok ? organizations.data : []).map((org) => [org.id, org]),
   );
+  const rows = facilities.data;
 
   return (
     <>
@@ -43,6 +64,9 @@ export default async function FacilitiesPage({
         locale={locale}
         title={t(locale, "facilities.title")}
         description={t(locale, "facilities.platformDescription")}
+        meta={
+          <span>{t(locale, "grid.recordCount", { count: rows.length })}</span>
+        }
         actions={
           organizations.ok ? (
             <OrganizationScopeFilter
@@ -50,6 +74,7 @@ export default async function FacilitiesPage({
               organizations={organizations.data}
               value={organizationParam}
               includeAll
+              alsoClear={["status", "type"]}
             />
           ) : (
             <SectionFailure locale={locale} error={organizations.error} />
@@ -59,10 +84,30 @@ export default async function FacilitiesPage({
       <PageListShell>
         <DataGrid
           locale={locale}
-          features={LIST_GRID_FEATURES}
+          features={SERVER_LIST_GRID_FEATURES}
           exportFilename="egms-facilities"
+          toolbar={
+            <ServerListToolbar
+              locale={locale}
+              facets={[
+                {
+                  value: status ?? "",
+                  options: facilityStatusFacetOptions(locale),
+                  placeholder: t(locale, "grid.allValues"),
+                  ariaLabel: t(locale, "common.status"),
+                },
+                {
+                  param: "type",
+                  value: type ?? "",
+                  options: facilityTypeFacetOptions(),
+                  placeholder: t(locale, "grid.allValues"),
+                  ariaLabel: t(locale, "common.type"),
+                },
+              ]}
+            />
+          }
           create={
-            regions.ok
+            allowCreate && regions.ok
               ? {
                   label: t(locale, "facilities.add"),
                   title: t(locale, "facilities.add"),
@@ -78,47 +123,38 @@ export default async function FacilitiesPage({
                 }
               : undefined
           }
-          edit={{
-            title: t(locale, "facilities.editTitle"),
-            description: t(locale, "facilities.editBody"),
-            forms: Object.fromEntries(
-              facilities.data.map((facility) => [
-                facility.id,
-                <EditFacilityForm
-                  key={facility.id}
-                  locale={locale}
-                  organizations={organizations}
-                  facility={facility}
-                  modal
-                />,
-              ]),
-            ),
-          }}
-          rowIds={facilities.data.map((facility) => facility.id)}
+          edit={
+            allowUpdate
+              ? {
+                  title: t(locale, "facilities.editTitle"),
+                  description: t(locale, "facilities.editBody"),
+                  forms: Object.fromEntries(
+                    rows.map((facility) => [
+                      facility.id,
+                      <EditFacilityForm
+                        key={facility.id}
+                        locale={locale}
+                        organizations={organizations}
+                        facility={facility}
+                        modal
+                      />,
+                    ]),
+                  ),
+                }
+              : undefined
+          }
+          rowIds={rows.map((facility) => facility.id)}
           viewHref="/facilities/{id}"
-          searchValues={facilities.data.map((facility) => {
-            const org = orgById.get(facility.organizationId);
-            return [
-              facility.nameEn,
-              facility.nameAm,
-              facility.type,
-              facility.status,
-              facility.addressLine1,
-              org?.legalNameEn,
-              org?.legalNameAm,
-              org?.tin,
-            ]
-              .filter(Boolean)
-              .join(" ");
-          })}
           columns={[
             t(locale, "common.name"),
             t(locale, "common.organization"),
             t(locale, "common.type"),
             t(locale, "common.status"),
           ]}
-          empty={t(locale, "facilities.empty")}
-          rows={facilities.data.map((facility) => {
+          empty={
+            status || type ? t(locale, "grid.noResults") : t(locale, "facilities.empty")
+          }
+          rows={rows.map((facility) => {
             const org = orgById.get(facility.organizationId);
             return [
               <BilingualName

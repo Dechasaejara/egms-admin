@@ -4,13 +4,19 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "dev:webpack": "node scripts/dev.mjs --webpack",
     "build": "next build",
     "start": "next start -H 0.0.0.0 -p 5001",
     "lint": "eslint",
     "check:ui": "node scripts/check-ui.mjs",
+    "check:lists": "node scripts/check-lists.mjs",
     "check:keycloak": "node scripts/check-keycloak.mjs",
     "check:api": "node scripts/check-api.mjs",
-    "doc:submit": "node scripts/doc-submit.mjs"
+    "verify": "npm run check:ui && npm run check:lists && npm run build",
+    "test": "vitest run",
+    "test:auth": "vitest run lib/auth",
+    "doc:submit": "node scripts/doc-submit.mjs",
+    "docs:dev-handbook": "node scripts/build-dev-handbook.mjs"
   },
   "dependencies": {
     "next": "16.3.2",
@@ -21,6 +27,8 @@
     "recharts": "^3.10.1"
   },
   "devDependencies": {
+    "@emnapi/core": "1.11.3",
+    "@emnapi/runtime": "1.11.3",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/qrcode": "^1.5.6",
@@ -29,6 +37,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.3.2",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^3.2.7"
   }
 }

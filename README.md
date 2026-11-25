@@ -20,21 +20,19 @@ Sign in with a gateway user. Access and refresh tokens are stored in httpOnly co
 
 | Doc | Purpose |
 | --- | --- |
-| [docs/DEVELOP.md](docs/DEVELOP.md) | **Start here** — newbie workflow, stack, design system, deploy |
-| [docs/CONTRACT.md](docs/CONTRACT.md) | Product/API contract; `Sync wave` / `Go` |
-| [docs/APP.md](docs/APP.md) | Routes, APIs, gaps |
-| [docs/API.md](docs/API.md) | Generated endpoint catalog (`npm run check:api`) |
-| [docs/UPGRADE_CHECKLIST.md](docs/UPGRADE_CHECKLIST.md) | Page backlog (`Confirm page NN`) |
+| [docs/DEV.md](docs/DEV.md) | **Frontend / Next handbook** (~2.3k lines) — N1–N12, pipeline, feedback §22; regen scaffold: `npm run docs:dev-handbook` |
+| [docs/EGMS.md](docs/EGMS.md) | **This app** — P1–P5, gold routes, gates, §7 budgets, backlog — **fine-tune in QA** |
 
-New backend waves: merge summaries into **CONTRACT** (*Incoming updates*). Programme portal sync (ops): `npm run doc:submit` — see `scripts/README-doc-portal.md`.
+Endpoint catalog: `npm run check:api` (writes local `docs/API.md`, gitignored). SSOT in code: `lib/api/*`.
+
+New backend waves: update **EGMS.md** §8 backlog + §11 QA log.
 
 ## UI checklist
 
-Before merging UI work, follow [docs/DEVELOP.md](docs/DEVELOP.md):
+Before merging UI work, follow [docs/DEV.md](docs/DEV.md) + [docs/EGMS.md](docs/EGMS.md):
 
 ```bash
-npm run check:ui
-npm run build
+npm run verify
 ```
 
 Theme tokens live in `app/globals.css`. Chrome copy lives in `lib/i18n`. Bilingual data fields use `BilingualField` / `BilingualName`.
@@ -51,9 +49,9 @@ The UI exposes all live workflows. The gateway still enforces permissions. Typic
 - Stamp orders, inventory transitions, UID lookup, returns
 - UID serialization policies (validate, preview, activate)
 
-Stamp order 404s, batch vs order ids, and UID generate: [docs/APP.md](docs/APP.md) (Stamps section).
+Stamp order 404s, batch vs order ids, and UID generate: [docs/EGMS.md](docs/EGMS.md) §8 gaps.
 
-Remote deploy: [docs/DEVELOP.md](docs/DEVELOP.md) § Deploy — `source scripts/deploy-config.sh && ./scripts/deploy-remote.sh`
+Remote deploy: [docs/EGMS.md](docs/EGMS.md) §13 — `source scripts/deploy-config.sh && ./scripts/deploy-remote.sh`
 - Users, roles, sessions
 - Audit events and reference data browsers
 

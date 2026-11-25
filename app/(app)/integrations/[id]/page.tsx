@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { listIntegrationRequests } from "@/lib/api/edge";
 import {
@@ -9,7 +10,7 @@ import {
 import { LifecycleAside } from "@/components/ui/LifecycleAside";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
-import { canApproveStamps } from "@/lib/auth/permissions";
+import { canManageFactoryDevice } from "@/lib/auth/permissions";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { query } from "@/lib/query";
@@ -25,9 +26,9 @@ export default async function IntegrationRequestPage({
     loadPageBootstrap(true),
   ]);
   const { user } = session;
-      if (!canApproveStamps(user)) return <ForbiddenState locale={locale} />;
+  if (!canManageFactoryDevice(user)) return <ForbiddenState locale={locale} />;
 
-    const rows = await query((token) => listIntegrationRequests(token));
+  const rows = await query((token) => listIntegrationRequests(token));
   if (!rows.ok) return <PageFailure locale={locale} error={rows.error} />;
   const row = rows.data.find((item) => item.id === id);
   if (!row) notFound();
@@ -42,6 +43,12 @@ export default async function IntegrationRequestPage({
         title={row.operation ?? id.slice(0, 8)}
         status={row.status}
         description={t(locale, "ops.integrationsBody")}
+        breadcrumbLabels={{ [id]: row.operation ?? id.slice(0, 8) }}
+        actions={
+          <Link href="/integrations" className="btn btn-ghost">
+            {t(locale, "ops.integrationsBackToList")}
+          </Link>
+        }
       />
       <DetailLayout
         main={

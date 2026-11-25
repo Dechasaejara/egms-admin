@@ -1,7 +1,17 @@
-import type { Organization, Product, ReferenceItem, Stamp, StampBatch } from "@/lib/api/types";
+import type {
+  Organization,
+  Product,
+  ProductVariant,
+  ReferenceItem,
+  Stamp,
+  StampBatch,
+} from "@/lib/api/types";
+import { variantDisplayName } from "@/lib/cap-designer/variant";
 import { formatDate } from "@/lib/format";
-import { defaultStampUid } from "@/lib/cap-designer/dot-code";
-import { syncStampIdentity } from "@/lib/cap-designer/stamp-identity";
+import {
+  EMPTY_STAMP_IDENTITY,
+  syncStampIdentity,
+} from "@/lib/cap-designer/stamp-identity";
 import { DEFAULT_CAP_DESIGN, type CapDesignState } from "@/lib/cap-designer/types";
 import type { Locale } from "@/lib/i18n";
 
@@ -10,6 +20,8 @@ export type CapDesignRegistryContext = {
   organizationName?: string;
   productId?: string;
   productName?: string;
+  productVariantId?: string;
+  productVariantName?: string;
   stampId?: string;
   tin?: string;
   registrationNumber?: string;
@@ -43,6 +55,7 @@ export function capDesignFromRegistry(
   stamp?: Stamp,
   batch?: StampBatch,
   goodsCategory?: ReferenceItem,
+  variant?: ProductVariant,
 ): { design: CapDesignState; context: CapDesignRegistryContext } {
   if (!org && !product && !stamp) {
     return { design: DEFAULT_CAP_DESIGN, context: {} };
@@ -53,8 +66,9 @@ export function capDesignFromRegistry(
   const productName = pickBilingual(locale, product?.nameEn, product?.nameAm);
   const brandLine = pickBilingual(locale, product?.brandNameEn, product?.brandNameAm);
   const category = goodsCategory ?? product?.goodsCategory;
-  const uid = truncate(stamp?.uid?.trim() || defaultStampUid(product?.id, org?.id), 64);
-  const identity = syncStampIdentity(uid);
+  const variantLine = variant ? variantDisplayName(locale, variant) : "";
+  const stampUid = stamp?.uid?.trim() ?? "";
+  const identity = stampUid ? syncStampIdentity(stampUid) : EMPTY_STAMP_IDENTITY;
   const productionIso = stamp?.activatedAt || stamp?.createdAt || batch?.createdAt;
   const expiryIso = batch?.expiresAt || addYears(productionIso, 2);
   const expiry = formatDate(expiryIso, locale);
@@ -62,11 +76,14 @@ export function capDesignFromRegistry(
   const design: CapDesignState = {
     ...DEFAULT_CAP_DESIGN,
     ...identity,
-    stampUid: truncate(identity.stampUid, 64),
-    dotCode: truncate(identity.dotCode.replace(/^0000-/, "DC-"), 24),
+    stampUid: stampUid ? truncate(identity.stampUid, 64) : "",
+    dotCode: stampUid ? truncate(identity.dotCode.replace(/^0000-/, "DC-"), 24) : "",
+    uiId: stampUid ? identity.uiId : "",
+    dotBitsBase64: "",
+    dotMarkPitchMm: 0.25,
     companyName: truncate((trade || legal || DEFAULT_CAP_DESIGN.companyName).toUpperCase(), 36),
     productName: truncate(
-      (productName || brandLine || DEFAULT_CAP_DESIGN.productName).toUpperCase(),
+      (variantLine || productName || brandLine || DEFAULT_CAP_DESIGN.productName).toUpperCase(),
       32,
     ),
     expiryDate: expiry === "—" ? DEFAULT_CAP_DESIGN.expiryDate : `EXP: ${expiry}`,
@@ -80,6 +97,8 @@ export function capDesignFromRegistry(
       organizationName: legal || trade,
       productId: product?.id,
       productName: productName || brandLine,
+      productVariantId: variant?.id,
+      productVariantName: variantLine || undefined,
       stampId: stamp?.id,
       tin: org?.tin,
       registrationNumber: org?.registrationNumber,
@@ -93,8 +112,8 @@ export function capDesignFromRegistry(
 }
 
 export function resolveDesignerProduct(products: Product[], productId?: string) {
-  if (!productId) return products[0];
-  return products.find((item) => item.id === productId) ?? products[0];
+  if (!productId?.trim()) return undefined;
+  return products.find((item) => item.id === productId);
 }
 
 export function resolveDesignerGoodsCategory(

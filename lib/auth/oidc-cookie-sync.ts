@@ -1,4 +1,6 @@
-const SYNC_KEY = "egms_oidc_cookie_sync_at";
+import { oidcStorageNamespace } from "@/lib/auth/oidc-storage-namespace";
+
+const SYNC_KEY = `${oidcStorageNamespace()}_cookie_sync_at`;
 const MIN_INTERVAL_MS = 60_000;
 
 export function shouldSyncOidcCookies(force = false) {

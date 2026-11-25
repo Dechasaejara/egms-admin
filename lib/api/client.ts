@@ -1,11 +1,12 @@
 import "server-only";
 import type { ApiEnvelope, Paginated } from "@/lib/api/types";
 import { readApiFailure } from "@/lib/api/error-envelope";
-import { stringifyJson, writeDebugPayload, writeDebugResponse } from "@/lib/api/debug";
+import { logApiRequest, stringifyJson } from "@/lib/api/debug";
 
 import { getApiBaseUrl } from "@/lib/api/config";
 import {
   isGatewayNetworkCode,
+  isRetriableConnectFailure,
   networkErrorCodeFromCause,
   networkErrorMessageFromCause,
 } from "@/lib/api/network-error";
@@ -15,8 +16,16 @@ import {
   retryAfterMs,
   sleep,
 } from "@/lib/api/rate-limit";
+import { isSignInCheckConflictFromParts } from "@/lib/auth/sign-in-check-conflict-parts";
 
 const BASE_URL = getApiBaseUrl();
+
+function defaultFetchTimeoutMs(timeoutMs?: number) {
+  if (timeoutMs != null && timeoutMs > 0) return timeoutMs;
+  const configured = Number(process.env.EGMS_API_FETCH_TIMEOUT_MS);
+  if (Number.isFinite(configured) && configured > 0) return configured;
+  return 8_000;
+}
 
 export class ApiError extends Error {
   readonly status: number;
@@ -81,6 +90,8 @@ export type RequestOptions = {
   idempotencyKey?: string;
   /** Whole-request timeout (ms). Used on login profile checks to fail faster than Undici defaults. */
   timeoutMs?: number;
+  /** Override default GET/POST retry count (e.g. logout should not double a slow timeout). */
+  maxAttempts?: number;
 };
 
 function readPayloadMessage(payload: unknown) {
@@ -120,6 +131,7 @@ export async function apiRequest<T>(
     next,
     idempotencyKey,
     timeoutMs,
+    maxAttempts: maxAttemptsOverride,
   } = options;
 
   const headers: Record<string, string> = { Accept: "application/json" };
@@ -128,54 +140,81 @@ export async function apiRequest<T>(
   if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
 
   const url = buildUrl(path, query);
-  await writeDebugPayload({
-    at: new Date().toISOString(),
-    method,
-    path,
-    url,
-    query: query ?? null,
-    body: body ?? null,
-    headers: {
-      Accept: headers.Accept,
-      ...(headers["Content-Type"]
-        ? { "Content-Type": headers["Content-Type"] }
-        : {}),
-      ...(token ? { Authorization: "Bearer [redacted]" } : {}),
-    },
-  });
+  const requestedAt = new Date().toISOString();
 
   let response!: Response;
-  try {
-    for (let attempt = 0; attempt < 2; attempt += 1) {
+  let responseText = "";
+  const fetchTimeout = defaultFetchTimeoutMs(timeoutMs);
+  const authMePath = path === "/auth/me" || path.endsWith("/auth/me");
+  const maxAttempts =
+    maxAttemptsOverride ??
+    (method === "GET" ? 4 : authMePath ? 4 : 2);
+
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    try {
       response = await fetch(url, {
         method,
         headers,
         body: body === undefined ? undefined : stringifyJson(body),
         cache,
         next,
-        signal:
-          timeoutMs && timeoutMs > 0 ? AbortSignal.timeout(timeoutMs) : undefined,
+        signal: AbortSignal.timeout(fetchTimeout),
       });
-      if (response.status === 429 && method === "GET" && attempt === 0) {
-        await sleep(retryAfterMs(response));
+    } catch (cause) {
+      const code = networkErrorCodeFromCause(cause);
+      if (attempt < maxAttempts - 1 && isRetriableConnectFailure(code)) {
+        await sleep(300 + attempt * 250);
         continue;
       }
-      break;
+      const message = networkErrorMessageFromCause(cause, code, BASE_URL);
+      await logApiRequest({
+        at: requestedAt,
+        method,
+        path,
+        url,
+        status: 503,
+        ok: false,
+        request: { query: query ?? null, body: body ?? null },
+        response: null,
+        errorCode: code,
+        errorMessage: message,
+      });
+      throw new ApiError(503, code, message);
     }
-  } catch (cause) {
-    const code = networkErrorCodeFromCause(cause);
-    const message = networkErrorMessageFromCause(cause, code, BASE_URL);
-    await writeDebugResponse({
-      at: new Date().toISOString(),
-      ok: false,
-      status: 503,
-      code,
-      message,
-    });
-    throw new ApiError(503, code, message);
+
+    const retriableMethod = method === "GET" || (method === "POST" && authMePath);
+    if (retriableMethod && attempt < maxAttempts - 1) {
+      if (response.status === 429) {
+        await sleep(retryAfterMs(response, 1200 + attempt * 800));
+        continue;
+      }
+      if (response.status === 503 || response.status === 409) {
+        responseText = await response.text();
+        let payload: unknown = null;
+        if (responseText) {
+          try {
+            payload = JSON.parse(responseText);
+          } catch {
+            payload = null;
+          }
+        }
+        const failure = payload ? readApiFailure(payload) : null;
+        const nestMessage = failure?.error.message ?? readPayloadMessage(payload);
+        const code = normalizeRateLimitCode(
+          response.status,
+          failure?.error.code ?? "REQUEST_FAILED",
+          nestMessage,
+        );
+        if (isSignInCheckConflictFromParts(response.status, code, nestMessage)) {
+          await sleep(450 + attempt * 650);
+          continue;
+        }
+      }
+    }
+    break;
   }
 
-  const text = await response.text();
+  const text = responseText || (await response.text());
   let payload: unknown = null;
   if (text) {
     try {
@@ -185,12 +224,34 @@ export async function apiRequest<T>(
     }
   }
 
-  await writeDebugResponse({
-    at: new Date().toISOString(),
-    ok: response.ok,
+  let errorCode: string | undefined;
+  let errorMessage: string | undefined;
+  if (!response.ok) {
+    const failure = readApiFailure(payload);
+    if (failure) {
+      errorCode = normalizeRateLimitCode(
+        response.status,
+        failure.error.code,
+        failure.error.message,
+      );
+      errorMessage = failure.error.message;
+    } else {
+      errorMessage = readPayloadMessage(payload) || response.statusText;
+    }
+  }
+
+  await logApiRequest({
+    at: requestedAt,
+    method,
+    path,
+    url,
     status: response.status,
+    ok: response.ok,
     statusText: response.statusText,
-    body: payload ?? (text || null),
+    request: { query: query ?? null, body: body ?? null },
+    response: payload ?? (text || null),
+    errorCode,
+    errorMessage,
   });
 
   if (!response.ok) {
@@ -292,7 +353,7 @@ async function loadListPage<T>(
   try {
     return await apiPage<T>(path, {
       ...options,
-      query: { ...options.query, page, pageSize },
+      query: { ...options.query, page, pageSize, limit: pageSize },
     });
   } catch (error) {
     if (page === 1 && error instanceof ApiError && error.status === 400) {
@@ -320,10 +381,16 @@ export async function apiListAllOrEmpty<T>(
 export async function apiListAll<T>(
   path: string,
   options: RequestOptions = {},
-  pagination: { pageSize?: number; maxPages?: number } = {},
+  pagination: {
+    pageSize?: number;
+    maxPages?: number;
+    /** Stop after this many rows (safety cap for mis-reported hasNextPage). */
+    maxItems?: number;
+  } = {},
 ): Promise<T[]> {
   const pageSize = pagination.pageSize ?? DEFAULT_LIST_PAGE_SIZE;
   const maxPages = pagination.maxPages ?? MAX_LIST_PAGES;
+  const maxItems = pagination.maxItems;
   const rows: T[] = [];
 
   for (let page = 1; page <= maxPages; page += 1) {
@@ -333,8 +400,12 @@ export async function apiListAll<T>(
     rows.push(...result.data);
 
     const { pageInfo } = result;
+    if (maxItems != null && rows.length >= maxItems) break;
+    if (result.data.length < pageSize) break;
+    if (page > 1 && pageInfo.currentPage < page) break;
     if (!pageInfo.hasNextPage) break;
     if (pageInfo.totalPages > 0 && page >= pageInfo.totalPages) break;
+    if (pageInfo.totalPages > 0 && pageInfo.currentPage >= pageInfo.totalPages) break;
   }
 
   return rows;

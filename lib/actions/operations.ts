@@ -13,9 +13,13 @@ import {
 } from "@/lib/api/edge";
 import {
   approvePhysicalProfile,
+  attachLinePrinter,
   closePrintPool,
+  createLinePhysicalProfile,
   movePrintPoolRemainder,
   openPrintPool,
+  setPrintConfirmation,
+  postPrinterRunCommand,
   reclassifyFactoryDevice,
   registerFactoryDevice,
 } from "@/lib/api/factory-print";
@@ -48,8 +52,29 @@ import {
   sealTraceEntity,
   unpackTraceEntity,
 } from "@/lib/api/trace";
+import {
+  ACTION_FORBIDDEN,
+  assertAttachLinePrinter,
+  assertFactoryDeviceManage,
+  assertFactoryDeviceRegister,
+  assertFactoryRegistry,
+  assertLineOperate,
+  assertLinePhysicalProfileDraft,
+  assertPaymentManage,
+  assertPrintConfirmation,
+  assertPrintPoolManage,
+  assertStampReconciliationReview,
+  assertStampReconciliationRun,
+  assertUsageInvoicesRun,
+  canMutateDeviceLifecycle,
+  isActionState,
+  resolveActionUser,
+  type DeviceLifecycleScope,
+} from "@/lib/actions/action-auth";
 import { mutationError, runMutation, type ActionState } from "@/lib/actions/state";
+import { loadDeviceMonitorDetail } from "@/lib/api/device-monitor";
 import { withAccessToken } from "@/lib/dal";
+import { canShowPrinterRunControls } from "@/lib/monitor-device";
 import { requireTextValue, textField } from "@/lib/validation/form-data";
 
 function text(formData: FormData, name: string) {
@@ -100,6 +125,10 @@ export async function runUsageInvoicesAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertUsageInvoicesRun(auth);
+  if (denied) return denied;
   return runMutation("/payments", (token) => runUsageInvoices(token), {
     okKey: "ops.runInvoicesDone",
   });
@@ -110,6 +139,10 @@ export async function markPaymentPaidAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertPaymentManage(auth);
+  if (denied) return denied;
   const providerReference = requireTextValue(
     formData,
     "providerReference",
@@ -129,6 +162,10 @@ export async function runStampCloseAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertStampReconciliationRun(auth);
+  if (denied) return denied;
   return runMutation("/stamp-reconciliations", (token) =>
     runStampReconciliations(token),
   );
@@ -139,6 +176,10 @@ export async function acknowledgeReconciliationAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertStampReconciliationReview(auth);
+  if (denied) return denied;
   return runMutation(["/stamp-reconciliations", `/stamp-reconciliations/${id}`], (token) =>
     acknowledgeStampReconciliation(token, id, text(formData, "notes") || undefined),
   );
@@ -149,6 +190,10 @@ export async function resolveReconciliationAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertStampReconciliationReview(auth);
+  if (denied) return denied;
   const notes = requireTextValue(formData, "notes", "common.reason");
   if (typeof notes !== "string") return notes;
   return runMutation(["/stamp-reconciliations", `/stamp-reconciliations/${id}`], (token) =>
@@ -160,6 +205,10 @@ export async function provisionGatewayAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertFactoryDeviceManage(auth);
+  if (denied) return denied;
   const required = ["organizationId", "facilityId", "gatewayCode", "hardwareSerial"] as const;
   for (const name of required) {
     const value = requireTextValue(formData, name, "validation.requiredValue");
@@ -180,6 +229,10 @@ export async function rotateGatewayKeyAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertFactoryDeviceManage(auth);
+  if (denied) return denied;
   return revealKey(["/edge", `/edge/gateways/${id}`], (token) => rotateEdgeGatewayKey(token, id));
 }
 
@@ -188,6 +241,10 @@ export async function suspendGatewayAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertFactoryDeviceManage(auth);
+  if (denied) return denied;
   return runMutation(["/edge", `/edge/gateways/${id}`], (token) => suspendEdgeGateway(token, id));
 }
 
@@ -196,6 +253,10 @@ export async function activateGatewayAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertFactoryDeviceManage(auth);
+  if (denied) return denied;
   return runMutation(["/edge", `/edge/gateways/${id}`], (token) => activateEdgeGateway(token, id));
 }
 
@@ -203,6 +264,10 @@ export async function registerEdgeDeviceAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertFactoryDeviceRegister(auth);
+  if (denied) return denied;
   for (const name of ["organizationId", "facilityId", "deviceCode", "type"] as const) {
     const value = requireTextValue(formData, name, "validation.requiredValue");
     if (typeof value !== "string") return value;
@@ -221,32 +286,80 @@ export async function registerEdgeDeviceAction(
 
 export async function rotateDeviceKeyAction(
   id: string,
+  scope: DeviceLifecycleScope,
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
-  return revealKey(["/edge", `/edge/devices/${id}`], (token) => rotateEdgeDeviceKey(token, id));
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  if (!canMutateDeviceLifecycle(auth, scope)) return ACTION_FORBIDDEN;
+  return revealKey(
+    ["/devices", `/devices/${id}`, "/edge", `/edge/devices/${id}`],
+    (token) => rotateEdgeDeviceKey(token, id),
+  );
 }
 
 export async function suspendDeviceAction(
   id: string,
+  scope: DeviceLifecycleScope,
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
-  return runMutation(["/edge", `/edge/devices/${id}`], (token) => suspendEdgeDevice(token, id));
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  if (!canMutateDeviceLifecycle(auth, scope)) return ACTION_FORBIDDEN;
+  return runMutation(
+    ["/devices", `/devices/${id}`, "/edge", `/edge/devices/${id}`],
+    (token) => suspendEdgeDevice(token, id),
+  );
 }
 
 export async function revokeDeviceAction(
   id: string,
+  scope: DeviceLifecycleScope,
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
-  return runMutation(["/edge", `/edge/devices/${id}`], (token) => revokeEdgeDevice(token, id));
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  if (!canMutateDeviceLifecycle(auth, scope)) return ACTION_FORBIDDEN;
+  return runMutation(
+    ["/devices", `/devices/${id}`, "/edge", `/edge/devices/${id}`],
+    (token) => revokeEdgeDevice(token, id),
+  );
+}
+
+export async function printerRunCommandAction(
+  deviceId: string,
+  command: "START" | "STOP",
+  _prev: ActionState,
+  _formData: FormData,
+): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertLineOperate(auth);
+  if (denied) return denied;
+  try {
+    const row = await withAccessToken((token) => loadDeviceMonitorDetail(token, deviceId));
+    if (!canShowPrinterRunControls(auth, row)) return ACTION_FORBIDDEN;
+  } catch (error) {
+    return mutationError(error);
+  }
+  return runMutation(
+    ["/devices", `/devices/${deviceId}`, "/operations"],
+    (token) => postPrinterRunCommand(token, deviceId, command),
+    { okKey: command === "START" ? "devicesDetail.startPrintRunDone" : "devicesDetail.stopPrintRunDone" },
+  );
 }
 
 export async function registerPrinterAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertFactoryRegistry(auth);
+  if (denied) return denied;
   for (const name of ["facilityId", "deviceCode", "printerClass"] as const) {
     const value = requireTextValue(formData, name, "validation.requiredValue");
     if (typeof value !== "string") return value;
@@ -279,6 +392,10 @@ export async function reclassifyPrinterAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertFactoryRegistry(auth);
+  if (denied) return denied;
   const id = requireTextValue(formData, "deviceId", "validation.requiredValue");
   if (typeof id !== "string") return id;
   const printerClass = requireTextValue(formData, "printerClass", "ops.printerClass");
@@ -288,13 +405,85 @@ export async function reclassifyPrinterAction(
   );
 }
 
+export async function setPrintConfirmationAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertPrintConfirmation(auth);
+  if (denied) return denied;
+  const id = requireTextValue(formData, "deviceId", "validation.requiredValue");
+  if (typeof id !== "string") return id;
+  const required = formData.get("required") === "1" || formData.get("required") === "true";
+  return runMutation(`/devices/${id}`, (token) =>
+    setPrintConfirmation(token, id, required),
+  );
+}
+
 export async function approveProfileAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertFactoryRegistry(auth);
+  if (denied) return denied;
   const id = requireTextValue(formData, "profileId", "ops.profileId");
   if (typeof id !== "string") return id;
   return runMutation("/devices", (token) => approvePhysicalProfile(token, id));
+}
+
+function linePrinterPaths(facilityId: string, productionLineId: string) {
+  return [
+    "/devices",
+    "/operations",
+    `/operations/${productionLineId}`,
+    `/facilities/${facilityId}`,
+    `/facilities/${facilityId}/production-lines/${productionLineId}`,
+  ];
+}
+
+export async function attachLinePrinterAction(
+  productionLineId: string,
+  facilityId: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertAttachLinePrinter(auth);
+  if (denied) return denied;
+  const deviceId = requireTextValue(formData, "deviceId", "validation.requiredValue");
+  if (typeof deviceId !== "string") return deviceId;
+  return runMutation(linePrinterPaths(facilityId, productionLineId), (token) =>
+    attachLinePrinter(token, productionLineId, deviceId),
+  );
+}
+
+export async function createLinePhysicalProfileAction(
+  productionLineId: string,
+  facilityId: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertLinePhysicalProfileDraft(auth);
+  if (denied) return denied;
+  const deviceId = requireTextValue(formData, "deviceId", "validation.requiredValue");
+  if (typeof deviceId !== "string") return deviceId;
+  const pitchMm = optionalNumber(formData, "pitchMm");
+  const speedMPerMin = optionalNumber(formData, "speedMPerMin");
+  if (pitchMm == null || speedMPerMin == null) {
+    return { ok: false, errorKey: "validation.requiredValue" };
+  }
+  return runMutation(linePrinterPaths(facilityId, productionLineId), (token) =>
+    createLinePhysicalProfile(token, productionLineId, deviceId, {
+      pitchMm,
+      speedMPerMin,
+    }),
+  );
 }
 
 export async function openPrintPoolAction(
@@ -302,10 +491,17 @@ export async function openPrintPoolAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertPrintPoolManage(auth);
+  if (denied) return denied;
   const quantity = optionalNumber(formData, "quantity");
-  return runMutation(`/stamps/batches/${stampBatchId}`, (token) =>
+  const productionLineId = text(formData, "productionLineId") || undefined;
+  const paths = [`/stamps/batches/${stampBatchId}`];
+  if (productionLineId) paths.push(`/operations/${productionLineId}`);
+  return runMutation(paths, (token) =>
     openPrintPool(token, stampBatchId, {
-      productionLineId: text(formData, "productionLineId") || undefined,
+      productionLineId,
       quantity,
     }),
   );
@@ -315,6 +511,10 @@ export async function closePrintPoolAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertPrintPoolManage(auth);
+  if (denied) return denied;
   const poolId = requireTextValue(formData, "poolId", "validation.requiredValue");
   if (typeof poolId !== "string") return poolId;
   const batchId = text(formData, "stampBatchId");
@@ -327,6 +527,10 @@ export async function movePrintRemainderAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertPrintPoolManage(auth);
+  if (denied) return denied;
   const poolId = requireTextValue(formData, "poolId", "validation.requiredValue");
   if (typeof poolId !== "string") return poolId;
   const productionLineId = requireTextValue(
@@ -335,7 +539,11 @@ export async function movePrintRemainderAction(
     "ops.productionLineId",
   );
   if (typeof productionLineId !== "string") return productionLineId;
-  return runMutation("/stamps/batches", (token) =>
+  const batchId = text(formData, "stampBatchId");
+  const paths = batchId
+    ? [`/stamps/batches/${batchId}`, `/operations/${productionLineId}`]
+    : ["/stamps/batches", `/operations/${productionLineId}`];
+  return runMutation(paths, (token) =>
     movePrintPoolRemainder(token, poolId, productionLineId),
   );
 }
@@ -415,6 +623,10 @@ export async function sendLineEventAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertLineOperate(auth);
+  if (denied) return denied;
   const eventType = text(formData, "eventType") || "HEARTBEAT";
   return runMutation(`/operations/${productionLineId}`, (token) =>
     postProductionLineEvent(token, productionLineId, machineEvent(formData, eventType)),
@@ -426,6 +638,10 @@ export async function startLineAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertLineOperate(auth);
+  if (denied) return denied;
   for (const name of ["productId", "productVariantId", "stampBatchId", "reason"] as const) {
     const value = requireTextValue(formData, name, "validation.requiredValue");
     if (typeof value !== "string") return value;
@@ -446,6 +662,10 @@ export async function switchLineAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertLineOperate(auth);
+  if (denied) return denied;
   for (const name of ["productId", "productVariantId", "stampBatchId", "mode", "reason"] as const) {
     const value = requireTextValue(formData, name, "validation.requiredValue");
     if (typeof value !== "string") return value;
@@ -472,6 +692,10 @@ export async function cancelSwitchAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertLineOperate(auth);
+  if (denied) return denied;
   const reason = requireTextValue(formData, "reason", "common.reason");
   if (typeof reason !== "string") return reason;
   return runMutation(`/operations/${productionLineId}`, (token) =>

@@ -314,6 +314,97 @@ export function stampBatchIssueAdvanced(
   return after.issued > before.issued || after.jobs > before.jobs;
 }
 
+export type StampBatchChunkStatusCount = {
+  status: string;
+  count: number;
+};
+
+export type StampBatchGenerationJob = {
+  id: string;
+  status?: string;
+  chunksTotal?: number;
+  chunksCompleted?: number;
+  chunksFailed?: number;
+  chunksByStatus?: StampBatchChunkStatusCount[];
+};
+
+export type StampBatchGenerationProgress = {
+  id: string;
+  status?: string;
+  quantity?: number;
+  issuedQuantity?: number;
+  jobs?: StampBatchGenerationJob[];
+};
+
+const GENERATION_JOB_TERMINAL = new Set(["COMPLETED", "FAILED", "CANCELLED"]);
+const UID_JOB_ACTIVE = new Set(["QUEUED", "RESERVED", "PLANNED"]);
+
+export function normalizeStampBatchGeneration(raw: unknown): StampBatchGenerationProgress | null {
+  if (!raw || typeof raw !== "object") return null;
+  const record = raw as Record<string, unknown>;
+  const id = readString(record, "id");
+  if (!id) return null;
+
+  const jobsRaw = Array.isArray(record.jobs) ? record.jobs : [];
+  const jobs: StampBatchGenerationJob[] = [];
+  for (const entry of jobsRaw) {
+    if (!entry || typeof entry !== "object") continue;
+    const job = entry as Record<string, unknown>;
+    const jobId = readString(job, "id");
+    if (!jobId) continue;
+    const chunksRaw = Array.isArray(job.chunksByStatus) ? job.chunksByStatus : [];
+    const chunksByStatus: StampBatchChunkStatusCount[] = [];
+    for (const chunk of chunksRaw) {
+      if (!chunk || typeof chunk !== "object") continue;
+      const row = chunk as Record<string, unknown>;
+      const status = readString(row, "status");
+      const count = coerceQty(row.count);
+      if (!status || count == null) continue;
+      chunksByStatus.push({ status, count });
+    }
+    jobs.push({
+      id: jobId,
+      status: readString(job, "status"),
+      chunksTotal: coerceQty(job.chunksTotal),
+      chunksCompleted: coerceQty(job.chunksCompleted),
+      chunksFailed: coerceQty(job.chunksFailed),
+      chunksByStatus: chunksByStatus.length ? chunksByStatus : undefined,
+    });
+  }
+
+  return {
+    id,
+    status: readString(record, "status"),
+    quantity: coerceQty(record.quantity),
+    issuedQuantity: coerceQty(record.issuedQuantity),
+    jobs: jobs.length ? jobs : undefined,
+  };
+}
+
+export function stampBatchMegaJobActive(progress: StampBatchGenerationProgress | null | undefined) {
+  if (!progress?.jobs?.length) return false;
+  return progress.jobs.some((job) => {
+    const status = (job.status ?? "").toUpperCase();
+    return status && !GENERATION_JOB_TERMINAL.has(status);
+  });
+}
+
+export function uidBatchSigningActive(status?: string | null) {
+  const normalized = (status ?? "").toUpperCase();
+  return UID_JOB_ACTIVE.has(normalized);
+}
+
+export function stampBatchGenerationPolling(
+  progress: StampBatchGenerationProgress | null | undefined,
+  batch: Pick<StampBatch, "quantity" | "issuedQuantity" | "status">,
+) {
+  if (stampBatchMegaJobActive(progress)) return true;
+  const qty = batch.quantity ?? 0;
+  const issued = batch.issuedQuantity ?? 0;
+  if (qty > 0 && issued < qty && (progress?.jobs?.length ?? 0) > 0) return true;
+  return false;
+}
+
 export function normalizeUidBatch(raw: unknown): UidBatch {
   const base = (
     raw && typeof raw === "object" ? raw : {}

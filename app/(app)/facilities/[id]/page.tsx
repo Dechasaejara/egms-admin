@@ -19,12 +19,13 @@ import {
 import { GeographyFields } from "@/components/ui/GeographyFields";
 import { LifecycleAside } from "@/components/ui/LifecycleAside";
 import { HeaderFact, PageHeader } from "@/components/ui/PageHeader";
-import { PageFailure, SectionFailure } from "@/components/ui/QueryState";
+import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import {
   canApproveFacility,
   canCreateProductionLine,
+  canReadFacility,
 } from "@/lib/auth/permissions";
 import { formatDate, titleCase } from "@/lib/format";
 import { t } from "@/lib/i18n";
@@ -43,6 +44,9 @@ export default async function FacilityDetailPage({
     loadPageBootstrap(),
   ]);
   const { user } = session;
+  if (!canReadFacility(user)) {
+    return <ForbiddenState locale={locale} />;
+  }
         const facility = await queryRecord((token) => getFacility(token, id));
   if (!facility.ok) {
     return <PageFailure locale={locale} error={facility.error} />;
@@ -58,7 +62,7 @@ export default async function FacilityDetailPage({
 
   const actions = facilityActions(site.status);
   const facilityActive = normalizeStatus(site.status) === "ACTIVE";
-  const canApprove = canApproveFacility(user);
+  const canLifecycle = canApproveFacility(user);
   const canAddLine = canCreateProductionLine(user) && facilityActive;
   const lineRows = productionLines.ok ? productionLines.data : [];
 
@@ -203,14 +207,14 @@ export default async function FacilityDetailPage({
             title={t(locale, "facilities.lifecycle")}
             description={t(locale, "facilities.lifecycleHint")}
           >
-            {actions.approve && canApprove ? (
+            {actions.approve && canLifecycle ? (
               <WorkflowForm
                 locale={locale}
                 action={approveFacilityAction.bind(null, id)}
                 label={t(locale, "actions.approve")}
               />
             ) : null}
-            {actions.suspend ? (
+            {actions.suspend && canLifecycle ? (
               <WorkflowForm
                 locale={locale}
                 action={suspendFacilityAction.bind(null, id)}
@@ -219,7 +223,7 @@ export default async function FacilityDetailPage({
                 needsReason
               />
             ) : null}
-            {actions.close ? (
+            {actions.close && canLifecycle ? (
               <WorkflowForm
                 locale={locale}
                 action={closeFacilityAction.bind(null, id)}

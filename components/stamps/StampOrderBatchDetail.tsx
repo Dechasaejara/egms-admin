@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { getStampBatchGeneration } from "@/lib/api/stamps";
 import { listUidPolicies } from "@/lib/api/uid";
 import type { AuthUser, StampOrder, StampOrderItem } from "@/lib/api/types";
 import { stampOrderItemTitle } from "@/components/stamps/StampOrderGrids";
@@ -7,6 +9,7 @@ import {
   StampHierarchyRail,
 } from "@/components/stamps/StampHierarchyRail";
 import { PrintPoolPanel } from "@/components/stamps/PrintPoolPanel";
+import { StampBatchGenerationPanel } from "@/components/stamps/StampBatchGenerationPanel";
 import { UidBatchGenerateForm } from "@/components/uid/UidBatchGenerateForm";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
@@ -17,8 +20,14 @@ import {
   DetailPanel,
 } from "@/components/ui/DetailLayout";
 import { LifecycleAside, LifecycleNextStep } from "@/components/ui/LifecycleAside";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { SectionFailure } from "@/components/ui/QueryState";
+import { HeaderFact, PageHeader } from "@/components/ui/PageHeader";
+import { StampGenerationChunkProgress } from "@/components/stamps/StampGenerationChunkProgress";
+import { getOrganization } from "@/lib/api/organizations";
+import {
+  buildChunkProgressView,
+  generationProgressVisible,
+} from "@/lib/stamp-chunk-progress";
+import { CardSkeleton, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { canCreateUid } from "@/lib/auth/permissions";
 import { formatDate, formatQty } from "@/lib/format";
@@ -34,7 +43,10 @@ import {
   stampJobPath,
   stampOrderPath,
 } from "@/lib/stamp-nav";
-import type { UidGenerationJobRef } from "@/lib/uid-batch";
+import {
+  stampBatchGenerationPolling,
+  type UidGenerationJobRef,
+} from "@/lib/uid-batch";
 import { matchingUidPolicies, pickUidPolicy } from "@/lib/uid-policy";
 import { normalizeStatus, remainingIssueQty } from "@/lib/workflow";
 
@@ -67,6 +79,22 @@ export async function StampBatchHub({
     : batch.uidGenerationBatchId
       ? [{ id: batch.uidGenerationBatchId }]
       : [];
+  const issuedCount = Number(batch.issuedQuantity ?? 0);
+  const batchIssued = normalizeStatus(batch.status) === "ISSUED";
+  const printPoolReady = approved && batchIssued && issuedCount > 0;
+  const generationQuery =
+    approved && (issuedCount > 0 || jobs.length > 0 || remaining > 0)
+      ? await query((token) => getStampBatchGeneration(token, batch.id))
+      : null;
+  const generationProgress = generationQuery?.ok ? generationQuery.data : null;
+  const generationActive = stampBatchGenerationPolling(generationProgress, batch);
+  const generationView =
+    generationProgress && generationProgressVisible(generationProgress, batch)
+      ? buildChunkProgressView(generationProgress)
+      : null;
+  const organization = order.organizationId
+    ? await query((token) => getOrganization(token, order.organizationId))
+    : null;
 
   return (
     <>
@@ -76,6 +104,49 @@ export async function StampBatchHub({
         title={batch.batchNumber ?? t(locale, "stamps.batch")}
         status={batch.status}
         breadcrumb={false}
+        meta={
+          <>
+            <HeaderFact label={t(locale, "common.organization")}>
+              {organization?.ok ? (
+                <Link href={`/organizations/${order.organizationId}`} className="ui-link">
+                  <BilingualName
+                    en={organization.data.legalNameEn}
+                    am={organization.data.legalNameAm}
+                    locale={locale}
+                  />
+                </Link>
+              ) : (
+                <span className="font-mono">{order.organizationId.slice(0, 8)}</span>
+              )}
+            </HeaderFact>
+            {order.facility || order.facilityId ? (
+              <HeaderFact label={t(locale, "common.facility")}>
+                {order.facility ? (
+                  <Link href={`/facilities/${order.facilityId}`} className="ui-link">
+                    <BilingualName
+                      en={order.facility.nameEn}
+                      am={order.facility.nameAm}
+                      locale={locale}
+                    />
+                  </Link>
+                ) : (
+                  <span className="font-mono">{order.facilityId?.slice(0, 8)}</span>
+                )}
+              </HeaderFact>
+            ) : null}
+            {generationView ? (
+              <StampGenerationChunkProgress
+                locale={locale}
+                active={generationActive}
+                totalChunks={generationView.totalChunks}
+                completedPercent={generationView.completedPercent}
+                inFlightCount={generationView.inFlightCount}
+                summary={generationView.summary}
+                segments={generationView.segments}
+              />
+            ) : null}
+          </>
+        }
       />
       <StampHierarchyRail locale={locale} crumbs={crumbs} />
 
@@ -160,6 +231,14 @@ export async function StampBatchHub({
               </DetailFieldGrid>
             </DetailPanel>
 
+            {generationProgress ? (
+              <StampBatchGenerationPanel
+                locale={locale}
+                batch={batch}
+                progress={generationProgress}
+              />
+            ) : null}
+
             {jobs.length ? (
               <DetailPanel
                 title={t(locale, "uid.generationJob")}
@@ -198,7 +277,7 @@ export async function StampBatchHub({
               </DetailPanel>
             ) : null}
 
-            {approved && generator && remaining > 0 ? (
+            {approved && generator && remaining > 0 && !generationActive ? (
               <DetailPanel
                 title={t(locale, "uid.generateTitle")}
                 description={t(locale, "stamps.generateHint")}
@@ -222,7 +301,25 @@ export async function StampBatchHub({
               </DetailPanel>
             ) : null}
 
-            {approved ? <PrintPoolPanel locale={locale} stampBatchId={batch.id} /> : null}
+            {approved && !printPoolReady ? (
+              <DetailPanel
+                title={t(locale, "ops.printReconciliation")}
+                description={t(locale, "ops.printPoolBody")}
+              >
+                <p className="text-sm text-ink-soft">{t(locale, "ops.noMarksYet")}</p>
+              </DetailPanel>
+            ) : null}
+            {printPoolReady ? (
+              <Suspense fallback={<CardSkeleton />}>
+                <PrintPoolPanel
+                  locale={locale}
+                  user={user}
+                  stampBatchId={batch.id}
+                  productionLineId={line?.productionLineId}
+                  organizationId={order.organizationId}
+                />
+              </Suspense>
+            ) : null}
 
           </>
         }

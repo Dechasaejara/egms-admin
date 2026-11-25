@@ -6,8 +6,8 @@ export function LoginMobileBrand({ locale, name }: { locale: Locale; name: strin
     <div className="login-card-brand login-card-brand-mobile">
       <AppLogo alt={name} size="md" className="login-card-logo" priority />
       <div className="min-w-0">
-        <p className="login-form-eyebrow">{t(locale, "login.ministryEyebrow")}</p>
         <p className="login-mobile-title">{name}</p>
+        <p className="login-mobile-sub">{t(locale, "app.product")}</p>
       </div>
     </div>
   );

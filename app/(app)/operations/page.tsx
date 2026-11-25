@@ -33,9 +33,9 @@ export default async function OperationsBoardPage({
     loadPageBootstrap(),
   ]);
   const { user } = session;
-      if (!canReadProductionBoard(user)) return <ForbiddenState locale={locale} />;
+  if (!canReadProductionBoard(user)) return <ForbiddenState locale={locale} />;
 
-    const organizationId = await resolveOrganizationScope(params.organizationId);
+  const organizationId = await resolveOrganizationScope(params.organizationId);
   const [organizations, facilities] = await Promise.all([
     query((token) => listOrganizationsForScopePicker(token)),
     organizationId ? query((token) => listFacilities(token, organizationId)) : Promise.resolve(null),
@@ -70,6 +70,15 @@ export default async function OperationsBoardPage({
       />
       <PageListShell>
         {!organizationId ? <p className="ui-section-desc">{t(locale, "ops.selectOrg")}</p> : null}
+        {organizationId ? (
+          <p className="list-page-note">
+            {t(locale, "ops.operationsFactoryHint")}{" "}
+            <Link href="/devices" className="ui-link">
+              {t(locale, "ops.factoryMonitorLink")}
+            </Link>
+            .
+          </p>
+        ) : null}
         <DataGrid
           locale={locale}
           features={LIST_GRID_FEATURES}

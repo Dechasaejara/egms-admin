@@ -2,7 +2,11 @@ import Link from "next/link";
 import { listUidBatchMarks } from "@/lib/api/dotcode";
 import { getStampBatch } from "@/lib/api/stamps";
 import { getUidPolicy } from "@/lib/api/uid";
-import type { UidBatch } from "@/lib/api/types";
+import type { AuthUser, UidBatch } from "@/lib/api/types";
+import { UidBatchRetryForm } from "@/components/stamps/UidBatchRetryForm";
+import { StampGenerationPoller } from "@/components/stamps/StampGenerationPoller";
+import { canCreateUid } from "@/lib/auth/permissions";
+import { uidBatchSigningActive } from "@/lib/uid-batch";
 import { GeneratedStampsGrid } from "@/components/stamps/GeneratedStampsGrid";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
@@ -36,10 +40,12 @@ import {
 
 export async function StampJobDetail({
   locale,
+  user,
   batch,
   stampHierarchy,
 }: {
   locale: Locale;
+  user: AuthUser;
   batch: UidBatch;
   stampHierarchy: StampHierarchyContext | null;
 }) {
@@ -60,8 +66,10 @@ export async function StampJobDetail({
   ]);
 
   const status = (batch.status ?? "").toUpperCase();
-  const signing = status === "QUEUED" || status === "RESERVED";
+  const signing = uidBatchSigningActive(status);
   const generated = status === "GENERATED";
+  const failed = status === "FAILED";
+  const canRetry = failed && canCreateUid(user);
   const marks = generated
     ? await query((token) => listUidBatchMarks(token, batch.id))
     : null;
@@ -176,11 +184,19 @@ export async function StampJobDetail({
               </DetailPanel>
             ) : null}
 
+            <StampGenerationPoller locale={locale} active={signing} />
             {signing ? (
               <p className="text-sm text-ink-soft">{t(locale, "ops.signingMarks")}</p>
             ) : null}
-            {status === "FAILED" ? (
-              <p className="text-sm text-bad">{t(locale, "ops.marksFailed")}</p>
+            {failed ? (
+              <>
+                <p className="text-sm text-bad">{t(locale, "ops.marksFailed")}</p>
+                {canRetry ? (
+                  <DetailPanel title={t(locale, "uid.retryGeneration")}>
+                    <UidBatchRetryForm locale={locale} uidBatchId={batch.id} />
+                  </DetailPanel>
+                ) : null}
+              </>
             ) : null}
             {marks?.ok && marks.data.data.length ? (
               <DetailPanel title={t(locale, "ops.printMarks")}>
@@ -235,8 +251,13 @@ export async function StampJobDetail({
                 ) : null}
                 <Link
                   href={inventoryListHref("stamps", {
-                    organizationId: stampOrder?.organizationId,
-                    batchId: batch.stampBatchId ?? stampBatchRecord?.id,
+                    organizationId:
+                      stampOrder?.organizationId ??
+                      stampHierarchy?.order.organizationId,
+                    batchId:
+                      batch.stampBatchId ??
+                      stampBatchRecord?.id ??
+                      (stampBatch.ok ? stampBatch.data.id : undefined),
                   })}
                   className="btn btn-ghost"
                 >

@@ -1,21 +1,27 @@
 import Link from "next/link";
 import { AppLogo } from "@/components/ui/AppLogo";
-import { getOidcIssuer } from "@/lib/auth/oidc-config";
 import { t, type Locale } from "@/lib/i18n";
 
 export function GatewayUnreachableScreen({
   locale,
-  apiBaseUrl,
+  apiBaseUrl: _apiBaseUrl,
   routesMissing = false,
+  signInCheckConflict = false,
+  variant = "login",
 }: {
   locale: Locale;
   apiBaseUrl: string;
   routesMissing?: boolean;
+  signInCheckConflict?: boolean;
+  /** `app` — signed-in shell slot (avoid login chrome after OIDC). */
+  variant?: "login" | "app";
 }) {
   const name = t(locale, "app.name");
+  const shellClass =
+    variant === "app" ? "route-page route-page-padded" : "login-shell login-shell-minimal";
 
   return (
-    <div className="login-shell login-shell-minimal">
+    <div className={shellClass}>
       <div className="login-panel">
         <div className="login-panel-inner">
           <div className="login-form-card">
@@ -25,30 +31,38 @@ export function GatewayUnreachableScreen({
               </div>
               <header className="login-form-head">
                 <h1 className="login-form-title">
-                  {t(locale, "connection.gatewayUnreachableTitle")}
+                  {t(
+                    locale,
+                    signInCheckConflict
+                      ? "connection.signInCheckConflictTitle"
+                      : "connection.gatewayUnreachableTitle",
+                  )}
                 </h1>
                 <p className="login-auth-local-hint">
-                  {t(locale, "connection.gatewayUnreachableBody", {
-                    issuer: getOidcIssuer(),
-                    url: apiBaseUrl,
-                  })}
+                  {signInCheckConflict
+                    ? t(locale, "login.signInCheckConflict")
+                    : t(locale, "connection.gatewayUnreachableBody")}
                 </p>
               </header>
-              <p className="login-auth-local-hint mt-4">
-                {t(
-                  locale,
-                  routesMissing
-                    ? "connection.gatewayEgmsRoutesMissingHint"
-                    : "connection.gatewayUnreachableHint",
-                )}
-              </p>
+              {!signInCheckConflict ? (
+                <p className="login-auth-local-hint mt-4">
+                  {t(
+                    locale,
+                    routesMissing
+                      ? "connection.gatewayEgmsRoutesMissingHint"
+                      : "connection.gatewayUnreachableHint",
+                  )}
+                </p>
+              ) : null}
               <div className="mt-4 flex flex-wrap gap-3">
                 <Link href="/" className="btn btn-primary">
                   {t(locale, "connection.gatewayRetry")}
                 </Link>
-                <Link href="/login" className="btn btn-secondary">
-                  {t(locale, "common.signIn")}
-                </Link>
+                {!signInCheckConflict ? (
+                  <Link href="/login" className="btn btn-secondary">
+                    {t(locale, "common.signIn")}
+                  </Link>
+                ) : null}
               </div>
             </div>
           </div>

@@ -1,10 +1,12 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import {
   activateUser,
   assignUserRoles,
   createUser,
   deleteUser,
+  linkKeycloakUser,
   removeUserRole,
   revokeUserSessions,
   suspendUser,
@@ -12,17 +14,41 @@ import {
   updateUser,
   type CreateUserInput,
 } from "@/lib/api/users";
-import { runMutation, runRedirect, type ActionState } from "@/lib/actions/state";
+import { ApiError } from "@/lib/api/client";
+import type { AuthUser } from "@/lib/api/types";
+import {
+  assertUserManage,
+  isActionState,
+  resolveActionUser,
+} from "@/lib/actions/action-auth";
+import {
+  mutationError,
+  runMutation,
+  runRedirect,
+  type ActionState,
+} from "@/lib/actions/state";
+import { withAccessToken } from "@/lib/dal";
+import { apiErrorState } from "@/lib/validation/api-errors";
 import {
   optionalTextField,
   requireAll,
   textField,
 } from "@/lib/validation/form-data";
 
+async function requireUserManager(): Promise<AuthUser | ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertUserManage(auth);
+  if (denied) return denied;
+  return auth;
+}
+
 export async function createUserAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await requireUserManager();
+  if (isActionState(auth)) return auth;
   const required = requireAll(formData, [
     { name: "username", errorKey: "validation.requiredUsername" },
     { name: "email", errorKey: "validation.requiredEmail" },
@@ -64,6 +90,8 @@ export async function updateUserAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await requireUserManager();
+  if (isActionState(auth)) return auth;
   return runMutation(
     `/users/${id}`,
     (token) =>
@@ -85,6 +113,8 @@ export async function activateUserAction(
   _p: ActionState,
   _f: FormData,
 ) {
+  const auth = await requireUserManager();
+  if (isActionState(auth)) return auth;
   return runMutation(`/users/${id}`, (token) => activateUser(token, id), {
     okKey: "toast.userActivated",
   });
@@ -95,6 +125,8 @@ export async function suspendUserAction(
   _p: ActionState,
   _f: FormData,
 ) {
+  const auth = await requireUserManager();
+  if (isActionState(auth)) return auth;
   return runMutation(`/users/${id}`, (token) => suspendUser(token, id), {
     okKey: "toast.userSuspended",
   });
@@ -105,6 +137,8 @@ export async function deleteUserAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
+  const auth = await requireUserManager();
+  if (isActionState(auth)) return auth;
   return runRedirect(async (token) => {
     await deleteUser(token, id);
     return "/users";
@@ -116,6 +150,8 @@ export async function assignRolesAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await requireUserManager();
+  if (isActionState(auth)) return auth;
   const roleIds = formData
     .getAll("roleIds")
     .flatMap((item) => String(item).split(/[\s,]+/))
@@ -134,6 +170,8 @@ export async function removeRoleAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
+  const auth = await requireUserManager();
+  if (isActionState(auth)) return auth;
   return runMutation(`/users/${id}`, (token) =>
     removeUserRole(token, id, roleId),
   { okKey: "toast.userRoleRemoved" });
@@ -144,6 +182,8 @@ export async function revokeSessionsAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
+  const auth = await requireUserManager();
+  if (isActionState(auth)) return auth;
   return runMutation(`/users/${id}`, (token) => revokeUserSessions(token, id), {
     okKey: "toast.sessionsRevoked",
   });
@@ -154,7 +194,34 @@ export async function unlockUserLoginAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
+  const auth = await requireUserManager();
+  if (isActionState(auth)) return auth;
   return runMutation(`/users/${id}`, (token) => unlockUserLogin(token, id), {
     okKey: "toast.userLoginUnlocked",
   });
+}
+
+export async function linkKeycloakIdentityAction(
+  id: string,
+  _prev: ActionState,
+  _formData: FormData,
+): Promise<ActionState> {
+  const auth = await requireUserManager();
+  if (isActionState(auth)) return auth;
+  try {
+    await withAccessToken((token) => linkKeycloakUser(token, id), { persist: true });
+    revalidatePath(`/users/${id}`);
+    return { ok: true, okKey: "toast.userIdentityLinked" };
+  } catch (error) {
+    if (error instanceof ApiError) {
+      if (error.status === 400) {
+        return { errorKey: "users.linkIdentityNotFound" };
+      }
+      if (error.status === 409) {
+        return { errorKey: "users.linkIdentityConflict" };
+      }
+      return apiErrorState(error);
+    }
+    return mutationError(error);
+  }
 }

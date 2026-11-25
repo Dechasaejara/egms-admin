@@ -2,7 +2,14 @@ import type { CSSProperties } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { LoadingIndicator } from "@/components/ui/Feedback";
 import type { QueryFailure } from "@/lib/query";
-import { queryFailureMessage, t, type Locale } from "@/lib/i18n";
+import {
+  queryFailureMessage,
+  queryFailureTechnicalLines,
+  t,
+  type Locale,
+} from "@/lib/i18n";
+import { GatewayFailureBackoffMarker } from "@/components/ui/GatewayFailureBackoffMarker";
+import { PageFailureActions } from "@/components/ui/PageFailureActions";
 
 export function PageFailure({
   locale,
@@ -11,16 +18,35 @@ export function PageFailure({
   locale: Locale;
   error: QueryFailure;
 }) {
+  const technical = queryFailureTechnicalLines(error);
+  const showInlineDetails = Boolean(error.details?.length) && technical.length === 0;
+
   return (
     <div className="card ui-surface-pad" role="alert">
+      <GatewayFailureBackoffMarker error={error} />
       <h1 className="ui-state-title">{t(locale, "error.title")}</h1>
       <p className="ui-state-body">{queryFailureMessage(locale, error)}</p>
-      {error.details?.length ? (
+      {showInlineDetails ? (
         <ul className="form-errors-list mt-3">
-          {error.details.map((detail, index) => (
+          {error.details!.map((detail, index) => (
             <li key={`${index}-${detail}`}>{detail}</li>
           ))}
         </ul>
+      ) : null}
+      <PageFailureActions locale={locale} />
+      {technical.length > 0 ? (
+        <details className="mt-4 text-sm text-muted">
+          <summary className="cursor-pointer font-medium text-ink">
+            {t(locale, "error.technicalDetails")}
+          </summary>
+          <ul className="form-errors-list mt-2">
+            {technical.map((line, index) => (
+              <li key={`${index}-${line}`} className="font-mono text-xs break-all">
+                {line}
+              </li>
+            ))}
+          </ul>
+        </details>
       ) : null}
     </div>
   );

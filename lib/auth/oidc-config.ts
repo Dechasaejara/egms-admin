@@ -15,6 +15,28 @@ export function getOidcIssuer() {
   );
 }
 
+/**
+ * OIDC discovery authority for oidc-client-ts (FRONTEND_AUTH.md).
+ * Default: `NEXT_PUBLIC_OIDC_AUTHORITY` — browser talks to Keycloak directly.
+ * Set `NEXT_PUBLIC_OIDC_VIA_APP_PROXY=true` only when Keycloak is on the same
+ * portal host behind nginx (`https://admin…/realms/egms`).
+ */
+export function getOidcIssuerForBrowser() {
+  const configured = getOidcIssuer();
+  if (typeof window === "undefined") return configured;
+  if (process.env.NEXT_PUBLIC_OIDC_VIA_APP_PROXY !== "true") return configured;
+  try {
+    const configuredUrl = new URL(configured);
+    const appUrl = new URL(window.location.origin);
+    if (configuredUrl.host === appUrl.host) return configured;
+    const realm =
+      configuredUrl.pathname.match(/^\/realms\/([^/]+)/)?.[1] ?? "egms";
+    return `${appUrl.origin.replace(/\/$/, "")}/realms/${realm}`;
+  } catch {
+    return configured;
+  }
+}
+
 export function getOidcClientId() {
   return process.env.NEXT_PUBLIC_OIDC_CLIENT_ID?.trim() || "egms-admin";
 }
@@ -52,9 +74,13 @@ export function getOidcSilentRenewUrlForBrowser() {
   return getOidcSilentRenewUrl();
 }
 
-/** URIs to register on the Keycloak client (FRONTEND_AUTH.md). */
+/** URIs to register on the identity provider client (FRONTEND_AUTH.md). */
 export function getOidcRegisteredRedirectUris() {
-  return [getOidcRedirectUrl(), getOidcSilentRenewUrl()];
+  return [
+    getOidcRedirectUrl(),
+    getOidcSilentRenewUrl(),
+    `${adminOrigin()}/account/security`,
+  ];
 }
 
 /** Registered on Keycloak if you still use RP-initiated logout elsewhere; app sign-out uses EGMS /auth/logout + /login. */

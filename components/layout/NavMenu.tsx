@@ -4,15 +4,17 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NavIcon } from "@/components/layout/NavIcon";
+import { DropdownChevron } from "@/components/ui/DropdownChevron";
 import type { AuthUser } from "@/lib/api/types";
 import {
   canManageBroadcasts,
   canManageNotifications,
   canAccessOfficerDevicesNav,
   canReadSchedules,
+  canInspectCompliance,
+  canReadCompliance,
   hasAdminSystem,
-  isFieldOfficer,
-  isTaxAuthority,
+  isPlatformAdmin,
 } from "@/lib/auth/permissions";
 import {
   NAV_TREE,
@@ -147,10 +149,7 @@ function NavBranch({
           <NavIcon name={node.icon} />
         </span>
         <span className="nav-item-label">{label}</span>
-        <NavIcon
-          name="chevron"
-          className={`nav-item-chevron ${open ? "is-open" : ""}`}
-        />
+        <DropdownChevron open={open} tone="nav" />
       </button>
       {open && !collapsed ? (
         <div className="nav-subtree">
@@ -196,7 +195,10 @@ export function NavMenu({
   const broadcasts = canManageBroadcasts(user);
   const notificationOps = canManageNotifications(user);
   const fieldOfficer =
-    isFieldOfficer(user) && !hasAdminSystem(user) && !isTaxAuthority(user);
+    canInspectCompliance(user) &&
+    !canReadCompliance(user) &&
+    !hasAdminSystem(user) &&
+    !isPlatformAdmin(user);
   const officerDevices = canAccessOfficerDevicesNav(user);
   const items = useMemo(
     () =>

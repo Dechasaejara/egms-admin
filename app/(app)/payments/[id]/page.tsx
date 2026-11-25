@@ -14,7 +14,7 @@ import { LifecycleAside } from "@/components/ui/LifecycleAside";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
-import { canApproveStamps, canReadStamps } from "@/lib/auth/permissions";
+import { canManagePayments, canReadPayments } from "@/lib/auth/permissions";
 import { t } from "@/lib/i18n";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import { resolveOrganizationScope } from "@/lib/organization-scope.server";
@@ -35,10 +35,10 @@ export default async function PaymentDetailPage({
     loadPageBootstrap(),
   ]);
   const { user } = session;
-      if (!canReadStamps(user)) return <ForbiddenState locale={locale} />;
+      if (!canReadPayments(user)) return <ForbiddenState locale={locale} />;
 
     const queryParams = await searchParams;
-  const national = canApproveStamps(user);
+  const national = canManagePayments(user);
   let payment: PaymentIntent;
 
   if (national) {

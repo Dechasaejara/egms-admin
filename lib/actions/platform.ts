@@ -17,6 +17,13 @@ import {
   type ScheduleWindowInput,
 } from "@/lib/api/platform";
 import type { ScheduleRecurrence } from "@/lib/api/types";
+import {
+  assertBroadcastManage,
+  assertCipSubmit,
+  assertMaintenanceSubmit,
+  isActionState,
+  resolveActionUser,
+} from "@/lib/actions/action-auth";
 import { runMutation, type ActionState } from "@/lib/actions/state";
 import { broadcastWindowError } from "@/lib/broadcast";
 import { addisLocalToIso } from "@/lib/datetime";
@@ -97,6 +104,10 @@ export async function createCipWindowAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertCipSubmit(auth);
+  if (denied) return denied;
   return runMutation("/schedules", (token) => createCipWindow(token, readWindow(formData)));
 }
 
@@ -105,6 +116,10 @@ export async function cancelCipWindowAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertCipSubmit(auth);
+  if (denied) return denied;
   return runMutation(["/schedules", `/schedules/cip/${id}`], (token) => cancelCipWindow(token, id));
 }
 
@@ -113,6 +128,10 @@ export async function setCipWindowRecurrenceAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertCipSubmit(auth);
+  if (denied) return denied;
   return runMutation(["/schedules", `/schedules/cip/${id}`], (token) =>
     setCipWindowRecurrence(token, id, readRecurrenceOnly(formData)),
   );
@@ -122,6 +141,10 @@ export async function createMaintenanceWindowAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertMaintenanceSubmit(auth);
+  if (denied) return denied;
   return runMutation("/schedules", (token) =>
     createMaintenanceWindow(token, readWindow(formData)),
   );
@@ -132,6 +155,10 @@ export async function cancelMaintenanceWindowAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertMaintenanceSubmit(auth);
+  if (denied) return denied;
   return runMutation(["/schedules", `/schedules/maintenance/${id}`], (token) =>
     cancelMaintenanceWindow(token, id),
   );
@@ -142,6 +169,10 @@ export async function setMaintenanceWindowRecurrenceAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertMaintenanceSubmit(auth);
+  if (denied) return denied;
   return runMutation(["/schedules", `/schedules/maintenance/${id}`], (token) =>
     setMaintenanceWindowRecurrence(token, id, readRecurrenceOnly(formData)),
   );
@@ -151,6 +182,10 @@ export async function createBroadcastAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertBroadcastManage(auth);
+  if (denied) return denied;
   const parsed = readBroadcast(formData, true);
   if (!parsed.ok) return parsed.state;
   return runMutation("/broadcasts", (token) => createBroadcast(token, parsed.input));
@@ -161,6 +196,10 @@ export async function updateBroadcastAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertBroadcastManage(auth);
+  if (denied) return denied;
   const parsed = readBroadcast(formData, false);
   if (!parsed.ok) return parsed.state;
   const { publish: _publish, ...body } = parsed.input;
@@ -172,6 +211,10 @@ export async function publishBroadcastAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertBroadcastManage(auth);
+  if (denied) return denied;
   return runMutation(["/broadcasts", `/broadcasts/${id}`], (token) => publishBroadcast(token, id));
 }
 
@@ -180,6 +223,10 @@ export async function endBroadcastAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertBroadcastManage(auth);
+  if (denied) return denied;
   return runMutation(["/broadcasts", `/broadcasts/${id}`], (token) => endBroadcast(token, id), {
     layout: true,
   });
@@ -190,6 +237,10 @@ export async function cancelBroadcastAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertBroadcastManage(auth);
+  if (denied) return denied;
   return runMutation(["/broadcasts", `/broadcasts/${id}`], (token) => cancelBroadcast(token, id), {
     layout: true,
   });

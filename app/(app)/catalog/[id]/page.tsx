@@ -22,7 +22,7 @@ import { LifecycleAside } from "@/components/ui/LifecycleAside";
 import { DropdownField } from "@/components/ui/Dropdown";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { PageFailure } from "@/components/ui/QueryState";
+import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import { localizedLabel } from "@/lib/format";
@@ -31,6 +31,12 @@ import { packLevelLabel, packagingLevelOptions } from "@/lib/product-packaging";
 import { queryRecord } from "@/lib/query";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
+import {
+  canApproveProduct,
+  canCreateProduct,
+  canReadProduct,
+  canUpdateProduct,
+} from "@/lib/auth/permissions";
 import { productActions } from "@/lib/workflow";
 
 export default async function ProductDetailPage({
@@ -38,10 +44,14 @@ export default async function ProductDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const [{ id }, { locale }] = await Promise.all([
+  const [{ id }, { locale, session }] = await Promise.all([
     params,
     loadPageBootstrap(),
   ]);
+  const { user } = session;
+  if (!canReadProduct(user)) {
+    return <ForbiddenState locale={locale} />;
+  }
       const product = await queryRecord((token) => getProduct(token, id));
   if (!product.ok) {
     return <PageFailure locale={locale} error={product.error} />;
@@ -51,9 +61,21 @@ export default async function ProductDetailPage({
   const organization = item.organizationId
     ? await queryRecord((token) => getOrganization(token, item.organizationId))
     : null;
-  const actions = productActions(item.status);
   const variants = item.variants ?? [];
+  const productStatus = (item.status ?? "").toUpperCase();
+  const hasDraftVariants = variants.some(
+    (variant) => (variant.status ?? "").toUpperCase() === "DRAFT",
+  );
+  const hasPendingVariants = variants.some(
+    (variant) => (variant.status ?? "").toUpperCase() === "PENDING_APPROVAL",
+  );
+  const actions = productActions(item.status, { hasDraftVariants, hasPendingVariants });
   const packaging = item.packaging ?? [];
+  const canApprove = canApproveProduct(user);
+  const canEditChildren = canUpdateProduct(user);
+  const canSubmitDraftProduct = canCreateProduct(user);
+  const canSubmitActiveVariants =
+    productStatus === "ACTIVE" && hasDraftVariants && canEditChildren;
 
   return (
     <>
@@ -197,27 +219,31 @@ export default async function ProductDetailPage({
                   status: variant.status,
                 }))}
                 empty={t(locale, "catalog.emptyVariants")}
-                create={{
-                  label: t(locale, "catalog.addVariant"),
-                  title: t(locale, "catalog.addVariant"),
-                  form: (
-                    <MutationForm
-                      action={addVariantAction.bind(null, id)}
-                      locale={locale}
-                      className="page-form-grid"
-                    >
-                      <Field label={t(locale, "common.code")}>
-                        <input className="field" name="code" required />
-                      </Field>
-                      <div className="page-form-grid-span-2">
-                        <BilingualField locale={locale} enName="nameEn" amName="nameAm" required />
-                      </div>
-                      <SubmitButton locale={locale} variant="ghost" className="page-form-grid-span-2 sm:w-fit">
-                        {t(locale, "catalog.addVariant")}
-                      </SubmitButton>
-                    </MutationForm>
-                  ),
-                }}
+                create={
+                  canEditChildren
+                    ? {
+                        label: t(locale, "catalog.addVariant"),
+                        title: t(locale, "catalog.addVariant"),
+                        form: (
+                          <MutationForm
+                            action={addVariantAction.bind(null, id)}
+                            locale={locale}
+                            className="page-form-grid"
+                          >
+                            <Field label={t(locale, "common.code")}>
+                              <input className="field" name="code" required />
+                            </Field>
+                            <div className="page-form-grid-span-2">
+                              <BilingualField locale={locale} enName="nameEn" amName="nameAm" required />
+                            </div>
+                            <SubmitButton locale={locale} variant="ghost" className="page-form-grid-span-2 sm:w-fit">
+                              {t(locale, "catalog.addVariant")}
+                            </SubmitButton>
+                          </MutationForm>
+                        ),
+                      }
+                    : undefined
+                }
               />
             </DetailPanel>
 
@@ -258,35 +284,39 @@ export default async function ProductDetailPage({
                   status: pack.status,
                 }))}
                 empty={t(locale, "catalog.emptyPackaging")}
-                create={{
-                  label: t(locale, "catalog.addPackaging"),
-                  title: t(locale, "catalog.addPackaging"),
-                  form: (
-                    <MutationForm
-                      action={addPackagingAction.bind(null, id)}
-                      locale={locale}
-                      className="page-form-grid"
-                    >
-                      <DropdownField
-                        label={t(locale, "catalog.packLevel")}
-                        locale={locale}
-                        name="level"
-                        required
-                        defaultValue="UNIT"
-                        options={packagingLevelOptions(locale)}
-                      />
-                      <Field label={t(locale, "common.code")}>
-                        <input className="field" name="code" required />
-                      </Field>
-                      <Field label={t(locale, "catalog.unitsPerParent")}>
-                        <input className="field" name="unitsPerParent" type="number" />
-                      </Field>
-                      <SubmitButton locale={locale} variant="ghost" className="page-form-grid-span-2 sm:w-fit">
-                        {t(locale, "catalog.addPackaging")}
-                      </SubmitButton>
-                    </MutationForm>
-                  ),
-                }}
+                create={
+                  canEditChildren
+                    ? {
+                        label: t(locale, "catalog.addPackaging"),
+                        title: t(locale, "catalog.addPackaging"),
+                        form: (
+                          <MutationForm
+                            action={addPackagingAction.bind(null, id)}
+                            locale={locale}
+                            className="page-form-grid"
+                          >
+                            <DropdownField
+                              label={t(locale, "catalog.packLevel")}
+                              locale={locale}
+                              name="level"
+                              required
+                              defaultValue="UNIT"
+                              options={packagingLevelOptions(locale)}
+                            />
+                            <Field label={t(locale, "common.code")}>
+                              <input className="field" name="code" required />
+                            </Field>
+                            <Field label={t(locale, "catalog.unitsPerParent")}>
+                              <input className="field" name="unitsPerParent" type="number" />
+                            </Field>
+                            <SubmitButton locale={locale} variant="ghost" className="page-form-grid-span-2 sm:w-fit">
+                              {t(locale, "catalog.addPackaging")}
+                            </SubmitButton>
+                          </MutationForm>
+                        ),
+                      }
+                    : undefined
+                }
               />
             </DetailPanel>
           </>
@@ -297,7 +327,7 @@ export default async function ProductDetailPage({
             title={t(locale, "catalog.lifecycle")}
             description={t(locale, "common.lifecycleHint")}
           >
-                {actions.submit ? (
+                {actions.submit && (canSubmitDraftProduct || canSubmitActiveVariants) ? (
                   <WorkflowForm
                     locale={locale}
                     action={submitProductAction.bind(null, id)}
@@ -305,7 +335,7 @@ export default async function ProductDetailPage({
                     variant="ghost"
                   />
                 ) : null}
-                {actions.approve ? (
+                {actions.approve && canApprove ? (
                   <WorkflowForm
                     locale={locale}
                     action={approveProductAction.bind(null, id)}
@@ -313,7 +343,7 @@ export default async function ProductDetailPage({
                     needsReason
                   />
                 ) : null}
-                {actions.reject ? (
+                {actions.reject && canApprove ? (
                   <WorkflowForm
                     locale={locale}
                     action={rejectProductAction.bind(null, id)}
@@ -322,7 +352,7 @@ export default async function ProductDetailPage({
                     needsReason
                   />
                 ) : null}
-                {actions.suspend ? (
+                {actions.suspend && canApprove ? (
                   <WorkflowForm
                     locale={locale}
                     action={suspendProductAction.bind(null, id)}
@@ -331,7 +361,7 @@ export default async function ProductDetailPage({
                     needsReason
                   />
                 ) : null}
-                {actions.discontinue ? (
+                {actions.discontinue && canApprove ? (
                   <WorkflowForm
                     locale={locale}
                     action={discontinueProductAction.bind(null, id)}

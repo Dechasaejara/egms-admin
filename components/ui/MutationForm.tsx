@@ -120,6 +120,7 @@ export function SubmitButton({
   label,
   pendingLabel,
   icon,
+  disabled,
 }: {
   locale: Locale;
   children: ReactNode;
@@ -131,6 +132,7 @@ export function SubmitButton({
   label?: string;
   pendingLabel?: string;
   icon?: ReactNode;
+  disabled?: boolean;
 }) {
   const { pending } = useFormStatus();
   return (
@@ -145,6 +147,7 @@ export function SubmitButton({
       loading={pending}
       loadingLabel={pendingLabel ?? t(locale, "common.working")}
       aria-label={label}
+      disabled={disabled || pending}
     >
       {children}
     </Button>

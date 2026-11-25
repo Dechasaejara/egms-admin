@@ -10,6 +10,7 @@ import {
   type MouseEvent,
 } from "react";
 import { Field } from "@/components/ui/Bilingual";
+import { DropdownChevron } from "@/components/ui/DropdownChevron";
 import { t, type Locale } from "@/lib/i18n";
 
 export type DropdownOption = {
@@ -246,18 +247,7 @@ export function Dropdown({
           >
             {selectedOption?.label ?? placeholderLabel}
           </span>
-          <svg
-            className="dropdown-caret"
-            viewBox="0 0 20 20"
-            fill="currentColor"
-            aria-hidden
-          >
-            <path
-              fillRule="evenodd"
-              d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.25a.75.75 0 01-1.06 0L5.21 8.29a.75.75 0 01.02-1.08z"
-              clipRule="evenodd"
-            />
-          </svg>
+          <DropdownChevron open={open} tone="field" />
         </button>
         {canClear ? (
           <button

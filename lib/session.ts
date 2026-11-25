@@ -23,6 +23,13 @@ export {
   REFRESH_COOKIE,
 };
 
+function isCookieWriteForbidden(error: unknown) {
+  return (
+    error instanceof Error &&
+    error.message.includes("Cookies can only be modified in a Server Action or Route Handler")
+  );
+}
+
 export async function storeTokens(
   tokens: AuthTokens,
   provider: AuthProviderKind = "local",
@@ -39,12 +46,34 @@ export async function storeTokens(
   store.set(AUTH_PROVIDER_COOKIE, provider, authProviderCookieOptions());
 }
 
+/**
+ * RSC and Server Components cannot mutate cookies (Next.js 16).
+ * Proxy / server actions persist rotation; return false when only an in-request token is possible.
+ */
+export async function persistSessionTokens(
+  tokens: AuthTokens,
+  provider: AuthProviderKind = "local",
+): Promise<boolean> {
+  try {
+    await storeTokens(tokens, provider);
+    return true;
+  } catch (error) {
+    if (isCookieWriteForbidden(error)) return false;
+    throw error;
+  }
+}
+
 export async function clearSession() {
-  const store = await cookies();
-  store.delete(ACCESS_COOKIE);
-  store.delete(REFRESH_COOKIE);
-  store.delete(AUTH_PROVIDER_COOKIE);
-  store.delete(ORG_COOKIE);
+  try {
+    const store = await cookies();
+    store.delete(ACCESS_COOKIE);
+    store.delete(REFRESH_COOKIE);
+    store.delete(AUTH_PROVIDER_COOKIE);
+    store.delete(ORG_COOKIE);
+  } catch (error) {
+    if (isCookieWriteForbidden(error)) return;
+    throw error;
+  }
 }
 
 export async function getAuthProvider(): Promise<AuthProviderKind | undefined> {

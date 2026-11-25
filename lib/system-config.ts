@@ -39,6 +39,8 @@ export type BusinessStampOrderValue = {
   paymentTimeoutHours?: number;
   currency?: string;
   maxIssueQuantity?: MaxIssueQuantity;
+  autoGenerateEnabled?: boolean;
+  autoGenerateSerializationRuleId?: string | null;
   billingMode?: "POST_ACTIVATION";
   billingCadence?: BillingCadence;
   amountPerActivatedStamp?: number;
@@ -186,10 +188,42 @@ export function businessStampOrderFromValue(value: unknown): BusinessStampOrderV
         : Number(record.paymentTimeoutHours) || 0,
     currency: typeof record.currency === "string" ? record.currency : "ETB",
     maxIssueQuantity: maxIssueQuantityFromValue(record.maxIssueQuantity),
+    autoGenerateEnabled: Boolean(record.autoGenerateEnabled),
+    autoGenerateSerializationRuleId:
+      typeof record.autoGenerateSerializationRuleId === "string"
+        ? record.autoGenerateSerializationRuleId
+        : record.autoGenerateSerializationRuleId === null
+          ? null
+          : undefined,
     billingMode: "POST_ACTIVATION",
     billingCadence: cadenceFromValue(record.billingCadence),
     amountPerActivatedStamp: Number.isFinite(numeric) && numeric >= 0 ? numeric : 0,
     productUnitPrices: productUnitPricesFromValue(record.productUnitPrices),
+  };
+}
+
+/** Preserve unknown gateway fields when upserting `business.stampOrder`. */
+export function businessStampOrderValueForPut(
+  current: unknown,
+  patch: Partial<BusinessStampOrderValue>,
+): Record<string, unknown> {
+  const base = recordFromValue(current);
+  const parsed = businessStampOrderFromValue(current);
+  return {
+    ...base,
+    approvalRequired: parsed.approvalRequired ?? false,
+    paymentRequired: parsed.paymentRequired ?? false,
+    paymentTimeoutHours: parsed.paymentTimeoutHours ?? 72,
+    currency: parsed.currency ?? "ETB",
+    maxIssueQuantity: parsed.maxIssueQuantity ?? "max",
+    billingMode: "POST_ACTIVATION",
+    billingCadence: parsed.billingCadence ?? "MONTHLY",
+    amountPerActivatedStamp: parsed.amountPerActivatedStamp ?? 0,
+    productUnitPrices: parsed.productUnitPrices ?? [],
+    autoGenerateEnabled: parsed.autoGenerateEnabled ?? false,
+    autoGenerateSerializationRuleId:
+      parsed.autoGenerateSerializationRuleId ?? null,
+    ...patch,
   };
 }
 

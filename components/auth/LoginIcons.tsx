@@ -1,9 +1,9 @@
 import { NavIcon } from "@/components/layout/NavIcon";
 
 const FEATURE_NAV_ICON = {
-  registry: "org",
-  stamps: "stamp",
-  audit: "audit",
+  governance: "audit",
+  operators: "org",
+  platform: "settings",
 } as const;
 
 export type LoginFeatureKind = keyof typeof FEATURE_NAV_ICON;

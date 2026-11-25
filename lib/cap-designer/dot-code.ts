@@ -6,7 +6,11 @@ export function dotCodeFromUid(uid: string) {
   return parts?.join("-") ?? core.slice(0, 16);
 }
 
-export function defaultStampUid(productId?: string, orgId?: string) {
-  const seed = productId ?? orgId ?? "egms-stamp";
+export function defaultStampUid(
+  productId?: string,
+  orgId?: string,
+  variantId?: string,
+) {
+  const seed = variantId ?? productId ?? orgId ?? "egms-stamp";
   return `EGMS-${seed.replace(/-/g, "").slice(0, 12).toUpperCase()}`;
 }

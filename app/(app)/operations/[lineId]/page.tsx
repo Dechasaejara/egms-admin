@@ -1,11 +1,23 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import {
   cancelSwitchAction,
   startLineAction,
   switchLineAction,
 } from "@/lib/actions/operations";
+import { getProductionLine } from "@/lib/api/production-lines";
 import { getProductionLineOperations } from "@/lib/api/production-operations";
+import { LineFactoryPrintPanel } from "@/components/operations/LineFactoryPrintPanel";
+import { LineOperationsLiveRefresh } from "@/components/operations/LineOperationsLiveRefresh";
+import { LinePrintersPanel } from "@/components/operations/LinePrintersPanel";
 import { HeartbeatControls } from "@/components/operations/HeartbeatControls";
+import { listPrintersOnLine } from "@/lib/line-printers";
+import { BilingualName } from "@/components/ui/Bilingual";
+import {
+  earliestPendingPullExpiresAt,
+  linePrintPullActive,
+} from "@/lib/line-print-activity";
 import { MaintenanceNote } from "@/components/platform/MaintenanceNote";
 import { resolveMaintenanceTag } from "@/lib/maintenance-tag";
 import { Field } from "@/components/ui/Bilingual";
@@ -19,12 +31,12 @@ import {
 import { LifecycleAside } from "@/components/ui/LifecycleAside";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { PageFailure } from "@/components/ui/QueryState";
-import { canOperateProductionLine } from "@/lib/auth/permissions";
+import { CardSkeleton, ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
+import { canOperateProductionLine, canReadProductionBoard } from "@/lib/auth/permissions";
 import { heartbeatIsFresh } from "@/lib/datetime";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { queryRecord } from "@/lib/query";
+import { query, queryRecord } from "@/lib/query";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 export default async function LineOperationsPage({
@@ -37,12 +49,27 @@ export default async function LineOperationsPage({
     loadPageBootstrap(),
   ]);
   const { user } = session;
-        const line = await queryRecord((token) => getProductionLineOperations(token, lineId));
+  if (!canReadProductionBoard(user)) return <ForbiddenState locale={locale} />;
+
+  const line = await queryRecord((token) => getProductionLineOperations(token, lineId));
   if (!line.ok) {
     if (line.error.status === 404) notFound();
     return <PageFailure locale={locale} error={line.error} />;
   }
   const row = line.data;
+  const facilityId = row.facility?.id;
+  const [printers, lineMeta] = await Promise.all([
+    facilityId
+      ? query((token) => listPrintersOnLine(token, facilityId, lineId))
+      : Promise.resolve({
+          ok: true as const,
+          data: [] as Awaited<ReturnType<typeof listPrintersOnLine>>,
+        }),
+    facilityId
+      ? queryRecord((token) => getProductionLine(token, lineId))
+      : Promise.resolve(null),
+  ]);
+  const lineCommissioned = lineMeta?.ok ? Boolean(lineMeta.data.commissionedAt) : false;
   const canOperate = canOperateProductionLine(user);
   const machine = (row.operationalStatus ?? "").toUpperCase();
   const fresh = heartbeatIsFresh(row.lastHeartbeatAt);
@@ -51,6 +78,10 @@ export default async function LineOperationsPage({
   const canStart = fresh && !faulted && !stopping && (machine === "IDLE" || machine === "PAUSED");
   const canSwitch = !stopping && machine === "RUNNING";
   const canCancel = !stopping && Boolean(row.pendingSwitch);
+  const printerRows = printers.ok ? printers.data : [];
+  const pullActive = linePrintPullActive(printerRows);
+  const pendingPullExpiresAt = earliestPendingPullExpiresAt(printerRows);
+  const maintenanceTag = resolveMaintenanceTag(row);
 
   return (
     <>
@@ -59,27 +90,89 @@ export default async function LineOperationsPage({
         title={row.nameEn ?? t(locale, "ops.lineConsole")}
         status={row.operationalStatus}
         description={row.faultMessage ?? t(locale, "ops.operationsBody")}
+        breadcrumbLabels={{ [lineId]: row.nameEn ?? lineId.slice(0, 8) }}
       />
+      {pullActive ? <LineOperationsLiveRefresh locale={locale} active /> : null}
       <DetailLayout
         main={
+          <>
           <DetailPanel title={t(locale, "detail.profile")}>
             <DetailFieldGrid>
+              <DetailField
+                label={t(locale, "common.facility")}
+                value={
+                  facilityId ? (
+                    <Link href={`/facilities/${facilityId}`} className="page-crumb-link">
+                      <BilingualName
+                        en={row.facility?.nameEn ?? facilityId.slice(0, 8)}
+                        am={row.facility?.nameAm}
+                        locale={locale}
+                      />
+                    </Link>
+                  ) : (
+                    "—"
+                  )
+                }
+              />
               <DetailField label={t(locale, "ops.operationalStatus")} value={row.operationalStatus} />
               <DetailField label={t(locale, "ops.remainingPrintable")} value={String(row.remainingPrintable ?? "—")} />
               <DetailField label={t(locale, "ops.lastSeen")} value={formatDate(row.lastHeartbeatAt, locale)} />
               <DetailField label={t(locale, "common.status")} value={row.currentRun?.status} />
               <DetailField label={t(locale, "ops.switchRun")} value={row.pendingSwitch?.mode} />
-              <DetailField label={t(locale, "ops.heartbeatState")} value={fresh ? t(locale, "ops.heartbeatFresh") : t(locale, "ops.heartbeatStale")} />
+              <DetailField
+                label={t(locale, "ops.heartbeatState")}
+                value={fresh ? t(locale, "ops.heartbeatFresh") : t(locale, "ops.heartbeatStale")}
+              />
             </DetailFieldGrid>
-            <MaintenanceNote locale={locale} tag={resolveMaintenanceTag(row)} />
+            <MaintenanceNote locale={locale} tag={maintenanceTag} />
+            {facilityId ? (
+              <p className="mt-4 text-sm">
+                <Link
+                  href={`/facilities/${facilityId}/production-lines/${lineId}`}
+                  className="ui-link"
+                >
+                  {t(locale, "ops.lineSetupLink")}
+                </Link>
+              </p>
+            ) : null}
           </DetailPanel>
+          {printers.ok ? (
+            <LineFactoryPrintPanel
+              locale={locale}
+              productionLineId={lineId}
+              remainingPrintable={row.remainingPrintable}
+              printers={printerRows}
+              pendingPullExpiresAt={pendingPullExpiresAt}
+              pullActive={pullActive}
+            />
+          ) : (
+            <DetailPanel
+              title={t(locale, "ops.factoryPrintConsole")}
+              description={t(locale, "ops.factoryPrintConsoleHint")}
+            >
+              <SectionFailure locale={locale} error={printers.error} />
+            </DetailPanel>
+          )}
+          {facilityId ? (
+            <Suspense fallback={<CardSkeleton />}>
+              <LinePrintersPanel
+                locale={locale}
+                user={user}
+                facilityId={facilityId}
+                productionLineId={lineId}
+                lineCommissioned={lineCommissioned}
+                attachedPrinters={printerRows}
+              />
+            </Suspense>
+          ) : null}
+          </>
         }
         aside={
           <LifecycleAside locale={locale} title={t(locale, "ops.lineConsole")}>
             {canOperate ? (
               <>
               {stopping ? <p className="ui-section-desc">{t(locale, "ops.stopping")}</p> : null}
-              <HeartbeatControls locale={locale} productionLineId={lineId} />
+              <HeartbeatControls locale={locale} productionLineId={lineId} canOperate />
               {canStart ? (
               <MutationForm action={startLineAction.bind(null, lineId)} locale={locale} className="grid gap-4">
                 <Field label={t(locale, "common.product")}>

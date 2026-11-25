@@ -84,6 +84,16 @@ function clearDevLock() {
   }
 }
 
+function useWebpackBundler() {
+  if (process.argv.includes("--webpack")) return true;
+  const raw = (
+    process.env.EGMS_DEV_WEBPACK ??
+    process.env.NEXT_DEV_WEBPACK ??
+    ""
+  ).trim();
+  return raw === "1" || /^true$/i.test(raw);
+}
+
 function startDev() {
   const nextEntry = path.join(ROOT, "node_modules", "next", "dist", "bin", "next");
   if (!fs.existsSync(nextEntry)) {
@@ -91,9 +101,21 @@ function startDev() {
     process.exit(1);
   }
 
-  console.log(`Starting dev server on http://localhost:${PORT}`);
+  const webpack = useWebpackBundler();
+  const bundler = webpack ? "webpack" : "turbopack (default)";
+  console.log(
+    `Starting dev server on http://localhost:${PORT} — bundler: ${bundler}`,
+  );
+  if (!webpack) {
+    console.log(
+      "Tip: if HMR loops with Turbopack FATAL errors, stop dev, delete .next, then run npm run dev:webpack",
+    );
+  }
 
-  const child = spawn(process.execPath, [nextEntry, "dev", "-p", PORT], {
+  const args = ["dev", "-p", PORT];
+  if (webpack) args.push("--webpack");
+
+  const child = spawn(process.execPath, [nextEntry, ...args], {
     cwd: ROOT,
     stdio: "inherit",
     env: process.env,

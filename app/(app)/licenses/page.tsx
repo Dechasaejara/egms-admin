@@ -56,7 +56,7 @@ export default async function LicensesPage({
       query((token) => listAllLicenseApplications(token, orgFilters)),
       query((token) => listAllLicenses(token, orgFilters)),
       query((token) => listOrganizationsForScopePicker(token)),
-      query((token) => listAllFacilities(token, organizationId)),
+      query((token) => listAllFacilities(token, { organizationId })),
       query((token) => listAllProducts(token, organizationId)),
     ]);
   if (!applications.ok) {

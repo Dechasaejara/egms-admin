@@ -6,14 +6,14 @@ import {
   reviewStampOrderAction,
   submitStampOrderAction,
 } from "@/lib/actions/stamps";
-import { listStamps } from "@/lib/api/stamps";
 import { getOrganization } from "@/lib/api/organizations";
 import type { StampOrder } from "@/lib/api/types";
-import { GeneratedStampsGrid } from "@/components/stamps/GeneratedStampsGrid";
+import { StampOrderInventoryPanel } from "@/components/stamps/StampOrderInventoryPanel";
 import {
   StampOrderAllBatchesGrid,
   StampOrderItemsGrid,
 } from "@/components/stamps/StampOrderGrids";
+import { UidAutoGeneratePanel } from "@/components/uid/UidAutoGeneratePanel";
 import { UidBatchCard } from "@/components/uid/UidBatchGenerateForm";
 import { listUidPolicies } from "@/lib/api/uid";
 import {
@@ -35,12 +35,13 @@ import {
   canApproveStamps,
   canCreateUid,
   canOrderStamps,
+  hasAdminSystem,
 } from "@/lib/auth/permissions";
 import type { AuthUser } from "@/lib/api/types";
 import { formatDate, formatQty } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
+import type { ListPaginationParams } from "@/lib/list-pagination";
 import { query, queryRecord } from "@/lib/query";
-import { filterStampsForOrder } from "@/lib/stamp-order";
 import { inventoryListHref } from "@/components/inventory/InventoryListTabNav";
 import { stampBatchesListPath, stampHierarchyCrumbs, stampOrderPath } from "@/lib/stamp-nav";
 import { findStampOrderLineForBatch } from "@/lib/stamp-order";
@@ -52,15 +53,21 @@ import {
   remainingIssueQty,
   stampOrderActions,
 } from "@/lib/workflow";
+import { StampOrderAutoGenerationPanel } from "@/components/stamps/StampOrderAutoGenerationPanel";
+import { StampGenerationHeaderSlot } from "@/components/stamps/StampGenerationHeaderSlot";
 
 export async function StampOrderHub({
   locale,
   user,
   order,
+  pagination,
+  stampBatchId,
 }: {
   locale: Locale;
   user: AuthUser;
   order: StampOrder;
+  pagination: ListPaginationParams;
+  stampBatchId?: string;
 }) {
   const organization = order.organizationId
     ? await queryRecord((token) => getOrganization(token, order.organizationId))
@@ -79,19 +86,16 @@ export async function StampOrderHub({
       const line = findStampOrderLineForBatch(order, batch);
       return enrichStampBatchForMatching(batch, order, line);
     });
-  const stamps = order.organizationId
-    ? await query((token) =>
-        listStamps(token, order.organizationId).then((rows) =>
-          filterStampsForOrder(rows, order),
-        ),
-      )
-    : { ok: true as const, data: [] };
   const remainingTotal = batches.reduce((sum, batch) => sum + remainingIssueQty(batch), 0);
   const issuedTotal = batches.reduce(
     (sum, batch) => sum + (batch.issuedQuantity ?? 0),
     0,
   );
   const approved = normalizeStatus(order.status) === "APPROVED";
+  const headerBatches: IssuableStampBatch[] = batches.map((batch) => {
+    const line = findStampOrderLineForBatch(order, batch);
+    return enrichStampBatchForMatching(batch, order, line);
+  });
   const crumbs = stampHierarchyCrumbs(locale, { order, focus: "order" });
 
   return (
@@ -133,6 +137,12 @@ export async function StampOrderHub({
                 )}
               </HeaderFact>
             ) : null}
+            <StampGenerationHeaderSlot
+              locale={locale}
+              batches={headerBatches}
+              approved={approved}
+              preferredBatchId={stampBatchId}
+            />
           </>
         }
       />
@@ -185,7 +195,7 @@ export async function StampOrderHub({
                 <DetailField label={t(locale, "common.updated")} value={formatDate(order.updatedAt, locale)} />
                 <DetailField
                   label={t(locale, "inventory.title")}
-                  value={formatQty(stamps.ok ? stamps.data.length : 0, locale)}
+                  value={formatQty(issuedTotal, locale)}
                 />
                 <DetailField label={t(locale, "stamps.batches")} value={String(batches.length)} />
                 <DetailField
@@ -206,6 +216,8 @@ export async function StampOrderHub({
               <StampOrderItemsGrid locale={locale} items={items} />
             </DetailPanel>
 
+            <StampOrderAutoGenerationPanel locale={locale} order={order} />
+
             <DetailPanel
               title={t(locale, "stamps.batches")}
               description={t(locale, "stamps.childGridHint")}
@@ -215,6 +227,10 @@ export async function StampOrderHub({
               ) : null}
               <StampOrderAllBatchesGrid locale={locale} order={order} batches={batches} />
             </DetailPanel>
+
+            {approved && generator && hasAdminSystem(user) ? (
+              <UidAutoGeneratePanel locale={locale} />
+            ) : null}
 
             {approved && generator && issuableBatches.length > 0 ? (
               <DetailPanel
@@ -249,11 +265,12 @@ export async function StampOrderHub({
               title={t(locale, "inventory.title")}
               description={t(locale, "stamps.orderInventoryHint")}
             >
-              {!stamps.ok ? (
-                <SectionFailure locale={locale} error={stamps.error} />
-              ) : (
-                <GeneratedStampsGrid locale={locale} stamps={stamps.data} />
-              )}
+              <StampOrderInventoryPanel
+                locale={locale}
+                order={order}
+                pagination={pagination}
+                stampBatchId={stampBatchId}
+              />
             </DetailPanel>
 
           </>

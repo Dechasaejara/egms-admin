@@ -255,9 +255,13 @@ export async function listAllStampReturns(
   );
 }
 
-export async function listAllFacilities(token: string, organizationId?: string) {
+export async function listAllFacilities(
+  token: string,
+  filters: { organizationId?: string; status?: string; type?: string } = {},
+) {
+  const { organizationId, status, type } = filters;
   const rows = await loadForOrganizations(token, organizationId, (t, orgId) =>
-    listFacilities(t, orgId),
+    listFacilities(t, orgId, { status, type }),
   );
   return rows as Facility[];
 }

@@ -46,6 +46,7 @@ const TONES: Record<string, BadgeTone> = {
   RECALLED: "bad",
   SEIZED: "bad",
   VOIDED: "muted",
+  PLANNED: "muted",
   QUEUED: "info",
   RESERVED: "info",
   GENERATED: "ok",

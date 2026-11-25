@@ -23,23 +23,32 @@ export async function listNotificationsAction(
     totalItems: number;
     totalPages: number;
     currentPage: number;
+    unreadTotal: number;
   }>
 > {
-  const result = await query((token) =>
-    listNotificationsPage(token, {
-      page: options.page ?? 1,
-      limit: options.limit ?? 20,
-      unreadOnly: options.unreadOnly,
-    }),
-  );
+  const page = options.page ?? 1;
+  const limit = options.limit ?? 20;
+  const unreadOnly = options.unreadOnly;
+
+  const result = await query(async (token) => {
+    const listPromise = listNotificationsPage(token, { page, limit, unreadOnly });
+    const unreadPromise = unreadOnly
+      ? listPromise
+      : listNotificationsPage(token, { page: 1, limit: 1, unreadOnly: true });
+    const [list, unread] = await Promise.all([listPromise, unreadPromise]);
+    return { list, unreadTotal: unread.pageInfo.totalItems };
+  });
+
   if (!result.ok) return result;
+  const { list, unreadTotal } = result.data;
   return {
     ok: true,
     data: {
-      items: result.data.data,
-      totalItems: result.data.pageInfo.totalItems,
-      totalPages: result.data.pageInfo.totalPages,
-      currentPage: result.data.pageInfo.currentPage,
+      items: list.data,
+      totalItems: list.pageInfo.totalItems,
+      totalPages: list.pageInfo.totalPages,
+      currentPage: list.pageInfo.currentPage,
+      unreadTotal,
     },
   };
 }

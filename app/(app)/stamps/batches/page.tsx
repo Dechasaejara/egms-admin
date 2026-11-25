@@ -4,7 +4,8 @@ import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter
 import { PageEmptyState, PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, ListGridSkeleton, SectionFailure } from "@/components/ui/QueryState";
-import { canReadUid } from "@/lib/auth/permissions";
+import { UidAutoGeneratePanel } from "@/components/uid/UidAutoGeneratePanel";
+import { canReadUid, hasAdminSystem } from "@/lib/auth/permissions";
 import { t } from "@/lib/i18n";
 import { parseListPagination } from "@/lib/list-pagination";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
@@ -75,6 +76,7 @@ export default async function StampBatchesPage({
   }
 
   const organizations = await queryStampScopeOrganizations();
+  const showAutoGenerate = hasAdminSystem(user);
 
   return (
     <>
@@ -95,6 +97,7 @@ export default async function StampBatchesPage({
           )
         }
       />
+      {showAutoGenerate ? <UidAutoGeneratePanel locale={locale} /> : null}
       <Suspense
         fallback={
           <PageListShell locale={locale}>

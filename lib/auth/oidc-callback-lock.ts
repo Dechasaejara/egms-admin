@@ -1,7 +1,11 @@
-export const OIDC_CALLBACK_LOCK_KEY = "egms_oidc_callback";
-export const OIDC_CALLBACK_NEXT_KEY = "egms_oidc_callback_next";
+import { oidcStorageNamespace } from "@/lib/auth/oidc-storage-namespace";
 
-const RESUME_ATTEMPT_KEY = "egms_oidc_resume_attempt";
+const NS = oidcStorageNamespace();
+
+export const OIDC_CALLBACK_LOCK_KEY = `${NS}_callback`;
+export const OIDC_CALLBACK_NEXT_KEY = `${NS}_callback_next`;
+
+const RESUME_ATTEMPT_KEY = `${NS}_resume_attempt`;
 /** Prevent login ↔ resume ↔ home UI loops when cookies did not stick. */
 export const OIDC_RESUME_COOLDOWN_MS = 15_000;
 

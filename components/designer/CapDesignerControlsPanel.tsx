@@ -14,15 +14,18 @@ import { CapDesignerTuningSliders } from "@/components/designer/CapDesignerTunin
 import { PRINT_MONO_FONTS, PRINT_SANS_FONTS, PRINT_WEIGHTS } from "@/lib/cap-designer/print-fonts";
 import { CANVAS_BG_MODES, STAMP_PAPER_PRESETS } from "@/lib/cap-designer/print-tokens";
 import type { CapTuningKey } from "@/lib/cap-designer/tuning-fields";
+import {
+  STAMP_MARK_COMPOSITIONS,
+  inferStampMarkComposition,
+  stampMarkCompositionLabelKey,
+  stampMarkCompositionPatch,
+  type StampMarkComposition,
+} from "@/lib/cap-designer/stamp-mark-composition";
 import { layerDef, type CapDesignerLayerId } from "@/lib/cap-designer/layers";
 import {
-  DOT_DENSITIES,
-  DOT_SHAPES,
   MOR_LOGO_PRESETS,
   PROD_LOGO_PRESETS,
   type CapDesignState,
-  type DotDensity,
-  type DotShape,
   type MorLogoPreset,
   type ProdLogoPreset,
 } from "@/lib/cap-designer/types";
@@ -67,31 +70,43 @@ function ControlCard({
   );
 }
 
+export type DesignerDotMarkStatus = "idle" | "loading" | "ready" | "missing" | "error";
+
 export function CapDesignerInspectorPanel({
   locale,
   design,
   selectedLayer,
   organizationSelected,
+  dotMarkStatus,
+  dotMarkMessage,
+  selectedStampId,
+  stampPickerStamps,
   onPatch,
   onMergeDesign,
   onPatchTuning,
-  onPatchStampIdentity,
   onApplyLogoImage,
   onClearLogoImage,
   onLogoImageError,
 }: {
+  // selectedStampId + stampPickerStamps: show the same UID as the sample-stamp dropdown
   locale: Locale;
   design: CapDesignState;
   selectedLayer: CapDesignerLayerId;
   organizationSelected: boolean;
+  dotMarkStatus: DesignerDotMarkStatus;
+  dotMarkMessage: string;
+  selectedStampId: string;
+  stampPickerStamps: import("@/lib/api/types").Stamp[];
   onPatch: <K extends keyof CapDesignState>(key: K, value: CapDesignState[K]) => void;
   onMergeDesign: (patch: Partial<CapDesignState>) => void;
   onPatchTuning: (key: CapTuningKey, value: number) => void;
-  onPatchStampIdentity: (value: string) => void;
   onApplyLogoImage: (dataUrl: string, target: "morLogoDataUrl" | "companyLogoDataUrl") => void;
   onClearLogoImage: (target: "morLogoDataUrl" | "companyLogoDataUrl") => void;
   onLogoImageError: () => void;
 }) {
+  const pickerStampUid =
+    stampPickerStamps.find((row) => row.id === selectedStampId)?.uid?.trim() ?? "";
+  const displayStampUid = pickerStampUid || design.stampUid.trim() || "—";
   const isCap = design.format === "cap";
   const paperId =
     STAMP_PAPER_PRESETS.find((item) => item.color === design.stampBgColor)?.id ?? "white";
@@ -362,56 +377,64 @@ export function CapDesignerInspectorPanel({
 
         {selectedLayer === "stamp" ? (
         <ControlCard
-          title={t(locale, "designer.securityCard")}
+          title={t(locale, "designer.qrDotCard")}
           toggle={
-            <div className="cap-designer-inline-toggles">
-              <CapDesignerToggle
-                label={t(locale, "designer.showQr")}
-                checked={design.showQr}
-                onChange={(checked) => onPatch("showQr", checked)}
-              />
-              <CapDesignerToggle
-                label={t(locale, "designer.showUiId")}
-                checked={design.showUiId}
-                onChange={(checked) => onPatch("showUiId", checked)}
-              />
-              <CapDesignerToggle
-                label={t(locale, "designer.showDotCode")}
-                checked={design.showDotCode}
-                onChange={(checked) => onPatch("showDotCode", checked)}
-              />
-            </div>
+            <CapDesignerToggle
+              label={t(locale, "designer.showUiId")}
+              checked={design.showUiId}
+              onChange={(checked) => onPatch("showUiId", checked)}
+            />
           }
         >
           <p className="cap-designer-inspector-hint">{t(locale, "designer.stampIdentityHint")}</p>
-          <CapDesignerField label={t(locale, "designer.qrPayload")}>
-            <CapDesignerTextInput
-              value={design.stampUid}
-              maxLength={64}
-              onChange={onPatchStampIdentity}
+          <CapDesignerField label={t(locale, "designer.stampMarkComposition")}>
+            <CapDesignerSelect
+              locale={locale}
+              value={inferStampMarkComposition(design)}
+              onChange={(value) =>
+                onMergeDesign(stampMarkCompositionPatch(value as StampMarkComposition))
+              }
+              options={STAMP_MARK_COMPOSITIONS.map((composition) => ({
+                value: composition,
+                label: t(locale, stampMarkCompositionLabelKey(composition)),
+              }))}
             />
           </CapDesignerField>
-          <CapDesignerField label={t(locale, "designer.dotSerial")}>
-            <CapDesignerTextInput
-              value={design.stampUid}
-              maxLength={64}
-              onChange={onPatchStampIdentity}
-            />
-          </CapDesignerField>
+          <div className="cap-designer-stamp-identity-readout">
+            <dt className="cap-designer-stamp-identity-label">
+              {t(locale, "designer.stampIdentityValue")}
+            </dt>
+            <dd className="cap-designer-stamp-identity-mono">{displayStampUid}</dd>
+            <dd className="cap-designer-stamp-identity-derived">
+              {t(locale, "designer.stampIdentityDerived", {
+                uiId: design.uiId || "—",
+                dotCode: design.dotCode || "—",
+              })}
+            </dd>
+          </div>
+          <p
+            className={`cap-designer-inspector-hint${dotMarkStatus === "loading" ? " is-loading" : ""}`}
+            role="status"
+            aria-live="polite"
+          >
+            {!pickerStampUid && !design.stampUid.trim()
+              ? t(locale, "designer.dotMarkPickStamp")
+              : dotMarkStatus === "loading"
+                ? t(locale, "designer.dotMarkLoading")
+                : dotMarkStatus === "ready"
+                  ? t(locale, "designer.dotMarkReady", {
+                      pitch: String(design.dotMarkPitchMm),
+                    })
+                  : dotMarkStatus === "missing" || dotMarkStatus === "error"
+                    ? dotMarkMessage || t(locale, "designer.dotMarkMissing")
+                    : t(locale, "designer.dotMarkHint")}
+          </p>
           <CapDesignerTuningSliders
             locale={locale}
             design={design}
             onPatch={onPatchTuning}
             group={{ titleKey: "designer.securityCard", keys: ["qrSize", "qrOffsetY"] }}
           />
-          <CapDesignerField label={t(locale, "designer.uiId")}>
-            <CapDesignerTextInput
-              value={design.uiId}
-              maxLength={32}
-              readOnly
-              onChange={() => undefined}
-            />
-          </CapDesignerField>
           <div className="cap-designer-control-row">
             <CapDesignerField label={t(locale, "designer.fontFamily")}>
               <CapDesignerSelect
@@ -436,37 +459,6 @@ export function CapDesignerInspectorPanel({
             onPatch={onPatchTuning}
             group={{ titleKey: "designer.securityCard", keys: ["uiIdSize", "uiIdOffsetY"] }}
           />
-          <div className="cap-designer-control-row">
-            <CapDesignerField label={t(locale, "designer.dotDensity")}>
-              <CapDesignerSelect
-              locale={locale}
-                value={String(design.dotDensity)}
-                onChange={(value) => onPatch("dotDensity", Number(value) as DotDensity)}
-                options={DOT_DENSITIES.map((density) => ({
-                  value: String(density),
-                  label: t(
-                    locale,
-                    density === 6
-                      ? "designer.density.high"
-                      : density === 4
-                        ? "designer.density.compact"
-                        : "designer.density.standard",
-                  ),
-                }))}
-              />
-            </CapDesignerField>
-            <CapDesignerField label={t(locale, "designer.dotShape")}>
-              <CapDesignerSelect
-              locale={locale}
-                value={design.dotShape}
-                onChange={(value) => onPatch("dotShape", value as DotShape)}
-                options={DOT_SHAPES.map((shape) => ({
-                  value: shape,
-                  label: t(locale, `designer.shape.${shape}`),
-                }))}
-              />
-            </CapDesignerField>
-          </div>
         </ControlCard>
         ) : null}
 

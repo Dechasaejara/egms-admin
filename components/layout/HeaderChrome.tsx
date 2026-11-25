@@ -1,6 +1,7 @@
 "use client";
 
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { DropdownChevron } from "@/components/ui/DropdownChevron";
 
 export function HeaderChromeCluster({ children }: { children: ReactNode }) {
   return <div className="header-chrome-cluster">{children}</div>;
@@ -20,6 +21,7 @@ export function HeaderChromeButton({
   label,
   expanded,
   badge,
+  showChevron = true,
   children,
   className = "",
   ...props
@@ -27,6 +29,8 @@ export function HeaderChromeButton({
   label: string;
   expanded?: boolean;
   badge?: string;
+  /** Chevron affordance for menu triggers (default on). */
+  showChevron?: boolean;
   children: ReactNode;
   className?: string;
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">) {
@@ -44,6 +48,7 @@ export function HeaderChromeButton({
           {badge}
         </span>
       ) : null}
+      {showChevron ? <DropdownChevron open={expanded} tone="header" /> : null}
     </button>
   );
 }

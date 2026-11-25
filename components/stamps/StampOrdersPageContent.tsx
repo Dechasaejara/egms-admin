@@ -1,7 +1,4 @@
 import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
-import { getMarkingTypes, getPorts } from "@/lib/api/reference";
-import { listFacilities } from "@/lib/api/facilities";
-import { listProducts } from "@/lib/api/products";
 import { listStampOrdersPage } from "@/lib/api/stamps";
 import { canOrderStamps } from "@/lib/auth/permissions";
 import { stampOrderCreateGrid } from "@/components/forms/stampOrderCreateGrid";
@@ -15,6 +12,12 @@ import { t, type Locale } from "@/lib/i18n";
 import { toServerPagination } from "@/lib/list-pagination";
 import type { ListPaginationParams } from "@/lib/list-pagination";
 import { query, queryPublic } from "@/lib/query";
+import {
+  readCachedMarkingTypes,
+  readCachedOrgFacilities,
+  readCachedOrgProducts,
+  readCachedPorts,
+} from "@/lib/stamps/reference-lists";
 import { queryStampScopeOrganizations } from "@/lib/stamps/scope-organizations";
 import { stampOrderMetrics } from "@/lib/stamp-grid";
 import type { AuthUser } from "@/lib/api/types";
@@ -54,10 +57,10 @@ export async function StampOrdersPageContent({
 
   if (canCreateOrder) {
     const [facilities, products, markingTypes, portsResult] = await Promise.all([
-      query((token) => listFacilities(token, organizationId)),
-      query((token) => listProducts(token, organizationId)),
-      query((token) => getMarkingTypes(token)),
-      queryPublic(() => getPorts()),
+      query((token) => readCachedOrgFacilities(token, organizationId)),
+      query((token) => readCachedOrgProducts(token, organizationId)),
+      query((token) => readCachedMarkingTypes(token)),
+      queryPublic(() => readCachedPorts()),
     ]);
     const ports = portsResult.ok ? portsResult.data : [];
     for (const port of ports) {
@@ -83,6 +86,7 @@ export async function StampOrdersPageContent({
   const serverPagination = toServerPagination(
     ordersPage.data.pageInfo,
     pagination.pageSize,
+    pagination.page,
   );
 
   return (

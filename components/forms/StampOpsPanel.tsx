@@ -65,19 +65,25 @@ export function StampOpsPanel({
       }),
     [facilities, lookupsInput],
   );
-  const eligibleStamps = useMemo(
-    () => stamps.filter((stamp) => !isPrintPoolLockedStampStatus(stamp.status)),
+  const selectableIds = useMemo(
+    () =>
+      stamps
+        .filter((stamp) => !isPrintPoolLockedStampStatus(stamp.status))
+        .map((stamp) => stamp.id),
     [stamps],
   );
-  const rowIds = useMemo(() => eligibleStamps.map((stamp) => stamp.id), [eligibleStamps]);
+  const rowIds = useMemo(() => stamps.map((stamp) => stamp.id), [stamps]);
   const {
     selectedRowIds,
     onSelectionChange,
     afterMutation,
-  } = useGridSelection(rowIds);
+  } = useGridSelection(selectableIds);
   const [resetFiltersNonce, setResetFiltersNonce] = useState(0);
 
-  const selectedStamps = eligibleStamps.filter((stamp) => selectedRowIds.includes(stamp.id));
+  const selectedStamps = stamps.filter(
+    (stamp) =>
+      selectedRowIds.includes(stamp.id) && !isPrintPoolLockedStampStatus(stamp.status),
+  );
   const statuses = [...new Set(selectedStamps.map((stamp) => stamp.status ?? ""))];
   const mixed = statuses.length > 1;
   const status = statuses[0];
@@ -177,7 +183,8 @@ export function StampOpsPanel({
           { id: "created", label: t(locale, "common.created") },
           { id: "status", label: t(locale, "common.status"), filterable: true },
         ]}
-        rows={eligibleStamps.map((stamp) => {
+        rows={stamps.map((stamp) => {
+          const locked = isPrintPoolLockedStampStatus(stamp.status);
           const org = stamp.organizationId
             ? lookups.organizations[stamp.organizationId]
             : undefined;
@@ -266,17 +273,19 @@ export function StampOpsPanel({
               "—"
             ),
             formatDate(stamp.createdAt, locale),
-            <StatusBadge
+            <span
               key={`${stamp.id}-status`}
-              status={stamp.status}
-              locale={locale}
-            />,
+              className={locked ? "opacity-90" : undefined}
+              title={locked ? t(locale, "inventory.pulledRowTitle") : undefined}
+            >
+              <StatusBadge status={stamp.status} locale={locale} />
+            </span>,
           ];
         })}
         rowIds={rowIds}
         viewHref="/inventory/{id}"
-        searchValues={eligibleStamps.map((stamp) => stampGridSearchText(stamp, lookups))}
-        sortValues={eligibleStamps.map((stamp) => stampGridSortValues(stamp, lookups))}
+        searchValues={stamps.map((stamp) => stampGridSearchText(stamp, lookups))}
+        sortValues={stamps.map((stamp) => stampGridSortValues(stamp, lookups))}
         empty={t(locale, "inventory.empty")}
         features={{
           ...LIST_GRID_FEATURES,

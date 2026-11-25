@@ -5,11 +5,19 @@ import { getSystemConfig } from "@/lib/api/admin";
 import { query } from "@/lib/query";
 import {
   businessStampOrderFromValue,
+  type BusinessStampOrderValue,
   type MaxIssueQuantity,
 } from "@/lib/system-config";
 
+export const loadBusinessStampOrderConfig = cache(
+  async (): Promise<BusinessStampOrderValue | null> => {
+    const result = await query((token) => getSystemConfig(token, "business.stampOrder"));
+    if (!result.ok) return null;
+    return businessStampOrderFromValue(result.data.value);
+  },
+);
+
 export const loadMaxIssueQuantity = cache(async (): Promise<MaxIssueQuantity> => {
-  const result = await query((token) => getSystemConfig(token, "business.stampOrder"));
-  if (!result.ok) return "max";
-  return businessStampOrderFromValue(result.data.value).maxIssueQuantity ?? "max";
+  const config = await loadBusinessStampOrderConfig();
+  return config?.maxIssueQuantity ?? "max";
 });

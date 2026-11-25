@@ -212,6 +212,7 @@ function explainEndpoint(method, pathNorm) {
     monitor: "Monitor status",
     reclassify: "Reclassify device",
     "unlock-login": "Unlock login",
+    "keycloak-link": "Link identity account",
     pack: "Pack trace unit",
     unpack: "Unpack trace unit",
     seal: "Seal trace unit",
@@ -274,21 +275,30 @@ function dedupeEndpoints(list) {
   );
 }
 
+function swaggerBasicAuthHeaders() {
+  const user = process.env.EGMS_SWAGGER_BASIC_USER?.trim();
+  const password = process.env.EGMS_SWAGGER_BASIC_PASSWORD;
+  if (!user || password === undefined || password === "") return {};
+  const token = Buffer.from(`${user}:${password}`, "utf8").toString("base64");
+  return { Authorization: `Basic ${token}` };
+}
+
 /** @returns {Promise<{ spec: object, url: string } | null>} */
 export async function fetchOpenApiSpec(base, timeoutMs = 12_000) {
   const root = base.replace(/\/api\/v1$/, "");
   const candidates = [
+    `${base}/docs-json`,
     `${base}/openapi.json`,
     `${root}/api-json`,
     `${root}/openapi.json`,
     `${base}/swagger-json`,
     `${root}/swagger-json`,
-    `${base}/docs-json`,
   ];
+  const authHeaders = swaggerBasicAuthHeaders();
   for (const url of candidates) {
     try {
       const res = await fetch(url, {
-        headers: { Accept: "application/json" },
+        headers: { Accept: "application/json", ...authHeaders },
         signal: AbortSignal.timeout(timeoutMs),
       });
       if (!res.ok) continue;
@@ -377,7 +387,7 @@ export function renderApiMarkdown(meta, endpoints) {
     "",
     "> **Auto-generated** — do not edit by hand. Updated by `npm run check:api`.",
     ">",
-    "> Human/product contract: [`CONTRACT.md`](CONTRACT.md) · Routes in this app: [`APP.md`](APP.md).",
+    "> Product + routes: [`DEV.md`](DEV.md) §7–8.",
     "",
     "| Field | Value |",
     "| --- | --- |",

@@ -39,63 +39,123 @@
       ]
     },
     {
-      "id": "stamps",
-      "labelKey": "nav.stamps",
+      "id": "supplyChain",
+      "labelKey": "nav.supplyChain",
       "icon": "stamp",
       "children": [
         {
-          "id": "stampOrders",
-          "href": "/stamps/orders",
-          "labelKey": "nav.stampOrders",
+          "id": "supplyPlanning",
+          "labelKey": "nav.supplyPlanning",
+          "icon": "stamp",
+          "children": [
+            {
+              "id": "stampOrders",
+              "href": "/stamps/orders",
+              "labelKey": "nav.stampOrders",
+              "icon": "stamp"
+            },
+            {
+              "id": "uidPolicies",
+              "href": "/uid-policies",
+              "labelKey": "nav.uidPolicies",
+              "icon": "uid"
+            },
+            {
+              "id": "capDesigner",
+              "href": "/designer",
+              "labelKey": "nav.capDesigner",
+              "icon": "stamp"
+            },
+            {
+              "id": "dotCode",
+              "href": "/stamps/dot-code",
+              "labelKey": "nav.dotCode",
+              "icon": "stamp"
+            }
+          ]
+        },
+        {
+          "id": "supplyGeneration",
+          "labelKey": "nav.supplyGeneration",
+          "icon": "line",
+          "children": [
+            {
+              "id": "uidBatches",
+              "href": "/stamps/batches",
+              "labelKey": "nav.uidBatches",
+              "icon": "line"
+            }
+          ]
+        },
+        {
+          "id": "supplyStock",
+          "labelKey": "nav.supplyStock",
+          "icon": "inventory",
+          "children": [
+            {
+              "id": "inventory",
+              "href": "/inventory",
+              "labelKey": "nav.inventory",
+              "icon": "inventory"
+            },
+            {
+              "id": "distribution",
+              "href": "/distribution",
+              "labelKey": "nav.distribution",
+              "icon": "org"
+            },
+            {
+              "id": "shipments",
+              "href": "/shipments",
+              "labelKey": "nav.shipments",
+              "icon": "facility"
+            }
+          ]
+        },
+        {
+          "id": "supplyFees",
+          "labelKey": "nav.supplyFees",
+          "icon": "license",
+          "children": [
+            {
+              "id": "payments",
+              "href": "/payments",
+              "labelKey": "nav.payments",
+              "icon": "license"
+            },
+            {
+              "id": "stampVariance",
+              "href": "/stamp-reconciliations",
+              "labelKey": "nav.stampVariance",
+              "icon": "report"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "factory",
+      "labelKey": "nav.factory",
+      "icon": "line",
+      "fieldOfficerExcluded": true,
+      "children": [
+        {
+          "id": "factoryMonitor",
+          "href": "/devices",
+          "labelKey": "nav.factoryMonitor",
           "icon": "stamp"
-        },
-        {
-          "id": "capDesigner",
-          "href": "/designer",
-          "labelKey": "nav.capDesigner",
-          "icon": "stamp"
-        },
-        {
-          "id": "uidBatches",
-          "href": "/stamps/batches",
-          "labelKey": "nav.uidBatches",
-          "icon": "line"
-        },
-        {
-          "id": "dotCode",
-          "href": "/stamps/dot-code",
-          "labelKey": "nav.dotCode",
-          "icon": "stamp"
-        },
-        {
-          "id": "inventory",
-          "href": "/inventory",
-          "labelKey": "nav.inventory",
-          "icon": "inventory"
-        },
-        {
-          "id": "payments",
-          "href": "/payments",
-          "labelKey": "nav.payments",
-          "icon": "license"
-        },
-        {
-          "id": "stampVariance",
-          "href": "/stamp-reconciliations",
-          "labelKey": "nav.stampVariance",
-          "icon": "report"
-        },
-        {
-          "id": "distribution",
-          "href": "/distribution",
-          "labelKey": "nav.distribution",
-          "icon": "org"
         },
         {
           "id": "lineOperations",
           "href": "/operations",
           "labelKey": "nav.lineOperations",
           "icon": "line"
+        },
+        {
+          "id": "edgeGateways",
+          "href": "/edge",
+          "labelKey": "nav.edgeGateways",
+          "icon": "facility"
         },
         {
           "id": "schedules",
@@ -105,36 +165,10 @@
           "scheduleOnly": true
         },
         {
-          "id": "shipments",
-          "href": "/shipments",
-          "labelKey": "nav.shipments",
-          "icon": "facility"
-        },
-        {
-          "id": "factoryDevices",
-          "href": "/devices",
-          "labelKey": "nav.factoryDevices",
-          "icon": "line",
-          "fieldOfficerExcluded": true
-        },
-        {
-          "id": "edgeGateways",
-          "href": "/edge",
-          "labelKey": "nav.edgeGateways",
-          "icon": "facility",
-          "fieldOfficerExcluded": true
-        },
-        {
-          "id": "integrations",
+          "id": "erpConnections",
           "href": "/integrations",
-          "labelKey": "nav.integrations",
+          "labelKey": "nav.erpConnections",
           "icon": "org"
-        },
-        {
-          "id": "uidPolicies",
-          "href": "/uid-policies",
-          "labelKey": "nav.uidPolicies",
-          "icon": "uid"
         }
       ]
     },

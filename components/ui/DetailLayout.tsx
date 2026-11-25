@@ -5,13 +5,16 @@ import { DetailSectionTabs } from "@/components/ui/DetailSectionTabs";
 export function DetailLayout({
   main,
   aside,
+  sectionTabs = true,
 }: {
   main: ReactNode;
   aside?: ReactNode;
+  /** False stacks all main panels (factory monitor console). */
+  sectionTabs?: boolean;
 }) {
   return (
     <div className="detail-layout detail-layout--record">
-      <DetailSectionTabs />
+      {sectionTabs ? <DetailSectionTabs /> : null}
       <div className="detail-layout-body">
         <div className="detail-layout-main">
           <div className="detail-stage">{main}</div>

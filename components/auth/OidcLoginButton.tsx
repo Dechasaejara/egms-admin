@@ -4,28 +4,35 @@ import { useState } from "react";
 import { clearOidcCallbackSessionLock } from "@/lib/auth/oidc-callback-lock";
 import { getOidcUserManager, resetOidcUserManager } from "@/lib/auth/oidc-client";
 import { clearOidcSignedOut } from "@/lib/auth/signed-out";
-import { getOidcIssuer } from "@/lib/auth/oidc-config";
-import { safeRedirectPath } from "@/lib/auth-refresh";
+import { getOidcIssuerForBrowser } from "@/lib/auth/oidc-config";
+import { safeRedirectPath } from "@/lib/auth/access-token";
 import { Button } from "@/components/ui/Button";
 import { t, type Locale } from "@/lib/i18n";
 
 export function OidcLoginButton({
   locale,
   nextPath = "/",
+  resumeCompleting = false,
 }: {
   locale: Locale;
   nextPath?: string;
+  resumeCompleting?: boolean;
 }) {
-  const [pending, setPending] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const busy = redirecting || resumeCompleting;
+  const loadingLabel = resumeCompleting
+    ? t(locale, "login.oidcResumingSession")
+    : t(locale, "common.signingIn");
+
   async function onSignIn() {
-    setPending(true);
+    setRedirecting(true);
     setError(null);
     try {
       if (!window.isSecureContext || !window.crypto?.subtle) {
         setError(t(locale, "login.oidcInsecureContext"));
-        setPending(false);
+        setRedirecting(false);
         return;
       }
       clearOidcSignedOut();
@@ -37,21 +44,24 @@ export function OidcLoginButton({
         state: safeRedirectPath(nextPath),
       });
     } catch {
-      const authority = getOidcIssuer();
-      if (
+      const authority = getOidcIssuerForBrowser();
+      const mixedContent =
         window.location.protocol === "https:" &&
-        authority.toLowerCase().startsWith("http://")
-      ) {
-        setError(t(locale, "login.oidcKeycloakMixedContent", { authority }));
-      } else {
-        setError(t(locale, "login.oidcRedirectFailed"));
-      }
-      setPending(false);
+        authority.toLowerCase().startsWith("http://");
+      setError(
+        t(
+          locale,
+          mixedContent
+            ? "login.oidcKeycloakMixedContent"
+            : "login.oidcRedirectFailed",
+        ),
+      );
+      setRedirecting(false);
     }
   }
 
   return (
-    <div className="login-oidc">
+    <div className="login-oidc login-oidc-stage">
       <Button
         type="button"
         variant="primary"
@@ -59,11 +69,12 @@ export function OidcLoginButton({
         size="lg"
         className="login-oidc-signin"
         onClick={() => void onSignIn()}
-        disabled={pending}
-        loading={pending}
-        loadingLabel={t(locale, "common.signingIn")}
+        disabled={busy}
+        loading={busy}
+        loadingLabel={loadingLabel}
+        aria-busy={busy}
       >
-        {t(locale, "common.signIn")}
+        {t(locale, "login.oidcSignIn")}
       </Button>
       {error ? <p className="login-oidc-error">{error}</p> : null}
     </div>

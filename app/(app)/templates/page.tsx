@@ -1,6 +1,6 @@
 import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { listAdminReference, listNotificationTemplates } from "@/lib/api/admin";
-import { getLanguages } from "@/lib/api/reference";
+import { getShellLanguages } from "@/lib/app-shell-data";
 import { CreateTemplateForm } from "@/components/forms/CreateTemplateForm";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -27,7 +27,7 @@ export default async function TemplatesPage() {
 
   const languages = adminLanguages.ok
     ? adminLanguages
-    : await query((token) => getLanguages(token));
+    : { ok: true as const, data: await getShellLanguages() };
 
   return (
     <>

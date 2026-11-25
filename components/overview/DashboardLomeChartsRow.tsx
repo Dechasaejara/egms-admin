@@ -10,13 +10,22 @@ import {
 } from "recharts";
 import { CHART_COLORS } from "@/components/overview/DashboardCharts";
 import { DashboardSection } from "@/components/overview/DashboardSection";
-import type { DashboardSeries } from "@/lib/dashboard";
 import {
   dashboardSeriesHeroPriority,
   dashboardSeriesPresentation,
 } from "@/lib/dashboard-labels";
+import type { DashboardSeries } from "@/lib/dashboard";
 import { formatQty } from "@/lib/format";
 import { statusLabel, t, type Locale } from "@/lib/i18n";
+
+function isUserActivitySeries(entry: DashboardSeries) {
+  const raw = `${entry.id}.${entry.key}`.toLowerCase();
+  return /\busers?\b/.test(raw) || raw.includes("activesessions");
+}
+
+function pickUserActivitySeries(series: DashboardSeries[]) {
+  return series.find(isUserActivitySeries);
+}
 
 function CategoryDonut({
   locale,
@@ -102,14 +111,15 @@ export function DashboardLomeChartsRow({
   heroTrend?: ReactNode;
   series: DashboardSeries[];
 }) {
+  const withData = series.filter((entry) => entry.items.some((item) => item.value > 0));
   const breakdown =
-    [...series]
-      .filter((entry) => entry.items.some((item) => item.value > 0))
-      .sort(
-        (left, right) =>
-          dashboardSeriesHeroPriority(left) - dashboardSeriesHeroPriority(right),
-      )[0] ?? series[0];
+    pickUserActivitySeries(withData) ??
+    [...withData].sort(
+      (left, right) => dashboardSeriesHeroPriority(left) - dashboardSeriesHeroPriority(right),
+    )[0] ??
+    series[0];
   const breakdownCopy = breakdown ? dashboardSeriesPresentation(locale, breakdown) : null;
+  const userActivity = breakdown ? isUserActivitySeries(breakdown) : false;
 
   if (!heroTrend && !breakdown) return null;
 
@@ -117,11 +127,17 @@ export function DashboardLomeChartsRow({
     <div className="dashboard-lome-charts-row">
       {heroTrend}
       {breakdown ? (
-        <section className="card dashboard-lome-chart-card ui-surface-pad">
+        <section className="card dashboard-lome-chart-card">
           <DashboardSection
-            title={breakdownCopy?.title ?? t(locale, "overview.chartsTitle")}
+            title={
+              userActivity
+                ? t(locale, "overview.userActivityTitle")
+                : (breakdownCopy?.title ?? t(locale, "overview.chartsTitle"))
+            }
             description={
-              breakdownCopy?.description ?? t(locale, "overview.chartsDescription")
+              userActivity
+                ? t(locale, "overview.userActivityDescription")
+                : (breakdownCopy?.description ?? t(locale, "overview.chartsDescription"))
             }
           />
           <CategoryDonut locale={locale} series={breakdown} />

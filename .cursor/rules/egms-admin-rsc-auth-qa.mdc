@@ -5,7 +5,7 @@ alwaysApply: true
 
 # EGMS Admin — RSC, auth, and loading QA
 
-Companion to `egms-admin-ui.mdc`. **Truth in code:** `lib/dal.ts`, `proxy.ts`, `lib/page-bootstrap.ts`, `lib/auth/refresh-coordinator.ts`, `lib/actions/auth.ts` (`syncOidcSessionAction`).
+Companion to `egms-admin-ui.mdc`. **Framework:** [docs/DEV.md](docs/DEV.md) (N5,N9,N11). **This repo:** [docs/EGMS.md](docs/EGMS.md) §9 RSC (incl. **§9.1 shell/nav/reference classes**) + §12 anti-patterns. **Truth in code:** `lib/dal.ts`, `proxy.ts`, `lib/page-bootstrap.ts`, `lib/auth/refresh-coordinator.ts`, `lib/actions/auth.ts` (`syncOidcSessionAction`).
 
 ## North star
 
@@ -14,6 +14,7 @@ Teach these as **skills** in QA briefs (mentor objective in `egms-admin-ui.mdc`)
 - **One intentional server fetch per client navigation** for a route’s primary data (plus layout shell once per request).
 - **No client “recovery” that triggers more server work** (`router.refresh` loops, redundant push+refresh, unthrottled cookie sync).
 - **Auth failures are truthful** — `/login?reset=1` only when session is actually dead, not on refresh rotation races.
+- **Shell vs nav:** nav = static `data/nav.json`; shell reference = `loadAppShellData` only — see EGMS §9.1.
 
 ## RSC data loading (must)
 
@@ -77,8 +78,8 @@ npm run check:keycloak
 
 ## Agent workflow
 
-- **Mandatory QA gate** ([egms-admin-ui.mdc](egms-admin-ui.mdc)): **never** edit code before **AskQuestion** + user choice / **`Go`**.
+- **QA gate** ([egms-admin-ui.mdc](egms-admin-ui.mdc)): brief unless user said **`Go`** with clear scope; **AskQuestion** only when blocked.
 - On auth/RSC/loading tasks, step **2 QA brief** must cite risks from **Forbidden** + **Manual QA** (e.g. fetch loops, `reset=1`, OIDC sync storm).
 - **After user Go:** implement → **one** `build` (and `check:ui` if UI touched); offer manual QA steps if browser not verified.
-- Do **not** add new global client “health” components without listing them in **APP.md** and this rule’s forbidden list.
+- Do **not** add new global client “health” components without listing them in **DEV.md** §7 and this rule’s forbidden list.
 - Prefer fixing root cause (stuck Suspense, duplicate bootstrap, cookie sync) over new refresh timers.

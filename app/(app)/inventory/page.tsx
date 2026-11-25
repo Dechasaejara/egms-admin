@@ -12,7 +12,7 @@ import { parseListPagination } from "@/lib/list-pagination";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { queryStampScopeOrganizations } from "@/lib/stamps/scope-organizations";
 import {
-  ensureStampListOrganizationScope,
+  ensureInventoryListOrganizationScope,
   stampListOrganizationParam,
 } from "@/lib/stamp-list-organization.server";
 
@@ -42,11 +42,7 @@ export default async function InventoryPage({
     ...(status ? { status } : {}),
   };
 
-  const organizationId = await ensureStampListOrganizationScope(
-    token,
-    "/inventory",
-    params,
-  );
+  const organizationId = await ensureInventoryListOrganizationScope(token, params);
   const organizationParam = stampListOrganizationParam(
     params.organizationId,
     organizationId,

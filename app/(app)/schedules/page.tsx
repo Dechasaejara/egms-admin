@@ -17,7 +17,13 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { ListSection, PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { canReadSchedules, canSubmitSchedules } from "@/lib/auth/permissions";
+import {
+  canReadCipWindows,
+  canReadMaintenanceWindows,
+  canReadSchedules,
+  canSubmitCipWindows,
+  canSubmitMaintenanceWindows,
+} from "@/lib/auth/permissions";
 import { formatDateTime } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { resolveOrganizationScope } from "@/lib/organization-scope.server";
@@ -103,20 +109,33 @@ export default async function SchedulesPage({
   const { status } = params;
   const upcoming = status !== "CANCELLED";
   const filters = { organizationId, upcoming, status: upcoming ? undefined : "CANCELLED" };
+  const readCip = canReadCipWindows(user);
+  const readMaintenance = canReadMaintenanceWindows(user);
   const [organizations, cip, maintenance, facilities] = await Promise.all([
     query((token) => listOrganizationsForScopePicker(token)),
-    query((token) => listCipWindows(token, filters)),
-    query((token) => listMaintenanceWindows(token, filters)),
+    readCip
+      ? query((token) => listCipWindows(token, filters))
+      : Promise.resolve({ ok: true as const, data: [] as ScheduleWindow[] }),
+    readMaintenance
+      ? query((token) => listMaintenanceWindows(token, filters))
+      : Promise.resolve({ ok: true as const, data: [] as ScheduleWindow[] }),
     organizationId ? query((token) => listFacilities(token, organizationId)) : Promise.resolve(null),
   ]);
-  if (!cip.ok) return <PageFailure locale={locale} error={cip.error} />;
-  if (!maintenance.ok) return <PageFailure locale={locale} error={maintenance.error} />;
+  if (readCip && !cip.ok) return <PageFailure locale={locale} error={cip.error} />;
+  if (readMaintenance && !maintenance.ok) return <PageFailure locale={locale} error={maintenance.error} />;
+
+  const cipRows = cip.ok ? cip.data : [];
+  const maintenanceRows = maintenance.ok ? maintenance.data : [];
 
   const selected = organizations.ok
     ? organizations.data.find((org) => org.id === organizationId)
     : undefined;
-  const canFile =
-    canSubmitSchedules(user) &&
+  const canFileCip =
+    canSubmitCipWindows(user) &&
+    Boolean(organizationId) &&
+    (!selected?.status || selected.status === "ACTIVE");
+  const canFileMaintenance =
+    canSubmitMaintenanceWindows(user) &&
     Boolean(organizationId) &&
     (!selected?.status || selected.status === "ACTIVE");
 
@@ -145,14 +164,17 @@ export default async function SchedulesPage({
         }
       />
       <PageListShell>
-        {!canFile ? <p className="ui-section-desc">{t(locale, "platform.fileHint")}</p> : null}
+        {!canFileCip && !canFileMaintenance ? (
+          <p className="ui-section-desc">{t(locale, "platform.fileHint")}</p>
+        ) : null}
+        {readCip ? (
         <ListSection title={t(locale, "platform.cip")}>
         <WindowTable
           locale={locale}
-          rows={cip.data}
+          rows={cipRows}
           viewHref="/schedules/cip/{id}"
           create={
-            canFile && organizationId
+            canFileCip && organizationId
               ? {
                   label: t(locale, "platform.fileCip"),
                   title: t(locale, "platform.fileCip"),
@@ -171,13 +193,15 @@ export default async function SchedulesPage({
           }
         />
         </ListSection>
+        ) : null}
+        {readMaintenance ? (
         <ListSection title={t(locale, "platform.maintenance")}>
         <WindowTable
           locale={locale}
-          rows={maintenance.data}
+          rows={maintenanceRows}
           viewHref="/schedules/maintenance/{id}"
           create={
-            canFile && organizationId
+            canFileMaintenance && organizationId
               ? {
                   label: t(locale, "platform.fileMaintenance"),
                   title: t(locale, "platform.fileMaintenance"),
@@ -196,6 +220,7 @@ export default async function SchedulesPage({
           }
         />
         </ListSection>
+        ) : null}
       </PageListShell>
     </>
   );

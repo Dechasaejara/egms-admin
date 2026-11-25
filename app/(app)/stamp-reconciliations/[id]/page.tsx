@@ -19,7 +19,10 @@ import { LifecycleAside } from "@/components/ui/LifecycleAside";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
-import { canApproveStamps, canReadStamps } from "@/lib/auth/permissions";
+import {
+  canApproveStampReconciliation,
+  canReadStampReconciliation,
+} from "@/lib/auth/permissions";
 import { t } from "@/lib/i18n";
 import { resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query } from "@/lib/query";
@@ -37,10 +40,10 @@ export default async function StampReconciliationPage({
     loadPageBootstrap(),
   ]);
   const { user } = session;
-      if (!canReadStamps(user)) return <ForbiddenState locale={locale} />;
+      if (!canReadStampReconciliation(user)) return <ForbiddenState locale={locale} />;
 
     const queryParams = await searchParams;
-  const national = canApproveStamps(user);
+  const national = canApproveStampReconciliation(user);
   let row: StampReconciliation | undefined;
 
   if (national) {

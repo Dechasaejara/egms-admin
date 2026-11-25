@@ -62,17 +62,12 @@ function AdminOverviewDashboard({
     </Suspense>
   ) : undefined;
 
-  const streamGatewayHealth =
-    !model.healthStatus && model.healthItems.length === 0;
-
   return (
     <DashboardLomeAdmin
       locale={locale}
-      user={user}
       model={model}
       extras={extras}
       heroTrend={heroTrend}
-      streamGatewayHealth={streamGatewayHealth}
     />
   );
 }

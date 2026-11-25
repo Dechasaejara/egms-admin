@@ -42,6 +42,7 @@ export function listPaginationQuery(
 export function toServerPagination(
   pageInfo: PageInfo,
   requestedPageSize?: number,
+  requestedPage?: number,
 ): {
   page: number;
   pageSize: number;
@@ -50,8 +51,12 @@ export function toServerPagination(
   hasNextPage: boolean;
   hasPreviousPage: boolean;
 } {
+  const page =
+    requestedPage != null && requestedPage > 0
+      ? requestedPage
+      : pageInfo.currentPage;
   return {
-    page: pageInfo.currentPage,
+    page,
     pageSize: requestedPageSize ?? pageInfo.pageSize,
     totalItems: pageInfo.totalItems,
     totalPages: Math.max(1, pageInfo.totalPages),

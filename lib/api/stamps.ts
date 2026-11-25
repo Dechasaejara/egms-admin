@@ -10,7 +10,9 @@ import type {
 import { collectIssuableBatches } from "@/lib/uid-policy";
 import {
   normalizeStampBatch,
+  normalizeStampBatchGeneration,
   uidJobsFromBatchPayload,
+  type StampBatchGenerationProgress,
   type StampBatchIssueState,
 } from "@/lib/uid-batch";
 
@@ -45,10 +47,14 @@ export function listStampOrders(
 
 const listStampOrdersCached = cache(
   async (token: string, organizationId: string, status: string) =>
-    apiListAll<StampOrder>(`/organizations/${organizationId}/stamp-orders`, {
-      token,
-      query: { status: status || undefined },
-    }),
+    apiListAll<StampOrder>(
+      `/organizations/${organizationId}/stamp-orders`,
+      {
+        token,
+        query: { status: status || undefined },
+      },
+      { maxPages: 25, pageSize: 50 },
+    ),
 );
 
 export type StampOrderListFilters = {
@@ -202,10 +208,14 @@ export function listStampsAll(
   organizationId: string,
   filters: Omit<StampListFilters, "page" | "pageSize"> = {},
 ) {
-  return apiListAll<Stamp>(`/organizations/${organizationId}/stamps`, {
-    token,
-    query: filters,
-  });
+  return apiListAll<Stamp>(
+    `/organizations/${organizationId}/stamps`,
+    {
+      token,
+      query: filters,
+    },
+    { maxPages: 25, pageSize: 50 },
+  );
 }
 
 export function listStamps(
@@ -237,6 +247,17 @@ export const getStampBatch = cache(async function getStampBatch(token: string, i
   }
   return batch;
 });
+
+/** Chunked UID issue progress — wave 5 `GET /admin/stamp-batches/:id/generation`. */
+export async function getStampBatchGeneration(
+  token: string,
+  stampBatchId: string,
+): Promise<StampBatchGenerationProgress | null> {
+  const raw = await apiRequest<unknown>(`/admin/stamp-batches/${stampBatchId}/generation`, {
+    token,
+  });
+  return normalizeStampBatchGeneration(raw);
+}
 
 export function getStampByUid(token: string, uid: string) {
   return apiRequest<Stamp>(`/stamps/uid/${encodeURIComponent(uid)}`, { token });
@@ -365,6 +386,7 @@ export function listStampReturns(
   return apiListAll<StampReturn>(
     `/organizations/${organizationId}/stamp-returns`,
     { token, query: filters },
+    { maxPages: 25, pageSize: 50 },
   );
 }
 
