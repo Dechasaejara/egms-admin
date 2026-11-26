@@ -2,6 +2,7 @@
 
 import { CapDesignerDownloadMenu } from "@/components/designer/CapDesignerDownloadMenu";
 import { CapDesignerSourceFilters } from "@/components/designer/CapDesignerSourceFilters";
+import { CapDesignerStampSearch } from "@/components/designer/CapDesignerStampSearch";
 import type { ProductVariant, Stamp } from "@/lib/api/types";
 import type {
   DesignerSourceLoadingFacet,
@@ -37,6 +38,8 @@ export function CapDesignerToolbar({
   productVariantId,
   stampPickerStamps,
   stampId,
+  stampQuery,
+  onStampQueryChange,
   sourceLoadingFacet,
   onSourceChange,
   onNotify,
@@ -54,6 +57,8 @@ export function CapDesignerToolbar({
   productVariantId: string;
   stampPickerStamps: Stamp[];
   stampId: string;
+  stampQuery: string;
+  onStampQueryChange: (value: string) => void;
   sourceLoadingFacet: DesignerSourceLoadingFacet;
   onSourceChange: (patch: DesignerSourcePatch) => void;
   onNotify: (
@@ -82,6 +87,25 @@ export function CapDesignerToolbar({
           <h1 className="cap-designer-toolbar-title">{t(locale, "designer.title")}</h1>
           {contextLine ? <p className="cap-designer-toolbar-context">{contextLine}</p> : null}
         </div>
+
+        <div className="cap-designer-toolbar-search">
+          <CapDesignerStampSearch
+            locale={locale}
+            value={stampQuery}
+            onValueChange={onStampQueryChange}
+            busy={sourceLoadingFacet === "stamp"}
+            onClear={() => onSourceChange({ stampId: null })}
+            onSelect={(hit) =>
+              onSourceChange({
+                organizationId: hit.organizationId || organizationId || null,
+                productId: null,
+                productVariantId: null,
+                stampId: hit.resourceId,
+              })
+            }
+          />
+        </div>
+
         <div className="cap-designer-toolbar-actions">
           <CapDesignerDownloadMenu
             locale={locale}

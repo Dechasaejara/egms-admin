@@ -29,9 +29,14 @@ export function listUidBatchMarksPage(token: string, id: string, page: number) {
 }
 
 export type StampMarkRequestOptions = {
+  /** When `"svg"`, gateway returns printable SVG (pre-a00ec18 default that worked in admin). */
   artifact?: "svg";
 };
 
+/**
+ * Mark by ExciseStamp **UUID only**.
+ * Passing a human UID here causes Prisma P2023 / 500.
+ */
 export function getStampMark(
   token: string,
   stampId: string,
@@ -43,6 +48,10 @@ export function getStampMark(
   });
 }
 
+/**
+ * OpenAPI documents this route; many gateways do not mount it.
+ * Prefer `getStampByUid` → `getStampMark(uuid)` (see `lib/dotcode-load.ts`).
+ */
 export function getStampMarkByUid(token: string, uid: string) {
   return apiRequest<StampMark>(`/stamps/uid/${encodeURIComponent(uid)}/mark`, {
     token,

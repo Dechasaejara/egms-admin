@@ -49,6 +49,7 @@ function substrate(state: CapDesignState) {
 
 function dotMarkInCell(state: CapDesignState, cell: StampMarkCell) {
   const bits = state.dotBitsBase64.trim();
+  // Only paint gateway-signed EGMS-DOT bits — never a local seeded stand-in.
   if (!bits) return "";
   return officialDotMarkSvgFragment(bits, cell.x, cell.y, cell.w, cell.h, state.inkColor);
 }

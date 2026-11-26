@@ -1013,9 +1013,12 @@ export const en = {
     sourceTitle: "Inventory source",
     organization: "Organization",
     organizationPlaceholder: "Select organization",
-    stampPlaceholder: "Select stamp",
+    stampPlaceholder: "Search stamp UID or ID…",
+    stampFilterPlaceholder: "Select sample stamp",
+    stampSearchHint: "UID",
+    stampSearchLoad: "Load",
     sourceIdentityNote:
-      "Templates are keyed by organization, product, and variant. Pick a sample stamp only when you need a real signed dot grid.",
+      "Use the centered search for any stamp, or pick a product sample below. Either path loads the signed mark.",
     sourceStampLimit: "Up to {count} stamps shown per product (UIDs first).",
     registryHint:
       "Fields are prefilled from the selected organization, product, and stamp. You can still edit them before export.",
@@ -1025,7 +1028,8 @@ export const en = {
     stampRecord: "Stamp",
     productVariant: "Variant",
     productVariantPlaceholder: "Select variant",
-    stampSample: "Sample stamp (optional)",
+    stampSample: "Sample stamp",
+    stampSearchLabel: "Global stamp search",
     meta: "Cap Ø 30 mm · sticker 15 × 35 mm",
     format: {
       cap: "Cap",
@@ -1052,8 +1056,9 @@ export const en = {
     dotMarkHint: "Dot grid loads from the gateway when the stamp is issued and signed.",
     dotMarkPickStamp: "Select a sample stamp in Inventory source to load QR, UI ID, and dot grid.",
     dotMarkLoading: "Loading signed dot grid…",
-    dotMarkMissing: "No signed dot grid for this UID yet.",
-    dotMarkReady: "EGMS dot grid · {pitch} mm pitch",
+    dotMarkMissing:
+      "No signed EGMS-DOT grid for this stamp yet. The designer will not invent dots — fix UID batch signing (Issuance / DOTCODE_ISSUANCE), then reload.",
+    dotMarkReady: "Signed EGMS-DOT grid · {pitch} mm pitch",
     showDotCode: "Show nested dot-code mark",
     stickerArtboard: "80 × 30 mm sticker",
     stickerSize: "80 × 30 mm",

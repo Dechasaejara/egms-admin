@@ -2,6 +2,7 @@
 
 import { Suspense, type ReactNode } from "react";
 import { geoLabel } from "@/components/ui/Bilingual";
+import { DESIGNER_STAMP_PICKER_LIMIT } from "@/lib/cap-designer/stamp-picker";
 import { variantDisplayName } from "@/lib/cap-designer/variant";
 import type {
   DesignerSourceLoadingFacet,
@@ -9,8 +10,7 @@ import type {
 } from "@/components/designer/CapDesignerStudio";
 import { DropdownField } from "@/components/ui/Dropdown";
 import type { ProductVariant, Stamp } from "@/lib/api/types";
-import { DESIGNER_STAMP_PICKER_LIMIT } from "@/lib/cap-designer/stamp-picker";
-import { statusLabel, t, type Locale } from "@/lib/i18n";
+import { t, type Locale } from "@/lib/i18n";
 
 type OrganizationOption = {
   id: string;
@@ -25,15 +25,6 @@ type ProductOption = {
   brandNameEn?: string;
   brandNameAm?: string;
 };
-
-function stampOptionLabel(locale: Locale, stamp: Stamp) {
-  const uid = stamp.uid?.trim();
-  const status = stamp.status ? statusLabel(locale, stamp.status) : "";
-  if (uid) {
-    return status ? `${uid} · ${status}` : uid;
-  }
-  return `${stamp.id.slice(0, 8)}…${status ? ` · ${status}` : ""}`;
-}
 
 function SourceFilterField({
   facet,
@@ -146,9 +137,7 @@ function CapDesignerSourceFiltersInner({
             disabled={!productId}
             searchable
             clearable
-            onValueChange={(next) =>
-              onSourceChange({ productVariantId: next || null, stampId: null })
-            }
+            onValueChange={(next) => onSourceChange({ productVariantId: next || null })}
             placeholder={t(locale, "designer.productVariantPlaceholder")}
             options={variants.map((variant) => ({
               value: variant.id,
@@ -164,14 +153,14 @@ function CapDesignerSourceFiltersInner({
             label={t(locale, "designer.stampSample")}
             locale={locale}
             value={stampId}
-            disabled={!organizationId || !productId}
+            disabled={!productId}
             searchable
             clearable
             onValueChange={(next) => onSourceChange({ stampId: next || null })}
-            placeholder={t(locale, "designer.stampPlaceholder")}
+            placeholder={t(locale, "designer.stampFilterPlaceholder")}
             options={stamps.map((stamp) => ({
               value: stamp.id,
-              label: stampOptionLabel(locale, stamp),
+              label: stamp.uid?.trim() || stamp.id,
               searchText: [stamp.uid, stamp.id, stamp.status].filter(Boolean).join(" "),
             }))}
           />
@@ -179,9 +168,7 @@ function CapDesignerSourceFiltersInner({
       </div>
       <p className="cap-designer-source-note">
         {t(locale, "designer.sourceIdentityNote")}{" "}
-        {stamps.length > 0
-          ? t(locale, "designer.sourceStampLimit", { count: DESIGNER_STAMP_PICKER_LIMIT })
-          : null}
+        {t(locale, "designer.sourceStampLimit", { count: DESIGNER_STAMP_PICKER_LIMIT })}
       </p>
     </section>
   );

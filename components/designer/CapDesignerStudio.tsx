@@ -7,7 +7,7 @@ import type { CapDesignRegistryContext } from "@/lib/cap-designer/registry";
 import { DEFAULT_CAP_DESIGN, type CapDesignState } from "@/lib/cap-designer/types";
 import type { ProductVariant, Stamp } from "@/lib/api/types";
 import { useToast } from "@/components/ui/Toast";
-import { t, type Locale } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
 
 type OrganizationOption = {
   id: string;
@@ -84,6 +84,7 @@ export function CapDesignerStudio({
     initialParams.productVariantId?.trim() ?? "",
   );
   const [stampId, setStampId] = useState(initialParams.stampId?.trim() ?? "");
+  const [stampQuery, setStampQuery] = useState(initialParams.stampId?.trim() ?? "");
   const [loadingFacet, setLoadingFacet] = useState<DesignerSourceLoadingFacet>(null);
 
   const [products, setProducts] = useState<ProductOption[]>([]);
@@ -106,21 +107,23 @@ export function CapDesignerStudio({
       if (patch.organizationId !== undefined || patch.productId !== undefined) nextVariant = "";
       else if (patch.productVariantId !== undefined) nextVariant = patch.productVariantId ?? "";
 
-      let nextStamp = stampId;
-      if (
-        patch.organizationId !== undefined ||
-        patch.productId !== undefined ||
-        patch.productVariantId !== undefined
-      ) {
-        nextStamp = "";
+      // Keep an unresolved search string in the search field; only commit UUID after resolve.
+      // Org/product filter changes clear the stamp selection (product-scoped picker).
+      let stampQueryForRequest = stampId;
+      if (patch.organizationId !== undefined || patch.productId !== undefined) {
+        stampQueryForRequest = patch.stampId !== undefined ? (patch.stampId ?? "") : "";
       } else if (patch.stampId !== undefined) {
-        nextStamp = patch.stampId ?? "";
+        stampQueryForRequest = patch.stampId ?? "";
+      }
+
+      if (patch.stampId !== undefined || patch.organizationId !== undefined || patch.productId !== undefined) {
+        if (!stampQueryForRequest) setStampQuery("");
+        setStampId("");
       }
 
       setOrganizationId(nextOrg);
       setProductId(nextProduct);
       setProductVariantId(nextVariant);
-      setStampId(nextStamp);
       setLoadingFacet(inferLoadingFacet(patch));
 
       const requestId = requestRef.current + 1;
@@ -132,7 +135,7 @@ export function CapDesignerStudio({
           organizationId: nextOrg || undefined,
           productId: nextProduct || undefined,
           productVariantId: nextVariant || undefined,
-          stampId: nextStamp || undefined,
+          stampId: stampQueryForRequest || undefined,
         };
         void loadDesignerSourceAction(input).then((result) => {
           if (requestRef.current !== requestId) return;
@@ -147,6 +150,7 @@ export function CapDesignerStudio({
           setProductId(result.productId);
           setProductVariantId(result.productVariantId);
           setStampId(result.stampId);
+          setStampQuery(result.stampQuery);
           setProducts(
             result.products.map((row) => ({
               id: row.id,
@@ -160,7 +164,11 @@ export function CapDesignerStudio({
           setStampPickerStamps(result.stampPickerStamps);
           setRegistryContext(result.context);
 
-          if (result.stampId) {
+          if (result.stampLookupError) {
+            toast.show(result.stampLookupError, "error");
+          }
+
+          if (result.stampId || patch.stampId !== undefined) {
             setDesign(result.design);
             setSourceRevision((value) => value + 1);
           }
@@ -205,6 +213,8 @@ export function CapDesignerStudio({
       productVariantId={productVariantId}
       stampPickerStamps={stampPickerStamps}
       stampId={stampId}
+      stampQuery={stampQuery}
+      onStampQueryChange={setStampQuery}
       onSourceChange={applySource}
     />
   );

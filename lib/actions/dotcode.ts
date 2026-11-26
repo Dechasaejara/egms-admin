@@ -45,14 +45,8 @@ export async function loadDesignerStampMarkForRecordAction(
     return await withAccessToken(async (token) => {
       const stamp = await getStamp(token, recordId);
       const uid = stamp.uid?.trim() ?? "";
-      if (!uid) {
-        return {
-          ok: false,
-          reason: "no_bits",
-          message: "This stamp has no UID yet. Pick an issued stamp.",
-        };
-      }
-      const mark = await loadStampMarkForDotCode(token, uid);
+      // Load mark by inventory UUID (same as pre-0b59d57 page path) — never by human UID.
+      const mark = await loadStampMarkForDotCode(token, recordId);
       const bits = mark.dotBitsBase64?.trim() ?? "";
       if (!bits) {
         return {
@@ -61,26 +55,23 @@ export async function loadDesignerStampMarkForRecordAction(
           message: "Mark exists but dot grid bits are not ready yet.",
         };
       }
+      const stampUid = uid || mark.uid?.trim() || "";
       const qrPayload = mark.qrPayload?.trim() || "";
       return {
         ok: true,
         dotBitsBase64: bits,
         pitchMm: mark.pitchMm && mark.pitchMm > 0 ? mark.pitchMm : 0.25,
-        uid,
+        uid: stampUid || undefined,
         qrPayload: qrPayload || null,
         profile: mark.profile,
-        // Match sample-stamp dropdown: inventory UID, not mark qrPayload.
-        identity: syncStampIdentity(uid),
+        identity: stampUid ? syncStampIdentity(stampUid) : undefined,
       };
     });
   } catch (error) {
-    if (isMissingStampMark(error)) {
-      return { ok: false, reason: "not_found", message: "No signed mark for this stamp yet." };
-    }
     if (error instanceof ApiError) {
       return {
         ok: false,
-        reason: "gateway",
+        reason: isMissingStampMark(error) ? "not_found" : "gateway",
         message: error.message || "Gateway error loading mark.",
       };
     }
@@ -123,13 +114,10 @@ export async function loadDesignerStampMarkAction(
       profile: mark.profile,
     };
   } catch (error) {
-    if (isMissingStampMark(error)) {
-      return { ok: false, reason: "not_found", message: "No signed mark for this stamp yet." };
-    }
     if (error instanceof ApiError) {
       return {
         ok: false,
-        reason: "gateway",
+        reason: isMissingStampMark(error) ? "not_found" : "gateway",
         message: error.message || "Gateway error loading mark.",
       };
     }

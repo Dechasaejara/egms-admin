@@ -945,6 +945,8 @@ export type Stamp = {
   uid?: string;
   status?: string;
   batchId?: string;
+  /** UID generation job that should have signed the EGMS-DOT mark. */
+  generationBatchId?: string;
   productId?: string;
   facilityId?: string;
   organizationId?: string;

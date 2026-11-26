@@ -38,6 +38,8 @@ export function CapDesigner({
   productVariantId,
   stampPickerStamps,
   stampId,
+  stampQuery,
+  onStampQueryChange,
   onSourceChange,
 }: {
   locale: Locale;
@@ -60,6 +62,8 @@ export function CapDesigner({
   productVariantId: string;
   stampPickerStamps: Stamp[];
   stampId: string;
+  stampQuery: string;
+  onStampQueryChange: (value: string) => void;
   onSourceChange: (patch: DesignerSourcePatch) => void;
 }) {
   const toast = useToast();
@@ -248,6 +252,8 @@ export function CapDesigner({
         productVariantId={productVariantId}
         stampPickerStamps={stampPickerStamps}
         stampId={stampId}
+        stampQuery={stampQuery}
+        onStampQueryChange={onStampQueryChange}
         sourceLoadingFacet={sourceLoadingFacet}
         onSourceChange={onSourceChange}
         onNotify={notify}

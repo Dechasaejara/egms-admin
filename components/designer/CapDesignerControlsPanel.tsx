@@ -88,7 +88,7 @@ export function CapDesignerInspectorPanel({
   onClearLogoImage,
   onLogoImageError,
 }: {
-  // selectedStampId + stampPickerStamps: show the same UID as the sample-stamp dropdown
+  // selectedStampId + stampPickerStamps: show the same UID as the stamp ID search
   locale: Locale;
   design: CapDesignState;
   selectedLayer: CapDesignerLayerId;

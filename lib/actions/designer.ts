@@ -2,7 +2,7 @@
 
 import { getOrganization } from "@/lib/api/organizations";
 import { getProduct, listProducts } from "@/lib/api/products";
-import { getStamp, getStampBatch, listStampsPage } from "@/lib/api/stamps";
+import { getStamp, getStampBatch, getStampByUid, listStampsPage } from "@/lib/api/stamps";
 import { isActionState, resolveActionUser } from "@/lib/actions/action-auth";
 import {
   capDesignFromRegistry,
@@ -17,11 +17,15 @@ import type { Product, ProductVariant, Stamp } from "@/lib/api/types";
 import { withAccessToken } from "@/lib/dal";
 import type { Locale } from "@/lib/i18n";
 
+const STAMP_UUID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 export type DesignerSourceInput = {
   locale: Locale;
   organizationId?: string;
   productId?: string;
   productVariantId?: string;
+  /** Stamp inventory UUID or human UID — resolved server-side. */
   stampId?: string;
 };
 
@@ -32,6 +36,9 @@ export type DesignerSourceResult =
       productId: string;
       productVariantId: string;
       stampId: string;
+      /** Prefer UID in the search field after a successful resolve. */
+      stampQuery: string;
+      stampLookupError?: string;
       products: Product[];
       variants: ProductVariant[];
       stampPickerStamps: Stamp[];
@@ -44,6 +51,40 @@ export type DesignerSourceResult =
       message: string;
     };
 
+async function resolveStampByQuery(token: string, query: string): Promise<Stamp | undefined> {
+  const value = query.trim();
+  if (!value) return undefined;
+  if (STAMP_UUID.test(value)) {
+    try {
+      return await getStamp(token, value);
+    } catch {
+      // Fall through — some gateways accept UID-shaped tokens only via /stamps/uid.
+    }
+  }
+  try {
+    return await getStampByUid(token, value);
+  } catch {
+    if (STAMP_UUID.test(value)) return undefined;
+    try {
+      return await getStamp(token, value);
+    } catch {
+      return undefined;
+    }
+  }
+}
+
+function mergeStampPicker(picker: Stamp[], stamp?: Stamp): Stamp[] {
+  if (!stamp) return picker;
+  if (picker.some((row) => row.id === stamp.id)) {
+    return picker.map((row) =>
+      row.id === stamp.id && !row.uid?.trim() && stamp.uid?.trim()
+        ? { ...row, uid: stamp.uid }
+        : row,
+    );
+  }
+  return [stamp, ...picker];
+}
+
 export async function loadDesignerSourceAction(
   input: DesignerSourceInput,
 ): Promise<DesignerSourceResult> {
@@ -52,18 +93,23 @@ export async function loadDesignerSourceAction(
     return { ok: false, reason: "forbidden", message: "Session expired." };
   }
 
-  const organizationId = input.organizationId?.trim() ?? "";
-  const productId = input.productId?.trim() ?? "";
-  const productVariantId = input.productVariantId?.trim() ?? "";
-  const stampId = input.stampId?.trim() ?? "";
+  if (!canReadStamps(user)) {
+    return { ok: false, reason: "forbidden", message: "Not allowed to load designer source." };
+  }
 
-  if (!organizationId) {
+  const stampQuery = input.stampId?.trim() ?? "";
+  let organizationId = input.organizationId?.trim() ?? "";
+  let productId = input.productId?.trim() ?? "";
+  const productVariantId = input.productVariantId?.trim() ?? "";
+
+  if (!organizationId && !stampQuery) {
     return {
       ok: true,
       organizationId: "",
       productId: "",
       productVariantId: "",
       stampId: "",
+      stampQuery: "",
       products: [],
       variants: [],
       stampPickerStamps: [],
@@ -72,12 +118,45 @@ export async function loadDesignerSourceAction(
     };
   }
 
-  if (!canReadStamps(user)) {
-    return { ok: false, reason: "forbidden", message: "Not allowed to load designer source." };
-  }
-
   try {
-    const payload = await withAccessToken(async (token) => {
+    return await withAccessToken(async (token) => {
+      let stamp: Stamp | undefined;
+      let stampLookupError: string | undefined;
+      if (stampQuery) {
+        stamp = await resolveStampByQuery(token, stampQuery);
+        if (!stamp) {
+          stampLookupError = `No stamp found for “${stampQuery}”. Try a full UID or stamp UUID.`;
+        } else {
+          if (!organizationId && stamp.organizationId) {
+            organizationId = stamp.organizationId;
+          }
+          if (!productId && stamp.productId) {
+            productId = stamp.productId;
+          }
+        }
+      }
+
+      if (!organizationId) {
+        return {
+          ok: true as const,
+          organizationId: "",
+          productId: "",
+          productVariantId: "",
+          stampId: stamp?.id ?? "",
+          stampQuery: stamp?.uid?.trim() || stamp?.id || (stampLookupError ? stampQuery : ""),
+          stampLookupError:
+            stampLookupError ||
+            (stampQuery && !stamp?.organizationId
+              ? "Stamp has no organization — select one manually."
+              : undefined),
+          products: [],
+          variants: [],
+          stampPickerStamps: stamp ? [stamp] : [],
+          design: capDesignFromRegistry(input.locale).design,
+          context: {},
+        };
+      }
+
       const org = await getOrganization(token, organizationId);
       const products = await listProducts(token, organizationId);
       let product: Product | undefined;
@@ -94,7 +173,7 @@ export async function loadDesignerSourceAction(
       const variant = resolveDesignerVariant(variants, productVariantId || undefined);
 
       let stamps: Stamp[] = [];
-      if (product?.id && canReadStamps(user)) {
+      if (product?.id) {
         const page = await listStampsPage(token, organizationId, {
           page: 1,
           pageSize: 50,
@@ -102,25 +181,10 @@ export async function loadDesignerSourceAction(
         stamps = page.data;
       }
 
-      const stampPickerStamps = product?.id
-        ? stampsForDesignerPicker(stamps, product.id)
-        : [];
-      let stamp: Stamp | undefined;
-      if (stampId) {
-        const fromPicker = stampPickerStamps.find((row) => row.id === stampId);
-        const fromPage = stamps.find((row) => row.id === stampId);
-        const loaded =
-          fromPicker ??
-          fromPage ??
-          (await getStamp(token, stampId).catch(() => undefined));
-        if (loaded) {
-          const pickerUid = fromPicker?.uid?.trim();
-          stamp =
-            pickerUid && !loaded.uid?.trim()
-              ? { ...loaded, uid: pickerUid }
-              : loaded;
-        }
-      }
+      const stampPickerStamps = mergeStampPicker(
+        product?.id ? stampsForDesignerPicker(stamps, product.id) : [],
+        stamp,
+      );
 
       const batch =
         stamp?.batchId != null
@@ -138,10 +202,13 @@ export async function loadDesignerSourceAction(
       );
 
       return {
+        ok: true as const,
         organizationId,
         productId: product?.id ?? "",
         productVariantId: variant?.id ?? "",
         stampId: stamp?.id ?? "",
+        stampQuery: stamp?.uid?.trim() || stamp?.id || (stampLookupError ? stampQuery : ""),
+        stampLookupError,
         products,
         variants,
         stampPickerStamps,
@@ -149,11 +216,6 @@ export async function loadDesignerSourceAction(
         context,
       };
     });
-
-    return {
-      ok: true,
-      ...payload,
-    };
   } catch {
     return { ok: false, reason: "gateway", message: "Could not load designer source." };
   }

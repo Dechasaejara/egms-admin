@@ -10464,16 +10464,26 @@ fieldset:disabled .btn {
 }
 
 .cap-designer-toolbar-minimal .cap-designer-toolbar-row {
-  display: flex;
-  flex-wrap: nowrap;
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) minmax(14rem, 32rem) minmax(7rem, 1fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 0.75rem;
+  gap: 0.65rem 1rem;
 }
 
 .cap-designer-toolbar-minimal .cap-designer-toolbar-brand {
   min-width: 0;
-  flex: 1 1 auto;
+  justify-self: start;
+}
+
+.cap-designer-toolbar-minimal .cap-designer-toolbar-search {
+  width: 100%;
+  justify-self: center;
+  z-index: 6;
+}
+
+.cap-designer-toolbar-minimal .cap-designer-toolbar-actions {
+  justify-self: end;
+  align-self: center;
 }
 
 .cap-designer-toolbar-minimal .cap-designer-toolbar-title {
@@ -10548,6 +10558,9 @@ fieldset:disabled .btn {
   flex: 1 1 auto;
   min-width: 0;
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
 }
 
 .cap-designer-source-kicker {
@@ -10576,10 +10589,215 @@ fieldset:disabled .btn {
 }
 
 .cap-designer-source-note {
-  margin: 0.4rem 0 0;
+  margin: 0.15rem 0 0;
   font-size: 0.6875rem;
   line-height: 1.4;
   color: var(--ink-soft);
+}
+
+.cap-designer-stamp-search {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.cap-designer-stamp-search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 2.6rem;
+}
+
+.cap-designer-stamp-search-icon {
+  position: absolute;
+  inset-inline-start: 0.4rem;
+  z-index: 1;
+  display: inline-flex;
+  width: 1.95rem;
+  height: 1.95rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 14%, var(--surface));
+  color: var(--primary);
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+.cap-designer-stamp-search-icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.cap-designer-stamp-search-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.6rem;
+  height: 2.6rem;
+  padding-inline: 2.7rem 3.1rem;
+  border: 1px solid color-mix(in srgb, var(--border) 80%, var(--primary) 20%);
+  border-radius: 999px;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--surface) 92%, white 8%),
+      color-mix(in srgb, var(--background-canvas) 88%, var(--primary) 4%)
+    );
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  box-shadow:
+    0 1px 0 color-mix(in srgb, white 55%, transparent),
+    0 8px 22px color-mix(in srgb, var(--ink) 6%, transparent);
+  transition:
+    border-color var(--motion) var(--ease),
+    background-color var(--motion) var(--ease),
+    box-shadow var(--motion) var(--ease),
+    transform var(--motion) var(--ease);
+}
+
+.cap-designer-stamp-search-input::placeholder {
+  color: var(--foreground-muted);
+  letter-spacing: 0;
+  font-variant-numeric: normal;
+}
+
+.cap-designer-stamp-search-input:hover {
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+}
+
+.cap-designer-stamp-search-input:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent),
+    0 10px 24px color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.cap-designer-stamp-search.is-open .cap-designer-stamp-search-input,
+.cap-designer-stamp-search.is-loading .cap-designer-stamp-search-input {
+  border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
+}
+
+.cap-designer-stamp-search-clear,
+.cap-designer-stamp-search-status {
+  position: absolute;
+  inset-inline-end: 0.35rem;
+  display: inline-flex;
+  width: 1.85rem;
+  height: 1.85rem;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+}
+
+.cap-designer-stamp-search-clear {
+  cursor: pointer;
+}
+
+.cap-designer-stamp-search-clear:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink);
+}
+
+.cap-designer-stamp-search-clear svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.cap-designer-stamp-search-hint {
+  position: absolute;
+  inset-inline-end: 0.7rem;
+  padding: 0.12rem 0.42rem;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 80%, var(--background-canvas));
+  color: var(--foreground-muted);
+  font-family: inherit;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+.cap-designer-stamp-search-panel {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + 0.4rem);
+  z-index: 50;
+  max-height: min(22rem, 55vh);
+  overflow: auto;
+  padding: 0.4rem;
+  border: 1px solid var(--hairline);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow:
+    0 18px 40px color-mix(in srgb, var(--ink) 12%, transparent),
+    0 1px 0 color-mix(in srgb, white 40%, transparent);
+}
+
+.cap-designer-stamp-search-panel-meta {
+  margin: 0;
+  padding: 0.7rem 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+
+.cap-designer-stamp-search-panel-meta.is-error {
+  color: var(--danger, #b42318);
+}
+
+.cap-designer-stamp-search-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+
+.cap-designer-stamp-search-item {
+  width: 100%;
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.55rem 0.7rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cap-designer-stamp-search-item:hover,
+.cap-designer-stamp-search-item:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--primary) 10%, var(--background-canvas));
+}
+
+.cap-designer-stamp-search-item-title {
+  font-size: 0.8125rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  word-break: break-all;
+}
+
+.cap-designer-stamp-search-item-subtitle,
+.cap-designer-stamp-search-item-match {
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  line-height: 1.35;
+}
+
+.cap-designer-stamp-search-item-match {
+  color: color-mix(in srgb, var(--primary) 70%, var(--ink-soft));
 }
 
 .cap-designer-source-field.is-loading .label::after {
@@ -11629,7 +11847,24 @@ fieldset:disabled .btn {
 }
 
 @media (max-width: 68.75rem) {
-  .cap-designer-toolbar-actions {
+  .cap-designer-toolbar-minimal .cap-designer-toolbar-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand actions"
+      "search search";
+  }
+
+  .cap-designer-toolbar-minimal .cap-designer-toolbar-brand {
+    grid-area: brand;
+  }
+
+  .cap-designer-toolbar-minimal .cap-designer-toolbar-search {
+    grid-area: search;
+    max-width: none;
+  }
+
+  .cap-designer-toolbar-minimal .cap-designer-toolbar-actions {
+    grid-area: actions;
     width: auto;
     flex-shrink: 0;
   }
