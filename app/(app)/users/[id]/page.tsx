@@ -1,14 +1,12 @@
 import {
   activateUserAction,
-  assignRolesAction,
   deleteUserAction,
   linkKeycloakIdentityAction,
-  removeRoleAction,
   revokeSessionsAction,
   suspendUserAction,
   unlockUserLoginAction,
 } from "@/lib/actions/users";
-import { listAdminRoles } from "@/lib/api/admin";
+import { getAdminRole, listAdminRoles } from "@/lib/api/admin";
 import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import { getUser, listUserSessions } from "@/lib/api/users";
 import {
@@ -17,18 +15,19 @@ import {
   canManageUsers,
   canReadUsers,
   profileIsFieldOfficer,
-  roleCodes,
 } from "@/lib/auth/permissions";
-import { UserAssignRolesOrganizationField } from "@/components/forms/UserAssignRolesOrganizationField";
+import {
+  AssignUserRoleForm,
+  type UserRoleOption,
+} from "@/components/forms/AssignUserRoleForm";
+import { EditUserRoleForm } from "@/components/forms/EditUserRoleForm";
 import { OfficerReaderSection } from "@/components/officer-devices/OfficerReaderSection";
-import { Field } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
   DetailPanel,
-  DetailSubpanel,
 } from "@/components/ui/DetailLayout";
 import { LifecycleAside, lifecycleFormClass } from "@/components/ui/LifecycleAside";
 import { ConfirmForm } from "@/components/ui/ConfirmForm";
@@ -42,6 +41,7 @@ import { t } from "@/lib/i18n";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import { query, queryRecord } from "@/lib/query";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
+import { roleAssignedPermissions } from "@/lib/role-permissions";
 import { assignedRoles } from "@/lib/user-roles";
 import {
   canLinkIdentityAccount,
@@ -66,12 +66,12 @@ export default async function UserDetailPage({
     loadPageBootstrap(),
   ]);
   const { user: actor } = session;
-      if (!canReadUsers(actor)) {
+  if (!canReadUsers(actor)) {
     return <ForbiddenState locale={locale} />;
   }
   const admin = hasAdminSystem(actor);
   const canManage = canManageUsers(actor);
-    const user = await queryRecord((token) => getUser(token, id));
+  const user = await queryRecord((token) => getUser(token, id));
   if (!user.ok) {
     return <PageFailure locale={locale} error={user.error} />;
   }
@@ -82,10 +82,56 @@ export default async function UserDetailPage({
     : null;
   const profile = user.data;
   const roleRows = assignedRoles(profile, catalog?.ok ? catalog.data : []);
-  const assignedIds = new Set(
-    (profile.roles ?? []).map((role) => (typeof role === "string" ? role : role.id)),
+  const assignedIdSet = new Set(roleRows.map((role) => role.id));
+  const assignedCodeSet = new Set(roleRows.map((role) => role.code));
+  const activeCatalogRoles =
+    catalog?.ok
+      ? catalog.data.filter(
+          (role) => String(role.status ?? "ACTIVE").toUpperCase() !== "INACTIVE",
+        )
+      : [];
+  const assignableRoles = activeCatalogRoles.filter(
+    (role) => !assignedIdSet.has(role.id) && !assignedCodeSet.has(role.code),
   );
-  const assignedCodes = new Set(roleCodes(profile));
+  const roleIdsForDetail = [
+    ...new Set([
+      ...roleRows.map((role) => role.id),
+      ...assignableRoles.map((role) => role.id),
+    ]),
+  ];
+  const roleDetails =
+    canManage && admin && roleIdsForDetail.length > 0
+      ? await Promise.all(
+          roleIdsForDetail.map(async (roleId) => {
+            const detail = await queryRecord((token) => getAdminRole(token, roleId));
+            return [roleId, detail] as const;
+          }),
+        )
+      : [];
+  const roleOptionsById = new Map<string, UserRoleOption>();
+  for (const role of activeCatalogRoles) {
+    roleOptionsById.set(role.id, {
+      id: role.id,
+      code: role.code,
+      name: role.name,
+      isOrganizational: role.isOrganizational,
+      permissions: roleAssignedPermissions(role),
+    });
+  }
+  for (const [roleId, detail] of roleDetails) {
+    if (!detail.ok) continue;
+    roleOptionsById.set(roleId, {
+      id: detail.data.id,
+      code: detail.data.code,
+      name: detail.data.name,
+      isOrganizational: detail.data.isOrganizational,
+      permissions: roleAssignedPermissions(detail.data),
+    });
+  }
+  const assignRoleOptions = assignableRoles
+    .map((role) => roleOptionsById.get(role.id))
+    .filter((role): role is UserRoleOption => Boolean(role));
+  const orgRows = organizations?.ok ? organizations.data : [];
   const provider = userAccountProvider(profile);
   const loginLocked = isUserLoginLocked(profile);
   const showUnlock = canManage && canUnlockUserLogin(profile);
@@ -117,6 +163,25 @@ export default async function UserDetailPage({
             </DetailPanel>
 
             <DetailPanel title={t(locale, "users.security")}>
+              <div className="access-security-summary">
+                <span className="access-security-pill">
+                  {accountProviderLabel(locale, provider)}
+                </span>
+                <span
+                  className={`access-security-pill${loginLocked ? " is-locked" : " is-ok"}`}
+                >
+                  {loginLocked
+                    ? t(locale, "users.loginLocked")
+                    : t(locale, "users.loginUnlocked")}
+                </span>
+                <span
+                  className={`access-security-pill${identityLinked ? " is-ok" : ""}`}
+                >
+                  {identityLinked
+                    ? t(locale, "users.identityLinked")
+                    : t(locale, "users.identityNotLinked")}
+                </span>
+              </div>
               <DetailFieldGrid>
                 <DetailField
                   label={t(locale, "users.accountProvider")}
@@ -134,22 +199,6 @@ export default async function UserDetailPage({
                       : "—"
                   }
                 />
-                <DetailField
-                  label={t(locale, "users.loginLock")}
-                  value={
-                    loginLocked
-                      ? t(locale, "users.loginLocked")
-                      : t(locale, "users.loginUnlocked")
-                  }
-                />
-                <DetailField
-                  label={t(locale, "users.identityLink")}
-                  value={
-                    identityLinked
-                      ? t(locale, "users.identityLinked")
-                      : t(locale, "users.identityNotLinked")
-                  }
-                />
                 {identityLinked && profile.externalSubject ? (
                   <DetailField
                     label={t(locale, "users.identitySubject")}
@@ -159,18 +208,20 @@ export default async function UserDetailPage({
                 ) : null}
               </DetailFieldGrid>
               {provider === "OIDC" ? (
-                <p className="mt-4 text-sm text-muted">{t(locale, "users.oidcSignInHint")}</p>
+                <p className="access-security-note">{t(locale, "users.oidcSignInHint")}</p>
               ) : null}
               {showUnlock ? (
                 <MutationForm
                   locale={locale}
                   action={unlockUserLoginAction.bind(null, id)}
-                  className="mt-4"
+                  className="mt-4 access-secure-action"
                 >
                   <p className="mb-3 text-sm text-muted">
-                    {t(locale, "users.unlockLoginHintLocal")}
+                    {provider === "OIDC"
+                      ? t(locale, "users.unlockLoginHintOidc")
+                      : t(locale, "users.unlockLoginHintLocal")}
                   </p>
-                  <SubmitButton locale={locale} variant="ghost">
+                  <SubmitButton locale={locale} variant="secondary">
                     {t(locale, "users.unlockLogin")}
                   </SubmitButton>
                 </MutationForm>
@@ -179,7 +230,7 @@ export default async function UserDetailPage({
                 <MutationForm
                   locale={locale}
                   action={linkKeycloakIdentityAction.bind(null, id)}
-                  className="mt-4"
+                  className="mt-4 access-secure-action"
                 >
                   <p className="mb-3 text-sm text-muted">
                     {t(locale, "users.linkIdentityHint")}
@@ -195,17 +246,95 @@ export default async function UserDetailPage({
               <OfficerReaderSection locale={locale} actor={actor} officer={profile} />
             ) : null}
 
+            <DetailPanel title={t(locale, "users.memberships")}>
+              {profile.organizations && profile.organizations.length > 0 ? (
+                <DataGrid
+                  locale={locale}
+                  features={NESTED_GRID_FEATURES}
+                  exportFilename="egms-user-memberships"
+                  viewHref="/organizations/{id}"
+                  rowIds={profile.organizations.map(
+                    (row) => row.organizationId ?? row.id,
+                  )}
+                  columns={[t(locale, "users.membershipOrg")]}
+                  rows={profile.organizations.map((row) => [
+                    row.name?.trim() ||
+                      row.organizationId ||
+                      row.id,
+                  ])}
+                  searchValues={profile.organizations.map((row) =>
+                    [row.name, row.organizationId, row.id].filter(Boolean).join(" "),
+                  )}
+                  empty={t(locale, "users.membershipsEmpty")}
+                />
+              ) : (
+                <p className="text-sm text-muted">{t(locale, "users.membershipsEmpty")}</p>
+              )}
+            </DetailPanel>
+
             <DetailPanel title={t(locale, "users.roles")}>
+              {admin && catalog && !catalog.ok ? (
+                <SectionFailure locale={locale} error={catalog.error} />
+              ) : null}
               <DataGrid
                 locale={locale}
-                features={NESTED_GRID_FEATURES}
+                features={{
+                  ...NESTED_GRID_FEATURES,
+                  edit: canManage,
+                }}
                 exportFilename="egms-user-roles"
                 viewHref={`/users/${id}/roles/{id}`}
                 rowIds={roleRows.map((role) => role.id)}
                 columns={[
-                  t(locale, "common.code"),
-                  t(locale, "common.name"),
+                  { id: "code", label: t(locale, "common.code") },
+                  { id: "name", label: t(locale, "common.name") },
                 ]}
+                create={
+                  canManage && assignRoleOptions.length > 0
+                    ? {
+                        label: t(locale, "users.assignRole"),
+                        title: t(locale, "users.assignRole"),
+                        description: t(locale, "users.editRoleBody"),
+                        form: (
+                          <AssignUserRoleForm
+                            locale={locale}
+                            userId={id}
+                            roles={assignRoleOptions}
+                            organizations={orgRows}
+                          />
+                        ),
+                      }
+                    : undefined
+                }
+                edit={
+                  canManage
+                    ? {
+                        title: t(locale, "users.editRoleTitle"),
+                        description: t(locale, "users.editRoleBody"),
+                        forms: Object.fromEntries(
+                          roleRows.map((role) => {
+                            const current = roleOptionsById.get(role.id);
+                            const editOptions = [
+                              ...(current ? [current] : []),
+                              ...assignRoleOptions.filter((item) => item.id !== role.id),
+                            ];
+                            return [
+                              role.id,
+                              <EditUserRoleForm
+                                key={role.id}
+                                locale={locale}
+                                userId={id}
+                                roleId={role.id}
+                                organizationId={role.organizationId}
+                                roles={editOptions}
+                                organizations={orgRows}
+                              />,
+                            ];
+                          }),
+                        ),
+                      }
+                    : undefined
+                }
                 rows={roleRows.map((role) => [
                   <span key={`${role.id}-code`} className="font-mono font-medium">
                     {role.code}
@@ -217,60 +346,18 @@ export default async function UserDetailPage({
                   code: role.code,
                   name: role.name,
                 }))}
-                empty={t(locale, "users.emptyRoles")}
+                empty={
+                  canManage && assignRoleOptions.length === 0 && roleRows.length === 0
+                    ? t(locale, "users.emptyAssignableRoles")
+                    : t(locale, "users.emptyRoles")
+                }
               />
-
-              {canManage ? (
-                <DetailSubpanel title={t(locale, "common.assign")}>
-                  {admin && catalog && !catalog.ok ? (
-                    <SectionFailure locale={locale} error={catalog.error} />
-                  ) : null}
-                  <MutationForm
-                    action={assignRolesAction.bind(null, id)}
-                    locale={locale}
-                    className="page-form-grid"
-                  >
-                    {admin && catalog?.ok ? (
-                      <fieldset className="page-form-grid-span-2 stack-rows space-y-0">
-                        <legend className="label">{t(locale, "users.roles")}</legend>
-                        {catalog.data.map((role) => (
-                          <label
-                            key={role.id}
-                            className="stack-row flex min-h-[var(--touch)] items-center gap-3 py-2"
-                          >
-                            <input
-                              type="checkbox"
-                              name="roleIds"
-                              value={role.id}
-                              defaultChecked={assignedIds.has(role.id) || assignedCodes.has(role.code)}
-                            />
-                            <span>
-                              <span className="font-medium">{role.name}</span>
-                              <span className="ml-2 font-mono text-xs text-muted">{role.code}</span>
-                            </span>
-                          </label>
-                        ))}
-                      </fieldset>
-                    ) : (
-                      <Field label={t(locale, "users.roleIds")}>
-                        <input className="field" name="roleIds" required />
-                      </Field>
-                    )}
-                    {organizations?.ok ? (
-                      <UserAssignRolesOrganizationField
-                        locale={locale}
-                        organizations={organizations.data}
-                      />
-                    ) : null}
-                    <SubmitButton locale={locale} className="page-form-grid-span-2 sm:w-fit">
-                      {t(locale, "common.assign")}
-                    </SubmitButton>
-                  </MutationForm>
-                </DetailSubpanel>
-              ) : null}
             </DetailPanel>
 
-            <DetailPanel title={t(locale, "users.sessions")}>
+            <DetailPanel
+              title={t(locale, "users.devicesTitle")}
+              description={t(locale, "users.devicesBody")}
+            >
               {sessions.ok ? (
                 <DataGrid
                   locale={locale}

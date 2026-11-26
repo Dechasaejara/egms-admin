@@ -35,10 +35,13 @@ export function notificationPreview(notification: Pick<Notification, "subject" |
   return body || subject || "";
 }
 
+/** Wave 9 §13: unread = delivered in-app row with null readAt. */
 export function isNotificationUnread(notification: Pick<Notification, "readAt" | "status">) {
   if (notification.readAt) return false;
-  const status = (notification.status ?? "DELIVERED").toUpperCase();
+  const status = (notification.status ?? "").toUpperCase();
   if (status === "READ" || status === "FAILED" || status === "CANCELLED") return false;
+  // Only DELIVERED (or legacy rows without status) count toward the badge/inbox unread style.
+  if (status && status !== "DELIVERED") return false;
   return true;
 }
 

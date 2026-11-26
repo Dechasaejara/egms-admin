@@ -23,6 +23,8 @@
 # misc
 .DS_Store
 *.pem
+.tmp-openapi*.json
+.tmp-*
 
 # debug
 /.debug/

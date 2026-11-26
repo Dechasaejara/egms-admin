@@ -85,7 +85,6 @@ function CapDesignerSourceFiltersInner({
       className="cap-designer-source"
       aria-label={t(locale, "designer.sourceTitle")}
     >
-      <p className="cap-designer-source-kicker">{t(locale, "designer.sourceTitle")}</p>
       <div className="cap-designer-source-filters">
         <SourceFilterField facet="organization" loadingFacet={loadingFacet}>
           <DropdownField

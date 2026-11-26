@@ -66,6 +66,8 @@ export type BusinessStampAccountingValue = {
 
 export type OpsDotcodeValue = {
   syncGenerateCap?: number;
+  /** Printed QR offline verify — wave 9 `ops.dotcode.offlineQrVerify`. */
+  offlineQrVerify?: boolean;
 };
 
 export type ScalarValueType = "string" | "number" | "boolean";
@@ -267,6 +269,7 @@ export function opsDotcodeFromValue(value: unknown): OpsDotcodeValue {
   const numeric = typeof cap === "number" ? cap : Number(cap);
   return {
     syncGenerateCap: Number.isInteger(numeric) && numeric >= 1 && numeric <= 5000 ? numeric : 500,
+    offlineQrVerify: record.offlineQrVerify === true,
   };
 }
 
@@ -320,8 +323,11 @@ export function formatConfigValue(config: SystemConfig, locale: Locale) {
 
   if (kind === "opsDotcode") {
     const dotcode = opsDotcodeFromValue(value);
-    return t(locale, "admin.syncGenerateCapValue", {
+    return t(locale, "admin.opsDotcodeSummary", {
       cap: String(dotcode.syncGenerateCap ?? 500),
+      qr: dotcode.offlineQrVerify
+        ? t(locale, "admin.offlineQrVerifyOnShort")
+        : t(locale, "admin.offlineQrVerifyOffShort"),
     });
   }
 

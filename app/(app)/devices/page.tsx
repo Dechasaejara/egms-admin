@@ -9,6 +9,10 @@ import {
   canReadDeviceMonitor,
   needsOrganizationScopePicker,
 } from "@/lib/auth/permissions";
+import {
+  parseDeviceMonitorListPresence,
+  parseDeviceMonitorListType,
+} from "@/lib/device-monitor-list";
 import { t } from "@/lib/i18n";
 import {
   organizationScopeParam,
@@ -25,6 +29,9 @@ export default async function DevicesPage({
     organizationId?: string;
     page?: string;
     pageSize?: string;
+    facilityId?: string;
+    type?: string;
+    presence?: string;
   }>;
 }) {
   const [params, { locale, session }] = await Promise.all([
@@ -49,6 +56,9 @@ export default async function DevicesPage({
   const organizationParam = showOrganizationFilter
     ? await organizationScopeParam(params.organizationId)
     : undefined;
+  const facilityId = params.facilityId?.trim() || undefined;
+  const type = parseDeviceMonitorListType(params.type);
+  const presence = parseDeviceMonitorListPresence(params.presence);
 
   const organizations = showOrganizationFilter
     ? await query((token) => listOrganizationsForScopePicker(token))
@@ -68,6 +78,7 @@ export default async function DevicesPage({
                 organizations={organizations.data}
                 value={organizationParam ?? organizationId ?? "all"}
                 includeAll
+                alsoClear={["page", "facilityId", "type", "presence"]}
               />
             ) : (
               <SectionFailure locale={locale} error={organizations.error} />
@@ -81,6 +92,9 @@ export default async function DevicesPage({
           user={user}
           organizationId={organizationId ?? undefined}
           paginationParams={params}
+          facilityId={facilityId}
+          type={type}
+          presence={presence}
         />
       </PageListShell>
     </>

@@ -11,6 +11,7 @@ export function CreatePermissionForm({ locale }: { locale: Locale }) {
       className="grid gap-4 sm:grid-cols-2"
       validateKey="permission"
     >
+      <input type="hidden" name="_modal" value="1" />
       <Field label={t(locale, "common.code")}>
         <input className="field font-mono" name="code" required autoComplete="off" />
       </Field>

@@ -1,4 +1,4 @@
-import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
+import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { DeviceMonitorLiveRefresh } from "@/components/ops/DeviceMonitorLiveRefresh";
 import { listDeviceMonitorPage } from "@/lib/api/device-monitor";
 import { coerceMonitorRow } from "@/lib/monitor-normalize";
@@ -10,9 +10,16 @@ import { ReclassifyPrinterForm } from "@/components/forms/ReclassifyPrinterForm"
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { SectionFailure } from "@/components/ui/QueryState";
+import { ServerListToolbar } from "@/components/ui/ServerListToolbar";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { formatDate } from "@/lib/format";
 import { canRegisterFactoryDevice } from "@/lib/auth/permissions";
+import {
+  deviceMonitorPresenceFacetOptions,
+  deviceMonitorTypeFacetOptions,
+  parseDeviceMonitorListPresence,
+  parseDeviceMonitorListType,
+} from "@/lib/device-monitor-list";
 import { t, type Locale } from "@/lib/i18n";
 import { parseListPagination, toServerPagination } from "@/lib/list-pagination";
 import {
@@ -27,30 +34,28 @@ import type { AuthUser } from "@/lib/api/types";
 import type { DeviceMonitorRow } from "@/lib/api/types";
 import { ApiError } from "@/lib/api/client";
 
-const DEVICE_TYPES = [
-  "PRINTER",
-  "CAMERA",
-  "SCANNER",
-  "SENSOR",
-  "VALIDATION_DEVICE",
-  "PACKAGING_DEVICE",
-  "PRODUCTION_LINE_CONTROLLER",
-  "OTHER",
-] as const;
-
 export async function FactoryMonitorTabContent({
   locale,
   user,
   organizationId,
   paginationParams,
+  facilityId,
+  type: typeParam,
+  presence: presenceParam,
 }: {
   locale: Locale;
   user: AuthUser;
   organizationId: string | undefined;
   paginationParams: { page?: string; pageSize?: string };
+  facilityId?: string;
+  type?: string;
+  presence?: string;
 }) {
   const canManage = canRegisterFactoryDevice(user);
   const pagination = parseListPagination(paginationParams);
+  const type = parseDeviceMonitorListType(typeParam);
+  const presence = parseDeviceMonitorListPresence(presenceParam);
+  const facilityFilter = facilityId?.trim() || undefined;
 
   const [facilities, monitorResult] = await Promise.all([
     query((token) =>
@@ -64,6 +69,9 @@ export async function FactoryMonitorTabContent({
           sortBy: "lastSeenAt",
           sortOrder: "desc",
           organizationId: organizationId ?? undefined,
+          facilityId: facilityFilter,
+          type,
+          presence,
         });
       } catch (error) {
         if (
@@ -100,16 +108,13 @@ export async function FactoryMonitorTabContent({
       ? undefined
       : toServerPagination(monitorPayload.pageInfo, pagination.pageSize);
 
-  const presenceOptions = ["ONLINE", "OFFLINE", "DEGRADED"];
-  const uniqueOptionValues = (values: Array<string | null | undefined>) =>
-    [...new Set(values.filter((value): value is string => Boolean(value)))].sort();
-  const statusOptions = uniqueOptionValues(devices.map((item) => item.status));
-  const typeOptions = uniqueOptionValues(
-    devices.map((item) => item.type ?? item.printerClass),
-  );
-  const facilityOptions = uniqueOptionValues(
-    devices.map((item) => item.facility?.nameEn ?? item.facility?.id),
-  );
+  const facilityOptions = (facilities.ok ? facilities.data : []).map((facility) => ({
+    value: facility.id,
+    label: facility.nameEn || facility.nameAm || facility.id,
+    searchText: [facility.nameEn, facility.nameAm, facility.id].filter(Boolean).join(" "),
+  }));
+
+  const hasFilters = Boolean(facilityFilter || type || presence);
 
   return (
     <>
@@ -132,11 +137,41 @@ export async function FactoryMonitorTabContent({
       ) : null}
       <DataGrid
         locale={locale}
-        features={LIST_GRID_FEATURES}
+        features={SERVER_LIST_GRID_FEATURES}
         viewHref="/devices/{id}"
         exportFilename="egms-device-monitor"
         serverPagination={serverPagination}
         initialPageSize={pagination.pageSize}
+        toolbar={
+          routeMissing ? undefined : (
+            <ServerListToolbar
+              locale={locale}
+              facets={[
+                {
+                  param: "facilityId",
+                  value: facilityFilter ?? "",
+                  options: facilityOptions,
+                  placeholder: t(locale, "grid.allValues"),
+                  ariaLabel: t(locale, "common.facility"),
+                },
+                {
+                  param: "type",
+                  value: type ?? "",
+                  options: deviceMonitorTypeFacetOptions(),
+                  placeholder: t(locale, "grid.allValues"),
+                  ariaLabel: t(locale, "ops.deviceType"),
+                },
+                {
+                  param: "presence",
+                  value: presence ?? "",
+                  options: deviceMonitorPresenceFacetOptions(locale),
+                  placeholder: t(locale, "grid.allValues"),
+                  ariaLabel: t(locale, "ops.presence"),
+                },
+              ]}
+            />
+          )
+        }
         create={
           canManage && facilities.ok && !routeMissing
             ? {
@@ -176,84 +211,22 @@ export async function FactoryMonitorTabContent({
             : undefined
         }
         rowIds={devices.map((item, index) => item.id ?? `row-${index}`)}
-        searchValues={devices.map((item) => {
-          const orgEn =
-            item.organization?.legalNameEn ?? item.organization?.organizationCode;
-          return [
-            item.deviceCode,
-            item.id,
-            item.type,
-            item.printerClass,
-            item.presence,
-            item.status,
-            orgEn,
-            item.facility?.nameEn,
-            item.facility?.nameAm,
-          ]
-            .filter(Boolean)
-            .join(" ");
-        })}
-        sortValues={devices.map((item) => ({
-          deviceCode: item.deviceCode ?? item.id,
-          organization:
-            item.organization?.legalNameEn ?? item.organization?.organizationCode ?? "",
-          facility: item.facility?.nameEn ?? "",
-          type: item.type ?? item.printerClass ?? "",
-          presence: item.presence ?? "",
-          status: item.status ?? "",
-          lastSeenAt: item.lastSeenAt ?? "",
-          printPull: monitorCodesInProgress(item.print) ?? -1,
-        }))}
         columns={[
-          { id: "deviceCode", label: t(locale, "ops.deviceCode"), sortable: true },
-          { id: "organization", label: t(locale, "common.organization"), sortable: true },
-          {
-            id: "facility",
-            label: t(locale, "common.facility"),
-            sortable: true,
-            filterable: true,
-            filter: "select",
-            filterOptions: facilityOptions,
-          },
-          {
-            id: "type",
-            label: t(locale, "ops.deviceType"),
-            sortable: true,
-            filterable: true,
-            filter: "select",
-            filterOptions: typeOptions.length ? typeOptions : [...DEVICE_TYPES],
-          },
-          {
-            id: "presence",
-            label: t(locale, "ops.presence"),
-            sortable: true,
-            filterable: true,
-            filter: "select",
-            filterOptions: presenceOptions,
-          },
-          {
-            id: "status",
-            label: t(locale, "common.status"),
-            sortable: true,
-            filterable: true,
-            filter: "select",
-            filterOptions: statusOptions,
-          },
-          {
-            id: "printPull",
-            label: t(locale, "devicesDetail.printPullStatus"),
-            sortable: true,
-          },
-          {
-            id: "lastSeenAt",
-            label: t(locale, "ops.lastSeenAt"),
-            sortable: true,
-          },
+          { id: "deviceCode", label: t(locale, "ops.deviceCode") },
+          { id: "organization", label: t(locale, "common.organization") },
+          { id: "facility", label: t(locale, "common.facility") },
+          { id: "type", label: t(locale, "ops.deviceType") },
+          { id: "presence", label: t(locale, "ops.presence") },
+          { id: "status", label: t(locale, "common.status") },
+          { id: "printPull", label: t(locale, "devicesDetail.printPullStatus") },
+          { id: "lastSeenAt", label: t(locale, "ops.lastSeenAt") },
         ]}
         empty={
           routeMissing
             ? t(locale, "ops.devicesMonitorRouteMissing")
-            : t(locale, "ops.emptyMonitorDevices")
+            : hasFilters
+              ? t(locale, "grid.noResults")
+              : t(locale, "ops.emptyMonitorDevices")
         }
         rows={devices.map((item) => [
           <span key={`${item.id}-c`} className="font-mono">

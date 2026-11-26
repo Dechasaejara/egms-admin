@@ -24,14 +24,14 @@ describe("canUnlockUserLogin", () => {
     ).toBe(true);
   });
 
-  it("denies unlock for locked OIDC accounts", () => {
+  it("allows unlock for locked OIDC accounts (Keycloak brute-force)", () => {
     expect(
       canUnlockUserLogin({
         ...base,
         accountProvider: "OIDC",
         lockedUntil: new Date(Date.now() + 60_000).toISOString(),
       }),
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it("denies unlock when not locked", () => {

@@ -7,6 +7,7 @@ import { StampOrdersPageContent } from "@/components/stamps/StampOrdersPageConte
 import { t } from "@/lib/i18n";
 import { parseListPagination } from "@/lib/list-pagination";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
+import { parseStampOrderListStatus } from "@/lib/stamp-orders-list";
 import { queryStampScopeOrganizations } from "@/lib/stamps/scope-organizations";
 import {
   ensureStampListOrganizationScope,
@@ -29,7 +30,7 @@ export default async function StampOrdersPage({
   ]);
   const { user, token } = session;
   const pagination = parseListPagination(params);
-  const status = params.status?.trim() || undefined;
+  const status = parseStampOrderListStatus(params.status);
   const organizationId = await ensureStampListOrganizationScope(
     token,
     "/stamps/orders",

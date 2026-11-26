@@ -15,6 +15,8 @@ export type ServerListToolbarFacet = {
   param?: string;
   value?: string;
   options: DropdownOption[];
+  /** Visible field label; falls back to `ariaLabel`. */
+  label?: string;
   placeholder?: string;
   ariaLabel?: string;
   alsoClear?: string[];
@@ -46,6 +48,7 @@ export function ServerListToolbar({
           param={facet.param}
           value={facet.value ?? ""}
           options={facet.options}
+          label={facet.label ?? facet.ariaLabel}
           placeholder={facet.placeholder}
           ariaLabel={facet.ariaLabel}
           alsoClear={facet.alsoClear}

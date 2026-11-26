@@ -6,21 +6,28 @@ export function SwitchField({
   name,
   label,
   description,
+  checked,
   defaultChecked = false,
+  onCheckedChange,
   disabled = false,
   className = "",
   value = "on",
 }: {
-  name: string;
+  name?: string;
   label: string;
   description?: string;
+  /** Controlled on/off. Prefer with `onCheckedChange`. */
+  checked?: boolean;
   defaultChecked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
   disabled?: boolean;
   className?: string;
   value?: string;
 }) {
   const id = useId();
-  const [checked, setChecked] = useState(defaultChecked);
+  const [uncontrolled, setUncontrolled] = useState(defaultChecked);
+  const isControlled = checked !== undefined;
+  const isOn = isControlled ? checked : uncontrolled;
 
   return (
     <div className={`switch-field ${className}`.trim()}>
@@ -35,12 +42,17 @@ export function SwitchField({
           id={id}
           className="switch-input"
           type="checkbox"
+          role="switch"
           name={name}
           value={value}
-          checked={checked}
+          checked={isOn}
           disabled={disabled}
           aria-labelledby={`${id}-label`}
-          onChange={(event) => setChecked(event.target.checked)}
+          onChange={(event) => {
+            const next = event.target.checked;
+            if (!isControlled) setUncontrolled(next);
+            onCheckedChange?.(next);
+          }}
         />
         <span className="switch-track" aria-hidden="true">
           <span className="switch-thumb" />

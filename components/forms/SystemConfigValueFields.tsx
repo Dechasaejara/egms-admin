@@ -5,6 +5,7 @@ import { BilingualField, Field } from "@/components/ui/Bilingual";
 import { DropdownField } from "@/components/ui/Dropdown";
 import type { SystemConfig } from "@/lib/api/types";
 import { t, type Locale } from "@/lib/i18n";
+import { OpsDotcodeFields } from "@/components/forms/OpsDotcodeFields";
 import {
   businessComplianceFromValue,
   businessLicensingFromValue,
@@ -341,18 +342,11 @@ export function SystemConfigValueFields({
           </>
         ) : null}
         {kind === "opsDotcode" ? (
-          <Field label={t(locale, "admin.syncGenerateCap")}>
-            <input
-              className="field"
-              name="syncGenerateCap"
-              type="number"
-              min={1}
-              max={5000}
-              step={1}
-              defaultValue={opsDotcodeFromValue(value).syncGenerateCap ?? 500}
-              required
-            />
-          </Field>
+          <OpsDotcodeFields
+            locale={locale}
+            value={opsDotcodeFromValue(value)}
+            span2={span2}
+          />
         ) : null}
         {kind === "scalar" ? (
           <>
@@ -432,18 +426,7 @@ export function SystemConfigValueFields({
         />
       ) : null}
       {kind === "opsDotcode" ? (
-        <Field label={t(locale, "admin.syncGenerateCap")}>
-          <input
-            className="field"
-            name="syncGenerateCap"
-            type="number"
-            min={1}
-            max={5000}
-            step={1}
-            defaultValue={500}
-            required
-          />
-        </Field>
+        <OpsDotcodeFields locale={locale} span2={span2} />
       ) : null}
       {kind === "scalar" ? (
         <>

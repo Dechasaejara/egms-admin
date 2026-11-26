@@ -18,14 +18,13 @@ export function listNotificationsPage(
   filters: NotificationListFilters = {},
 ) {
   const { page, limit, unreadOnly } = filters;
+  // Wave 9 §13: page + limit + optional unreadOnly — not pageSize / isRead.
   return apiPage<Notification>("/notifications", {
     token,
     query: {
       page,
       limit,
-      pageSize: limit,
       unreadOnly: unreadOnly ? "true" : undefined,
-      isRead: unreadOnly ? "false" : undefined,
     },
   });
 }
@@ -78,7 +77,6 @@ export function listAdminNotificationsPage(
     query: {
       page,
       limit,
-      pageSize: limit,
       ...rest,
     },
   });

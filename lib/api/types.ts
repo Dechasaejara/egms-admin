@@ -239,6 +239,8 @@ export type DotcodeStatus = {
   hsmReady?: boolean;
   keysFromEnv?: boolean;
   syncGenerateCap?: number;
+  /** Wave 9 — printed QR mode; true = ~62-char EGMS1 payload, false = 22-char stamp token. */
+  offlineQrVerify?: boolean;
 };
 
 export type PaymentLine = {
@@ -990,7 +992,8 @@ export type AdminRole = {
   isSystem?: boolean;
   isOrganizational?: boolean;
   status?: string;
-  permissions?: AdminPermission[];
+  /** Wave 9 role detail — objects, codes, or join rows; normalize via `role-permissions`. */
+  permissions?: AdminPermission[] | string[] | unknown[];
   permissionIds?: string[];
 };
 

@@ -30,7 +30,7 @@ export function stampMarkCompositionPatch(
     case "merged_dot_dominant":
       return { showQr: true, showDotCode: true, stampMarkLayout: "nested_dot_emphasis" };
     default:
-      return { showQr: true, showDotCode: true, stampMarkLayout: "nested_corner" };
+      return { showQr: true, showDotCode: true, stampMarkLayout: "nested_dot_emphasis" };
   }
 }
 

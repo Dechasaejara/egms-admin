@@ -2,6 +2,7 @@
 
 import { Suspense, useCallback } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Field } from "@/components/ui/Bilingual";
 import { Dropdown, type DropdownOption } from "@/components/ui/Dropdown";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -10,6 +11,7 @@ function ServerGridFacetSelectInner({
   param = "status",
   value = "",
   options,
+  label,
   placeholder,
   ariaLabel,
   alsoClear = ["page"],
@@ -18,6 +20,7 @@ function ServerGridFacetSelectInner({
   param?: string;
   value?: string;
   options: DropdownOption[];
+  label?: string;
   placeholder?: string;
   ariaLabel?: string;
   alsoClear?: string[];
@@ -25,6 +28,7 @@ function ServerGridFacetSelectInner({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const fieldLabel = label?.trim() || ariaLabel?.trim() || t(locale, "common.status");
 
   const onValueChange = useCallback(
     (next: string) => {
@@ -41,17 +45,21 @@ function ServerGridFacetSelectInner({
   );
 
   return (
-    <Dropdown
-      locale={locale}
-      options={options}
-      value={value}
-      onValueChange={onValueChange}
-      placeholder={placeholder ?? t(locale, "grid.allValues")}
-      searchable
-      clearable
-      className="data-grid-facet"
-      aria-label={ariaLabel ?? t(locale, "common.status")}
-    />
+    <div className="data-grid-facet">
+      <Field label={fieldLabel}>
+        <Dropdown
+          locale={locale}
+          options={options}
+          value={value}
+          onValueChange={onValueChange}
+          placeholder={placeholder ?? t(locale, "grid.allValues")}
+          searchable
+          clearable
+          className="data-grid-facet-control"
+          aria-label={ariaLabel ?? fieldLabel}
+        />
+      </Field>
+    </div>
   );
 }
 

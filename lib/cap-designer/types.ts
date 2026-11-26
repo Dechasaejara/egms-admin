@@ -130,7 +130,7 @@ export const DEFAULT_CAP_DESIGN: CapDesignState = {
   stampUid: "",
   qrSize: 100,
   qrOffsetY: 0,
-  stampMarkLayout: "nested_corner",
+  stampMarkLayout: "nested_dot_emphasis",
   showQr: true,
 
   uiId: "",

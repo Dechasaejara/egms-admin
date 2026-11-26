@@ -186,16 +186,40 @@ export type StampListFilters = {
   pageSize?: number;
 };
 
+/**
+ * OpenAPI: `GET /stamp-batches/{id}/stamps` — batch-scoped inventory.
+ * Org list `GET /organizations/{id}/stamps` has no `batchId` query param.
+ */
+export function listStampBatchStampsPage(
+  token: string,
+  batchId: string,
+  filters: Omit<StampListFilters, "batchId"> = {},
+) {
+  const { page, pageSize, status } = filters;
+  return apiPage<Stamp>(`/stamp-batches/${batchId}/stamps`, {
+    token,
+    query: {
+      status: status || undefined,
+      page,
+      pageSize,
+      limit: pageSize,
+    },
+  });
+}
+
 export function listStampsPage(
   token: string,
   organizationId: string,
   filters: StampListFilters = {},
 ) {
-  const { page, pageSize, ...rest } = filters;
+  const { page, pageSize, batchId, status } = filters;
+  if (batchId) {
+    return listStampBatchStampsPage(token, batchId, { page, pageSize, status });
+  }
   return apiPage<Stamp>(`/organizations/${organizationId}/stamps`, {
     token,
     query: {
-      ...rest,
+      status: status || undefined,
       page,
       pageSize,
       limit: pageSize,
@@ -208,11 +232,22 @@ export function listStampsAll(
   organizationId: string,
   filters: Omit<StampListFilters, "page" | "pageSize"> = {},
 ) {
+  const { batchId, status } = filters;
+  if (batchId) {
+    return apiListAll<Stamp>(
+      `/stamp-batches/${batchId}/stamps`,
+      {
+        token,
+        query: { status: status || undefined },
+      },
+      { maxPages: 25, pageSize: 50 },
+    );
+  }
   return apiListAll<Stamp>(
     `/organizations/${organizationId}/stamps`,
     {
       token,
-      query: filters,
+      query: { status: status || undefined },
     },
     { maxPages: 25, pageSize: 50 },
   );

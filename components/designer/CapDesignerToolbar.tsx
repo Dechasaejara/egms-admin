@@ -73,11 +73,24 @@ export function CapDesignerToolbar({
       : null;
 
   return (
-    <header className="cap-designer-toolbar cap-designer-toolbar-minimal" aria-label={t(locale, "designer.studioTitle")}>
+    <header
+      className="cap-designer-toolbar cap-designer-toolbar-minimal"
+      aria-label={t(locale, "designer.studioTitle")}
+    >
       <div className="cap-designer-toolbar-row">
         <div className="cap-designer-toolbar-brand">
           <h1 className="cap-designer-toolbar-title">{t(locale, "designer.title")}</h1>
           {contextLine ? <p className="cap-designer-toolbar-context">{contextLine}</p> : null}
+        </div>
+        <div className="cap-designer-toolbar-actions">
+          <CapDesignerDownloadMenu
+            locale={locale}
+            design={design}
+            registryContext={registryContext}
+            includePreviewCard={includePreviewCard}
+            onNotify={onNotify}
+            onError={onError}
+          />
         </div>
       </div>
 
@@ -95,19 +108,6 @@ export function CapDesignerToolbar({
           loadingFacet={sourceLoadingFacet}
           onSourceChange={onSourceChange}
         />
-        <div className="cap-designer-toolbar-actions">
-        <div className="cap-designer-toolbar-download">
-          <span className="label cap-designer-toolbar-download-label">{t(locale, "designer.downloadMenu")}</span>
-          <CapDesignerDownloadMenu
-            locale={locale}
-            design={design}
-            registryContext={registryContext}
-            includePreviewCard={includePreviewCard}
-            onNotify={onNotify}
-            onError={onError}
-          />
-        </div>
-        </div>
       </div>
     </header>
   );

@@ -8,6 +8,10 @@ import { PageEmptyState, PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ListGridSkeleton, SectionFailure } from "@/components/ui/QueryState";
 import { t } from "@/lib/i18n";
+import {
+  parseStampListStatus,
+  parseStampReturnListStatus,
+} from "@/lib/inventory-list";
 import { parseListPagination } from "@/lib/list-pagination";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { queryStampScopeOrganizations } from "@/lib/stamps/scope-organizations";
@@ -34,8 +38,11 @@ export default async function InventoryPage({
   ]);
   const { user, token } = session;
   const batchId = params.batchId?.trim() || undefined;
-  const status = params.status?.trim() || undefined;
   const view = parseInventoryListView(params.view);
+  const status =
+    view === "returns"
+      ? parseStampReturnListStatus(params.status)
+      : parseStampListStatus(params.status);
   const pagination = parseListPagination(params);
   const stampListFilters = {
     ...(batchId ? { batchId } : {}),

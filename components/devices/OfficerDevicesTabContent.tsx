@@ -1,31 +1,52 @@
-import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
+import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { RegisterOfficerDeviceForm } from "@/components/forms/RegisterOfficerDeviceForm";
-import { listAllOfficerDevices } from "@/lib/api/officer-devices";
+import { listOfficerDevicesPage } from "@/lib/api/officer-devices";
 import { listAllFieldOfficers } from "@/lib/api/field-officers";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { SectionFailure } from "@/components/ui/QueryState";
+import { ServerListToolbar } from "@/components/ui/ServerListToolbar";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import {
   canReadFieldOfficers,
   canRegisterOfficerDevice,
   displayName,
 } from "@/lib/auth/permissions";
+import {
+  officerDeviceTrustFacetOptions,
+  parseOfficerDeviceTrustStatus,
+} from "@/lib/officer-devices-list";
 import { t, type Locale } from "@/lib/i18n";
+import type { ListPaginationParams } from "@/lib/list-pagination";
+import { toServerPagination } from "@/lib/list-pagination";
 import { query } from "@/lib/query";
 import type { AuthUser } from "@/lib/api/types";
 import { PageFailure } from "@/components/ui/QueryState";
 
-const TRUST_STATUSES = ["UNKNOWN", "TRUSTED", "REVOKED"] as const;
-
 export async function OfficerDevicesTabContent({
   locale,
   user,
+  pagination,
+  officerId,
+  trustStatus: trustStatusParam,
 }: {
   locale: Locale;
   user: AuthUser;
+  pagination: ListPaginationParams;
+  officerId?: string;
+  trustStatus?: string;
 }) {
+  const trustStatus = parseOfficerDeviceTrustStatus(trustStatusParam);
+  const officerFilter = officerId?.trim() || undefined;
+
   const [devices, officers] = await Promise.all([
-    query((token) => listAllOfficerDevices(token)),
+    query((token) =>
+      listOfficerDevicesPage(token, {
+        officerId: officerFilter,
+        trustStatus,
+        page: pagination.page,
+        pageSize: pagination.pageSize,
+      }),
+    ),
     canReadFieldOfficers(user)
       ? query((token) => listAllFieldOfficers(token))
       : Promise.resolve(null),
@@ -40,14 +61,18 @@ export async function OfficerDevicesTabContent({
     (officer) => (officer.status ?? "").toUpperCase() === "ACTIVE",
   );
   const registerFormReady = Boolean(officers?.ok && activeOfficers.length);
-
-  const trustOptions = Array.from(
-    new Set(
-      devices.data
-        .map((row) => (row.trustStatus ?? "").toUpperCase())
-        .filter(Boolean),
-    ),
-  ).sort();
+  const serverPagination = toServerPagination(
+    devices.data.pageInfo,
+    pagination.pageSize,
+    pagination.page,
+  );
+  const rows = devices.data.data;
+  const officerOptions = officerRows.map((officer) => ({
+    value: officer.id,
+    label: displayName(officer),
+    searchText: [displayName(officer), officer.id].join(" "),
+  }));
+  const hasFilters = Boolean(officerFilter || trustStatus);
 
   return (
     <>
@@ -62,9 +87,32 @@ export async function OfficerDevicesTabContent({
       </p>
       <DataGrid
         locale={locale}
-        features={{ ...LIST_GRID_FEATURES, edit: false }}
+        features={{ ...SERVER_LIST_GRID_FEATURES, edit: false }}
         exportFilename="egms-officer-devices"
         viewHref="/officer-devices/{id}"
+        serverPagination={serverPagination}
+        initialPageSize={pagination.pageSize}
+        toolbar={
+          <ServerListToolbar
+            locale={locale}
+            facets={[
+              {
+                param: "officerId",
+                value: officerFilter ?? "",
+                options: officerOptions,
+                placeholder: t(locale, "grid.allValues"),
+                ariaLabel: t(locale, "officerDevices.fieldOfficer"),
+              },
+              {
+                param: "trustStatus",
+                value: trustStatus ?? "",
+                options: officerDeviceTrustFacetOptions(locale),
+                placeholder: t(locale, "grid.allValues"),
+                ariaLabel: t(locale, "officerDevices.trustStatus"),
+              },
+            ]}
+          />
+        }
         create={
           canRegister
             ? {
@@ -86,48 +134,19 @@ export async function OfficerDevicesTabContent({
               }
             : undefined
         }
-        rowIds={devices.data.map((row) => row.id)}
-        searchValues={devices.data.map((row) => {
-          const officer = row.officerId ? officerById.get(row.officerId) : undefined;
-          return [
-            row.deviceCode,
-            row.displayName,
-            row.trustStatus,
-            officer ? displayName(officer) : row.officerId,
-          ]
-            .filter(Boolean)
-            .join(" ");
-        })}
-        sortValues={devices.data.map((row) => {
-          const officer = row.officerId ? officerById.get(row.officerId) : undefined;
-          return {
-            deviceCode: row.deviceCode ?? row.id,
-            displayName: row.displayName ?? "",
-            officer: officer ? displayName(officer) : (row.officerId ?? ""),
-            trustStatus: row.trustStatus ?? "",
-          };
-        })}
+        rowIds={rows.map((row) => row.id)}
         columns={[
-          { id: "deviceCode", label: t(locale, "officerDevices.deviceCode"), sortable: true },
-          { id: "displayName", label: t(locale, "officerDevices.displayName"), sortable: true },
-          {
-            id: "officer",
-            label: t(locale, "officerDevices.fieldOfficer"),
-            filterable: true,
-            filter: "select",
-            sortable: true,
-          },
-          {
-            id: "trustStatus",
-            label: t(locale, "officerDevices.trustStatus"),
-            filterable: true,
-            filter: "select",
-            filterOptions: trustOptions.length ? trustOptions : [...TRUST_STATUSES],
-            sortable: true,
-          },
+          { id: "deviceCode", label: t(locale, "officerDevices.deviceCode") },
+          { id: "displayName", label: t(locale, "officerDevices.displayName") },
+          { id: "officer", label: t(locale, "officerDevices.fieldOfficer") },
+          { id: "trustStatus", label: t(locale, "officerDevices.trustStatus") },
         ]}
-        empty={t(locale, "officerDevices.emptyList")}
-        rows={devices.data.map((row) => {
+        empty={
+          hasFilters
+            ? t(locale, "grid.noResults")
+            : t(locale, "officerDevices.emptyList")
+        }
+        rows={rows.map((row) => {
           const officer = row.officerId ? officerById.get(row.officerId) : undefined;
           return [
             <span key={`${row.id}-code`} className="font-mono font-medium">

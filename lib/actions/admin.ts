@@ -147,7 +147,7 @@ export async function createPermissionAction(
   ]);
   if (required) return required;
 
-  return runMutation("/roles", (token) =>
+  return runMutation(["/permissions", "/roles"], (token) =>
     createAdminPermission(token, {
       code: text(formData, "code"),
       name: text(formData, "name"),

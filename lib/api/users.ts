@@ -22,72 +22,52 @@ export type CreateUserInput = {
 
 export type UpdateUserInput = Partial<CreateUserInput>;
 
-const NO_USER_FILTERS: {
-  search?: string;
-  status?: string;
-  userType?: string;
-} = {};
-
-export function listUsers(
-  token: string,
-  filters: {
-    search?: string;
-    status?: string;
-    userType?: string;
-  } = NO_USER_FILTERS,
-) {
-  return listUsersCached(
-    token,
-    filters.search ?? "",
-    filters.status ?? "",
-    filters.userType ?? "",
-  );
+export function listUsers(token: string) {
+  return listUsersCached(token);
 }
 
-/** Wave 9 — GET /users accepts `page` + `limit` (not `pageSize`). */
+/**
+ * OpenAPI GET /users query: `page`, `limit`, `sortBy`, `sortOrder` only.
+ * (Not `pageSize`, `search`, `status`, or `userType`.)
+ */
 const USERS_LIST_PAGE_SIZE = 20;
 
-const listUsersCached = cache(
-  async (token: string, search: string, status: string, userType: string) => {
-    const rows: AuthUser[] = [];
-    for (let page = 1; page <= 50; page += 1) {
-      const result = await apiPage<AuthUser>("/users", {
-        token,
-        query: {
-          search: search || undefined,
-          status: status || undefined,
-          userType: userType || undefined,
-          page,
-          limit: USERS_LIST_PAGE_SIZE,
-        },
-      });
-      rows.push(...result.data);
-      if (!result.pageInfo.hasNextPage || result.data.length < USERS_LIST_PAGE_SIZE) {
-        break;
-      }
+const listUsersCached = cache(async (token: string) => {
+  const rows: AuthUser[] = [];
+  for (let page = 1; page <= 50; page += 1) {
+    const result = await apiPage<AuthUser>("/users", {
+      token,
+      query: {
+        page,
+        limit: USERS_LIST_PAGE_SIZE,
+        sortBy: "createdAt",
+        sortOrder: "desc",
+      },
+    });
+    rows.push(...result.data);
+    if (!result.pageInfo.hasNextPage || result.data.length < USERS_LIST_PAGE_SIZE) {
+      break;
     }
-    return rows;
-  },
-);
+  }
+  return rows;
+});
 
 export function listUsersPage(
   token: string,
   filters: {
-    search?: string;
-    status?: string;
-    userType?: string;
     page?: number;
     pageSize?: number;
+    sortBy?: string;
+    sortOrder?: "asc" | "desc";
   } = {},
 ) {
   return apiPage<AuthUser>("/users", {
     token,
     query: {
-      search: filters.search || undefined,
-      status: filters.status || undefined,
-      userType: filters.userType || undefined,
       page: filters.page,
       limit: filters.pageSize,
+      sortBy: filters.sortBy || "createdAt",
+      sortOrder: filters.sortOrder || "desc",
     },
   });
 }

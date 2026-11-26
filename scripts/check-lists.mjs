@@ -96,7 +96,6 @@ const LIST_PROTOCOL_DEFER = new Set([
   "app/(app)/audit/page.tsx",
   "app/(app)/integrations/page.tsx",
   "app/(app)/operations/page.tsx",
-  "app/(app)/devices/page.tsx",
   "app/(app)/uid-policies/page.tsx",
   "app/(app)/system-config/page.tsx",
   "app/(app)/broadcasts/page.tsx",

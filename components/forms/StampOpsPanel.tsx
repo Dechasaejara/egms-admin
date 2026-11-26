@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { createStampReturnAction } from "@/lib/actions/stamps";
 import { StampTransitionBulkForm } from "@/components/stamps/StampTransitionForm";
 import { StampReturnFields } from "@/components/forms/StampReturnFields";
@@ -13,7 +13,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useGridSelection } from "@/components/ui/useGridSelection";
 import { formatDate } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
-import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
+import { LIST_GRID_FEATURES, SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import type { Facility, Stamp } from "@/lib/api/types";
 import {
   buildStampGridLookups,
@@ -43,6 +43,8 @@ export function StampOpsPanel({
   initialPageSize,
   create,
   lookups: lookupsInput,
+  toolbar,
+  empty,
 }: {
   locale: Locale;
   stamps: Stamp[];
@@ -56,7 +58,10 @@ export function StampOpsPanel({
   serverPagination?: DataGridServerPagination;
   initialPageSize?: number;
   lookups?: StampGridLookups;
+  toolbar?: ReactNode;
+  empty?: string;
 }) {
+  const serverList = Boolean(serverPagination);
   const lookups = useMemo(
     () =>
       lookupsInput ??
@@ -174,14 +179,31 @@ export function StampOpsPanel({
       <DataGrid
         locale={locale}
         create={gridCreate}
+        toolbar={toolbar}
         columns={[
           { id: "uid", label: t(locale, "common.uid") },
-          { id: "organization", label: t(locale, "common.organization"), filterable: true },
-          { id: "product", label: t(locale, "common.product"), filterable: true },
+          {
+            id: "organization",
+            label: t(locale, "common.organization"),
+            filterable: !serverList,
+          },
+          {
+            id: "product",
+            label: t(locale, "common.product"),
+            filterable: !serverList,
+          },
           { id: "batch", label: t(locale, "common.batch") },
-          { id: "facility", label: t(locale, "common.facility"), filterable: true },
+          {
+            id: "facility",
+            label: t(locale, "common.facility"),
+            filterable: !serverList,
+          },
           { id: "created", label: t(locale, "common.created") },
-          { id: "status", label: t(locale, "common.status"), filterable: true },
+          {
+            id: "status",
+            label: t(locale, "common.status"),
+            filterable: !serverList,
+          },
         ]}
         rows={stamps.map((stamp) => {
           const locked = isPrintPoolLockedStampStatus(stamp.status);
@@ -284,11 +306,19 @@ export function StampOpsPanel({
         })}
         rowIds={rowIds}
         viewHref="/inventory/{id}"
-        searchValues={stamps.map((stamp) => stampGridSearchText(stamp, lookups))}
-        sortValues={stamps.map((stamp) => stampGridSortValues(stamp, lookups))}
-        empty={t(locale, "inventory.empty")}
+        searchValues={
+          serverList
+            ? undefined
+            : stamps.map((stamp) => stampGridSearchText(stamp, lookups))
+        }
+        sortValues={
+          serverList
+            ? undefined
+            : stamps.map((stamp) => stampGridSortValues(stamp, lookups))
+        }
+        empty={empty ?? t(locale, "inventory.empty")}
         features={{
-          ...LIST_GRID_FEATURES,
+          ...(serverList ? SERVER_LIST_GRID_FEATURES : LIST_GRID_FEATURES),
           export: true,
           edit: false,
           print: true,

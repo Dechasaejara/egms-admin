@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { NavMenu } from "@/components/layout/NavMenu";
 import { ShellToggleButton } from "@/components/layout/ShellToggleButton";
+import { AppLogo } from "@/components/ui/AppLogo";
 import type { AuthUser } from "@/lib/api/types";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -23,14 +25,25 @@ export function Sidebar({
   onRequestExpand: () => void;
 }) {
   const product = t(locale, "app.product");
+  const appName = t(locale, "app.name");
 
   return (
     <aside className={`sidebar ${collapsed ? "sidebar-collapsed" : ""}`}>
       <div className="sidebar-brand">
-        <div className="sidebar-brand-copy">
-          <p className="sidebar-brand-product">{product}</p>
-          <p className="sidebar-brand-title">{t(locale, "app.name")}</p>
-        </div>
+        <Link
+          href="/"
+          className="sidebar-brand-home"
+          aria-label={appName}
+          title={collapsed ? `${product} · ${appName}` : undefined}
+        >
+          <span className="brand-mark sidebar-brand-mark">
+            <AppLogo alt={product} size="sm" />
+          </span>
+          <div className="sidebar-brand-copy">
+            <p className="sidebar-brand-product">{product}</p>
+            <p className="sidebar-brand-title">{appName}</p>
+          </div>
+        </Link>
         <ShellToggleButton
           kind={collapsed ? "expand" : "collapse"}
           label={toggleLabel}

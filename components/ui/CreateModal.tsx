@@ -34,13 +34,19 @@ export function FormModal({
   onClose,
   title,
   description,
+  ariaLabel,
+  size = "default",
   children,
 }: {
   locale: Locale;
   open: boolean;
   onClose: () => void;
-  title: string;
+  title?: string;
   description?: string;
+  /** Accessible name when `title` is omitted (no visible header text). */
+  ariaLabel?: string;
+  /** Wider dialog for preview-heavy surfaces (e.g. SVG export). */
+  size?: "default" | "wide";
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -71,7 +77,7 @@ export function FormModal({
     <FormModalContext.Provider value={{ onSuccess }}>
       <dialog
         ref={dialogRef}
-        className="modal"
+        className={size === "wide" ? "modal modal--wide" : "modal"}
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         onCancel={(event) => {
@@ -81,12 +87,18 @@ export function FormModal({
         onClose={onClose}
       >
         <div className="modal-panel">
-          <header className="modal-header">
+          <header className={`modal-header${title ? "" : " modal-header--compact"}`}>
             <div className="min-w-0 flex-1">
-              <h2 id={titleId} className="ui-section-title">
-                {title}
-              </h2>
-              {description ? (
+              {title ? (
+                <h2 id={titleId} className="ui-section-title">
+                  {title}
+                </h2>
+              ) : (
+                <span id={titleId} className="sr-only">
+                  {ariaLabel ?? t(locale, "common.close")}
+                </span>
+              )}
+              {title && description ? (
                 <p id={descriptionId} className="ui-section-desc mt-1">
                   {description}
                 </p>

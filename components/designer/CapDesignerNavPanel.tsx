@@ -53,27 +53,28 @@ export function CapDesignerNavPanel({
           const hidden = visibilityKey ? !design[visibilityKey] : false;
           return (
             <li key={layer.id}>
-              <button
-                type="button"
+              <div
                 className={`cap-designer-layer-item ${selected ? "is-selected" : ""}`.trim()}
                 aria-current={selected ? "true" : undefined}
-                onClick={() => onSelect(layer.id)}
               >
-                <span className="cap-designer-layer-name">{t(locale, layer.labelKey)}</span>
+                <button
+                  type="button"
+                  className="cap-designer-layer-select"
+                  onClick={() => onSelect(layer.id)}
+                >
+                  <span className="cap-designer-layer-name">{t(locale, layer.labelKey)}</span>
+                </button>
                 {visibilityKey ? (
                   <button
                     type="button"
                     className={`cap-designer-layer-eye ${hidden ? "is-off" : ""}`.trim()}
                     aria-label={t(locale, hidden ? "designer.layerShow" : "designer.layerHide")}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onToggleVisibility(visibilityKey, hidden);
-                    }}
+                    onClick={() => onToggleVisibility(visibilityKey, hidden)}
                   >
                     {hidden ? "◌" : "◉"}
                   </button>
                 ) : null}
-              </button>
+              </div>
             </li>
           );
         })}

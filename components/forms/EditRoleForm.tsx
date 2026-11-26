@@ -6,6 +6,7 @@ import { Field } from "@/components/ui/Bilingual";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import type { QueryFailure } from "@/lib/query";
 import { t, type Locale } from "@/lib/i18n";
+import { roleSelectedPermissionIds } from "@/lib/role-permissions";
 
 export function EditRoleForm({
   locale,
@@ -20,10 +21,7 @@ export function EditRoleForm({
   permissionsError?: QueryFailure;
   modal?: boolean;
 }) {
-  const selected = new Set([
-    ...(role.permissionIds ?? []),
-    ...(role.permissions ?? []).map((permission) => permission.id),
-  ]);
+  const selected = roleSelectedPermissionIds(role, permissions ?? []);
   const organizational = organizationalRoleAllowed(role.code);
   const lockedCodes = keepsAdminSystem(role.code) ? new Set(["admin:system"]) : undefined;
   const span2 = modal ? "sm:col-span-2" : "page-form-grid-span-2";

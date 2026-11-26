@@ -338,7 +338,10 @@ export async function StampOrderHub({
                 <p className="text-sm text-ink-soft">{t(locale, "stamps.allBatchesIssued")}</p>
                 <div className="flex flex-wrap gap-3">
                   <Link
-                    href={inventoryListHref("stamps", order.organizationId)}
+                    href={inventoryListHref("stamps", {
+                      organizationId: order.organizationId,
+                      batchId: stampBatchId || batches[0]?.id,
+                    })}
                     className="btn btn-primary"
                   >
                     {t(locale, "nav.inventory")}

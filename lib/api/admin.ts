@@ -16,15 +16,22 @@ import type {
   WorkflowInstance,
 } from "@/lib/api/types";
 
-export function listAdminRoles(token: string) {
-  return apiListAll<AdminRole>("/admin/roles", { token });
+/**
+ * OpenAPI (`GET /admin/roles`, `GET /admin/permissions`): no query params —
+ * gateway returns the full collection (array or `{ data }`).
+ */
+async function adminCollection<T>(token: string, path: string) {
+  const result = await apiPage<T>(path, { token });
+  return result.data;
 }
 
-export function listAdminRolesPage(
-  token: string,
-  filters: { page?: number; pageSize?: number; search?: string } = {},
-) {
-  return apiPage<AdminRole>("/admin/roles", { token, query: filters });
+export function listAdminRoles(token: string) {
+  return adminCollection<AdminRole>(token, "/admin/roles");
+}
+
+/** @deprecated Prefer `listAdminRoles` — OpenAPI lists roles without pagination. */
+export async function listAdminRolesPage(token: string) {
+  return apiPage<AdminRole>("/admin/roles", { token });
 }
 
 export function getAdminRole(token: string, id: string) {
@@ -70,7 +77,7 @@ export function deleteAdminRole(token: string, id: string) {
 }
 
 export function listAdminPermissions(token: string) {
-  return apiListAll<AdminPermission>("/admin/permissions", { token });
+  return adminCollection<AdminPermission>(token, "/admin/permissions");
 }
 
 export function createAdminPermission(

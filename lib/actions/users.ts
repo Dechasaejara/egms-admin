@@ -145,6 +145,18 @@ export async function deleteUserAction(
   });
 }
 
+function roleIdsFromForm(formData: FormData) {
+  return [
+    ...new Set(
+      formData
+        .getAll("roleIds")
+        .flatMap((item) => String(item).split(/[\s,]+/))
+        .map((item) => item.trim())
+        .filter(Boolean),
+    ),
+  ];
+}
+
 export async function assignRolesAction(
   id: string,
   _prev: ActionState,
@@ -152,16 +164,39 @@ export async function assignRolesAction(
 ): Promise<ActionState> {
   const auth = await requireUserManager();
   if (isActionState(auth)) return auth;
-  const roleIds = formData
-    .getAll("roleIds")
-    .flatMap((item) => String(item).split(/[\s,]+/))
-    .filter(Boolean);
+  const roleIds = roleIdsFromForm(formData);
+  if (roleIds.length === 0) {
+    return { errorKey: "validation.requiredRoleIds" };
+  }
   return runMutation(`/users/${id}`, (token) =>
     assignUserRoles(token, id, {
       roleIds,
       organizationId: String(formData.get("organizationId") ?? "").trim() || undefined,
     }),
   { okKey: "toast.userRoleAssigned" });
+}
+
+export async function replaceUserRoleAction(
+  id: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const auth = await requireUserManager();
+  if (isActionState(auth)) return auth;
+  const roleIds = roleIdsFromForm(formData);
+  if (roleIds.length === 0) {
+    return { errorKey: "validation.requiredRoleIds" };
+  }
+  const previousRoleId = String(formData.get("previousRoleId") ?? "").trim();
+  const organizationId =
+    String(formData.get("organizationId") ?? "").trim() || undefined;
+
+  return runMutation(`/users/${id}`, async (token) => {
+    if (previousRoleId) {
+      await removeUserRole(token, id, previousRoleId);
+    }
+    return assignUserRoles(token, id, { roleIds, organizationId });
+  }, { okKey: "toast.userRoleUpdated" });
 }
 
 export async function removeRoleAction(

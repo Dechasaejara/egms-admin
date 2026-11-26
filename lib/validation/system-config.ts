@@ -132,7 +132,13 @@ export function parseSystemConfigValueFromForm(
     const cap = positiveNumber(formData, "syncGenerateCap", "admin.syncCapRange");
     if (typeof cap !== "number") return cap;
     if (!Number.isInteger(cap) || cap > 5000) return { errorKey: "admin.syncCapRange" };
-    return { success: true, value: { syncGenerateCap: cap } };
+    return {
+      success: true,
+      value: {
+        syncGenerateCap: cap,
+        offlineQrVerify: formData.get("offlineQrVerify") === "on",
+      },
+    };
   }
 
   if (kind === "businessLicensing") {

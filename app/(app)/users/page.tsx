@@ -11,7 +11,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { titleCase } from "@/lib/format";
+import { formatDate, titleCase } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { parseListPagination, toServerPagination } from "@/lib/list-pagination";
 import { query } from "@/lib/query";
@@ -179,11 +179,24 @@ export default async function UsersPage({
             titleCase(user.userType),
             accountProviderLabel(locale, userAccountProvider(user)),
             isUserLoginLocked(user) ? (
-              <span key={`${user.id}-lock`} className="badge badge-bad">
-                {t(locale, "users.loginLocked")}
+              <span key={`${user.id}-lock`} className="access-lock-chip">
+                <span className="badge badge-bad">{t(locale, "users.loginLocked")}</span>
+                {(user.failedLoginCount ?? 0) > 0 ? (
+                  <span className="access-lock-meta">
+                    {t(locale, "users.failedLoginCount")}: {user.failedLoginCount}
+                  </span>
+                ) : null}
+                {user.lockedUntil ? (
+                  <span className="access-lock-meta">
+                    {t(locale, "users.lockedUntil")}:{" "}
+                    {formatDate(user.lockedUntil, locale)}
+                  </span>
+                ) : null}
               </span>
             ) : (
-              t(locale, "users.loginUnlocked")
+              <span className="access-lock-chip is-clear">
+                {t(locale, "users.loginUnlocked")}
+              </span>
             ),
             <StatusBadge key={`${user.id}-s`} status={user.status} locale={locale} />,
           ])}

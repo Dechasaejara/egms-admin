@@ -29,6 +29,10 @@ import { LoadingIndicator } from "@/components/ui/Feedback";
 const RECONNECT_MS_MIN = 5000;
 const RECONNECT_MS_MAX = 60_000;
 const INBOX_LIMIT = 20;
+/** Defer stream + badge until after shell paint / login cookie sync. */
+const BOOT_DEFER_MS = 900;
+/** Coalesce unread count fetches (ready + notification + mark-read). */
+const UNREAD_MIN_INTERVAL_MS = 2500;
 
 function parseStreamPayload(raw: string): NotificationStreamPayload | null {
   try {
@@ -36,6 +40,19 @@ function parseStreamPayload(raw: string): NotificationStreamPayload | null {
   } catch {
     return null;
   }
+}
+
+function scheduleIdle(callback: () => void, timeoutMs: number) {
+  if (typeof window === "undefined") {
+    return () => undefined;
+  }
+  const ric = window.requestIdleCallback?.bind(window);
+  if (ric) {
+    const idleId = ric(callback, { timeout: timeoutMs });
+    return () => window.cancelIdleCallback?.(idleId);
+  }
+  const timer = window.setTimeout(callback, timeoutMs);
+  return () => window.clearTimeout(timer);
 }
 
 export function NotificationBell({ locale }: { locale: Locale }) {
@@ -54,12 +71,46 @@ export function NotificationBell({ locale }: { locale: Locale }) {
   const mountedRef = useRef(true);
   const openRef = useRef(open);
   openRef.current = open;
+  const unreadInFlightRef = useRef<Promise<void> | null>(null);
+  const lastUnreadAtRef = useRef(0);
+  const unreadReconcileTimerRef = useRef<number | undefined>(undefined);
+  const initialUnreadDoneRef = useRef(false);
 
-  const refreshUnread = useCallback(async () => {
-    const result = await getUnreadNotificationCountAction();
-    if (!mountedRef.current || !result.ok) return;
-    setUnreadCount(result.data);
+  const refreshUnread = useCallback(async (options?: { force?: boolean }) => {
+    const force = options?.force === true;
+    const now = Date.now();
+    if (
+      !force &&
+      lastUnreadAtRef.current > 0 &&
+      now - lastUnreadAtRef.current < UNREAD_MIN_INTERVAL_MS
+    ) {
+      return unreadInFlightRef.current ?? undefined;
+    }
+    if (unreadInFlightRef.current) return unreadInFlightRef.current;
+
+    const run = (async () => {
+      lastUnreadAtRef.current = Date.now();
+      const result = await getUnreadNotificationCountAction();
+      if (!mountedRef.current || !result.ok) return;
+      setUnreadCount(result.data);
+      initialUnreadDoneRef.current = true;
+    })();
+
+    unreadInFlightRef.current = run.finally(() => {
+      unreadInFlightRef.current = null;
+    });
+    return unreadInFlightRef.current;
   }, []);
+
+  const scheduleUnreadReconcile = useCallback(() => {
+    if (unreadReconcileTimerRef.current) {
+      window.clearTimeout(unreadReconcileTimerRef.current);
+    }
+    unreadReconcileTimerRef.current = window.setTimeout(() => {
+      unreadReconcileTimerRef.current = undefined;
+      void refreshUnread();
+    }, UNREAD_MIN_INTERVAL_MS);
+  }, [refreshUnread]);
 
   const refreshInbox = useCallback(async () => {
     setPending(true);
@@ -73,6 +124,8 @@ export function NotificationBell({ locale }: { locale: Locale }) {
     }
     setItems(result.data.items);
     setUnreadCount(result.data.unreadTotal);
+    lastUnreadAtRef.current = Date.now();
+    initialUnreadDoneRef.current = true;
   }, [locale]);
 
   const handleMarkRead = useCallback(
@@ -83,16 +136,19 @@ export function NotificationBell({ locale }: { locale: Locale }) {
         toast.show(queryFailureMessage(locale, result.error), "error");
         return;
       }
+      const readAt = result.data.readAt ?? new Date().toISOString();
+      const status = result.data.status ?? "READ";
       setItems((current) =>
         current.map((item) =>
           item.id === notification.id
-            ? { ...item, readAt: result.data.readAt ?? new Date().toISOString() }
+            ? { ...item, ...result.data, readAt, status }
             : item,
         ),
       );
-      void refreshUnread();
+      setUnreadCount((current) => Math.max(0, current - 1));
+      scheduleUnreadReconcile();
     },
-    [locale, refreshUnread, toast],
+    [locale, scheduleUnreadReconcile, toast],
   );
 
   const connectStream = useCallback(async () => {
@@ -104,6 +160,8 @@ export function NotificationBell({ locale }: { locale: Locale }) {
     if (!mountedRef.current) return;
     if (!ticketResult.ok) {
       setStreamPaused(true);
+      // Stream unavailable — still need one badge load.
+      if (!initialUnreadDoneRef.current) void refreshUnread({ force: true });
       return;
     }
 
@@ -116,14 +174,19 @@ export function NotificationBell({ locale }: { locale: Locale }) {
       if (!mountedRef.current) return;
       setStreamPaused(false);
       reconnectDelayRef.current = RECONNECT_MS_MIN;
-      void refreshUnread();
+      // Single initial badge fetch lives here (not also on mount).
+      if (!initialUnreadDoneRef.current) {
+        void refreshUnread({ force: true });
+      }
     });
 
     source.addEventListener("notification", (event) => {
       if (!mountedRef.current) return;
       const payload = parseStreamPayload(event.data);
       if (!payload) return;
-      void refreshUnread();
+      // Wave 9 UI: bump badge immediately; reconcile shortly (coalesced).
+      setUnreadCount((current) => current + 1);
+      scheduleUnreadReconcile();
       const title = payload.subject?.trim() || payload.body?.trim();
       if (title) toast.show(title, "ok");
       if (openRef.current) void refreshInbox();
@@ -133,29 +196,32 @@ export function NotificationBell({ locale }: { locale: Locale }) {
       source.close();
       if (!mountedRef.current) return;
       setStreamPaused(true);
+      if (!initialUnreadDoneRef.current) void refreshUnread({ force: true });
       const delay = reconnectDelayRef.current;
       reconnectDelayRef.current = Math.min(delay * 2, RECONNECT_MS_MAX);
       reconnectTimerRef.current = window.setTimeout(() => {
         void connectStream();
       }, delay);
     };
-  }, [refreshInbox, refreshUnread, toast]);
+  }, [refreshInbox, refreshUnread, scheduleUnreadReconcile, toast]);
 
   useEffect(() => {
     mountedRef.current = true;
-    const defer = window.setTimeout(() => {
-      void refreshUnread();
+    const cancelBoot = scheduleIdle(() => {
       void connectStream();
-    }, 150);
+    }, BOOT_DEFER_MS);
     return () => {
-      window.clearTimeout(defer);
+      cancelBoot();
       mountedRef.current = false;
       sourceRef.current?.close();
       if (reconnectTimerRef.current) {
         window.clearTimeout(reconnectTimerRef.current);
       }
+      if (unreadReconcileTimerRef.current) {
+        window.clearTimeout(unreadReconcileTimerRef.current);
+      }
     };
-  }, [connectStream, refreshUnread]);
+  }, [connectStream]);
 
   useEffect(() => {
     if (!open) return;

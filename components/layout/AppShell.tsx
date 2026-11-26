@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import type { AuthUser, PlatformStatus, ReferenceItem } from "@/lib/api/types";
 import { canReadNotifications, canReadSearch, isPlatformAdmin } from "@/lib/auth/permissions";
@@ -83,9 +84,13 @@ export function AppShell({
           <div className="app-header-start">
             <MobileNav pathname={pathname} locale={locale} user={user} />
             <div className="app-header-brand">
-              <span className="brand-mark app-header-logo">
+              <Link
+                href="/"
+                className="brand-mark app-header-logo app-header-logo-link"
+                aria-label={t(locale, "nav.overview")}
+              >
                 <AppLogo alt={product} size="sm" />
-              </span>
+              </Link>
               <div className="app-header-brand-copy">
                 <p className="app-header-product">{product}</p>
                 <p className="app-header-title">{t(locale, "app.name")}</p>

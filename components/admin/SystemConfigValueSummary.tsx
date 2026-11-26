@@ -139,11 +139,22 @@ export function SystemConfigValueSummary({
   }
 
   if (kind === "opsDotcode") {
+    const dotcode = opsDotcodeFromValue(value);
     return (
-      <DetailField
-        label={t(locale, "admin.syncGenerateCap")}
-        value={String(opsDotcodeFromValue(value).syncGenerateCap ?? 500)}
-      />
+      <DetailFieldGrid>
+        <DetailField
+          label={t(locale, "admin.syncGenerateCap")}
+          value={String(dotcode.syncGenerateCap ?? 500)}
+        />
+        <DetailField
+          label={t(locale, "admin.offlineQrVerify")}
+          value={
+            dotcode.offlineQrVerify
+              ? t(locale, "admin.offlineQrVerifyOnShort")
+              : t(locale, "admin.offlineQrVerifyOffShort")
+          }
+        />
+      </DetailFieldGrid>
     );
   }
 

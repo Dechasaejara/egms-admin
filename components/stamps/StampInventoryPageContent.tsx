@@ -1,4 +1,5 @@
-import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
+import Link from "next/link";
+import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import type { StampReturn } from "@/lib/api/types";
 import {
   readCachedOrgFacilities,
@@ -17,6 +18,7 @@ import { ListPagePanel, PageListShell } from "@/components/ui/PageListShell";
 import { PageListTabPanel } from "@/components/ui/TabRail";
 import { PageFailure } from "@/components/ui/QueryState";
 import { BilingualName } from "@/components/ui/Bilingual";
+import { ServerListToolbar } from "@/components/ui/ServerListToolbar";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import {
   canApproveStamps,
@@ -24,6 +26,12 @@ import {
   canManageStamps,
   canOrderStamps,
 } from "@/lib/auth/permissions";
+import {
+  parseStampListStatus,
+  parseStampReturnListStatus,
+  stampReturnStatusFacetOptions,
+  stampStatusFacetOptions,
+} from "@/lib/inventory-list";
 import { t, type Locale } from "@/lib/i18n";
 import type { ListPaginationParams } from "@/lib/list-pagination";
 import { toServerPagination } from "@/lib/list-pagination";
@@ -42,7 +50,7 @@ export async function StampInventoryPageContent({
   pagination,
   view,
   batchId,
-  status,
+  status: statusParam,
   stampListFilters,
 }: {
   locale: Locale;
@@ -54,6 +62,8 @@ export async function StampInventoryPageContent({
   status?: string;
   stampListFilters: Record<string, string>;
 }) {
+  const stampStatus = parseStampListStatus(statusParam);
+  const returnStatus = parseStampReturnListStatus(statusParam);
   const organizations = await queryStampScopeOrganizations();
 
   const stampsPage =
@@ -61,6 +71,7 @@ export async function StampInventoryPageContent({
       ? await query((sessionToken) =>
           listStampsPage(sessionToken, organizationId, {
             ...stampListFilters,
+            ...(stampStatus ? { status: stampStatus } : {}),
             page: pagination.page,
             pageSize: pagination.pageSize,
           }),
@@ -70,7 +81,7 @@ export async function StampInventoryPageContent({
     view === "returns"
       ? await query((sessionToken) =>
           listStampReturnsPage(sessionToken, organizationId, {
-            status,
+            status: returnStatus,
             page: pagination.page,
             pageSize: pagination.pageSize,
           }),
@@ -126,6 +137,17 @@ export async function StampInventoryPageContent({
       {view === "stamps" ? (
         <p className="list-page-note">{t(locale, "inventory.factoryPrintHint")}</p>
       ) : null}
+      {view === "stamps" && batchId ? (
+        <p className="list-page-note" role="status">
+          {t(locale, "inventory.batchFilterActive", { batch: batchId.slice(0, 8) })}{" "}
+          <Link
+            href={inventoryListHref("stamps", { organizationId })}
+            className="ui-link"
+          >
+            {t(locale, "inventory.clearBatchFilter")}
+          </Link>
+        </p>
+      ) : null}
       <ListPagePanel
         toolbar={
           <InventoryListTabNav
@@ -151,27 +173,62 @@ export async function StampInventoryPageContent({
               canOrder={canOrderStamps(user)}
               serverPagination={stampPagination}
               initialPageSize={pagination.pageSize}
+              toolbar={
+                <ServerListToolbar
+                  locale={locale}
+                  facets={[
+                    {
+                      value: stampStatus ?? "",
+                      options: stampStatusFacetOptions(locale),
+                      placeholder: t(locale, "grid.allValues"),
+                      ariaLabel: t(locale, "common.status"),
+                    },
+                  ]}
+                />
+              }
+              empty={
+                stampStatus || batchId
+                  ? t(locale, "grid.noResults")
+                  : t(locale, "inventory.empty")
+              }
             />
           </PageListTabPanel>
         ) : (
           <PageListTabPanel panelId="inventory-panel-returns" tabId="returns">
             <DataGrid
               locale={locale}
-              features={{ ...LIST_GRID_FEATURES, edit: false }}
+              features={{ ...SERVER_LIST_GRID_FEATURES, edit: false }}
               serverPagination={returnPagination}
               initialPageSize={pagination.pageSize}
               exportFilename="egms-stamp-returns"
+              toolbar={
+                <ServerListToolbar
+                  locale={locale}
+                  facets={[
+                    {
+                      value: returnStatus ?? "",
+                      options: stampReturnStatusFacetOptions(locale),
+                      placeholder: t(locale, "grid.allValues"),
+                      ariaLabel: t(locale, "common.status"),
+                    },
+                  ]}
+                />
+              }
               rowIds={returnRows.map((item) => returnStampIds(item)[0] ?? item.id)}
               viewHref="/inventory/{id}"
               columns={[
                 { id: "stampId", label: t(locale, "inventory.stampId") },
                 { id: "organization", label: t(locale, "common.organization") },
                 { id: "facility", label: t(locale, "common.facility") },
-                { id: "reasonCode", label: t(locale, "common.reasonCode"), filterable: true },
+                { id: "reasonCode", label: t(locale, "common.reasonCode") },
                 { id: "reason", label: t(locale, "common.notes") },
-                { id: "status", label: t(locale, "common.status"), filterable: true },
+                { id: "status", label: t(locale, "common.status") },
               ]}
-              empty={t(locale, "inventory.emptyReturns")}
+              empty={
+                returnStatus
+                  ? t(locale, "grid.noResults")
+                  : t(locale, "inventory.emptyReturns")
+              }
               rows={returnRows.map((item) => {
                 const stampIds = returnStampIds(item);
                 const org = item.organizationId ? orgById[item.organizationId] : undefined;
@@ -217,30 +274,6 @@ export async function StampInventoryPageContent({
                   <StatusBadge key={`${item.id}-st`} status={item.status} locale={locale} />,
                 ];
               })}
-              searchValues={returnRows.map((item) =>
-                [
-                  item.id,
-                  ...returnStampIds(item),
-                  item.organizationId,
-                  orgById[item.organizationId]?.legalNameEn,
-                  orgById[item.organizationId]?.legalNameAm,
-                  item.facilityId,
-                  item.facilityId ? facilityById[item.facilityId]?.nameEn : undefined,
-                  item.reasonCode,
-                  item.reason,
-                  item.status,
-                ]
-                  .filter(Boolean)
-                  .join(" "),
-              )}
-              sortValues={returnRows.map((item) => ({
-                stampId: returnStampIds(item).join(" "),
-                organization: orgById[item.organizationId]?.legalNameEn ?? "",
-                facility: facilityById[item.facilityId ?? ""]?.nameEn ?? "",
-                reasonCode: item.reasonCode ?? "",
-                reason: item.reason ?? "",
-                status: item.status,
-              }))}
             />
           </PageListTabPanel>
         )}

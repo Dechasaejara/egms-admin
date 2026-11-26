@@ -12,10 +12,12 @@ export function isUserLoginLocked(user: AuthUser, now = Date.now()) {
   return new Date(user.lockedUntil).getTime() > now;
 }
 
-/** Wave 9 — `POST /users/:id/unlock-login` is LOCAL only (OIDC → 400). */
+/**
+ * Wave 9 — enable Unlock when failedLoginCount > 0 or lockedUntil is future.
+ * LOCAL clears EGMS lock; OIDC clears Keycloak brute-force when the user is linked.
+ */
 export function canUnlockUserLogin(user: AuthUser, now = Date.now()) {
-  if (!isUserLoginLocked(user, now)) return false;
-  return userAccountProvider(user) === "LOCAL";
+  return isUserLoginLocked(user, now);
 }
 
 export function isIdentityProviderLinked(user: AuthUser) {

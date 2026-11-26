@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { CapDesignerSvgExportModal } from "@/components/designer/CapDesignerSvgExportModal";
 import { Button } from "@/components/ui/Button";
 import { capDesignDataJson } from "@/lib/cap-designer/export-json";
 import type { CapDesignRegistryContext } from "@/lib/cap-designer/registry";
-import { capFileSlug, capFlatSvg, capPrintSpecJson, downloadCapPng, downloadTextFile } from "@/lib/cap-designer/svg";
+import { capFileSlug, capPrintSpecJson, downloadCapPng, downloadTextFile } from "@/lib/cap-designer/svg";
 import type { CapDesignState } from "@/lib/cap-designer/types";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -27,6 +28,7 @@ export function CapDesignerDownloadMenu({
 }) {
   const exportOptions = { includePreviewCard };
   const [open, setOpen] = useState(false);
+  const [svgExportOpen, setSvgExportOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -71,12 +73,7 @@ export function CapDesignerDownloadMenu({
             className="cap-designer-download-item"
             onClick={() =>
               closeAnd(() => {
-                downloadTextFile(
-                  `${capFileSlug(design)}-artwork.svg`,
-                  capFlatSvg(design, exportOptions),
-                  "image/svg+xml;charset=utf-8",
-                );
-                onNotify("designer.toastSvg");
+                setSvgExportOpen(true);
               })
             }
           >
@@ -128,6 +125,14 @@ export function CapDesignerDownloadMenu({
           </button>
         </div>
       ) : null}
+      <CapDesignerSvgExportModal
+        locale={locale}
+        open={svgExportOpen}
+        onClose={() => setSvgExportOpen(false)}
+        design={design}
+        includePreviewCard={includePreviewCard}
+        onDownloaded={() => onNotify("designer.toastSvg")}
+      />
     </div>
   );
 }

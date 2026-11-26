@@ -13,6 +13,7 @@ import { requireAdminPage } from "@/lib/dal";
 import { t } from "@/lib/i18n";
 import { query, queryRecord } from "@/lib/query";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
+import { roleAssignedPermissions } from "@/lib/role-permissions";
 
 export default async function RolePermissionPage({
   params,
@@ -23,26 +24,26 @@ export default async function RolePermissionPage({
     params,
     loadPageBootstrap(),
   ]);
-    const { allowed } = await requireAdminPage();
+  const { allowed } = await requireAdminPage();
   if (!allowed) return <ForbiddenState locale={locale} />;
 
-    const [role, permissions] = await Promise.all([
+  const [role, permissions] = await Promise.all([
     queryRecord((token) => getAdminRole(token, id)),
     query((token) => listAdminPermissions(token)),
   ]);
   if (!role.ok) {
     return <PageFailure locale={locale} error={role.error} />;
   }
-  if (!permissions.ok) {
-    return <PageFailure locale={locale} error={permissions.error} />;
-  }
 
-  const permission = permissions.data.find((item) => item.id === permissionId);
-  const selected = new Set([
-    ...(role.data.permissionIds ?? []),
-    ...(role.data.permissions ?? []).map((item) => item.id),
-  ]);
-  if (!permission || !selected.has(permission.id)) {
+  const catalog = permissions.ok ? permissions.data : [];
+  const assigned = roleAssignedPermissions(role.data, catalog);
+  const permission =
+    assigned.find((item) => item.id === permissionId || item.code === permissionId) ??
+    catalog.find((item) => item.id === permissionId);
+  if (
+    !permission ||
+    !assigned.some((item) => item.id === permission.id || item.code === permission.code)
+  ) {
     notFound();
   }
 

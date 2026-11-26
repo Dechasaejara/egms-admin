@@ -58,6 +58,16 @@ export default async function IssuancePage() {
               <DetailField label={t(locale, "ops.hsmReady")} value={yesNo(locale, row.hsmReady)} />
               <DetailField label={t(locale, "ops.keysFromEnv")} value={yesNo(locale, row.keysFromEnv)} />
               <DetailField label={t(locale, "ops.syncGenerateCap")} value={String(row.syncGenerateCap ?? "—")} />
+              <DetailField
+                label={t(locale, "ops.offlineQrVerify")}
+                value={
+                  row.offlineQrVerify === true
+                    ? t(locale, "ops.offlineQrVerifyOn")
+                    : row.offlineQrVerify === false
+                      ? t(locale, "ops.offlineQrVerifyOff")
+                      : "—"
+                }
+              />
             </DetailFieldGrid>
           </DetailPanel>
           </>

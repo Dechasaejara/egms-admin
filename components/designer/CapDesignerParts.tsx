@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Dropdown, type DropdownOption } from "@/components/ui/Dropdown";
 import { PageSection } from "@/components/ui/PageSection";
+import { SwitchField } from "@/components/ui/SwitchField";
 import type { Locale } from "@/lib/i18n";
 
 export function CapDesignerSection({
@@ -173,10 +174,12 @@ export function CapDesignerToggle({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <label className="cap-designer-toggle">
-      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
-      <span>{label}</span>
-    </label>
+    <SwitchField
+      className="cap-designer-toggle"
+      label={label}
+      checked={checked}
+      onCheckedChange={onChange}
+    />
   );
 }
 

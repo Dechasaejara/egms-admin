@@ -337,6 +337,13 @@
           "adminOnly": true
         },
         {
+          "id": "permissions",
+          "href": "/permissions",
+          "labelKey": "nav.permissions",
+          "icon": "users",
+          "adminOnly": true
+        },
+        {
           "id": "audit",
           "href": "/audit",
           "labelKey": "nav.audit",
