@@ -657,6 +657,8 @@ export const en = {
     mfaFailed: "Unable to verify MFA.",
     mfaNoTokens: "MFA succeeded but no tokens were returned.",
     sessionExpired: "Your session expired. Sign in again.",
+    sessionRenew:
+      "Could not refresh your session (identity provider busy or unreachable). Sign in again — cookies were not wiped, so a retry may restore you.",
     signInRejected: "Invalid credentials or roles.",
     accountInactive:
       "This account is not active in EGMS, or it is not linked to your identity provider user. Ask an administrator to activate the user or run keycloak-link.",

@@ -22,6 +22,7 @@ export default async function LoginPage({
   const signInRejected = error === "sign_in_rejected";
   const accountInactive = error === "account_inactive";
   const sessionEnded = error === "session_ended";
+  const sessionRenew = error === "session_renew";
   const oidcConfigError = error === "invalid_redirect_uri" || error === "invalid_request";
   void getAuthMode();
   const oidcPrimary = isOidcPrimary();
@@ -36,6 +37,7 @@ export default async function LoginPage({
         accountInactive={accountInactive}
         sessionEnded={sessionEnded}
         sessionExpired={reset === "1"}
+        sessionRenew={sessionRenew}
         oidcConfigError={oidcConfigError}
       />
 

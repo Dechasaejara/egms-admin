@@ -51,7 +51,7 @@ async function attemptLocalTokenRefresh(
   refreshToken: string,
   baseUrl: string,
 ): Promise<RefreshAttemptResult> {
-  for (let attempt = 0; attempt < 2; attempt += 1) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
     let response: Response;
     try {
       response = await fetch(`${baseUrl}/auth/refresh`, {
@@ -62,11 +62,15 @@ async function attemptLocalTokenRefresh(
         signal: AbortSignal.timeout(8000),
       });
     } catch {
+      if (attempt < 2) {
+        await sleep(400 + attempt * 400);
+        continue;
+      }
       return { ok: false, reason: "transient" };
     }
 
-    if (response.status === 429 && attempt === 0) {
-      await sleep(refreshRetryAfterMs(response));
+    if ((response.status === 429 || response.status >= 500) && attempt < 2) {
+      await sleep(refreshRetryAfterMs(response, 400 + attempt * 400));
       continue;
     }
 

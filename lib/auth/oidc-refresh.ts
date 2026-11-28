@@ -7,22 +7,14 @@ import {
 } from "@/lib/auth/keycloak-debug-log";
 import type { AuthTokens } from "@/lib/api/types";
 import { getOidcClientId, getOidcIssuer } from "@/lib/auth/oidc-config";
-
-type RefreshFailureReason = "invalid" | "transient";
+import {
+  isOidcInvalidGrantPayload,
+  type RefreshFailureReason,
+} from "@/lib/auth/session-refresh-policy";
 
 export type OidcRefreshResult =
   | { ok: true; tokens: AuthTokens }
   | { ok: false; reason: RefreshFailureReason };
-
-function oidcInvalidGrant(payload: Record<string, unknown>) {
-  const error = payload.error;
-  if (typeof error === "string" && error === "invalid_grant") return true;
-  const description = payload.error_description;
-  return (
-    typeof description === "string" &&
-    /invalid\s*(refresh|grant)|session\s*not\s*active/i.test(description)
-  );
-}
 
 function retryAfterMs(response: Response, fallbackMs = 1500) {
   const header = response.headers.get("retry-after")?.trim();
@@ -50,8 +42,9 @@ export async function attemptOidcTokenRefresh(
     "application/x-www-form-urlencoded",
   );
   const requestedAt = new Date().toISOString();
-  let response!: Response;
-  for (let attempt = 0; attempt < 2; attempt += 1) {
+  let settled: Response | null = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    let response: Response;
     try {
       response = await fetch(url, {
         method: "POST",
@@ -64,6 +57,10 @@ export async function attemptOidcTokenRefresh(
         signal: AbortSignal.timeout(8000),
       });
     } catch (error) {
+      if (attempt < 2) {
+        await new Promise((resolve) => setTimeout(resolve, 400 + attempt * 400));
+        continue;
+      }
       logKeycloakToConsole({
         at: requestedAt,
         method: "POST",
@@ -78,8 +75,9 @@ export async function attemptOidcTokenRefresh(
       return { ok: false, reason: "transient" };
     }
 
-    if (response.status === 429 && attempt === 0) {
-      await new Promise((resolve) => setTimeout(resolve, retryAfterMs(response)));
+    if ((response.status === 429 || response.status >= 500) && attempt < 2) {
+      const waitMs = retryAfterMs(response, 400 + attempt * 400);
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
       continue;
     }
 
@@ -87,19 +85,23 @@ export async function attemptOidcTokenRefresh(
       return { ok: false, reason: "transient" };
     }
 
+    settled = response;
     break;
   }
+  if (!settled) {
+    return { ok: false, reason: "transient" };
+  }
 
-  const responseText = await response.text();
-  const contentType = response.headers.get("content-type") ?? "application/json";
+  const responseText = await settled.text();
+  const contentType = settled.headers.get("content-type") ?? "application/json";
   logKeycloakToConsole({
     at: requestedAt,
     method: "POST",
     path,
     upstreamUrl: url,
-    status: response.status,
-    ok: response.ok,
-    statusText: response.statusText,
+    status: settled.status,
+    ok: settled.ok,
+    statusText: settled.statusText,
     request: { query: null, body: requestBodyLog },
     response: parseKeycloakResponseLog(responseText, contentType),
     rewritten: false,
@@ -109,11 +111,14 @@ export async function attemptOidcTokenRefresh(
   try {
     payload = JSON.parse(responseText) as Record<string, unknown>;
   } catch {
-    return { ok: false, reason: response.ok ? "transient" : "invalid" };
+    return { ok: false, reason: settled.ok ? "transient" : "invalid" };
   }
 
-  if (!response.ok) {
-    return { ok: false, reason: oidcInvalidGrant(payload) ? "invalid" : "transient" };
+  if (!settled.ok) {
+    return {
+      ok: false,
+      reason: isOidcInvalidGrantPayload(payload) ? "invalid" : "transient",
+    };
   }
 
   const accessToken = typeof payload.access_token === "string" ? payload.access_token : "";

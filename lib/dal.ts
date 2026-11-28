@@ -30,6 +30,43 @@ import {
   persistSessionTokens,
 } from "@/lib/session";
 
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+type RefreshFailureReason = "invalid" | "transient";
+
+/** Request-scoped: why the last ensureFreshAccessToken refresh failed. */
+const refreshFailureState = cache((): { reason: RefreshFailureReason | null } => ({
+  reason: null,
+}));
+
+function noteRefreshFailure(reason: RefreshFailureReason) {
+  refreshFailureState().reason = reason;
+}
+
+/** Dead refresh token — clear cookies and force a clean login. */
+async function rejectDeadSession(): Promise<never> {
+  await clearSession();
+  redirect("/login?reset=1");
+}
+
+/**
+ * IdP blip with cookies still present — soft login (no cookie wipe) so Retry /
+ * OIDC can recover without an RSC ApiError digest.
+ */
+function rejectTransientSession(): never {
+  redirect("/login?error=session_renew");
+}
+
+async function rejectUnusableSession(): Promise<never> {
+  const reason = refreshFailureState().reason;
+  if (reason === "transient") {
+    return rejectTransientSession();
+  }
+  return await rejectDeadSession();
+}
+
 async function rejectPermanentAuth(error: unknown): Promise<never> {
   const kind = permanentAuthRejectionLoginError(error) ?? "account_inactive";
   await clearSession();
@@ -57,7 +94,17 @@ const ensureFreshAccessToken = cache(async (): Promise<string | null> => {
   if (!refreshToken) return null;
 
   let refreshed = await refreshSessionTokens(refreshToken, { provider });
+  /** Extra retries on IdP blips — avoid bouncing the user to /login. */
+  for (
+    let attempt = 0;
+    attempt < 2 && !refreshed.ok && refreshed.reason === "transient";
+    attempt += 1
+  ) {
+    await sleep(400 + attempt * 400);
+    refreshed = await refreshSessionTokens(refreshToken, { provider });
+  }
   if (refreshed.ok) {
+    refreshFailureState().reason = null;
     const tokens = normalizeTokens(refreshed.tokens);
     if (!tokens) return null;
     await persistSessionTokens(tokens, provider);
@@ -69,10 +116,12 @@ const ensureFreshAccessToken = cache(async (): Promise<string | null> => {
    * and written a newer cookie — retry once with the latest value before giving up.
    */
   if (refreshed.reason === "invalid") {
+    await sleep(250);
     const latestRefresh = await getRefreshToken();
     if (latestRefresh && latestRefresh !== refreshToken) {
       refreshed = await refreshSessionTokens(latestRefresh, { provider });
       if (refreshed.ok) {
+        refreshFailureState().reason = null;
         const tokens = normalizeTokens(refreshed.tokens);
         if (!tokens) return null;
         await persistSessionTokens(tokens, provider);
@@ -81,6 +130,8 @@ const ensureFreshAccessToken = cache(async (): Promise<string | null> => {
     }
   }
 
+  noteRefreshFailure(refreshed.reason);
+
   accessToken = await getAccessToken();
   if (accessToken && accessValidForGateway(accessToken)) {
     return accessToken;
@@ -88,10 +139,7 @@ const ensureFreshAccessToken = cache(async (): Promise<string | null> => {
   if (refreshed.reason === "transient" && accessToken) {
     return accessToken;
   }
-  if (refreshed.reason === "invalid") {
-    return null;
-  }
-  return accessToken ?? null;
+  return null;
 });
 
 async function resolveAccessToken(): Promise<string | undefined> {
@@ -137,8 +185,12 @@ export async function withAccessToken<T>(
         undefined;
     }
   }
-  if (!token && !(await getRefreshToken())) redirect("/login");
-  if (!token) redirect("/login");
+  if (!token) {
+    if (await getRefreshToken()) {
+      await rejectUnusableSession();
+    }
+    redirect("/login");
+  }
 
   try {
     return await fn(token);
@@ -148,10 +200,12 @@ export async function withAccessToken<T>(
       if (!token) {
         token = (await getAccessToken()) ?? undefined;
       }
-      if (!token && !(await getRefreshToken())) {
+      if (!token) {
+        if (await getRefreshToken()) {
+          await rejectUnusableSession();
+        }
         redirect("/login");
       }
-      if (!token) throw error;
       return await fn(token);
     }
     throw error;
@@ -239,6 +293,9 @@ export const getSession = cache(async (): Promise<Session | null> => {
 export async function requireSession(): Promise<Session> {
   const session = await getSession();
   if (session) return session;
+  if (await getRefreshToken()) {
+    await rejectUnusableSession();
+  }
   redirect("/login");
 }
 
@@ -246,6 +303,9 @@ export async function requireSession(): Promise<Session> {
 export const requireAdminPortalSession = cache(async (): Promise<Session> => {
   const session = await getSession();
   if (!session) {
+    if (await getRefreshToken()) {
+      await rejectUnusableSession();
+    }
     redirect("/login");
   }
   if (!canAccessAdminPortal(session.user)) {

@@ -12,6 +12,7 @@ import { GatewayUnreachableScreen } from "@/components/layout/GatewayUnreachable
 import { getApiBaseUrl } from "@/lib/api/config";
 import { ApiError } from "@/lib/api/client";
 import { isSignInCheckConflict } from "@/lib/auth/sign-in-check-conflict";
+import { isSessionRenewTransient } from "@/lib/auth/session-renew-error";
 import { serializeAuthUser } from "@/lib/auth/serialize-user";
 import { requireAdminPortalSession } from "@/lib/dal";
 import { getLocale } from "@/lib/i18n/server";
@@ -37,6 +38,7 @@ export async function AppLayoutSession({ children }: { children: ReactNode }) {
         conflict ||
         error.isGatewayError ||
         error.isRateLimited ||
+        isSessionRenewTransient(error) ||
         error.status >= 500
       ) {
         return (

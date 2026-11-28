@@ -7,6 +7,7 @@ type Props = {
   accountInactive?: boolean;
   sessionEnded?: boolean;
   sessionExpired: boolean;
+  sessionRenew?: boolean;
   oidcConfigError: boolean;
 };
 
@@ -16,6 +17,7 @@ export function LoginStatusAlerts({
   accountInactive = false,
   sessionEnded = false,
   sessionExpired,
+  sessionRenew = false,
   oidcConfigError,
 }: Props) {
   const hasAlert =
@@ -23,6 +25,7 @@ export function LoginStatusAlerts({
     accountInactive ||
     sessionEnded ||
     sessionExpired ||
+    sessionRenew ||
     oidcConfigError;
   if (!hasAlert) return null;
 
@@ -41,6 +44,11 @@ export function LoginStatusAlerts({
       {signInRejected && !accountInactive ? (
         <LoginAlert>
           <p>{t(locale, "login.signInRejected")}</p>
+        </LoginAlert>
+      ) : null}
+      {sessionRenew && !sessionExpired && !signInRejected && !accountInactive ? (
+        <LoginAlert>
+          <p>{t(locale, "login.sessionRenew")}</p>
         </LoginAlert>
       ) : null}
       {sessionExpired && !signInRejected && !accountInactive && !sessionEnded ? (

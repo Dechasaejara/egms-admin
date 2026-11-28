@@ -23,10 +23,14 @@ async function syncUser(user: User | null | undefined, force = false) {
   }
 }
 
-/** OIDC keepalive while the app shell is open (must be ≤ Keycloak SSO session max). */
-const OIDC_KEEPALIVE_MS = 60 * 60 * 4 * 1000;
+/**
+ * OIDC keepalive while the app shell is open (must be ≤ Keycloak SSO idle/max).
+ * Keep under typical access-token lifetime so silent renew runs before expiry;
+ * proxy still owns navigation-time refresh (no onAccessTokenExpiring).
+ */
+const OIDC_KEEPALIVE_MS = 4 * 60 * 1000;
 /** Avoid silent-renew storms right after cookie login (full page navigation). */
-const OIDC_KEEPALIVE_START_DELAY_MS = 90_000;
+const OIDC_KEEPALIVE_START_DELAY_MS = 60_000;
 
 /** Keeps the Keycloak session alive (auth.md silent renew) and mirrors the access token into the httpOnly cookie. */
 export function OidcSessionRenew() {
@@ -43,8 +47,11 @@ export function OidcSessionRenew() {
     };
 
     const onLoaded = (user: User) => {
-      /** Force when tokens actually loaded from renew — throttle must not skip RT rotation. */
-      void syncUser(user, true);
+      /**
+       * Throttled mirror only — silent renew below uses force=true so RT rotation
+       * is not skipped. Forcing every userLoaded caused sync storms + stale-RT races.
+       */
+      void syncUser(user, false);
     };
     manager.events.addUserLoaded(onLoaded);
 

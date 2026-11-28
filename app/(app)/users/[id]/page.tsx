@@ -104,11 +104,16 @@ export default async function UserDetailPage({
       ...assignableRoles.map((role) => role.id),
     ]),
   ];
+  /**
+   * Soft-fetch role details — never use queryRecord here. A missing/stale role id
+   * (or a role *code* used as id when catalog match fails) returns 404 and must not
+   * trigger page-level notFound() for the user.
+   */
   const roleDetails =
     canManage && admin && roleIdsForDetail.length > 0
       ? await Promise.all(
           roleIdsForDetail.map(async (roleId) => {
-            const detail = await queryRecord((token) => getAdminRole(token, roleId));
+            const detail = await query((token) => getAdminRole(token, roleId));
             return [roleId, detail] as const;
           }),
         )

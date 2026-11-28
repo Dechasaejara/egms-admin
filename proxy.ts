@@ -20,6 +20,7 @@ import {
 } from "@/lib/auth/access-token";
 import { shouldRedirectAuthenticatedCallbackHome } from "@/lib/auth/navigation-policy";
 import { refreshSessionTokens } from "@/lib/auth/refresh-coordinator";
+import { decideAfterFailedRefresh } from "@/lib/auth/session-refresh-policy";
 import { resolveRefreshProvider } from "@/lib/auth/token-kind";
 
 const PUBLIC_PATHS = ["/login", "/callback", "/auth/callback", "/silent-renew"];
@@ -74,12 +75,18 @@ function applyTokens(
   response.cookies.set(AUTH_PROVIDER_COOKIE, provider, authProviderCookieOptions());
 }
 
-function loginRedirect(request: NextRequest, reset = false) {
+function loginRedirect(
+  request: NextRequest,
+  options: { reset?: boolean; sessionRenew?: boolean; preserveNext?: boolean } = {},
+) {
   const url = request.nextUrl.clone();
   url.pathname = "/login";
   url.search = "";
-  if (reset) url.searchParams.set("reset", "1");
-  else url.searchParams.set("next", request.nextUrl.pathname);
+  if (options.reset) url.searchParams.set("reset", "1");
+  if (options.sessionRenew) url.searchParams.set("error", "session_renew");
+  if (options.preserveNext && !options.reset) {
+    url.searchParams.set("next", request.nextUrl.pathname);
+  }
   return NextResponse.redirect(url);
 }
 
@@ -118,32 +125,52 @@ export async function proxy(request: NextRequest) {
      * RSC/DAL cannot persist rotated refresh tokens — skipping OIDC here caused
      * invalid_grant on the next navigation and sudden logout.
      */
-    const refreshAttempt = await refreshSessionTokens(refresh!, { provider });
+    let refreshAttempt = await refreshSessionTokens(refresh!, { provider });
+    if (!refreshAttempt.ok && refreshAttempt.reason === "transient") {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      refreshAttempt = await refreshSessionTokens(refresh!, { provider });
+    }
     if (refreshAttempt.ok) {
       requestHeaders.set(ACCESS_HEADER, refreshAttempt.tokens.accessToken);
       const response = nextWithHeaders(requestHeaders);
       applyTokens(response, refreshAttempt.tokens, provider);
       return response;
     }
-    /** Rotation race or blip — keep going while the access JWT is still usable. */
-    if (access && accessValidForGateway(access)) {
+
+    const accessUsable = Boolean(access && accessValidForGateway(access));
+    if (accessUsable && access) {
       requestHeaders.set(ACCESS_HEADER, access);
       return nextWithHeaders(requestHeaders);
     }
-    if (refreshAttempt.reason === "invalid") {
-      const response = loginRedirect(request, true);
-      clearSessionCookies(response);
-      return response;
-    }
-    /** Transient IdP/gateway failure with a dead access token — do not wipe the session. */
-    if (refresh) {
+
+    const decision = decideAfterFailedRefresh({
+      accessUsable,
+      hasRefreshCookie: Boolean(refresh),
+      failure: refreshAttempt.reason,
+    });
+
+    if (decision.action === "continue_with_access" && access) {
+      requestHeaders.set(ACCESS_HEADER, access);
       return nextWithHeaders(requestHeaders);
     }
-    return loginRedirect(request, false);
+
+    if (decision.action === "soft_login") {
+      /**
+       * Soft bounce — do not clear cookies (stale-RT race with silent renew).
+       * Transient → session_renew copy; invalid → plain login with next=.
+       * DAL clears only after it confirms a dead RT in its cookie jar.
+       */
+      return loginRedirect(request, {
+        sessionRenew: decision.reason === "transient",
+        preserveNext: true,
+      });
+    }
+
+    return loginRedirect(request, { preserveNext: true });
   }
 
   if (!isPublic && !access && !refresh) {
-    return loginRedirect(request);
+    return loginRedirect(request, { preserveNext: true });
   }
 
   if (
