@@ -12692,3 +12692,45 @@ fieldset:disabled .btn {
   border-radius: var(--radius-soft, 0.4rem);
   background: var(--surface);
 }
+
+/* Verification scan map (Leaflet) */
+.egms-scan-map {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card, 0.75rem);
+  overflow: hidden;
+  background: var(--surface-muted);
+  z-index: 0;
+}
+
+.egms-scan-marker {
+  background: transparent;
+  border: 0;
+}
+
+.egms-scan-marker-dot {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--primary);
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 40%, transparent);
+}
+
+.egms-scan-marker-dot--active {
+  width: 20px;
+  height: 20px;
+  background: var(--accent, var(--primary));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, var(--primary)) 35%, transparent);
+}
+
+.egms-scan-marker-link {
+  margin-top: 0.35rem;
+}
+
+.egms-scan-marker-link a {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+}

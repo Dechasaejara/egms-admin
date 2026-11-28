@@ -679,10 +679,30 @@ export type SuspiciousReport = {
   createdAt?: string;
 };
 
+/** Raw gateway payload — prefer `normalizeVerificationAnalytics`. */
 export type VerificationAnalytics = {
+  days?: number;
+  totalScans?: number;
   scanCount?: number;
+  uniqueUids?: number;
+  uniqueUidCount?: number;
+  suspiciousCount?: number;
+  citizenReportCount?: number;
   reportCount?: number;
-  channels?: Record<string, number>;
+  channels?: Record<string, number> | Array<{ channel?: string; count?: number }>;
+  recentScans?: unknown[];
+  recentLocations?: unknown[];
+  [key: string]: unknown;
+};
+
+/** Raw `GET /analytics/scans` payload — prefer `normalizeScanVolume`. */
+export type ScanAnalyticsVolume = {
+  days?: number;
+  day?: string;
+  daily?: unknown[];
+  hourly?: unknown[];
+  byChannel?: unknown;
+  byResult?: unknown;
   [key: string]: unknown;
 };
 

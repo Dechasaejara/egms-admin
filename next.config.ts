@@ -4,7 +4,7 @@ const proxyTarget = process.env.EGMS_API_PROXY_TARGET?.trim().replace(/\/$/, "")
 
 const nextConfig: NextConfig = {
   experimental: {
-    optimizePackageImports: ["recharts", "oidc-client-ts", "qrcode"],
+    optimizePackageImports: ["recharts", "oidc-client-ts", "qrcode", "leaflet"],
   },
   async rewrites() {
     if (!proxyTarget) return [];
