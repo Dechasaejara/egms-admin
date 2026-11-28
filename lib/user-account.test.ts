@@ -2,8 +2,12 @@ import { describe, expect, it } from "vitest";
 import type { AuthUser } from "@/lib/api/types";
 import {
   canLinkIdentityAccount,
+  canResetUserPassword,
+  canShowUserActivate,
+  canShowUserSuspend,
   canUnlockUserLogin,
   isIdentityProviderLinked,
+  temporaryPasswordFrom,
 } from "@/lib/user-account";
 
 const base: AuthUser = {
@@ -56,5 +60,50 @@ describe("identity link", () => {
   it("offers link when subject is missing", () => {
     expect(canLinkIdentityAccount({ ...base, externalSubject: null })).toBe(true);
     expect(canLinkIdentityAccount({ ...base, externalSubject: "sub" })).toBe(false);
+  });
+});
+
+describe("wave 10 temporary password", () => {
+  it("prefers temporaryPassword over tempPassword", () => {
+    expect(
+      temporaryPasswordFrom({
+        ...base,
+        temporaryPassword: "New!Pass",
+        tempPassword: "Old",
+      }),
+    ).toBe("New!Pass");
+    expect(
+      temporaryPasswordFrom({
+        ...base,
+        tempPassword: "AliasOnly",
+      }),
+    ).toBe("AliasOnly");
+  });
+
+  it("hides reset for deactivated and unlinked OIDC", () => {
+    expect(canResetUserPassword({ ...base, status: "DEACTIVATED" })).toBe(false);
+    expect(
+      canResetUserPassword({
+        ...base,
+        accountProvider: "OIDC",
+        externalSubject: null,
+      }),
+    ).toBe(false);
+    expect(
+      canResetUserPassword({
+        ...base,
+        accountProvider: "OIDC",
+        externalSubject: "sub",
+      }),
+    ).toBe(true);
+    expect(canResetUserPassword({ ...base, accountProvider: "LOCAL" })).toBe(true);
+  });
+
+  it("gates activate and suspend by status", () => {
+    expect(canShowUserActivate({ ...base, status: "INVITED" })).toBe(true);
+    expect(canShowUserActivate({ ...base, status: "LOCKED" })).toBe(true);
+    expect(canShowUserActivate({ ...base, status: "ACTIVE" })).toBe(false);
+    expect(canShowUserSuspend({ ...base, status: "ACTIVE" })).toBe(true);
+    expect(canShowUserSuspend({ ...base, status: "INVITED" })).toBe(false);
   });
 });

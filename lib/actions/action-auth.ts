@@ -7,6 +7,7 @@ import {
   canCreateProductionRun,
   canCreateProduct,
   canManageFactoryDevice,
+  canCreateUsers,
   canManageUsers,
   canApproveStampReconciliation,
   canManageBroadcasts,
@@ -68,6 +69,10 @@ export function assertAdminAudit(user: AuthUser): ActionState | null {
 
 export function assertUserManage(user: AuthUser): ActionState | null {
   return canManageUsers(user) ? null : ACTION_FORBIDDEN;
+}
+
+export function assertUserCreate(user: AuthUser): ActionState | null {
+  return canCreateUsers(user) ? null : ACTION_FORBIDDEN;
 }
 
 export function assertFacilityCreate(user: AuthUser): ActionState | null {

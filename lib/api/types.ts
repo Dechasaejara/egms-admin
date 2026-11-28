@@ -76,6 +76,14 @@ export type UnlockUserLoginResult = {
   wasLocked: boolean;
 };
 
+/** Wave 10 — create / reset-password one-time password payload (shown once). */
+export type TemporaryPasswordResult = AuthUser & {
+  temporaryPassword?: string;
+  temporaryPasswordExpiresAt?: string | null;
+  /** @deprecated Prefer `temporaryPassword`. */
+  tempPassword?: string;
+};
+
 export type StorageUploadInit = {
   objectId: string;
   status: string;

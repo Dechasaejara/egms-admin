@@ -1,9 +1,39 @@
-import type { AuthUser } from "@/lib/api/types";
+import type { AuthUser, TemporaryPasswordResult } from "@/lib/api/types";
 
 export const ACCOUNT_PROVIDERS = ["LOCAL", "OIDC"] as const;
 
 export function userAccountProvider(user: AuthUser) {
   return user.accountProvider ?? "LOCAL";
+}
+
+/** Prefer `temporaryPassword`; fall back to deprecated `tempPassword`. */
+export function temporaryPasswordFrom(result: TemporaryPasswordResult) {
+  const primary = result.temporaryPassword?.trim();
+  if (primary) return primary;
+  const alias = result.tempPassword?.trim();
+  return alias || undefined;
+}
+
+export function userStatusCode(user: AuthUser) {
+  return String(user.status ?? "").toUpperCase();
+}
+
+/** Wave 10 — hide reset for DEACTIVATED; OIDC requires a linked identity. */
+export function canResetUserPassword(user: AuthUser) {
+  if (userStatusCode(user) === "DEACTIVATED") return false;
+  if (userAccountProvider(user) === "OIDC") {
+    return isIdentityProviderLinked(user);
+  }
+  return true;
+}
+
+export function canShowUserActivate(user: AuthUser) {
+  const status = userStatusCode(user);
+  return status === "INVITED" || status === "SUSPENDED" || status === "LOCKED";
+}
+
+export function canShowUserSuspend(user: AuthUser) {
+  return userStatusCode(user) === "ACTIVE";
 }
 
 export function isUserLoginLocked(user: AuthUser, now = Date.now()) {

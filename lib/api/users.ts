@@ -3,6 +3,7 @@ import { cache } from "react";
 import { apiListAll, apiPage, apiRequest } from "@/lib/api/client";
 import type {
   AuthUser,
+  TemporaryPasswordResult,
   UnlockUserLoginResult,
   UserSessionInfo,
   UserType,
@@ -77,7 +78,19 @@ export const getUser = cache(async function getUser(token: string, id: string) {
 });
 
 export function createUser(token: string, input: CreateUserInput) {
-  return apiRequest<AuthUser>("/users", { method: "POST", token, body: input });
+  return apiRequest<TemporaryPasswordResult>("/users", {
+    method: "POST",
+    token,
+    body: input,
+  });
+}
+
+/** Wave 10 — issues a new one-time temporaryPassword (shown once). */
+export function resetUserPassword(token: string, id: string) {
+  return apiRequest<TemporaryPasswordResult>(`/users/${id}/reset-password`, {
+    method: "POST",
+    token,
+  });
 }
 
 export function updateUser(token: string, id: string, input: UpdateUserInput) {

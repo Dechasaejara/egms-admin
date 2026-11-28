@@ -30,9 +30,14 @@ export function resolveOfficerDeviceEnrollmentContext(
   const raw = row as OfficerDeviceDetail & Record<string, unknown>;
   const assignment = readAssignment(raw);
   const assignmentId = assignment?.id;
+  const assignmentOfficer =
+    assignment && typeof (assignment as { officer?: { id?: string } }).officer === "object"
+      ? (assignment as { officer?: { id?: string } }).officer?.id
+      : undefined;
   const officerId =
     row.officerId ??
     assignment?.officerId ??
+    assignmentOfficer ??
     (typeof raw.officer_id === "string" ? raw.officer_id : undefined) ??
     row.officer?.id;
   const deviceId = row.id || routeDeviceId;

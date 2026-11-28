@@ -4,6 +4,7 @@ import { useActionState, useState, type ReactNode } from "react";
 import type { ActionState } from "@/lib/actions/state";
 import { ActionFeedback } from "@/components/ui/ActionFeedback";
 import { Button } from "@/components/ui/Button";
+import { MutationReveal } from "@/components/ui/MutationReveal";
 import { t, type Locale } from "@/lib/i18n";
 
 export function ConfirmForm({
@@ -13,6 +14,7 @@ export function ConfirmForm({
   className,
   confirmLabel,
   successMessage,
+  confirmHint,
 }: {
   locale: Locale;
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
@@ -20,6 +22,8 @@ export function ConfirmForm({
   className?: string;
   confirmLabel?: string;
   successMessage?: string;
+  /** Shown when the operator confirms (e.g. reset-password warning). */
+  confirmHint?: string;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const [confirming, setConfirming] = useState(false);
@@ -39,7 +43,9 @@ export function ConfirmForm({
         {children}
         {confirming ? (
           <>
-            <p className="text-xs text-ink-soft">{t(locale, "common.confirmDestructive")}</p>
+            <p className="text-xs text-ink-soft">
+              {confirmHint ?? t(locale, "common.confirmDestructive")}
+            </p>
             <Button
               type="submit"
               variant="danger"
@@ -53,6 +59,14 @@ export function ConfirmForm({
         ) : null}
       </fieldset>
       <ActionFeedback locale={locale} pending={pending} state={state} successMessage={successMessage} />
+      {state.reveal ? (
+        <MutationReveal
+          locale={locale}
+          value={state.reveal}
+          expiresAt={state.revealExpiresAt}
+          hintKey="users.temporaryPasswordHint"
+        />
+      ) : null}
     </form>
   );
 }

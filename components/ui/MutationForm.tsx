@@ -99,7 +99,18 @@ export function MutationForm({
         }
         pendingMessage={pendingMessage}
       />
-      {state.reveal ? <MutationReveal locale={locale} value={state.reveal} /> : null}
+      {state.reveal ? (
+        <MutationReveal
+          locale={locale}
+          value={state.reveal}
+          expiresAt={state.revealExpiresAt}
+          hintKey={
+            state.revealKind === "temporaryPassword"
+              ? "users.temporaryPasswordHint"
+              : undefined
+          }
+        />
+      ) : null}
       {state.detailHref ? (
         <Link href={state.detailHref} className="btn btn-secondary mt-3">
           {t(locale, (state.detailLabelKey as Parameters<typeof t>[1]) ?? "ops.openRegisteredDevice")}

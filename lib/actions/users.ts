@@ -8,6 +8,7 @@ import {
   deleteUser,
   linkKeycloakUser,
   removeUserRole,
+  resetUserPassword,
   revokeUserSessions,
   suspendUser,
   unlockUserLogin,
@@ -15,8 +16,9 @@ import {
   type CreateUserInput,
 } from "@/lib/api/users";
 import { ApiError } from "@/lib/api/client";
-import type { AuthUser } from "@/lib/api/types";
+import type { AuthUser, TemporaryPasswordResult } from "@/lib/api/types";
 import {
+  assertUserCreate,
   assertUserManage,
   isActionState,
   resolveActionUser,
@@ -28,6 +30,7 @@ import {
   type ActionState,
 } from "@/lib/actions/state";
 import { withAccessToken } from "@/lib/dal";
+import { temporaryPasswordFrom } from "@/lib/user-account";
 import { apiErrorState } from "@/lib/validation/api-errors";
 import {
   optionalTextField,
@@ -43,11 +46,36 @@ async function requireUserManager(): Promise<AuthUser | ActionState> {
   return auth;
 }
 
+async function requireUserCreator(): Promise<AuthUser | ActionState> {
+  const auth = await resolveActionUser();
+  if (isActionState(auth)) return auth;
+  const denied = assertUserCreate(auth);
+  if (denied) return denied;
+  return auth;
+}
+
+function temporaryPasswordState(
+  result: TemporaryPasswordResult,
+  options: { okKey: string; detailHref?: string; detailLabelKey?: string },
+): ActionState {
+  const password = temporaryPasswordFrom(result);
+  const expiresAt = result.temporaryPasswordExpiresAt?.trim() || undefined;
+  return {
+    ok: true,
+    okKey: options.okKey,
+    reveal: password,
+    revealExpiresAt: expiresAt,
+    revealKind: password ? "temporaryPassword" : undefined,
+    detailHref: options.detailHref,
+    detailLabelKey: options.detailLabelKey,
+  };
+}
+
 export async function createUserAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const auth = await requireUserManager();
+  const auth = await requireUserCreator();
   if (isActionState(auth)) return auth;
   const required = requireAll(formData, [
     { name: "username", errorKey: "validation.requiredUsername" },
@@ -73,16 +101,25 @@ export async function createUserAction(
     middleName: optionalTextField(formData, "middleName"),
     organizationId: optionalTextField(formData, "organizationId"),
   };
-  if (formData.get("_modal") === "1") {
-    return runMutation("/users", (token) => createUser(token, input), {
-      layout: true,
+
+  try {
+    const created = await withAccessToken(
+      (token) => createUser(token, input),
+      { persist: true },
+    );
+    revalidatePath("/users");
+    revalidatePath("/", "layout");
+    return temporaryPasswordState(created, {
       okKey: "toast.userCreated",
+      detailHref: `/users/${created.id}`,
+      detailLabelKey: "users.openCreated",
     });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 502) {
+      return { errorKey: "users.createKeycloakUnreachable" };
+    }
+    return mutationError(error);
   }
-  return runRedirect(async (token) => {
-    const user = await createUser(token, input);
-    return `/users/${user.id}`;
-  });
 }
 
 export async function updateUserAction(
@@ -130,6 +167,40 @@ export async function suspendUserAction(
   return runMutation(`/users/${id}`, (token) => suspendUser(token, id), {
     okKey: "toast.userSuspended",
   });
+}
+
+export async function resetUserPasswordAction(
+  id: string,
+  _prev: ActionState,
+  _formData: FormData,
+): Promise<ActionState> {
+  const auth = await requireUserManager();
+  if (isActionState(auth)) return auth;
+  try {
+    const result = await withAccessToken(
+      (token) => resetUserPassword(token, id),
+      { persist: true },
+    );
+    revalidatePath(`/users/${id}`);
+    revalidatePath("/users");
+    return temporaryPasswordState(result, {
+      okKey: "toast.userPasswordReset",
+    });
+  } catch (error) {
+    if (error instanceof ApiError) {
+      if (error.status === 409) {
+        return { errorKey: "users.resetPasswordDeactivated" };
+      }
+      if (error.status === 400) {
+        return { errorKey: "users.resetPasswordNotLinked" };
+      }
+      if (error.status === 502) {
+        return { errorKey: "users.resetPasswordKeycloakUnreachable" };
+      }
+      return apiErrorState(error);
+    }
+    return mutationError(error);
+  }
 }
 
 export async function deleteUserAction(

@@ -2,6 +2,7 @@ import {
   activateUserAction,
   deleteUserAction,
   linkKeycloakIdentityAction,
+  resetUserPasswordAction,
   revokeSessionsAction,
   suspendUserAction,
   unlockUserLoginAction,
@@ -45,10 +46,14 @@ import { roleAssignedPermissions } from "@/lib/role-permissions";
 import { assignedRoles } from "@/lib/user-roles";
 import {
   canLinkIdentityAccount,
+  canResetUserPassword,
+  canShowUserActivate,
+  canShowUserSuspend,
   canUnlockUserLogin,
   isIdentityProviderLinked,
   isUserLoginLocked,
   userAccountProvider,
+  userStatusCode,
 } from "@/lib/user-account";
 
 function accountProviderLabel(locale: Parameters<typeof t>[0], provider: string) {
@@ -137,6 +142,10 @@ export default async function UserDetailPage({
   const showUnlock = canManage && canUnlockUserLogin(profile);
   const identityLinked = isIdentityProviderLinked(profile);
   const showLinkIdentity = canManage && canLinkIdentityAccount(profile);
+  const showResetPassword = canManage && canResetUserPassword(profile);
+  const showActivate = canManage && canShowUserActivate(profile);
+  const showSuspend = canManage && canShowUserSuspend(profile);
+  const isDeactivated = userStatusCode(profile) === "DEACTIVATED";
   return (
     <>
       <PageHeader
@@ -398,29 +407,56 @@ export default async function UserDetailPage({
             <LifecycleAside
               locale={locale}
               title={t(locale, "users.lifecycle")}
-              description={t(locale, "common.lifecycleHint")}
+              description={
+                isDeactivated
+                  ? t(locale, "users.deactivatedHint")
+                  : t(locale, "common.lifecycleHint")
+              }
             >
-              <WorkflowForm
-                locale={locale}
-                action={activateUserAction.bind(null, id)}
-                label={t(locale, "common.activate")}
-                variant="ghost"
-              />
-              <WorkflowForm
-                locale={locale}
-                action={suspendUserAction.bind(null, id)}
-                label={t(locale, "actions.suspend")}
-                variant="danger"
-              />
-              <MutationForm
-                locale={locale}
-                action={revokeSessionsAction.bind(null, id)}
-                className={lifecycleFormClass}
-              >
-                <SubmitButton locale={locale} variant="ghost">
-                  {t(locale, "users.revokeSessions")}
-                </SubmitButton>
-              </MutationForm>
+              {showActivate ? (
+                <WorkflowForm
+                  locale={locale}
+                  action={activateUserAction.bind(null, id)}
+                  label={
+                    userStatusCode(profile) === "INVITED"
+                      ? t(locale, "users.activateInvited")
+                      : t(locale, "common.activate")
+                  }
+                  variant="ghost"
+                />
+              ) : null}
+              {showSuspend ? (
+                <WorkflowForm
+                  locale={locale}
+                  action={suspendUserAction.bind(null, id)}
+                  label={t(locale, "actions.suspend")}
+                  variant="danger"
+                />
+              ) : null}
+              {showResetPassword ? (
+                <ConfirmForm
+                  locale={locale}
+                  action={resetUserPasswordAction.bind(null, id)}
+                  className={lifecycleFormClass}
+                  confirmLabel={t(locale, "users.resetPasswordConfirm")}
+                  confirmHint={t(locale, "users.resetPasswordConfirmHint")}
+                >
+                  <Button type="submit" variant="secondary" layout="full">
+                    {t(locale, "users.resetPassword")}
+                  </Button>
+                </ConfirmForm>
+              ) : null}
+              {!isDeactivated ? (
+                <MutationForm
+                  locale={locale}
+                  action={revokeSessionsAction.bind(null, id)}
+                  className={lifecycleFormClass}
+                >
+                  <SubmitButton locale={locale} variant="ghost">
+                    {t(locale, "users.revokeSessions")}
+                  </SubmitButton>
+                </MutationForm>
+              ) : null}
               <ConfirmForm
                 locale={locale}
                 action={deleteUserAction.bind(null, id)}

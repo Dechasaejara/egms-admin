@@ -467,10 +467,11 @@ export const am: Messages = {
     memberInvited: "የአባል ግብዣ ተልኳል።",
     memberActivated: "አባሉ ነቅቷል።",
     memberRemoved: "አባሉ ተወግዷል።",
-    userCreated: "የተጠቃሚ መለያ ተፈጥሯል።",
+    userCreated: "የተጠቃሚ መለያ ተፈጥሯል። አንድ ጊዜ የሚያገለግለውን የይለፍ ቃል አሁን ይቅዱ።",
     userUpdated: "የተጠቃሚ መገለጫ ተዘምኗል።",
     userActivated: "የተጠቃሚ መለያ ነቅቷል።",
     userSuspended: "የተጠቃሚ መለያ ታግዷል።",
+    userPasswordReset: "የይለፍ ቃል ተቀይሯል። አንድ ጊዜ የሚያገለግለውን የይለፍ ቃል አሁን ይቅዱ።",
     userLoginUnlocked: "የመግቢያ መቆ lock ተሰርዟል።",
     userIdentityLinked: "የማንነት መለያ ተገናኝቷል።",
     userRoleAssigned: "ሚና ለተጠቃሚ ተመድቧል።",
@@ -1698,6 +1699,25 @@ export const am: Messages = {
     title: "ተጠቃሚዎች",
     description: "የመድረክ እና የድርጅት መለያዎች።",
     create: "ተጠቃሚ ፍጠር",
+    createHint:
+      "INVITED መለያ ይፈጥራል። አንድ ጊዜ የሚያገለግለው የይለፍ ቃል አንድ ጊዜ ብቻ ይታያል — ከመስመር ውጭ ያስረክቡ፣ ከዚያ የ72-ሰዓት መስኮቱን ለመጀመር Activate ይጫኑ።",
+    temporaryPasswordHint:
+      "ይህ የይለፍ ቃል አንድ ጊዜ ይሰራል። ተጠቃሚው በመጀመሪያ መግቢያ ሲገባ መቀየር አለበት። አሁን ይቅዱ፤ እንደገና ማግኘት አይቻልም።",
+    temporaryPasswordExpires: "ጊዜው ያበቃል {when}",
+    openCreated: "ተጠቃሚ ክፈት",
+    activateInvited: "አግብር (የይለፍ ቃል መስኮት ጀምር)",
+    resetPassword: "የይለፍ ቃል ዳግም አስጀምር",
+    resetPasswordConfirm: "ዳግም አስጀምር እና አዲሱን አሳይ",
+    resetPasswordConfirmHint:
+      "ተጠቃሚው ከሁሉም ቦታ ይወጣል እና አዲስ የይለፍ ቃል መምረጥ አለበት። አዲሱ አንድ ጊዜ የሚያገለግል የይለፍ ቃል አንድ ጊዜ ብቻ ይታያል።",
+    resetPasswordDeactivated: "ለተሰረዘ ተጠቃሚ የይለፍ ቃል ዳግም ማስጀመር አይቻልም።",
+    resetPasswordNotLinked:
+      "የ SSO ተጠቃሚ የይለፍ ቃል ከመቀየርዎ በፊት የማንነት መለያውን ያገናኙ።",
+    resetPasswordKeycloakUnreachable:
+      "የማንነት አቅራቢ አልተገኘም። የአካባቢ የይለፍ ቃል አልተቀየረም — እንደገና ይሞክሩ።",
+    createKeycloakUnreachable:
+      "የማንነት አቅራቢ አልተገኘም። ተጠቃሚ አልተፈጠረም — እንደገና ይሞክሩ።",
+    deactivatedHint: "ይህ መለያ ተሰርዟል። የሕይወት ዑደት እርምጃዎች ተዘግተዋል።",
     empty: "ተጠቃሚ የለም።",
     search: "ተጠቃሚዎችን ፈልግ",
     roles: "ሚናዎች",

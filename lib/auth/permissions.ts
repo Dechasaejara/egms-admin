@@ -59,14 +59,19 @@ export function profileIsFieldOfficer(user: AuthUser) {
   return codes(user).some((role) => role.includes("FIELD_OFFICER"));
 }
 
-/** docs/wave 7/10-super-admin.md — user administration */
+/** docs/wave 10/10-super-admin.md — user administration */
 export function canManageUsers(user: AuthUser) {
   return hasPermission(user, "user:manage") || isPlatformAdmin(user);
+}
+
+export function canCreateUsers(user: AuthUser) {
+  return hasPermission(user, "user:create") || isPlatformAdmin(user);
 }
 
 export function canReadUsers(user: AuthUser) {
   return (
     hasPermission(user, "user:read") ||
+    hasPermission(user, "user:create") ||
     hasPermission(user, "user:manage") ||
     isPlatformAdmin(user)
   );

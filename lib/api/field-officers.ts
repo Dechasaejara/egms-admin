@@ -17,9 +17,15 @@ export type FieldOfficerStatusInput = {
   reason?: string;
 };
 
-/** L1: docs/backend status/07-field-officer-onboarding.md — UI when slice confirmed; verify with check:api */
+/**
+ * Wave 10 / gateway: GET /field-officers uses `page` + `limit` (not `pageSize`).
+ * Bare GET works; `pageSize` (or dual pageSize+limit) → 400.
+ */
 export function listAllFieldOfficers(token: string, filters: { status?: string } = {}) {
-  return apiListAll<AuthUser>("/field-officers", { token, query: { status: filters.status } });
+  return apiListAll<AuthUser>("/field-officers", {
+    token,
+    query: { status: filters.status },
+  });
 }
 
 export function listFieldOfficersPage(
@@ -31,7 +37,7 @@ export function listFieldOfficersPage(
     query: {
       status: filters.status,
       page: filters.page,
-      pageSize: filters.pageSize,
+      limit: filters.pageSize,
     },
   });
 }

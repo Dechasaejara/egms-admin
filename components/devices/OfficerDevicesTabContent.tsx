@@ -147,13 +147,25 @@ export async function OfficerDevicesTabContent({
             : t(locale, "officerDevices.emptyList")
         }
         rows={rows.map((row) => {
-          const officer = row.officerId ? officerById.get(row.officerId) : undefined;
+          const officer =
+            (row.officerId ? officerById.get(row.officerId) : undefined) ??
+            (row.officer
+              ? {
+                  ...row.officer,
+                  id: row.officer.id ?? row.officerId ?? row.id,
+                  email: "",
+                  userType: "FIELD_OFFICER",
+                }
+              : undefined);
+          const officerLabel = officer
+            ? displayName(officer)
+            : (row.officerId ?? "—");
           return [
             <span key={`${row.id}-code`} className="font-mono font-medium">
-              {row.deviceCode}
+              {row.deviceCode ?? "—"}
             </span>,
             row.displayName ?? "—",
-            officer ? displayName(officer) : (row.officerId ?? "—"),
+            officerLabel,
             <StatusBadge key={`${row.id}-s`} status={row.trustStatus} locale={locale} />,
           ];
         })}

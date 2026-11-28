@@ -17,8 +17,12 @@ export type ActionState = {
   ok?: boolean;
   okKey?: string;
   okVars?: Record<string, string | number>;
-  /** One-time secret (device key). Shown once; never logged. */
+  /** One-time secret (device key / temporary password). Shown once; never logged. */
   reveal?: string;
+  /** ISO expiry for `reveal` when the gateway returns temporaryPasswordExpiresAt. */
+  revealExpiresAt?: string;
+  /** When `temporaryPassword`, MutationReveal shows copy-once password guidance. */
+  revealKind?: "temporaryPassword";
   /** Optional link after register (e.g. open new printer detail). */
   detailHref?: string;
   /** i18n key for detailHref button (defaults to ops.openRegisteredDevice). */

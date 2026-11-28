@@ -3,7 +3,12 @@ import { USER_TYPES } from "@/lib/api/types";
 import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import { listUsersPage } from "@/lib/api/users";
 import { ACCOUNT_PROVIDERS } from "@/lib/user-account";
-import { canManageUsers, canReadUsers, displayName } from "@/lib/auth/permissions";
+import {
+  canCreateUsers,
+  canManageUsers,
+  canReadUsers,
+  displayName,
+} from "@/lib/auth/permissions";
 import { CreateUserForm } from "@/components/forms/CreateUserForm";
 import { EditUserForm } from "@/components/forms/EditUserForm";
 import { DataGrid } from "@/components/ui/DataGrid";
@@ -37,6 +42,7 @@ export default async function UsersPage({
     return <ForbiddenState locale={locale} />;
   }
   const allowManage = canManageUsers(actor);
+  const allowCreate = canCreateUsers(actor);
 
   const pagination = parseListPagination(params);
   const [users, organizations] = await Promise.all([
@@ -46,7 +52,9 @@ export default async function UsersPage({
         pageSize: pagination.pageSize,
       }),
     ),
-    query((token) => listOrganizationsForScopePicker(token)),
+    allowCreate
+      ? query((token) => listOrganizationsForScopePicker(token))
+      : Promise.resolve(null),
   ]);
   if (!users.ok) {
     return <PageFailure locale={locale} error={users.error} />;
@@ -76,7 +84,7 @@ export default async function UsersPage({
         }
       />
       <PageListShell>
-        {!organizations.ok ? (
+        {organizations && !organizations.ok ? (
           <SectionFailure locale={locale} error={organizations.error} />
         ) : null}
         <DataGrid
@@ -86,11 +94,11 @@ export default async function UsersPage({
           initialPageSize={pagination.pageSize}
           exportFilename="egms-users"
           create={
-            allowManage && organizations.ok
+            allowCreate && organizations?.ok
               ? {
                   label: t(locale, "users.create"),
                   title: t(locale, "users.create"),
-                  description: t(locale, "users.description"),
+                  description: t(locale, "users.createHint"),
                   form: (
                     <CreateUserForm
                       locale={locale}

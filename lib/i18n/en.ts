@@ -470,10 +470,11 @@ export const en = {
     memberInvited: "Member invitation sent.",
     memberActivated: "Member activated.",
     memberRemoved: "Member removed.",
-    userCreated: "User account created.",
+    userCreated: "User account created. Copy the one-time password now.",
     userUpdated: "User profile updated.",
     userActivated: "User account activated.",
     userSuspended: "User account suspended.",
+    userPasswordReset: "Password reset. Copy the one-time password now.",
     userLoginUnlocked: "Login lock cleared.",
     userIdentityLinked: "Identity account linked.",
     userRoleAssigned: "Role assigned to user.",
@@ -1708,6 +1709,25 @@ export const en = {
     title: "Users",
     description: "Platform and organization accounts.",
     create: "Create user",
+    createHint:
+      "Creates an INVITED account. The one-time password is shown once — hand it over out of band, then Activate to start the 72-hour window.",
+    temporaryPasswordHint:
+      "This password works once. The user must change it on first sign-in. Copy it now; it cannot be retrieved again.",
+    temporaryPasswordExpires: "Expires {when}",
+    openCreated: "Open user",
+    activateInvited: "Activate (start password window)",
+    resetPassword: "Reset password",
+    resetPasswordConfirm: "Reset and show new password",
+    resetPasswordConfirmHint:
+      "The user will be signed out everywhere and must choose a new password. The new one-time password is shown once.",
+    resetPasswordDeactivated: "Cannot reset password for a deactivated user.",
+    resetPasswordNotLinked:
+      "Link the identity account before resetting an SSO user’s password.",
+    resetPasswordKeycloakUnreachable:
+      "Identity provider unreachable. The local password was not changed — try again.",
+    createKeycloakUnreachable:
+      "Identity provider unreachable. No user was created — try again.",
+    deactivatedHint: "This account is deactivated. Lifecycle actions are closed.",
     empty: "No users.",
     search: "Search users",
     roles: "Roles",

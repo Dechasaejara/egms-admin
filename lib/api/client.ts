@@ -344,6 +344,12 @@ export async function apiList<T>(
 const DEFAULT_LIST_PAGE_SIZE = 20;
 const MAX_LIST_PAGES = 500;
 
+/**
+ * Walk pages for `apiListAll`. Gateway lists (users, notifications, field-officers,
+ * officer-devices, …) accept `page` + `limit` — Nest `forbidNonWhitelisted` rejects
+ * unknown `pageSize` with 400. Older dual `pageSize`+`limit` injection caused a
+ * failed request then a bare-GET fallback on every first page.
+ */
 async function loadListPage<T>(
   path: string,
   options: RequestOptions,
@@ -353,7 +359,7 @@ async function loadListPage<T>(
   try {
     return await apiPage<T>(path, {
       ...options,
-      query: { ...options.query, page, pageSize, limit: pageSize },
+      query: { ...options.query, page, limit: pageSize },
     });
   } catch (error) {
     if (page === 1 && error instanceof ApiError && error.status === 400) {

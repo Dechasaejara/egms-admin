@@ -1,6 +1,11 @@
 import "server-only";
-import { apiListAll, apiPage, apiRequest } from "@/lib/api/client";
+import { ApiError, apiListAll, apiPage, apiRequest } from "@/lib/api/client";
 import type { AuthUser } from "@/lib/api/types";
+import {
+  normalizeOfficerDevice,
+  normalizeOfficerDevicePage,
+  paginateOfficerDevicesLocally,
+} from "@/lib/officer-device-normalize";
 
 export type OfficerDevice = {
   id: string;
@@ -54,26 +59,51 @@ export type OfficerDeviceEnrollmentReset = OfficerDeviceEnrollmentToken & {
   revokedFingerprintSha256?: string;
 };
 
-/** Live gateway — see lib/api/officer-devices + check:api */
-export function listOfficerDevicesPage(
+/**
+ * Live gateway GET /officer-devices.
+ * Pagination: `page` + `limit` only (Nest rejects `pageSize` → 400).
+ * On 400, fall back to filtered list + local page slice so the grid still renders.
+ */
+export async function listOfficerDevicesPage(
   token: string,
   filters: { officerId?: string; trustStatus?: string; page?: number; pageSize?: number } = {},
 ) {
-  return apiPage<OfficerDevice>("/officer-devices", {
-    token,
-    query: filters,
-  });
+  const { page = 1, pageSize = 10, officerId, trustStatus } = filters;
+  const filterQuery = { officerId, trustStatus };
+  try {
+    const result = await apiPage<OfficerDevice>("/officer-devices", {
+      token,
+      query: {
+        ...filterQuery,
+        page,
+        limit: pageSize,
+      },
+    });
+    return normalizeOfficerDevicePage(result);
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.status !== 400) throw error;
+    const rows = (await apiListAll<OfficerDevice>("/officer-devices", {
+      token,
+      query: filterQuery,
+    })).map((row) => normalizeOfficerDevice(row));
+    return paginateOfficerDevicesLocally(rows, page, pageSize);
+  }
 }
 
-export function listAllOfficerDevices(
+export async function listAllOfficerDevices(
   token: string,
   filters: { officerId?: string; trustStatus?: string } = {},
 ) {
-  return apiListAll<OfficerDevice>("/officer-devices", { token, query: filters });
+  const rows = await apiListAll<OfficerDevice>("/officer-devices", {
+    token,
+    query: filters,
+  });
+  return rows.map((row) => normalizeOfficerDevice(row));
 }
 
-export function getOfficerDevice(token: string, id: string) {
-  return apiRequest<OfficerDeviceDetail>(`/officer-devices/${id}`, { token });
+export async function getOfficerDevice(token: string, id: string) {
+  const row = await apiRequest<OfficerDeviceDetail>(`/officer-devices/${id}`, { token });
+  return normalizeOfficerDevice(row, id);
 }
 
 export function registerOfficerDevice(token: string, input: OfficerDeviceRegisterInput) {
