@@ -31,6 +31,10 @@ export function clearOidcCallbackSessionLock() {
 export function shouldAttemptOidcResume() {
   if (typeof window === "undefined") return true;
   try {
+    /** Soft proxy/DAL bounce — always allow silent renew even inside cooldown. */
+    if (new URLSearchParams(window.location.search).get("error") === "session_renew") {
+      return true;
+    }
     const raw = sessionStorage.getItem(RESUME_ATTEMPT_KEY);
     if (!raw) return true;
     const ts = Number(raw);

@@ -28,9 +28,10 @@ async function syncUser(user: User | null | undefined, force = false) {
  * Keep under typical access-token lifetime so silent renew runs before expiry;
  * proxy still owns navigation-time refresh (no onAccessTokenExpiring).
  */
-const OIDC_KEEPALIVE_MS = 4 * 60 * 1000;
+/** Keep under typical Keycloak access TTL so cookies stay ahead of proxy leeway. */
+const OIDC_KEEPALIVE_MS = 2 * 60 * 1000;
 /** Avoid silent-renew storms right after cookie login (full page navigation). */
-const OIDC_KEEPALIVE_START_DELAY_MS = 60_000;
+const OIDC_KEEPALIVE_START_DELAY_MS = 20_000;
 
 /** Keeps the Keycloak session alive (auth.md silent renew) and mirrors the access token into the httpOnly cookie. */
 export function OidcSessionRenew() {

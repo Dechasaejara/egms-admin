@@ -45,26 +45,15 @@ function noteRefreshFailure(reason: RefreshFailureReason) {
   refreshFailureState().reason = reason;
 }
 
-/** Dead refresh token — clear cookies and force a clean login. */
-async function rejectDeadSession(): Promise<never> {
-  await clearSession();
-  redirect("/login?reset=1");
-}
-
 /**
- * IdP blip with cookies still present — soft login (no cookie wipe) so Retry /
- * OIDC can recover without an RSC ApiError digest.
+ * Refresh failed (invalid or transient) but a refresh cookie is still present.
+ * Never wipe here — rotation races and parallel silent-renew often look like
+ * invalid_grant while a newer RT is already in flight. Soft bounce lets OIDC
+ * resume / retry restore the session. Cookie clears stay on permanent auth,
+ * explicit logout, and `/login?reset=1` only.
  */
-function rejectTransientSession(): never {
+function rejectUnusableSession(): never {
   redirect("/login?error=session_renew");
-}
-
-async function rejectUnusableSession(): Promise<never> {
-  const reason = refreshFailureState().reason;
-  if (reason === "transient") {
-    return rejectTransientSession();
-  }
-  return await rejectDeadSession();
 }
 
 async function rejectPermanentAuth(error: unknown): Promise<never> {

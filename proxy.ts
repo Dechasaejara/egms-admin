@@ -157,11 +157,11 @@ export async function proxy(request: NextRequest) {
     if (decision.action === "soft_login") {
       /**
        * Soft bounce — do not clear cookies (stale-RT race with silent renew).
-       * Transient → session_renew copy; invalid → plain login with next=.
-       * DAL clears only after it confirms a dead RT in its cookie jar.
+       * Always session_renew so login OIDC resume runs signinSilent (expired
+       * oidc-client user is common after soft bounce).
        */
       return loginRedirect(request, {
-        sessionRenew: decision.reason === "transient",
+        sessionRenew: true,
         preserveNext: true,
       });
     }
