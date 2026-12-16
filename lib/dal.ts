@@ -37,12 +37,17 @@ function sleep(ms: number) {
 type RefreshFailureReason = "invalid" | "transient";
 
 /** Request-scoped: why the last ensureFreshAccessToken refresh failed. */
-const refreshFailureState = cache((): { reason: RefreshFailureReason | null } => ({
+const refreshFailureState = cache((): {
+  reason: RefreshFailureReason | null;
+  message?: string;
+} => ({
   reason: null,
 }));
 
-function noteRefreshFailure(reason: RefreshFailureReason) {
-  refreshFailureState().reason = reason;
+function noteRefreshFailure(reason: RefreshFailureReason, message?: string) {
+  const state = refreshFailureState();
+  state.reason = reason;
+  state.message = message;
 }
 
 /**
@@ -53,7 +58,10 @@ function noteRefreshFailure(reason: RefreshFailureReason) {
  * explicit logout, and `/login?reset=1` only.
  */
 function rejectUnusableSession(): never {
-  redirect("/login?error=session_renew");
+  const params = new URLSearchParams({ error: "session_renew" });
+  const detail = refreshFailureState().message?.trim();
+  if (detail) params.set("error_description", detail.slice(0, 280));
+  redirect(`/login?${params.toString()}`);
 }
 
 async function rejectPermanentAuth(error: unknown): Promise<never> {
@@ -119,7 +127,7 @@ const ensureFreshAccessToken = cache(async (): Promise<string | null> => {
     }
   }
 
-  noteRefreshFailure(refreshed.reason);
+  noteRefreshFailure(refreshed.reason, refreshed.message);
 
   accessToken = await getAccessToken();
   if (accessToken && accessValidForGateway(accessToken)) {

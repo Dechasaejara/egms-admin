@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, Inter, Noto_Sans_Ethiopic, Source_Sans_3 } from "next/font/google";
+import { IBM_Plex_Mono, Inter, Source_Sans_3 } from "next/font/google";
 import type { ReactNode } from "react";
 import { AppProviders } from "@/components/ui/AppProviders";
 import { getLocale } from "@/lib/i18n/server";
@@ -18,11 +18,11 @@ const sourceSans = Source_Sans_3({
   subsets: ["latin"],
 });
 
-const ethiopic = Noto_Sans_Ethiopic({
-  variable: "--font-ethiopic",
-  subsets: ["ethiopic"],
-  weight: ["400", "500", "600"],
-});
+/**
+ * Noto Sans Ethiopic via CSS link — Turbopack's next/font/google resolver fails on this
+ * face ("queries have exactly one entry" / missing @vercel/turbopack-next font module).
+ */
+const ETHIOPIC_FONT_FAMILY = '"Noto Sans Ethiopic", "Noto Sans", sans-serif';
 
 const mono = IBM_Plex_Mono({
   variable: "--font-mono-code",
@@ -51,9 +51,22 @@ export default async function RootLayout({
       data-theme={theme}
       data-color-preset={colorPreset}
       data-font={font}
-      style={themeColorVars(palette) as CSSProperties}
-      className={`${sans.variable} ${sourceSans.variable} ${ethiopic.variable} ${mono.variable} h-full antialiased`}
+      style={
+        {
+          ...themeColorVars(palette),
+          ["--font-ethiopic"]: ETHIOPIC_FONT_FAMILY,
+        } as CSSProperties
+      }
+      className={`${sans.variable} ${sourceSans.variable} ${mono.variable} h-full antialiased`}
     >
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body className="flex min-h-full flex-col">
         <AppProviders
           locale={locale}

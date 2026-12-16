@@ -4,6 +4,7 @@ import type { AuthTokens } from "@/lib/api/types";
 import { getApiBaseUrl } from "@/lib/api/config";
 import type { AuthProviderKind } from "@/lib/auth-cookies";
 import { attemptOidcTokenRefresh } from "@/lib/auth/oidc-refresh";
+import { readRefreshFailureMessage } from "@/lib/auth/session-refresh-policy";
 import { normalizeTokens } from "@/lib/auth-tokens";
 
 export {
@@ -34,7 +35,7 @@ export type RefreshFailureReason = "invalid" | "transient";
 
 export type RefreshAttemptResult =
   | { ok: true; tokens: AuthTokens }
-  | { ok: false; reason: RefreshFailureReason };
+  | { ok: false; reason: RefreshFailureReason; message?: string };
 
 function unwrapRefreshBody(payload: unknown): unknown {
   if (!payload || typeof payload !== "object") return payload;
@@ -61,12 +62,19 @@ async function attemptLocalTokenRefresh(
         cache: "no-store",
         signal: AbortSignal.timeout(8000),
       });
-    } catch {
+    } catch (error) {
       if (attempt < 2) {
         await sleep(400 + attempt * 400);
         continue;
       }
-      return { ok: false, reason: "transient" };
+      return {
+        ok: false,
+        reason: "transient",
+        message: readRefreshFailureMessage(
+          null,
+          error instanceof Error ? error.message : String(error),
+        ),
+      };
     }
 
     if ((response.status === 429 || response.status >= 500) && attempt < 2) {
@@ -74,32 +82,68 @@ async function attemptLocalTokenRefresh(
       continue;
     }
 
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      payload = null;
+    }
+    const payloadRecord =
+      payload && typeof payload === "object"
+        ? (payload as Record<string, unknown>)
+        : null;
+
     if (response.status === 401 || response.status === 403) {
-      return { ok: false, reason: "invalid" };
+      return {
+        ok: false,
+        reason: "invalid",
+        message: readRefreshFailureMessage(
+          payloadRecord,
+          `${response.status} ${response.statusText}`,
+        ),
+      };
     }
 
     if (!response.ok) {
       return {
         ok: false,
         reason: response.status >= 500 ? "transient" : "invalid",
+        message: readRefreshFailureMessage(
+          payloadRecord,
+          `${response.status} ${response.statusText}`,
+        ),
       };
     }
 
-    let payload: unknown = null;
-    try {
-      payload = await response.json();
-    } catch {
-      return { ok: false, reason: "transient" };
+    if (!payload) {
+      return {
+        ok: false,
+        reason: "transient",
+        message: readRefreshFailureMessage(null, "Invalid refresh response"),
+      };
     }
 
     const tokens = normalizeTokens(
       unwrapRefreshBody(payload) as Parameters<typeof normalizeTokens>[0],
     );
-    if (!tokens) return { ok: false, reason: "transient" };
+    if (!tokens) {
+      return {
+        ok: false,
+        reason: "transient",
+        message: readRefreshFailureMessage(
+          payloadRecord,
+          "Refresh response missing tokens",
+        ),
+      };
+    }
     return { ok: true, tokens };
   }
 
-  return { ok: false, reason: "transient" };
+  return {
+    ok: false,
+    reason: "transient",
+    message: readRefreshFailureMessage(null, "Unable to refresh session"),
+  };
 }
 
 export async function attemptTokenRefresh(

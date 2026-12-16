@@ -1,13 +1,26 @@
 import { Suspense } from "react";
 import { OverviewDashboardSkeleton } from "@/components/overview/OverviewDashboardSkeleton";
 import { OverviewDashboardSafe } from "@/components/overview/OverviewDashboardSafe";
+import { OverviewStampDashboard } from "@/components/overview/OverviewStampDashboard";
+import { CardSkeleton } from "@/components/ui/QueryState";
 import { displayName } from "@/lib/auth/permissions";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { formatDate, formatWeekday } from "@/lib/format";
 import { t } from "@/lib/i18n";
 
-export default async function OverviewPage() {
-  const { locale, session } = await loadPageBootstrap(true);
+export default async function OverviewPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    organizationId?: string;
+    stampsDomain?: string;
+    stampsStatus?: string;
+  }>;
+}) {
+  const [params, { locale, session }] = await Promise.all([
+    searchParams,
+    loadPageBootstrap(true),
+  ]);
   const { user } = session;
   const name = displayName(user);
   const now = new Date();
@@ -28,6 +41,11 @@ export default async function OverviewPage() {
       <Suspense fallback={<OverviewDashboardSkeleton />}>
         <OverviewDashboardSafe locale={locale} user={user} />
       </Suspense>
+      <div className="mt-6">
+        <Suspense fallback={<CardSkeleton />}>
+          <OverviewStampDashboard locale={locale} searchParams={params} />
+        </Suspense>
+      </div>
     </>
   );
 }

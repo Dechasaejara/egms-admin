@@ -9,12 +9,13 @@ import type { AuthTokens } from "@/lib/api/types";
 import { getOidcClientId, getOidcIssuer } from "@/lib/auth/oidc-config";
 import {
   isOidcInvalidGrantPayload,
+  readRefreshFailureMessage,
   type RefreshFailureReason,
 } from "@/lib/auth/session-refresh-policy";
 
 export type OidcRefreshResult =
   | { ok: true; tokens: AuthTokens }
-  | { ok: false; reason: RefreshFailureReason };
+  | { ok: false; reason: RefreshFailureReason; message?: string };
 
 function retryAfterMs(response: Response, fallbackMs = 1500) {
   const header = response.headers.get("retry-after")?.trim();
@@ -61,6 +62,10 @@ export async function attemptOidcTokenRefresh(
         await new Promise((resolve) => setTimeout(resolve, 400 + attempt * 400));
         continue;
       }
+      const message = readRefreshFailureMessage(
+        null,
+        error instanceof Error ? error.message : String(error),
+      );
       logKeycloakToConsole({
         at: requestedAt,
         method: "POST",
@@ -70,9 +75,9 @@ export async function attemptOidcTokenRefresh(
         ok: false,
         request: { query: null, body: requestBodyLog },
         response: null,
-        errorMessage: error instanceof Error ? error.message : String(error),
+        errorMessage: message,
       });
-      return { ok: false, reason: "transient" };
+      return { ok: false, reason: "transient", message };
     }
 
     if ((response.status === 429 || response.status >= 500) && attempt < 2) {
@@ -82,14 +87,22 @@ export async function attemptOidcTokenRefresh(
     }
 
     if (response.status === 429 || response.status >= 500) {
-      return { ok: false, reason: "transient" };
+      return {
+        ok: false,
+        reason: "transient",
+        message: readRefreshFailureMessage(null, `${response.status} ${response.statusText}`),
+      };
     }
 
     settled = response;
     break;
   }
   if (!settled) {
-    return { ok: false, reason: "transient" };
+    return {
+      ok: false,
+      reason: "transient",
+      message: readRefreshFailureMessage(null, "Identity provider unreachable"),
+    };
   }
 
   const responseText = await settled.text();
@@ -111,18 +124,35 @@ export async function attemptOidcTokenRefresh(
   try {
     payload = JSON.parse(responseText) as Record<string, unknown>;
   } catch {
-    return { ok: false, reason: settled.ok ? "transient" : "invalid" };
+    return {
+      ok: false,
+      reason: settled.ok ? "transient" : "invalid",
+      message: readRefreshFailureMessage(
+        null,
+        settled.statusText || `HTTP ${settled.status}`,
+      ),
+    };
   }
 
   if (!settled.ok) {
     return {
       ok: false,
       reason: isOidcInvalidGrantPayload(payload) ? "invalid" : "transient",
+      message: readRefreshFailureMessage(
+        payload,
+        settled.statusText || `HTTP ${settled.status}`,
+      ),
     };
   }
 
   const accessToken = typeof payload.access_token === "string" ? payload.access_token : "";
-  if (!accessToken) return { ok: false, reason: "transient" };
+  if (!accessToken) {
+    return {
+      ok: false,
+      reason: "transient",
+      message: readRefreshFailureMessage(payload, "No access_token in refresh response"),
+    };
+  }
 
   const expiresIn =
     typeof payload.expires_in === "number"

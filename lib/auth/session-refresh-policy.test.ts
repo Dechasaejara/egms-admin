@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   decideAfterFailedRefresh,
   isOidcInvalidGrantPayload,
+  readRefreshFailureMessage,
+  sanitizeLoginErrorDetail,
 } from "@/lib/auth/session-refresh-policy";
 
 describe("decideAfterFailedRefresh", () => {
@@ -63,5 +65,32 @@ describe("isOidcInvalidGrantPayload", () => {
         error: "temporarily_unavailable",
       }),
     ).toBe(false);
+  });
+});
+
+describe("readRefreshFailureMessage", () => {
+  it("prefers error_description then error then Nest message", () => {
+    expect(
+      readRefreshFailureMessage({
+        error: "invalid_grant",
+        error_description: "Session not active",
+      }),
+    ).toBe("Session not active");
+    expect(readRefreshFailureMessage({ error: "temporarily_unavailable" })).toBe(
+      "temporarily_unavailable",
+    );
+    expect(
+      readRefreshFailureMessage({
+        error: { code: "INTERNAL_ERROR", message: "ThrottlerException: Too Many Requests" },
+      }),
+    ).toBe("ThrottlerException: Too Many Requests");
+    expect(readRefreshFailureMessage(null, "fetch failed")).toBe("fetch failed");
+  });
+});
+
+describe("sanitizeLoginErrorDetail", () => {
+  it("collapses whitespace and truncates", () => {
+    expect(sanitizeLoginErrorDetail("  Token   is not active  ")).toBe("Token is not active");
+    expect(sanitizeLoginErrorDetail("x".repeat(300))?.endsWith("…")).toBe(true);
   });
 });

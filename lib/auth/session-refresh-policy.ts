@@ -41,3 +41,51 @@ export function isOidcInvalidGrantPayload(payload: Record<string, unknown>) {
     )
   );
 }
+
+const LOGIN_ERROR_DETAIL_MAX = 280;
+
+/** Safe IdP / gateway message for login `error_description` (no tokens). */
+export function sanitizeLoginErrorDetail(value?: string | null) {
+  const trimmed = value?.replace(/\s+/g, " ").trim();
+  if (!trimmed) return undefined;
+  return trimmed.length > LOGIN_ERROR_DETAIL_MAX
+    ? `${trimmed.slice(0, LOGIN_ERROR_DETAIL_MAX)}…`
+    : trimmed;
+}
+
+/**
+ * Prefer OAuth `error_description`, then `error`, then Nest `{ error: { message } }`.
+ */
+export function readRefreshFailureMessage(
+  payload: Record<string, unknown> | null | undefined,
+  fallback?: string | null,
+) {
+  if (payload) {
+    const description = payload.error_description;
+    if (typeof description === "string") {
+      const next = sanitizeLoginErrorDetail(description);
+      if (next) return next;
+    }
+    const error = payload.error;
+    if (typeof error === "string") {
+      const next = sanitizeLoginErrorDetail(error);
+      if (next) return next;
+    }
+    if (error && typeof error === "object") {
+      const nested = error as { message?: unknown; code?: unknown };
+      if (typeof nested.message === "string") {
+        const next = sanitizeLoginErrorDetail(nested.message);
+        if (next) return next;
+      }
+      if (typeof nested.code === "string") {
+        const next = sanitizeLoginErrorDetail(nested.code);
+        if (next) return next;
+      }
+    }
+    if (typeof payload.message === "string") {
+      const next = sanitizeLoginErrorDetail(payload.message);
+      if (next) return next;
+    }
+  }
+  return sanitizeLoginErrorDetail(fallback);
+}

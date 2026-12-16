@@ -3,6 +3,7 @@ import { LoginPanelFrame } from "@/components/auth/LoginPanelFrame";
 import { LoginStatusAlerts } from "@/components/auth/LoginStatusAlerts";
 import { getAuthMode, isLocalLoginEnabled, isOidcPrimary } from "@/lib/auth/mode";
 import { safeRedirectPath } from "@/lib/auth/access-token";
+import { sanitizeLoginErrorDetail } from "@/lib/auth/session-refresh-policy";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 
@@ -18,12 +19,19 @@ export default async function LoginPage({
   }>;
 }) {
   const locale = await getLocale();
-  const { next, reset, signed_out: signedOut, error } = await searchParams;
+  const {
+    next,
+    reset,
+    signed_out: signedOut,
+    error,
+    error_description: errorDescriptionRaw,
+  } = await searchParams;
   const signInRejected = error === "sign_in_rejected";
   const accountInactive = error === "account_inactive";
   const sessionEnded = error === "session_ended";
   const sessionRenew = error === "session_renew";
   const oidcConfigError = error === "invalid_redirect_uri" || error === "invalid_request";
+  const errorDescription = sanitizeLoginErrorDetail(errorDescriptionRaw);
   void getAuthMode();
   const oidcPrimary = isOidcPrimary();
   const localLoginEnabled = isLocalLoginEnabled();
@@ -39,6 +47,7 @@ export default async function LoginPage({
         sessionExpired={reset === "1"}
         sessionRenew={sessionRenew}
         oidcConfigError={oidcConfigError}
+        errorDescription={errorDescription}
       />
 
       <AuthLoginPanel
