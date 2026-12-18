@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DashboardSection } from "@/components/overview/DashboardSection";
+import { Card, Surface } from "@/components/ui/Card";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { DashboardAttentionItem, DashboardQueueItem } from "@/lib/role-dashboard";
@@ -16,7 +17,7 @@ export function DashboardAttentionList({
   if (items.length === 0) return null;
 
   return (
-    <section className="card ui-surface-pad">
+    <Surface>
       <DashboardSection
         title={t(locale, "overview.attentionTitle")}
         description={t(locale, "overview.attentionDescription")}
@@ -36,7 +37,7 @@ export function DashboardAttentionList({
           </li>
         ))}
       </ul>
-    </section>
+    </Surface>
   );
 }
 
@@ -50,25 +51,23 @@ export function DashboardQueueCards({
   if (queues.length === 0) return null;
 
   return (
-    <section className="card ui-surface-pad">
+    <Surface>
       <DashboardSection
         title={t(locale, "overview.queues")}
         description={t(locale, "overview.queuesDescription")}
       />
       <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {queues.map((queue) => (
-          <Link
-            key={queue.key}
-            href={queue.href}
-            className="card ui-surface-pad card-interactive card-queue"
-          >
-            <p className="ui-section-desc">{t(locale, queue.labelKey)}</p>
-            <p className="ui-metric-value">{queue.count}</p>
-            <p className="ui-section-desc">{t(locale, "overview.queueHint")}</p>
-          </Link>
+          <Card key={queue.key} asChild pad interactive variant="outlined" tone="queue">
+            <Link href={queue.href}>
+              <p className="ui-section-desc">{t(locale, queue.labelKey)}</p>
+              <p className="ui-metric-value">{queue.count}</p>
+              <p className="ui-section-desc">{t(locale, "overview.queueHint")}</p>
+            </Link>
+          </Card>
         ))}
       </div>
-    </section>
+    </Surface>
   );
 }
 
@@ -82,7 +81,7 @@ export function DashboardRecentOrdersTable({
   if (rows.length === 0) return null;
 
   return (
-    <section className="card ui-surface-pad">
+    <Surface>
       <DashboardSection title={t(locale, "overview.recentOrders")} />
       <div className="mt-5 table-scroll">
         <table className="ui-table dashboard-lome-table">
@@ -121,7 +120,7 @@ export function DashboardRecentOrdersTable({
           </tbody>
         </table>
       </div>
-    </section>
+    </Surface>
   );
 }
 
@@ -142,7 +141,7 @@ export function DashboardMembershipSummary({
   if (!legalNameEn && !legalNameAm) return null;
 
   return (
-    <section className="card ui-surface-pad">
+    <Surface>
       <DashboardSection title={t(locale, "overview.membershipTitle")} />
       <dl className="mt-5 grid gap-3 sm:grid-cols-2">
         <div>
@@ -174,6 +173,6 @@ export function DashboardMembershipSummary({
           </div>
         ) : null}
       </dl>
-    </section>
+    </Surface>
   );
 }

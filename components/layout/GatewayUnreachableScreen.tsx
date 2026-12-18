@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { AppLogo } from "@/components/ui/AppLogo";
+import { ButtonLink } from "@/components/ui/Button";
 import { t, type Locale } from "@/lib/i18n";
 
 export function GatewayUnreachableScreen({
@@ -55,13 +55,13 @@ export function GatewayUnreachableScreen({
                 </p>
               ) : null}
               <div className="mt-4 flex flex-wrap gap-3">
-                <Link href="/" className="btn btn-primary">
+                <ButtonLink href="/" variant="primary">
                   {t(locale, "connection.gatewayRetry")}
-                </Link>
+                </ButtonLink>
                 {!signInCheckConflict ? (
-                  <Link href="/login" className="btn btn-secondary">
+                  <ButtonLink href="/login" variant="secondary">
                     {t(locale, "common.signIn")}
-                  </Link>
+                  </ButtonLink>
                 ) : null}
               </div>
             </div>

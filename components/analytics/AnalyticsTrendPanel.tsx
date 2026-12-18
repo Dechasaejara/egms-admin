@@ -12,6 +12,7 @@ import {
   YAxis,
 } from "recharts";
 import { CHART_COLORS } from "@/components/overview/DashboardCharts";
+import { Card } from "@/components/ui/Card";
 import type { AnalyticsTrend } from "@/lib/api/types";
 import { formatQty } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
@@ -32,7 +33,7 @@ export function AnalyticsTrendPanel({
   const hasData = data.some((row) => row.value > 0);
 
   return (
-    <article className="card dashboard-chart-card">
+    <Card className="dashboard-chart-card" pad>
       <h3 className="font-semibold text-ink">{metricLabel}</h3>
       <p className="mt-1 text-sm text-ink-soft">{t(locale, "overview.trendsWindow")}</p>
       {hasData ? (
@@ -78,7 +79,7 @@ export function AnalyticsTrendPanel({
       ) : (
         <p className="mt-4 text-sm text-ink-soft">{t(locale, "analytics.noData")}</p>
       )}
-    </article>
+    </Card>
   );
 }
 

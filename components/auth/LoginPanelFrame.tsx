@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 import { LoginChrome } from "@/components/auth/LoginChrome";
-import { LoginMobileBrand } from "@/components/auth/LoginMobileBrand";
-import { LoginVisualPanel } from "@/components/auth/LoginVisualPanel";
+import { AppLogo } from "@/components/ui/AppLogo";
 import { t, type Locale } from "@/lib/i18n";
 
-/** Shared login / callback shell so completing sign-in stays the same card. */
+/** Minimal centered glass login shell (Gemini reference). */
 export function LoginPanelFrame({
   locale,
   name,
@@ -18,33 +17,43 @@ export function LoginPanelFrame({
   const year = new Date().getFullYear();
 
   return (
-    <div className="login-shell">
-      <LoginVisualPanel locale={locale} name={name} />
+    <div className="login-shell login-shell--minimal">
+      <div className="login-atmosphere" aria-hidden>
+        <span className="login-atmosphere-orb login-atmosphere-orb--a" />
+        <span className="login-atmosphere-orb login-atmosphere-orb--b" />
+        <span className="login-atmosphere-wave" />
+      </div>
 
-      <div className="login-panel">
-        <LoginChrome locale={locale} />
+      <LoginChrome locale={locale} />
 
-        <div className="login-panel-stage">
-          <div className="login-panel-inner">
-            <div className="login-form-card">
-              <main className="login-form-card-body" id="login-main">
-                <LoginMobileBrand locale={locale} name={name} />
-
-                <header className="login-hero">
-                  <p className="login-form-eyebrow">{t(locale, "login.ministryEyebrow")}</p>
-                  <h1 className="login-form-title">{t(locale, "login.title")}</h1>
-                  <p className="login-hero-lead">{t(locale, "login.welcomeLead")}</p>
-                  <p className="login-panel-tagline">{t(locale, "login.tagline")}</p>
-                </header>
-
-                {children}
-              </main>
+      <div className="login-stage">
+        <div className="login-glass-card">
+          <main className="login-glass-card-body" id="login-main">
+            <div className="login-glass-brand">
+              <AppLogo
+                alt={name}
+                size="lg"
+                priority
+                className="login-glass-logo"
+              />
+              <p className="login-glass-eyebrow">
+                {t(locale, "login.ministryEyebrow")}
+              </p>
+              <h1 className="login-glass-title">
+                {t(locale, "login.panelTitle")}
+              </h1>
             </div>
 
-            <footer className="login-footer">
-              {t(locale, "app.footerNotice", { year, product })}
-            </footer>
-          </div>
+            {children}
+
+            <p className="login-glass-values">
+              {t(locale, "login.visualFooter")}
+            </p>
+          </main>
+
+          <footer className="login-glass-footer">
+            {t(locale, "app.footerNotice", { year, product })}
+          </footer>
         </div>
       </div>
     </div>

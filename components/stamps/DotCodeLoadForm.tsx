@@ -3,6 +3,7 @@
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Field } from "@/components/ui/Bilingual";
+import { Button } from "@/components/ui/Button";
 import { dotCodePageHref } from "@/lib/dot-code-nav";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -47,9 +48,9 @@ export function DotCodeLoadForm({
         </Field>
       ) : null}
       <div className="sm:col-span-2">
-        <button className="btn btn-primary w-full sm:w-fit" type="submit">
+        <Button type="submit" variant="primary" className="w-full sm:w-fit">
           {t(locale, "ops.dotCodeLoad")}
-        </button>
+        </Button>
       </div>
     </form>
   );

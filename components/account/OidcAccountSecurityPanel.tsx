@@ -12,7 +12,7 @@ import {
 } from "@/lib/auth/oidc-account-security";
 import { LoginAlert } from "@/components/auth/LoginAlert";
 import { Button } from "@/components/ui/Button";
-import { Spinner } from "@/components/ui/Feedback";
+import { Spinner } from "@dechasaejara/react";
 import { t, type Locale } from "@/lib/i18n";
 
 function clearOidcCallbackQuery() {

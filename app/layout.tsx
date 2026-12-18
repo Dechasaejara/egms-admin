@@ -5,7 +5,13 @@ import type { ReactNode } from "react";
 import { AppProviders } from "@/components/ui/AppProviders";
 import { getLocale } from "@/lib/i18n/server";
 import { themeColorVars } from "@/lib/theme";
-import { getColorPreset, getTheme, getThemeFont, getThemePalette } from "@/lib/theme-server";
+import {
+  getColorPreset,
+  getDesignStyle,
+  getTheme,
+  getThemeFont,
+  getThemePalette,
+} from "@/lib/theme-server";
 import "./globals.css";
 
 const sans = Inter({
@@ -45,12 +51,14 @@ export default async function RootLayout({
   const colorPreset = await getColorPreset();
   const palette = await getThemePalette();
   const font = await getThemeFont();
+  const designStyle = await getDesignStyle();
   return (
     <html
       lang={locale}
       data-theme={theme}
       data-color-preset={colorPreset}
       data-font={font}
+      data-design-style={designStyle}
       style={
         {
           ...themeColorVars(palette),
@@ -74,6 +82,7 @@ export default async function RootLayout({
           colorPreset={colorPreset}
           palette={palette}
           font={font}
+          designStyle={designStyle}
         >
           {children}
         </AppProviders>

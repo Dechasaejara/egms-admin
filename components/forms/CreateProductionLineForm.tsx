@@ -1,6 +1,12 @@
 import { createProductionLineAction } from "@/lib/actions/production-lines";
-import { Field } from "@/components/ui/Bilingual";
+import {
+  FormGrid,
+  FormGridItem,
+  FormGridRow,
+  formGridClass,
+} from "@/components/ui/FormGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
+import { TextArea, TextField } from "@/components/ui/TextField";
 import { t, type Locale } from "@/lib/i18n";
 
 export function CreateProductionLineForm({
@@ -15,45 +21,49 @@ export function CreateProductionLineForm({
   disabled?: boolean;
 }) {
   return (
-    <MutationForm
-      action={createProductionLineAction.bind(null, facilityId)}
-      locale={locale}
-      className={modal ? "grid gap-4 sm:grid-cols-2" : "page-form-grid"}
-    >
+    <MutationForm action={createProductionLineAction.bind(null, facilityId)} locale={locale}>
       {modal ? <input type="hidden" name="_modal" value="1" /> : null}
-      <Field label={t(locale, "productionLines.lineCode")}>
-        <input
-          className="field font-mono"
-          name="lineCode"
-          pattern="[A-Za-z0-9_-]+"
-          required
-          disabled={disabled}
-        />
-      </Field>
-      <Field label={t(locale, "common.name")}>
-        <input className="field" name="name" required disabled={disabled} />
-      </Field>
-      <div className={modal ? "sm:col-span-2" : "page-form-grid-span-2"}>
-        <Field label={t(locale, "common.description")}>
-          <textarea className="field min-h-24" name="description" disabled={disabled} />
-        </Field>
-      </div>
-      {disabled ? (
-        <p className="text-sm text-ink-soft sm:col-span-2">
-          {t(locale, "productionLines.facilityNotActive")}
-        </p>
-      ) : (
-        <SubmitButton
-          locale={locale}
-          className={
-            modal
-              ? "col-span-full w-full sm:ml-auto sm:w-auto"
-              : "page-form-grid-span-2 w-full sm:w-fit"
-          }
-        >
-          {t(locale, "productionLines.add")}
-        </SubmitButton>
-      )}
+      <FormGrid className={formGridClass(modal)}>
+        <FormGridItem span={6}>
+          <TextField
+            label={t(locale, "productionLines.lineCode")}
+            name="lineCode"
+            pattern="[A-Za-z0-9_-]+"
+            required
+            disabled={disabled}
+            className="font-mono"
+          />
+        </FormGridItem>
+        <FormGridItem span={6}>
+          <TextField
+            label={t(locale, "common.name")}
+            name="name"
+            required
+            disabled={disabled}
+          />
+        </FormGridItem>
+        <FormGridRow>
+          <TextArea
+            label={t(locale, "common.description")}
+            name="description"
+            disabled={disabled}
+            rows={3}
+          />
+        </FormGridRow>
+        {disabled ? (
+          <FormGridRow>
+            <p className="text-sm text-ink-soft">
+              {t(locale, "productionLines.facilityNotActive")}
+            </p>
+          </FormGridRow>
+        ) : (
+          <FormGridRow className={modal ? "flex justify-end" : undefined}>
+            <SubmitButton locale={locale} className={modal ? "sm:w-auto" : "sm:w-fit"}>
+              {t(locale, "productionLines.add")}
+            </SubmitButton>
+          </FormGridRow>
+        )}
+      </FormGrid>
     </MutationForm>
   );
 }

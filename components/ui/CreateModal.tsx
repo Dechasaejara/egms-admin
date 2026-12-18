@@ -6,19 +6,28 @@ import {
   useContext,
   useEffect,
   useId,
-  useRef,
+  useMemo,
   useState,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { Button, CreateButton } from "@/components/ui/Button";
+import { Dialog, DialogContent } from "@dechasaejara/react";
+import { CreateButton } from "@/components/ui/Button";
 import { t, type Locale } from "@/lib/i18n";
 
 type FormModalContextValue = {
   onSuccess: () => void;
+  /** Stable form id for body `<form>` + footer `button form=`. */
+  formId: string;
+  setFooter: (footer: ReactNode | null) => void;
 };
 
 const FormModalContext = createContext<FormModalContextValue | null>(null);
+
+export function useFormModal() {
+  return useContext(FormModalContext);
+}
 
 export function useFormModalSuccess() {
   return useContext(FormModalContext)?.onSuccess;
@@ -28,6 +37,14 @@ export function useCreateModalSuccess() {
   return useFormModalSuccess();
 }
 
+export type FormModalSize = "sm" | "md" | "lg" | "wide";
+
+function dialogSizeFor(size: FormModalSize): "sm" | "md" | "lg" {
+  if (size === "sm") return "sm";
+  if (size === "md") return "md";
+  return "lg";
+}
+
 export function FormModal({
   locale,
   open,
@@ -35,7 +52,8 @@ export function FormModal({
   title,
   description,
   ariaLabel,
-  size = "default",
+  size = "lg",
+  footer,
   children,
 }: {
   locale: Locale;
@@ -45,79 +63,71 @@ export function FormModal({
   description?: string;
   /** Accessible name when `title` is omitted (no visible header text). */
   ariaLabel?: string;
-  /** Wider dialog for preview-heavy surfaces (e.g. SVG export). */
-  size?: "default" | "wide";
+  /**
+   * Dialog width. Form creates default to `lg` so 2-col grids fit;
+   * use `wide` for preview-heavy surfaces (e.g. SVG export).
+   */
+  size?: FormModalSize;
+  /** Explicit footer slot (wins over auto-lifted MutationForm actions). */
+  footer?: ReactNode;
   children: ReactNode;
 }) {
   const router = useRouter();
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-  const descriptionId = useId();
+  const dialogSize = dialogSizeFor(size);
+  const resolvedTitle = title ?? ariaLabel;
+  const reactId = useId().replace(/:/g, "");
+  const formId = `egms-modal-form-${reactId}`;
+  const [portalHost, setPortalHost] = useState<HTMLElement | null>(null);
+  const [liftedFooter, setLiftedFooter] = useState<ReactNode | null>(null);
 
   const onSuccess = useCallback(() => {
     onClose();
     router.refresh();
   }, [onClose, router]);
 
+  const setFooter = useCallback((next: ReactNode | null) => {
+    setLiftedFooter(next);
+  }, []);
+
+  const contextValue = useMemo(
+    () => ({ onSuccess, formId, setFooter }),
+    [onSuccess, formId, setFooter],
+  );
+
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !dialog.open) {
-      dialog.showModal();
-      return;
-    }
-    if (!open && dialog.open) {
-      dialog.close();
-    }
+    setPortalHost(
+      document.querySelector<HTMLElement>(".agency-root") ?? document.body,
+    );
+  }, []);
+
+  useEffect(() => {
+    if (!open) setLiftedFooter(null);
   }, [open]);
 
-  if (!open) return null;
+  if (!open || !portalHost) return null;
 
-  return (
-    <FormModalContext.Provider value={{ onSuccess }}>
-      <dialog
-        ref={dialogRef}
-        className={size === "wide" ? "modal modal--wide" : "modal"}
-        aria-labelledby={titleId}
-        aria-describedby={description ? descriptionId : undefined}
-        onCancel={(event) => {
-          event.preventDefault();
-          onClose();
+  return createPortal(
+    <FormModalContext.Provider value={contextValue}>
+      <Dialog
+        open={open}
+        onOpenChange={(next) => {
+          if (!next) onClose();
         }}
-        onClose={onClose}
       >
-        <div className="modal-panel">
-          <header className={`modal-header${title ? "" : " modal-header--compact"}`}>
-            <div className="min-w-0 flex-1">
-              {title ? (
-                <h2 id={titleId} className="ui-section-title">
-                  {title}
-                </h2>
-              ) : (
-                <span id={titleId} className="sr-only">
-                  {ariaLabel ?? t(locale, "common.close")}
-                </span>
-              )}
-              {title && description ? (
-                <p id={descriptionId} className="ui-section-desc mt-1">
-                  {description}
-                </p>
-              ) : null}
-            </div>
-            <Button
-              type="button"
-              variant="ghost"
-              className="modal-close"
-              onClick={onClose}
-              aria-label={t(locale, "common.close")}
-            >
-              <span aria-hidden>×</span>
-            </Button>
-          </header>
-          <div className="modal-body">{children}</div>
-        </div>
-      </dialog>
-    </FormModalContext.Provider>
+        <DialogContent
+          size={dialogSize}
+          className={size === "wide" ? "egms-dialog--wide" : undefined}
+          title={resolvedTitle}
+          description={description}
+          closeLabel={t(locale, "common.close")}
+          scrollable
+          footer={footer ?? liftedFooter}
+        >
+          {children}
+        </DialogContent>
+      </Dialog>
+    </FormModalContext.Provider>,
+    portalHost,
   );
 }
 
@@ -127,6 +137,7 @@ export function CreateModal({
   title,
   description,
   compact = false,
+  size = "lg",
   children,
 }: {
   locale: Locale;
@@ -134,6 +145,7 @@ export function CreateModal({
   title: string;
   description?: string;
   compact?: boolean;
+  size?: FormModalSize;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -153,6 +165,7 @@ export function CreateModal({
         onClose={() => setOpen(false)}
         title={title}
         description={description}
+        size={size}
       >
         {children}
       </FormModal>

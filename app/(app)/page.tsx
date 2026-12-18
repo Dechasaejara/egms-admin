@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Stack, WorkspacePage } from "@dechasaejara/react";
 import { OverviewDashboardSkeleton } from "@/components/overview/OverviewDashboardSkeleton";
 import { OverviewDashboardSafe } from "@/components/overview/OverviewDashboardSafe";
 import { OverviewStampDashboard } from "@/components/overview/OverviewStampDashboard";
@@ -28,24 +29,19 @@ export default async function OverviewPage({
   const weekday = formatWeekday(now, locale);
 
   return (
-    <>
-      <header className="overview-hero">
-        <h1 className="overview-hero-title">{t(locale, "overview.greeting", { name })}</h1>
-        <p className="overview-hero-desc">{t(locale, "overview.description")}</p>
-        <p className="overview-hero-date">
-          {today}
-          <span aria-hidden> · </span>
-          {weekday}
-        </p>
-      </header>
-      <Suspense fallback={<OverviewDashboardSkeleton />}>
-        <OverviewDashboardSafe locale={locale} user={user} />
-      </Suspense>
-      <div className="mt-6">
+    <WorkspacePage
+      eyebrow={t(locale, "overview.title")}
+      title={t(locale, "overview.greeting", { name })}
+      description={`${t(locale, "overview.description")} · ${today} · ${weekday}`}
+    >
+      <Stack gap="lg">
+        <Suspense fallback={<OverviewDashboardSkeleton />}>
+          <OverviewDashboardSafe locale={locale} user={user} />
+        </Suspense>
         <Suspense fallback={<CardSkeleton />}>
           <OverviewStampDashboard locale={locale} searchParams={params} />
         </Suspense>
-      </div>
-    </>
+      </Stack>
+    </WorkspacePage>
   );
 }

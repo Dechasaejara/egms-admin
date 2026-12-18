@@ -10,7 +10,13 @@ import type { GeoNode } from "@/lib/api/types";
 import { t, queryFailureMessage, type Locale } from "@/lib/i18n";
 import { geoLabel } from "@/components/ui/Bilingual";
 import { DropdownField } from "@/components/ui/Dropdown";
-import { LoadingIndicator } from "@/components/ui/Feedback";
+import { LoadingIndicator } from "@dechasaejara/react";
+import {
+  FormGrid,
+  FormGridItem,
+  FormGridRow,
+  MODAL_FORM_GRID_CLASS,
+} from "@/components/ui/FormGrid";
 import { SectionFailure } from "@/components/ui/QueryState";
 
 export function GeoCascade({
@@ -110,58 +116,66 @@ export function GeoCascade({
   }, [woredaId]);
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <FormGrid className={MODAL_FORM_GRID_CLASS}>
       {pending ? (
-        <div className="sm:col-span-2">
+        <FormGridRow>
           <LoadingIndicator layout="compact" size="sm" label={t(locale, "common.loading")} />
-        </div>
+        </FormGridRow>
       ) : null}
       {error ? (
-        <div className="sm:col-span-2">
+        <FormGridRow>
           <SectionFailure locale={locale} message={error} />
-        </div>
+        </FormGridRow>
       ) : null}
-      <Select
-        locale={locale}
-        name="regionId"
-        label={t(locale, "common.region")}
-        placeholder={t(locale, "common.selectRegion")}
-        value={regionId}
-        onChange={setRegionId}
-        nodes={regions}
-        disabled={false}
-      />
-      <Select
-        locale={locale}
-        name="zoneId"
-        label={t(locale, "common.zone")}
-        placeholder={pending ? t(locale, "common.loading") : t(locale, "common.selectZone")}
-        value={zoneId}
-        onChange={setZoneId}
-        nodes={zones}
-        disabled={!regionId || pending}
-      />
-      <Select
-        locale={locale}
-        name="woredaId"
-        label={t(locale, "common.woreda")}
-        placeholder={pending ? t(locale, "common.loading") : t(locale, "common.selectWoreda")}
-        value={woredaId}
-        onChange={setWoredaId}
-        nodes={woredas}
-        disabled={!zoneId || pending}
-      />
-      <Select
-        locale={locale}
-        name="kebeleId"
-        label={t(locale, "common.kebele")}
-        placeholder={pending ? t(locale, "common.loading") : t(locale, "common.selectKebele")}
-        value={kebeleId}
-        onChange={setKebeleId}
-        nodes={kebeles}
-        disabled={!woredaId || pending}
-      />
-    </div>
+      <FormGridItem span={6}>
+        <Select
+          locale={locale}
+          name="regionId"
+          label={t(locale, "common.region")}
+          placeholder={t(locale, "common.selectRegion")}
+          value={regionId}
+          onChange={setRegionId}
+          nodes={regions}
+          disabled={false}
+        />
+      </FormGridItem>
+      <FormGridItem span={6}>
+        <Select
+          locale={locale}
+          name="zoneId"
+          label={t(locale, "common.zone")}
+          placeholder={pending ? t(locale, "common.loading") : t(locale, "common.selectZone")}
+          value={zoneId}
+          onChange={setZoneId}
+          nodes={zones}
+          disabled={!regionId || pending}
+        />
+      </FormGridItem>
+      <FormGridItem span={6}>
+        <Select
+          locale={locale}
+          name="woredaId"
+          label={t(locale, "common.woreda")}
+          placeholder={pending ? t(locale, "common.loading") : t(locale, "common.selectWoreda")}
+          value={woredaId}
+          onChange={setWoredaId}
+          nodes={woredas}
+          disabled={!zoneId || pending}
+        />
+      </FormGridItem>
+      <FormGridItem span={6}>
+        <Select
+          locale={locale}
+          name="kebeleId"
+          label={t(locale, "common.kebele")}
+          placeholder={pending ? t(locale, "common.loading") : t(locale, "common.selectKebele")}
+          value={kebeleId}
+          onChange={setKebeleId}
+          nodes={kebeles}
+          disabled={!woredaId || pending}
+        />
+      </FormGridItem>
+    </FormGrid>
   );
 }
 

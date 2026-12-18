@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { UidBatchGenerateForm } from "@/components/uid/UidBatchGenerateForm";
 import { stampOrderItemTitle } from "@/components/stamps/StampOrderGrids";
+import { ButtonLink } from "@/components/ui/Button";
 import {
   DetailField,
   DetailFieldGrid,

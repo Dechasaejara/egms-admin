@@ -1,3 +1,6 @@
+"use client";
+
+import { AdminStatusBadge } from "@dechasaejara/react";
 import { statusLabel, type Locale } from "@/lib/i18n";
 import { statusTone } from "@/lib/status";
 
@@ -8,6 +11,11 @@ export function StatusBadge({
   status?: string | null;
   locale?: Locale;
 }) {
-  const tone = statusTone(status);
-  return <span className={`badge badge-${tone}`}>{statusLabel(locale, status)}</span>;
+  return (
+    <AdminStatusBadge
+      status={status}
+      label={statusLabel(locale, status)}
+      tone={statusTone(status)}
+    />
+  );
 }

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { BilingualField, Field } from "@/components/ui/Bilingual";
+import { FORM_GRID_FULL_CLASS } from "@/components/ui/FormGrid";
 import { DropdownField } from "@/components/ui/Dropdown";
 import type { SystemConfig } from "@/lib/api/types";
 import { t, type Locale } from "@/lib/i18n";
@@ -27,13 +28,12 @@ function ScalarValueFields({
   locale,
   valueType,
   value,
-  span2,
 }: {
   locale: Locale;
   valueType: ScalarValueType;
   value: unknown;
-  span2: string;
 }) {
+  const span2 = FORM_GRID_FULL_CLASS;
   if (valueType === "boolean") {
     return (
       <label className={`flex min-h-[var(--touch)] items-center gap-3 ${span2}`}>
@@ -92,7 +92,8 @@ export function SystemConfigValueFields({
   modal?: boolean;
 }) {
   const [key, setKey] = useState(configKey ?? config?.key ?? "");
-  const span2 = modal ? "sm:col-span-2" : "page-form-grid-span-2";
+  const span2 = FORM_GRID_FULL_CLASS;
+  void modal;
   const kind = systemConfigValueKind(key);
   const value = config?.value;
   const scalarType = useMemo(
@@ -345,7 +346,6 @@ export function SystemConfigValueFields({
           <OpsDotcodeFields
             locale={locale}
             value={opsDotcodeFromValue(value)}
-            span2={span2}
           />
         ) : null}
         {kind === "scalar" ? (
@@ -355,7 +355,6 @@ export function SystemConfigValueFields({
               locale={locale}
               valueType={valueType}
               value={value}
-              span2={span2}
             />
           </>
         ) : null}
@@ -426,7 +425,7 @@ export function SystemConfigValueFields({
         />
       ) : null}
       {kind === "opsDotcode" ? (
-        <OpsDotcodeFields locale={locale} span2={span2} />
+        <OpsDotcodeFields locale={locale} />
       ) : null}
       {kind === "scalar" ? (
         <>
@@ -449,7 +448,6 @@ export function SystemConfigValueFields({
             locale={locale}
             valueType={valueType}
             value={undefined}
-            span2={span2}
           />
         </>
       ) : null}

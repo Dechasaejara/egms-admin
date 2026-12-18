@@ -6,6 +6,11 @@ import type { AdminPermission, Organization } from "@/lib/api/types";
 import type { UserRoleOption } from "@/components/forms/AssignUserRoleForm";
 import { geoLabel } from "@/components/ui/Bilingual";
 import { DropdownField } from "@/components/ui/Dropdown";
+import {
+  FormGrid,
+  FormGridRow,
+  MODAL_FORM_GRID_CLASS,
+} from "@/components/ui/FormGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -32,14 +37,11 @@ export function EditUserRoleForm({
   const permissions: AdminPermission[] = selected?.permissions ?? [];
 
   return (
-    <div className="grid gap-4">
-      <MutationForm
-        action={replaceUserRoleAction.bind(null, userId)}
-        locale={locale}
-        className="grid gap-4"
-      >
+    <FormGrid className={MODAL_FORM_GRID_CLASS}>
+      <MutationForm action={replaceUserRoleAction.bind(null, userId)} locale={locale}>
         <input type="hidden" name="_modal" value="1" />
         <input type="hidden" name="previousRoleId" value={roleId} />
+        <FormGridRow>
         <DropdownField
           label={t(locale, "users.roles")}
           locale={locale}
@@ -55,6 +57,8 @@ export function EditUserRoleForm({
             searchText: `${role.name} ${role.code}`,
           }))}
         />
+        </FormGridRow>
+        <FormGridRow>
         <DropdownField
           label={t(locale, "users.roleOrganization")}
           locale={locale}
@@ -74,7 +78,11 @@ export function EditUserRoleForm({
             })),
           ]}
         />
+        </FormGridRow>
+        <FormGridRow>
         <p className="-mt-2 text-xs text-muted">{t(locale, "users.roleOrganizationHint")}</p>
+        </FormGridRow>
+        <FormGridRow>
         <div className="access-user-role-perms">
           <p className="label">{t(locale, "admin.permissions")}</p>
           <p className="access-perm-hint">{t(locale, "users.rolePermissionsHint")}</p>
@@ -93,21 +101,24 @@ export function EditUserRoleForm({
             <p className="access-perm-empty">{t(locale, "admin.emptyPermissions")}</p>
           )}
         </div>
-        <div className="flex justify-end">
+        </FormGridRow>
+        <FormGridRow className="flex justify-end">
           <SubmitButton locale={locale}>{t(locale, "common.update")}</SubmitButton>
-        </div>
+        </FormGridRow>
       </MutationForm>
 
+      <FormGridRow className="border-t border-hairline pt-4">
       <MutationForm
         action={removeRoleAction.bind(null, userId, roleId)}
         locale={locale}
-        className="border-t border-hairline pt-4"
+        className="w-full"
       >
         <input type="hidden" name="_modal" value="1" />
         <SubmitButton locale={locale} variant="danger" layout="full">
           {t(locale, "common.remove")}
         </SubmitButton>
       </MutationForm>
-    </div>
+      </FormGridRow>
+    </FormGrid>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { GridIcon } from "@/components/ui/data-grid/icons";
-import { LoadingIndicator } from "@/components/ui/Feedback";
+import { LoadingIndicator } from "@dechasaejara/react";
 import { searchStampsAction } from "@/lib/actions/search";
 import type { SearchHit } from "@/lib/api/types";
 import { searchResultTitle } from "@/lib/search";

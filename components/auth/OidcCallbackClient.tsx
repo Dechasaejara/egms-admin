@@ -12,9 +12,11 @@ import {
 import { getOidcUserManager } from "@/lib/auth/oidc-client";
 import { completeLoginNavigation } from "@/lib/auth/complete-login-navigation";
 import { safeRedirectPath } from "@/lib/auth/access-token";
+import { sanitizeLoginErrorDetail } from "@/lib/auth/session-refresh-policy";
+import { Button } from "@dechasaejara/react";
 import { t, type Locale } from "@/lib/i18n";
-import { Button, ButtonLink } from "@/components/ui/Button";
 import { LoginShieldIcon } from "@/components/auth/LoginIcons";
+import Link from "next/link";
 
 const CALLBACK_TIMEOUT_MS = 45_000;
 
@@ -23,8 +25,8 @@ function clearAuthCodeFromUrl() {
 }
 
 function callbackErrorDetail(error: unknown) {
-  if (error instanceof Error) return error.message;
-  return String(error);
+  const raw = error instanceof Error ? error.message : String(error);
+  return sanitizeLoginErrorDetail(raw);
 }
 
 function isOidcStateOrGrantError(message: string) {
@@ -48,8 +50,7 @@ export function OidcCallbackClient({ locale }: { locale: Locale }) {
     const params = new URLSearchParams(window.location.search);
 
     if (params.has("error")) {
-      const description = params.get("error_description")?.trim();
-      setError(description || t(loc(), "login.oidcCallbackFailed"));
+      setError(t(loc(), "login.oidcCallbackFailed"));
       return;
     }
 
@@ -105,8 +106,8 @@ export function OidcCallbackClient({ locale }: { locale: Locale }) {
         completeLoginNavigation(result.nextPath ?? nextPath);
       } catch (e) {
         window.clearTimeout(timeout);
-        const detail = callbackErrorDetail(e);
-        setErrorDetail(detail);
+        const detail = callbackErrorDetail(e) ?? "";
+        setErrorDetail(detail || null);
         setError(
           isOidcStateOrGrantError(detail)
             ? t(loc(), "login.oidcStateMismatch")
@@ -149,21 +150,27 @@ export function OidcCallbackClient({ locale }: { locale: Locale }) {
                 ) : null}
               </div>
             </div>
-            <ButtonLink href="/login" layout="full" size="lg" className="login-oidc-signin">
-              {t(locale, "common.signIn")}
-            </ButtonLink>
+            <Button
+              variant="primary"
+              size="lg"
+              fullWidth
+              className="login-oidc-signin"
+              asChild
+            >
+              <Link href="/login">{t(locale, "common.signIn")}</Link>
+            </Button>
           </>
         ) : (
           <div className="login-oidc login-oidc-stage" role="status" aria-live="polite">
             <Button
               type="button"
               variant="primary"
-              layout="full"
               size="lg"
+              fullWidth
               className="login-oidc-signin"
               disabled
               loading
-              loadingLabel={t(locale, "login.oidcCompleting")}
+              loadingText={t(locale, "login.oidcCompleting")}
               aria-busy
             >
               {t(locale, "login.oidcSignIn")}

@@ -1,10 +1,10 @@
 import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
-import Link from "next/link";
 import { listComplianceRules } from "@/lib/api/compliance-rules-admin";
 import {
   CreateComplianceRuleForm,
   EditComplianceRuleForm,
 } from "@/components/forms/ComplianceRuleForms";
+import { ButtonLink } from "@/components/ui/Button";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";

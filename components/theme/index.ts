@@ -23,7 +23,7 @@ export {
   type ThemeContextValue,
 } from "@/components/theme/ThemeContext";
 export { ThemeColorPresetSelect } from "@/components/theme/ThemeColorPresetSelect";
+export { ThemeDesignStyleSelect } from "@/components/theme/ThemeDesignStyleSelect";
 export { ThemeFontSelect } from "@/components/theme/ThemeFontSelect";
 export { ThemeModeSelect } from "@/components/theme/ThemeModeSelect";
 export { ThemePaletteFields } from "@/components/theme/ThemePaletteFields";
-export { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";

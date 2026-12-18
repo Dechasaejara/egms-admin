@@ -1,15 +1,29 @@
 "use client";
 
-import Link from "next/link";
-import { useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useActionState,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
 import type { ActionState } from "@/lib/actions/state";
-import { useCreateModalSuccess } from "@/components/ui/CreateModal";
+import { useFormModal } from "@/components/ui/CreateModal";
 import { ActionFeedback } from "@/components/ui/ActionFeedback";
 import { MutationReveal } from "@/components/ui/MutationReveal";
-import { Button, type ButtonLayout, type ButtonSize, type ButtonTone, type ButtonVariant } from "@/components/ui/Button";
-import { FormErrors } from "@/components/ui/FormErrors";
+import {
+  Button,
+  ButtonLink,
+  type ButtonLayout,
+  type ButtonSize,
+  type ButtonTone,
+  type ButtonVariant,
+} from "@/components/ui/Button";
+import { FormErrors } from "@dechasaejara/react";
 import {
   runClientFormValidation,
   type ClientFormValidatorKey,
@@ -51,7 +65,8 @@ export function MutationForm({
   const router = useRouter();
   const [state, formAction, pending] = useActionState(action, {});
   const [clientErrors, setClientErrors] = useState<string[]>([]);
-  const onModalSuccess = useCreateModalSuccess();
+  const modal = useFormModal();
+  const onModalSuccess = modal?.onSuccess;
   const wasPending = useRef(false);
 
   useEffect(() => {
@@ -84,12 +99,23 @@ export function MutationForm({
   }
 
   return (
-    <form action={formAction} className={className} aria-busy={pending} onSubmit={onSubmit}>
+    <form
+      id={modal?.formId}
+      action={formAction}
+      className={className}
+      aria-busy={pending}
+      onSubmit={onSubmit}
+    >
       {frozen ? <p className="platform-freeze-note">{t(locale, "platform.writesPaused")}</p> : null}
+      {clientErrors.length ? (
+        <FormErrors
+          title={t(locale, "validation.formErrors")}
+          messages={clientErrors}
+        />
+      ) : null}
       <fieldset disabled={pending || frozen} className="contents">
         {children}
       </fieldset>
-      <FormErrors locale={locale} messages={clientErrors} />
       <ActionFeedback
         locale={locale}
         pending={pending}
@@ -112,9 +138,13 @@ export function MutationForm({
         />
       ) : null}
       {state.detailHref ? (
-        <Link href={state.detailHref} className="btn btn-secondary mt-3">
+        <ButtonLink
+          href={state.detailHref}
+          variant="secondary"
+          className="mt-3"
+        >
           {t(locale, (state.detailLabelKey as Parameters<typeof t>[1]) ?? "ops.openRegisteredDevice")}
-        </Link>
+        </ButtonLink>
       ) : null}
     </form>
   );
@@ -145,7 +175,50 @@ export function SubmitButton({
   icon?: ReactNode;
   disabled?: boolean;
 }) {
+  const modal = useFormModal();
   const { pending } = useFormStatus();
+  const loadingLabel = pendingLabel ?? t(locale, "common.working");
+  const liftToFooter = Boolean(modal);
+
+  useLayoutEffect(() => {
+    if (!modal) return;
+
+    modal.setFooter(
+      <Button
+        type="submit"
+        form={modal.formId}
+        variant={variant}
+        layout="inline"
+        tone={tone}
+        size={size}
+        className={className}
+        icon={icon}
+        loading={pending}
+        loadingLabel={loadingLabel}
+        aria-label={label}
+        disabled={disabled || pending}
+      >
+        {children}
+      </Button>,
+    );
+
+    return () => modal.setFooter(null);
+  }, [
+    modal,
+    variant,
+    tone,
+    size,
+    className,
+    icon,
+    pending,
+    loadingLabel,
+    label,
+    disabled,
+    children,
+  ]);
+
+  if (liftToFooter) return null;
+
   return (
     <Button
       type="submit"
@@ -156,7 +229,7 @@ export function SubmitButton({
       className={className}
       icon={icon}
       loading={pending}
-      loadingLabel={pendingLabel ?? t(locale, "common.working")}
+      loadingLabel={loadingLabel}
       aria-label={label}
       disabled={disabled || pending}
     >

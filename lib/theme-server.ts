@@ -3,6 +3,12 @@ import "server-only";
 import { cookies } from "next/headers";
 import { unstable_noStore as noStore } from "next/cache";
 import {
+  DEFAULT_DESIGN_STYLE,
+  DESIGN_STYLE_COOKIE,
+  isDesignStyle,
+  type DesignStyle,
+} from "@/lib/design-style";
+import {
   colorPresetFromPalette,
   DEFAULT_ACCENT,
   DEFAULT_COLOR_PRESET,
@@ -70,4 +76,10 @@ export async function getThemeFont(): Promise<ThemeFont> {
   noStore();
   const value = (await cookies()).get(THEME_FONT_COOKIE)?.value;
   return isThemeFont(value) ? value : DEFAULT_FONT;
+}
+
+export async function getDesignStyle(): Promise<DesignStyle> {
+  noStore();
+  const value = (await cookies()).get(DESIGN_STYLE_COOKIE)?.value;
+  return isDesignStyle(value) ? value : DEFAULT_DESIGN_STYLE;
 }

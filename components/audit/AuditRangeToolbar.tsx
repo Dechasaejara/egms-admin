@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { DateField } from "@/components/ui/DateField";
 import { t, type Locale } from "@/lib/i18n";
 import type { AuditDateRange } from "@/lib/audit-query";
@@ -25,9 +26,9 @@ export function AuditRangeToolbar({
         <span>{t(locale, "ops.auditTo")}</span>
         <DateField locale={locale} name="to" defaultValue={range.to} required />
       </label>
-      <button className="btn btn-primary" type="submit">
+      <Button type="submit" variant="primary">
         {t(locale, "audit.applyRange")}
-      </button>
+      </Button>
     </form>
   );
 }
@@ -48,9 +49,9 @@ export function AuditExportForm({
       ) : null}
       <input type="hidden" name="from" value={range.from} />
       <input type="hidden" name="to" value={range.to} />
-      <button className="btn btn-ghost" type="submit">
+      <Button type="submit" variant="ghost">
         {t(locale, "ops.auditExport")}
-      </button>
+      </Button>
     </form>
   );
 }

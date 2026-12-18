@@ -1,50 +1,84 @@
-import type { ReactNode } from "react";
-import { cx, themeSurface } from "@/components/theme";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import {
+  Card as AgencyCard,
+  type CardVariant,
+  CardDescription as AgencyCardDescription,
+  CardHeader as AgencyCardHeader,
+  CardTitle as AgencyCardTitle,
+} from "@dechasaejara/react";
+import { cx } from "@/components/theme";
 
-export function Card({
-  children,
-  className,
-  interactive = false,
-  tone = "default",
-  pad = false,
-}: {
+type CardShellProps = {
   children: ReactNode;
   className?: string;
   interactive?: boolean;
   tone?: "default" | "ledger" | "queue";
   /** Standard body padding when the card has no CardHeader. */
   pad?: boolean;
-}) {
+  variant?: CardVariant;
+  asChild?: boolean;
+} & Omit<ComponentPropsWithoutRef<"section">, "children">;
+
+/**
+ * Thin EGMS wrapper around Mehbub Card.
+ * Surface/border/shadow come from `.agency-card` + design-style presets —
+ * do not re-paint elevation in local CSS.
+ */
+export function Card({
+  children,
+  className,
+  interactive = false,
+  tone = "default",
+  pad = false,
+  variant = "default",
+  asChild = false,
+  ...rest
+}: CardShellProps) {
   return (
-    <section
+    <AgencyCard
+      {...rest}
+      asChild={asChild}
+      interactive={interactive}
+      variant={variant === "default" ? "outlined" : variant}
+      padding={pad ? "md" : "none"}
       className={cx(
-        themeSurface.card,
-        pad && "ui-surface-pad",
-        interactive && "card-interactive ui-lift",
+        /* `card` kept for legacy layout selectors; paint comes from `.agency-card`. */
+        "card",
+        "egms-card",
+        interactive && "card-interactive",
+        interactive && "egms-card--interactive",
         tone === "ledger" && "card-ledger",
+        tone === "ledger" && "egms-card--ledger",
         tone === "queue" && "card-queue",
+        tone === "queue" && "egms-card--queue",
         className,
       )}
     >
       {children}
-    </section>
+    </AgencyCard>
   );
 }
 
-/** Card shell with standard padding — prefer over `card p-5`. */
+/** Card shell with standard padding — prefer over bare Crown card + pad classes. */
 export function Surface({
   children,
   className,
   interactive = false,
   tone = "default",
-}: {
-  children: ReactNode;
-  className?: string;
-  interactive?: boolean;
-  tone?: "default" | "ledger" | "queue";
-}) {
+  variant = "outlined",
+  asChild = false,
+  ...rest
+}: Omit<CardShellProps, "pad">) {
   return (
-    <Card pad interactive={interactive} tone={tone} className={className}>
+    <Card
+      pad
+      interactive={interactive}
+      tone={tone}
+      variant={variant}
+      asChild={asChild}
+      className={className}
+      {...rest}
+    >
       {children}
     </Card>
   );
@@ -66,20 +100,28 @@ export function CardHeader({
   className?: string;
 }) {
   return (
-    <div className={cx("card-header", className)}>
+    <AgencyCardHeader className={cx("card-header", className)}>
       {children ?? (
         <>
           <div className="card-heading">
             {icon ? <span className="icon-tile">{icon}</span> : null}
             <div className="min-w-0">
-              {title ? <h2 className="ui-section-title card-title">{title}</h2> : null}
-              {description ? <p className="ui-section-desc card-description">{description}</p> : null}
+              {title ? (
+                <AgencyCardTitle as="h2" className="ui-section-title card-title">
+                  {title}
+                </AgencyCardTitle>
+              ) : null}
+              {description ? (
+                <AgencyCardDescription className="ui-section-desc card-description">
+                  {description}
+                </AgencyCardDescription>
+              ) : null}
             </div>
           </div>
           {actions ? <div className="card-actions">{actions}</div> : null}
         </>
       )}
-    </div>
+    </AgencyCardHeader>
   );
 }
 

@@ -18,6 +18,7 @@ import {
 } from "recharts";
 import { statusLabel, t, type Locale } from "@/lib/i18n";
 import { DashboardSection } from "@/components/overview/DashboardSection";
+import { Card, Surface } from "@/components/ui/Card";
 import {
   type DashboardSeries,
 } from "@/lib/dashboard";
@@ -375,7 +376,7 @@ function DashboardChartCard({
   const presentation = dashboardSeriesPresentation(locale, entry);
 
   return (
-    <article className="card dashboard-chart-card">
+    <Card pad variant="outlined" className="dashboard-chart-card">
       <h3 className="font-semibold text-ink">{presentation.title}</h3>
       {presentation.description ? (
         <p className="mt-1 text-sm text-ink-soft">{presentation.description}</p>
@@ -387,7 +388,7 @@ function DashboardChartCard({
         <p className="mt-4 text-sm text-ink-soft">{t(locale, "overview.noChart")}</p>
       )}
       <BreakdownList locale={locale} items={entry.items} />
-    </article>
+    </Card>
   );
 }
 
@@ -407,9 +408,9 @@ export function DashboardChartTabs({
 
   if (series.length === 0) {
     return (
-      <section className="card">
+      <Surface>
         <p className="text-sm text-ink-soft">{t(locale, "overview.noChart")}</p>
-      </section>
+      </Surface>
     );
   }
 

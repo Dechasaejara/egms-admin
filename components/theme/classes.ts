@@ -1,11 +1,12 @@
 /** Semantic surface + type + motion classes — tokens live in app/globals.css. */
 
+/** Prefer `Card` / `Surface` from `@/components/ui/Card` over these class strings. */
 export const themeSurface = {
   card: "card",
-  cardPad: "card ui-surface-pad",
-  interactive: "card ui-surface-pad card-interactive ui-lift",
+  cardPad: "card",
+  interactive: "card card-interactive ui-lift",
   row: "ui-list-row ui-row-hover",
-  empty: "card ui-surface-pad ui-empty-state",
+  empty: "card ui-empty-state",
 } as const;
 
 export const themeType = {

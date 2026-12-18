@@ -2,6 +2,7 @@ import Link from "next/link";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { DetailField, DetailFieldGrid, DetailPanel } from "@/components/ui/DetailLayout";
 import { DashboardSection } from "@/components/overview/DashboardSection";
+import { Surface } from "@/components/ui/Card";
 import type { AdminDashboardExtras } from "@/lib/admin-dashboard";
 import { dashboardOutcomeLabel } from "@/lib/dashboard-labels";
 import { formatDate, formatQty, localizedLabel } from "@/lib/format";
@@ -26,7 +27,7 @@ export function AdminDashboardActivityAside({
   if (!hasActivityCards) return null;
 
   return (
-    <section className="card ui-surface-pad">
+    <Surface>
       <DashboardSection
         title={t(locale, "overview.activityTitle")}
         description={t(locale, "overview.activityDescription")}
@@ -47,7 +48,7 @@ export function AdminDashboardActivityAside({
           </Link>
         ) : null}
       </div>
-    </section>
+    </Surface>
   );
 }
 

@@ -6,12 +6,17 @@ import { t, type Locale } from "@/lib/i18n";
 
 type Section = { id: string; label: string; count: number | null; icon: string | null };
 
+const PANEL_SELECTOR =
+  ":scope > .detail-panel, :scope > .agency-admin-detail-panel";
+
 function readSections(main: HTMLElement): Section[] {
-  const panels = Array.from(main.querySelectorAll<HTMLElement>(":scope > .detail-panel"));
+  const panels = Array.from(main.querySelectorAll<HTMLElement>(PANEL_SELECTOR));
   return panels.flatMap((panel, index) => {
     const label =
       panel.dataset.tabLabel?.trim() ||
-      panel.querySelector(".detail-panel-title")?.textContent?.trim();
+      panel
+        .querySelector(".detail-panel-title, .agency-section-title")
+        ?.textContent?.trim();
     if (!label) return [];
     if (!panel.id) panel.id = `detail-section-${index + 1}`;
     const total = panel.querySelector<HTMLElement>(".data-grid[data-total]")?.dataset.total;
@@ -27,7 +32,13 @@ function readSections(main: HTMLElement): Section[] {
 }
 
 function stageOf(nav: HTMLElement | null) {
-  return nav?.closest(".detail-layout")?.querySelector<HTMLElement>(".detail-stage") ?? null;
+  const root =
+    nav?.closest(".agency-admin-detail, .detail-layout") ?? null;
+  return (
+    root?.querySelector<HTMLElement>(
+      ".agency-admin-detail-stage, .detail-stage",
+    ) ?? null
+  );
 }
 
 function sameSections(a: Section[], b: Section[]) {
@@ -73,7 +84,7 @@ export function DetailSectionTabs() {
   useEffect(() => {
     const main = stageOf(anchorRef.current);
     if (!main) return;
-    const panels = Array.from(main.querySelectorAll<HTMLElement>(":scope > .detail-panel"));
+    const panels = Array.from(main.querySelectorAll<HTMLElement>(PANEL_SELECTOR));
     const switchable = sections.length >= 2;
     const current = active ?? sections[0]?.id ?? null;
     for (const panel of panels) {

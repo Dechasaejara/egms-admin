@@ -1,3 +1,19 @@
+# EGMS Admin — Agent entry
+
+Read [`decissions.md`](./decissions.md) before planning or writing code. It is the single project north star (architecture, file structure, design system, security, performance, and agent delivery loop). Prefer it over `docs/DEV.md` / `docs/EGMS.md` for architecture decisions. Refactor **in this repo** — do not scaffold a second admin app.
+
+**Project rules (cost-optimized):** [`.cursor/rules/`](./.cursor/rules/)
+- Always on: `egms-admin-north-star.mdc` only
+- By folder: `egms-admin-app` · `features` · `lib` · `ui`
+
+**Deep engineering (on demand):** skill `egms-admin-engineering` → [`Nextjs_engineering.md`](./Nextjs_engineering.md) — not always injected.
+
+**Refactor waves:** [`MIGRATION.md`](./MIGRATION.md).
+
+**Personal skills:** `egms-admin-slice`, `egms-admin-parity`, `egms-admin-foundation`, `egms-admin-review`, `egms-admin-engineering`.
+
+Preserve the Next.js auto-injected blocks below; `next dev` may restore them if removed. Commit `AGENTS.md` with related work to keep the tree clean.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know

@@ -10,6 +10,7 @@ import {
   initStorageUploadAction,
 } from "@/lib/actions/storage";
 import type { StorageObject } from "@/lib/api/types";
+import { Button } from "@/components/ui/Button";
 import { DropdownField } from "@/components/ui/Dropdown";
 import { t, type Locale } from "@/lib/i18n";
 

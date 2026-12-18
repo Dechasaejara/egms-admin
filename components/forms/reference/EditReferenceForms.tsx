@@ -4,7 +4,15 @@ import type { AdminReferenceRow } from "@/lib/api/types";
 import { BilingualField, Field } from "@/components/ui/Bilingual";
 import { DateField } from "@/components/ui/DateField";
 import { DropdownField } from "@/components/ui/Dropdown";
+import {
+  FormGrid,
+  FormGridItem,
+  FormGridRow,
+  formGridClass,
+  modalFormShellClass,
+} from "@/components/ui/FormGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
+import { TextField } from "@/components/ui/TextField";
 import { t, type Locale } from "@/lib/i18n";
 
 const STATUS_OPTIONS = [
@@ -25,51 +33,80 @@ function EditFormShell({
   modal?: boolean;
   children: ReactNode;
 }) {
-  const span2 = modal ? "sm:col-span-2" : "page-form-grid-span-2";
-
   return (
     <MutationForm
       action={updateReferenceAction.bind(null, resource, item.id)}
       locale={locale}
-      className={modal ? "grid gap-4 sm:grid-cols-2" : "page-form-grid"}
+      className={modal ? undefined : modalFormShellClass(false)}
     >
       {modal ? <input type="hidden" name="_modal" value="1" /> : null}
-      <Field label={t(locale, "common.code")}>
-        <input className="field font-mono" value={item.code} readOnly disabled />
-      </Field>
-      <DropdownField
-        label={t(locale, "common.status")}
-        locale={locale}
-        name="status"
-        defaultValue={item.status ?? "ACTIVE"}
-        options={STATUS_OPTIONS}
-      />
-      {children}
-      <Field label={t(locale, "reference.effectiveFrom")}>
-        <DateField
-          locale={locale}
-          mode="datetime"
-          name="effectiveFrom"
-          defaultValue={item.effectiveFrom ? item.effectiveFrom.slice(0, 16) : undefined}
-        />
-      </Field>
-      <Field label={t(locale, "reference.effectiveTo")}>
-        <DateField
-          locale={locale}
-          mode="datetime"
-          name="effectiveTo"
-          defaultValue={item.effectiveTo ? item.effectiveTo.slice(0, 16) : undefined}
-        />
-      </Field>
-      <SubmitButton
-        locale={locale}
-        className={
-          modal ? "col-span-full w-full sm:ml-auto sm:w-auto" : `${span2} sm:w-fit`
-        }
-      >
-        {t(locale, "common.update")}
-      </SubmitButton>
+      <FormGrid className={formGridClass(modal)}>
+        <FormGridItem span={6}>
+          <TextField
+            label={t(locale, "common.code")}
+            value={item.code}
+            readOnly
+            disabled
+            className="font-mono"
+          />
+        </FormGridItem>
+        <FormGridItem span={6}>
+          <DropdownField
+            label={t(locale, "common.status")}
+            locale={locale}
+            name="status"
+            defaultValue={item.status ?? "ACTIVE"}
+            options={STATUS_OPTIONS}
+          />
+        </FormGridItem>
+        {children}
+        <FormGridItem span={6}>
+          <Field label={t(locale, "reference.effectiveFrom")}>
+            <DateField
+              locale={locale}
+              mode="datetime"
+              name="effectiveFrom"
+              defaultValue={item.effectiveFrom ? item.effectiveFrom.slice(0, 16) : undefined}
+            />
+          </Field>
+        </FormGridItem>
+        <FormGridItem span={6}>
+          <Field label={t(locale, "reference.effectiveTo")}>
+            <DateField
+              locale={locale}
+              mode="datetime"
+              name="effectiveTo"
+              defaultValue={item.effectiveTo ? item.effectiveTo.slice(0, 16) : undefined}
+            />
+          </Field>
+        </FormGridItem>
+        <FormGridRow className={modal ? "flex justify-end" : undefined}>
+          <SubmitButton locale={locale} className={modal ? "sm:w-auto" : undefined}>
+            {t(locale, "common.update")}
+          </SubmitButton>
+        </FormGridRow>
+      </FormGrid>
     </MutationForm>
+  );
+}
+
+function EditBilingualNames({
+  locale,
+  item,
+}: {
+  locale: Locale;
+  item: AdminReferenceRow;
+}) {
+  return (
+    <FormGridRow>
+      <BilingualField
+        locale={locale}
+        enName="nameEn"
+        amName="nameAm"
+        enDefault={item.nameEn || item.name}
+        amDefault={item.nameAm || item.nativeName}
+      />
+    </FormGridRow>
   );
 }
 
@@ -84,21 +121,21 @@ export function EditLanguageForm({
 }) {
   return (
     <EditFormShell locale={locale} resource="languages" item={item} modal={modal}>
-      <Field label={t(locale, "common.name")}>
-        <input
-          className="field"
+      <FormGridItem span={6}>
+        <TextField
+          label={t(locale, "common.name")}
           name="name"
           defaultValue={item.name ?? item.nameEn ?? ""}
           required
         />
-      </Field>
-      <Field label={t(locale, "reference.nativeName")}>
-        <input
-          className="field"
+      </FormGridItem>
+      <FormGridItem span={6}>
+        <TextField
+          label={t(locale, "reference.nativeName")}
           name="nativeName"
           defaultValue={item.nativeName ?? item.nameAm ?? ""}
         />
-      </Field>
+      </FormGridItem>
     </EditFormShell>
   );
 }
@@ -112,19 +149,9 @@ export function EditRegionForm({
   item: AdminReferenceRow;
   modal?: boolean;
 }) {
-  const span2 = modal ? "sm:col-span-2" : "page-form-grid-span-2";
-
   return (
     <EditFormShell locale={locale} resource="regions" item={item} modal={modal}>
-      <div className={span2}>
-        <BilingualField
-          locale={locale}
-          enName="nameEn"
-          amName="nameAm"
-          enDefault={item.nameEn || item.name}
-          amDefault={item.nameAm || item.nativeName}
-        />
-      </div>
+      <EditBilingualNames locale={locale} item={item} />
     </EditFormShell>
   );
 }
@@ -138,19 +165,9 @@ export function EditPortForm({
   item: AdminReferenceRow;
   modal?: boolean;
 }) {
-  const span2 = modal ? "sm:col-span-2" : "page-form-grid-span-2";
-
   return (
     <EditFormShell locale={locale} resource="ports" item={item} modal={modal}>
-      <div className={span2}>
-        <BilingualField
-          locale={locale}
-          enName="nameEn"
-          amName="nameAm"
-          enDefault={item.nameEn || item.name}
-          amDefault={item.nameAm || item.nativeName}
-        />
-      </div>
+      <EditBilingualNames locale={locale} item={item} />
     </EditFormShell>
   );
 }
@@ -164,19 +181,9 @@ export function EditZoneForm({
   item: AdminReferenceRow;
   modal?: boolean;
 }) {
-  const span2 = modal ? "sm:col-span-2" : "page-form-grid-span-2";
-
   return (
     <EditFormShell locale={locale} resource="zones" item={item} modal={modal}>
-      <div className={span2}>
-        <BilingualField
-          locale={locale}
-          enName="nameEn"
-          amName="nameAm"
-          enDefault={item.nameEn || item.name}
-          amDefault={item.nameAm || item.nativeName}
-        />
-      </div>
+      <EditBilingualNames locale={locale} item={item} />
     </EditFormShell>
   );
 }
@@ -190,19 +197,9 @@ export function EditWoredaForm({
   item: AdminReferenceRow;
   modal?: boolean;
 }) {
-  const span2 = modal ? "sm:col-span-2" : "page-form-grid-span-2";
-
   return (
     <EditFormShell locale={locale} resource="woredas" item={item} modal={modal}>
-      <div className={span2}>
-        <BilingualField
-          locale={locale}
-          enName="nameEn"
-          amName="nameAm"
-          enDefault={item.nameEn || item.name}
-          amDefault={item.nameAm || item.nativeName}
-        />
-      </div>
+      <EditBilingualNames locale={locale} item={item} />
     </EditFormShell>
   );
 }
@@ -216,19 +213,9 @@ export function EditKebeleForm({
   item: AdminReferenceRow;
   modal?: boolean;
 }) {
-  const span2 = modal ? "sm:col-span-2" : "page-form-grid-span-2";
-
   return (
     <EditFormShell locale={locale} resource="kebeles" item={item} modal={modal}>
-      <div className={span2}>
-        <BilingualField
-          locale={locale}
-          enName="nameEn"
-          amName="nameAm"
-          enDefault={item.nameEn || item.name}
-          amDefault={item.nameAm || item.nativeName}
-        />
-      </div>
+      <EditBilingualNames locale={locale} item={item} />
     </EditFormShell>
   );
 }
@@ -242,31 +229,21 @@ export function EditUnitForm({
   item: AdminReferenceRow;
   modal?: boolean;
 }) {
-  const span2 = modal ? "sm:col-span-2" : "page-form-grid-span-2";
-
   return (
     <EditFormShell locale={locale} resource="units-of-measure" item={item} modal={modal}>
-      <Field label={t(locale, "reference.symbol")}>
-        <input className="field" name="symbol" defaultValue={item.symbol ?? ""} />
-      </Field>
-      <div className={span2}>
-        <BilingualField
-          locale={locale}
-          enName="nameEn"
-          amName="nameAm"
-          enDefault={item.nameEn || item.name}
-          amDefault={item.nameAm || item.nativeName}
-        />
-      </div>
-      <Field label={t(locale, "reference.decimalScale")}>
-        <input
-          className="field"
+      <FormGridItem span={6}>
+        <TextField label={t(locale, "reference.symbol")} name="symbol" defaultValue={item.symbol ?? ""} />
+      </FormGridItem>
+      <EditBilingualNames locale={locale} item={item} />
+      <FormGridItem span={6}>
+        <TextField
+          label={t(locale, "reference.decimalScale")}
           name="decimalScale"
           type="number"
           min={0}
           defaultValue={item.decimalScale ?? ""}
         />
-      </Field>
+      </FormGridItem>
     </EditFormShell>
   );
 }
@@ -280,33 +257,23 @@ export function EditMarkingTypeForm({
   item: AdminReferenceRow;
   modal?: boolean;
 }) {
-  const span2 = modal ? "sm:col-span-2" : "page-form-grid-span-2";
-
   return (
     <EditFormShell locale={locale} resource="marking-types" item={item} modal={modal}>
-      <div className={span2}>
-        <BilingualField
-          locale={locale}
-          enName="nameEn"
-          amName="nameAm"
-          enDefault={item.nameEn || item.name}
-          amDefault={item.nameAm || item.nativeName}
-        />
-      </div>
-      <Field label={t(locale, "common.descriptionEn")}>
-        <input
-          className="field"
+      <EditBilingualNames locale={locale} item={item} />
+      <FormGridItem span={6}>
+        <TextField
+          label={t(locale, "common.descriptionEn")}
           name="descriptionEn"
           defaultValue={item.descriptionEn ?? ""}
         />
-      </Field>
-      <Field label={t(locale, "common.descriptionAm")}>
-        <input
-          className="field"
+      </FormGridItem>
+      <FormGridItem span={6}>
+        <TextField
+          label={t(locale, "common.descriptionAm")}
           name="descriptionAm"
           defaultValue={item.descriptionAm ?? ""}
         />
-      </Field>
+      </FormGridItem>
     </EditFormShell>
   );
 }

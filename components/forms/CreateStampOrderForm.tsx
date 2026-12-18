@@ -8,7 +8,15 @@ import type { Facility, Organization, Product, ProductVariant, ProductionLine, R
 import { Field, geoLabel } from "@/components/ui/Bilingual";
 import { DateField } from "@/components/ui/DateField";
 import { DropdownField } from "@/components/ui/Dropdown";
+import {
+  FormGrid,
+  FormGridItem,
+  FormGridRow,
+  formGridClass,
+  modalFormShellClass,
+} from "@/components/ui/FormGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
+import { TextArea, TextField } from "@/components/ui/TextField";
 import { isImporterOrg, stampOrderLocationKind } from "@/lib/org-type";
 import { normalizeStatus } from "@/lib/workflow";
 import type { QueryResult } from "@/lib/query";
@@ -140,168 +148,194 @@ export function CreateStampOrderForm({
     <MutationForm
       action={createStampOrderAction}
       locale={locale}
-      className={modal ? "grid gap-4 sm:grid-cols-2" : "page-panel page-form-grid"}
+      className={modal ? undefined : modalFormShellClass(false, true)}
       validateKey="stampOrder"
     >
       {modal ? <input type="hidden" name="_modal" value="1" /> : null}
-      <DropdownField
-        label={t(locale, "common.organization")}
-        locale={locale}
-        name="organizationId"
-        required
-          value={organizationId}
-          onValueChange={(next) => {
-            setOrganizationId(next);
-            setFacilityId("");
-            setProductionLineId("");
-            setProductId("");
-          }}
-        placeholder={t(locale, "common.selectOrganization")}
-        options={
-          organizations.ok
-            ? organizations.data.map((org) => ({
-                value: org.id,
+      <FormGrid className={formGridClass(modal)}>
+        <FormGridItem span={6}>
+          <DropdownField
+            label={t(locale, "common.organization")}
+            locale={locale}
+            name="organizationId"
+            required
+            value={organizationId}
+            onValueChange={(next) => {
+              setOrganizationId(next);
+              setFacilityId("");
+              setProductionLineId("");
+              setProductId("");
+            }}
+            placeholder={t(locale, "common.selectOrganization")}
+            options={
+              organizations.ok
+                ? organizations.data.map((org) => ({
+                    value: org.id,
+                    label: geoLabel(
+                      { nameEn: org.legalNameEn, nameAm: org.legalNameAm },
+                      locale,
+                    ),
+                  }))
+                : []
+            }
+          />
+        </FormGridItem>
+        {locationKind === "facility" ? (
+          <FormGridItem span={6}>
+            <DropdownField
+              key={`facility-${organizationId}`}
+              label={t(locale, "common.facility")}
+              locale={locale}
+              name="facilityId"
+              required
+              disabled={!organizationId}
+              value={facilityId}
+              onValueChange={(next) => {
+                setFacilityId(next);
+                setProductionLineId("");
+                setProductId("");
+              }}
+              placeholder={t(locale, "common.selectFacility")}
+              options={orgFacilities.map((facility) => ({
+                value: facility.id,
+                label: geoLabel(facility, locale),
+              }))}
+            />
+          </FormGridItem>
+        ) : organizationId ? (
+          <FormGridItem span={6}>
+            <DropdownField
+              key={`port-${organizationId}`}
+              label={t(locale, "common.port")}
+              locale={locale}
+              name="portId"
+              required
+              disabled={!organizationId}
+              placeholder={t(locale, "common.selectPort")}
+              options={activePorts.map((port) => ({
+                value: port.id,
+                label: geoLabel(port, locale),
+              }))}
+            />
+          </FormGridItem>
+        ) : (
+          <FormGridItem span={6}>
+            <Field label={t(locale, "common.port")}>
+              <p className="text-sm text-ink-soft">{t(locale, "common.selectOrganization")}</p>
+            </Field>
+          </FormGridItem>
+        )}
+        {selectedOrg && isImporterOrg(selectedOrg) ? (
+          <FormGridRow>
+            <p className="text-sm text-ink-soft">{t(locale, "stamps.importerPortHint")}</p>
+          </FormGridRow>
+        ) : null}
+        {locationKind === "facility" ? (
+          <FormGridItem span={6}>
+            <DropdownField
+              key={`line-${facilityId}`}
+              label={t(locale, "stamps.productionLine")}
+              locale={locale}
+              name="productionLineId"
+              required
+              disabled={!facilityId}
+              value={productionLineId}
+              onValueChange={(next) => {
+                setProductionLineId(next);
+                setProductId("");
+              }}
+              placeholder={t(locale, "stamps.selectProductionLine")}
+              options={lines.map((line) => ({
+                value: line.id,
+                label: line.lineCode ? `${line.lineCode} · ${line.name}` : line.name,
+              }))}
+            />
+          </FormGridItem>
+        ) : null}
+        <FormGridItem span={6}>
+          <DropdownField
+            key={`product-${organizationId}-${productionLineId}`}
+            label={t(locale, "common.product")}
+            locale={locale}
+            name="productId"
+            required
+            disabled={!organizationId || (locationKind === "facility" && !productionLineId)}
+            value={productId}
+            onValueChange={(next) => {
+              setProductId(next);
+              setLoadedVariants(null);
+            }}
+            placeholder={t(locale, "common.selectProduct")}
+            options={selectableProducts.map((product) => ({
+              value: product.id,
+              label: geoLabel(product, locale),
+            }))}
+          />
+        </FormGridItem>
+        {variants.length > 0 ? (
+          <FormGridItem span={6}>
+            <DropdownField
+              key={`variant-${productId}`}
+              label={t(locale, "stamps.productVariant")}
+              locale={locale}
+              name="productVariantId"
+              required
+              placeholder={t(locale, "stamps.selectVariant")}
+              options={variants.map((variant) => ({
+                value: variant.id,
                 label: geoLabel(
-                  { nameEn: org.legalNameEn, nameAm: org.legalNameAm },
+                  { nameEn: variant.nameEn || variant.code, nameAm: variant.nameAm },
                   locale,
                 ),
-              }))
-            : []
-        }
-      />
-      {locationKind === "facility" ? (
-        <DropdownField
-          key={`facility-${organizationId}`}
-          label={t(locale, "common.facility")}
-          locale={locale}
-          name="facilityId"
-          required
-          disabled={!organizationId}
-          value={facilityId}
-          onValueChange={(next) => {
-            setFacilityId(next);
-            setProductionLineId("");
-            setProductId("");
-          }}
-          placeholder={t(locale, "common.selectFacility")}
-          options={orgFacilities.map((facility) => ({
-            value: facility.id,
-            label: geoLabel(facility, locale),
-          }))}
-        />
-      ) : organizationId ? (
-        <DropdownField
-          key={`port-${organizationId}`}
-          label={t(locale, "common.port")}
-          locale={locale}
-          name="portId"
-          required
-          disabled={!organizationId}
-          placeholder={t(locale, "common.selectPort")}
-          options={activePorts.map((port) => ({
-            value: port.id,
-            label: geoLabel(port, locale),
-          }))}
-        />
-      ) : (
-        <Field label={t(locale, "common.port")}>
-          <p className="text-sm text-ink-soft">{t(locale, "common.selectOrganization")}</p>
-        </Field>
-      )}
-      {selectedOrg && isImporterOrg(selectedOrg) ? (
-        <p className="text-sm text-ink-soft sm:col-span-2">{t(locale, "stamps.importerPortHint")}</p>
-      ) : null}
-      {locationKind === "facility" ? (
-        <DropdownField
-          key={`line-${facilityId}`}
-          label={t(locale, "stamps.productionLine")}
-          locale={locale}
-          name="productionLineId"
-          required
-          disabled={!facilityId}
-          value={productionLineId}
-          onValueChange={(next) => {
-            setProductionLineId(next);
-            setProductId("");
-          }}
-          placeholder={t(locale, "stamps.selectProductionLine")}
-          options={lines.map((line) => ({
-            value: line.id,
-            label: line.lineCode ? `${line.lineCode} · ${line.name}` : line.name,
-          }))}
-        />
-      ) : null}
-      <DropdownField
-        key={`product-${organizationId}-${productionLineId}`}
-        label={t(locale, "common.product")}
-        locale={locale}
-        name="productId"
-        required
-        disabled={!organizationId || (locationKind === "facility" && !productionLineId)}
-        value={productId}
-        onValueChange={(next) => {
-          setProductId(next);
-          setLoadedVariants(null);
-        }}
-        placeholder={t(locale, "common.selectProduct")}
-        options={selectableProducts.map((product) => ({
-          value: product.id,
-          label: geoLabel(product, locale),
-        }))}
-      />
-      {variants.length > 0 ? (
-        <DropdownField
-          key={`variant-${productId}`}
-          label={t(locale, "stamps.productVariant")}
-          locale={locale}
-          name="productVariantId"
-          required
-          placeholder={t(locale, "stamps.selectVariant")}
-          options={variants.map((variant) => ({
-            value: variant.id,
-            label: geoLabel(
-              { nameEn: variant.nameEn || variant.code, nameAm: variant.nameAm },
-              locale,
-            ),
-          }))}
-        />
-      ) : null}
-      <DropdownField
-        label={t(locale, "common.markingType")}
-        locale={locale}
-        name="markingTypeId"
-        required
-        placeholder={t(locale, "common.selectType")}
-        options={
-          markingTypes.ok
-            ? markingTypes.data.map((type) => ({
-                value: type.id,
-                label: geoLabel(type, locale),
-              }))
-            : []
-        }
-      />
-      <Field label={t(locale, "common.quantity")}>
-        <input className="field" name="requestedQty" type="number" min={1} required />
-      </Field>
-      <Field label={t(locale, "common.requestedDelivery")}>
-        <DateField locale={locale} name="requestedDeliveryDate" />
-      </Field>
-      <div className={modal ? "sm:col-span-2" : "page-form-grid-span-2"}>
-        <Field label={t(locale, "common.notes")}>
-          <textarea className="field min-h-24" name="notes" rows={3} />
-        </Field>
-      </div>
-      <SubmitButton
-        locale={locale}
-        className={
-          modal
-            ? "col-span-full w-full sm:ml-auto sm:w-auto"
-            : "page-form-grid-span-2 w-full sm:w-fit"
-        }
-      >
-        {t(locale, "stamps.newOrder")}
-      </SubmitButton>
+              }))}
+            />
+          </FormGridItem>
+        ) : null}
+        <FormGridItem span={6}>
+          <DropdownField
+            label={t(locale, "common.markingType")}
+            locale={locale}
+            name="markingTypeId"
+            required
+            placeholder={t(locale, "common.selectType")}
+            options={
+              markingTypes.ok
+                ? markingTypes.data.map((type) => ({
+                    value: type.id,
+                    label: geoLabel(type, locale),
+                  }))
+                : []
+            }
+          />
+        </FormGridItem>
+        <FormGridItem span={6}>
+          <TextField
+            label={t(locale, "common.quantity")}
+            name="requestedQty"
+            type="number"
+            min={1}
+            required
+          />
+        </FormGridItem>
+        <FormGridItem span={6}>
+          <Field label={t(locale, "common.requestedDelivery")}>
+            <DateField locale={locale} name="requestedDeliveryDate" />
+          </Field>
+        </FormGridItem>
+        <FormGridRow>
+          <TextArea
+            label={t(locale, "common.notes")}
+            name="notes"
+            rows={3}
+            className="min-h-24"
+          />
+        </FormGridRow>
+        <FormGridRow className={modal ? "flex justify-end" : undefined}>
+          <SubmitButton locale={locale} className={modal ? "sm:w-auto" : undefined}>
+            {t(locale, "stamps.newOrder")}
+          </SubmitButton>
+        </FormGridRow>
+      </FormGrid>
     </MutationForm>
   );
 }

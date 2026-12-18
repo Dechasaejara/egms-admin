@@ -90,7 +90,12 @@ describe("readRefreshFailureMessage", () => {
 
 describe("sanitizeLoginErrorDetail", () => {
   it("collapses whitespace and truncates", () => {
-    expect(sanitizeLoginErrorDetail("  Token   is not active  ")).toBe("Token is not active");
+    expect(sanitizeLoginErrorDetail("  Hello   world  ")).toBe("Hello world");
     expect(sanitizeLoginErrorDetail("x".repeat(300))?.endsWith("…")).toBe(true);
+  });
+
+  it("suppresses IdP session/client internals", () => {
+    expect(sanitizeLoginErrorDetail("Session doesn't have required client")).toBeUndefined();
+    expect(sanitizeLoginErrorDetail("Token is not active")).toBeUndefined();
   });
 });

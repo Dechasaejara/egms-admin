@@ -1,8 +1,15 @@
 import { createProductionRunAction } from "@/lib/actions/production-runs";
 import type { Product } from "@/lib/api/types";
-import { BilingualName, Field } from "@/components/ui/Bilingual";
+import { BilingualName } from "@/components/ui/Bilingual";
 import { DropdownField } from "@/components/ui/Dropdown";
+import {
+  FormGrid,
+  FormGridItem,
+  FormGridRow,
+  formGridClass,
+} from "@/components/ui/FormGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
+import { TextField } from "@/components/ui/TextField";
 import { localizedLabel } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -22,55 +29,50 @@ export function CreateProductionRunForm({
   disabled?: boolean;
 }) {
   return (
-    <MutationForm
-      action={createProductionRunAction.bind(null, facilityId, lineId)}
-      locale={locale}
-      className={modal ? "grid gap-4 sm:grid-cols-2" : "page-form-grid"}
-    >
+    <MutationForm action={createProductionRunAction.bind(null, facilityId, lineId)} locale={locale}>
       {modal ? <input type="hidden" name="_modal" value="1" /> : null}
-      <DropdownField
-        label={t(locale, "common.product")}
-        locale={locale}
-        name="productId"
-        required
-        disabled={disabled || products.length === 0}
-        placeholder={t(locale, "common.selectProduct")}
-        options={products.map((product) => ({
-          value: product.id,
-          label: localizedLabel(locale, product.nameEn, product.nameAm, product.id.slice(0, 8)),
-        }))}
-      />
-      <Field label={t(locale, "productionRuns.plannedQuantity")}>
-        <input
-          className="field"
-          name="plannedQuantity"
-          type="number"
-          min={1}
-          step={1}
-          required
-          disabled={disabled}
-        />
-      </Field>
-      {disabled ? (
-        <p className="text-sm text-ink-soft sm:col-span-2">
-          {t(locale, "productionRuns.lineNotActive")}
-        </p>
-      ) : products.length === 0 ? (
-        <p className="text-sm text-ink-soft sm:col-span-2">
-          {t(locale, "productionRuns.noActiveProducts")}
-        </p>
-      ) : (
-        <SubmitButton
-          locale={locale}
-          className={
-            modal
-              ? "col-span-full w-full sm:ml-auto sm:w-auto"
-              : "page-form-grid-span-2 w-full sm:w-fit"
-          }
-        >
-          {t(locale, "productionRuns.add")}
-        </SubmitButton>
-      )}
+      <FormGrid className={formGridClass(modal)}>
+        <FormGridItem span={6}>
+          <DropdownField
+            label={t(locale, "common.product")}
+            locale={locale}
+            name="productId"
+            required
+            disabled={disabled || products.length === 0}
+            placeholder={t(locale, "common.selectProduct")}
+            options={products.map((product) => ({
+              value: product.id,
+              label: localizedLabel(locale, product.nameEn, product.nameAm, product.id.slice(0, 8)),
+            }))}
+          />
+        </FormGridItem>
+        <FormGridItem span={6}>
+          <TextField
+            label={t(locale, "productionRuns.plannedQuantity")}
+            name="plannedQuantity"
+            type="number"
+            min={1}
+            step={1}
+            required
+            disabled={disabled}
+          />
+        </FormGridItem>
+        {disabled ? (
+          <FormGridRow>
+            <p className="text-sm text-ink-soft">{t(locale, "productionRuns.lineNotActive")}</p>
+          </FormGridRow>
+        ) : products.length === 0 ? (
+          <FormGridRow>
+            <p className="text-sm text-ink-soft">{t(locale, "productionRuns.noActiveProducts")}</p>
+          </FormGridRow>
+        ) : (
+          <FormGridRow className={modal ? "flex justify-end" : undefined}>
+            <SubmitButton locale={locale} className={modal ? "sm:w-auto" : "sm:w-fit"}>
+              {t(locale, "productionRuns.add")}
+            </SubmitButton>
+          </FormGridRow>
+        )}
+      </FormGrid>
     </MutationForm>
   );
 }

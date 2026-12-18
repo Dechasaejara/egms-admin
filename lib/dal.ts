@@ -58,10 +58,7 @@ function noteRefreshFailure(reason: RefreshFailureReason, message?: string) {
  * explicit logout, and `/login?reset=1` only.
  */
 function rejectUnusableSession(): never {
-  const params = new URLSearchParams({ error: "session_renew" });
-  const detail = refreshFailureState().message?.trim();
-  if (detail) params.set("error_description", detail.slice(0, 280));
-  redirect(`/login?${params.toString()}`);
+  redirect("/login?error=session_renew");
 }
 
 async function rejectPermanentAuth(error: unknown): Promise<never> {

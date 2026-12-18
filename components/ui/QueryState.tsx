@@ -1,6 +1,14 @@
 import type { CSSProperties } from "react";
+import {
+  ListGridSkeleton as AgencyListGridSkeleton,
+  PageErrorState,
+  PageLoadingState,
+  PageStatGrid,
+  SectionErrorState,
+} from "@dechasaejara/react";
+import { PageContentStack } from "@/components/layout/AppMainLayout";
 import { ButtonLink } from "@/components/ui/Button";
-import { LoadingIndicator } from "@/components/ui/Feedback";
+import { Surface } from "@/components/ui/Card";
 import type { QueryFailure } from "@/lib/query";
 import {
   queryFailureMessage,
@@ -22,17 +30,15 @@ export function PageFailure({
   const showInlineDetails = Boolean(error.details?.length) && technical.length === 0;
 
   return (
-    <div className="card ui-surface-pad" role="alert">
+    <div className="agency-admin-page-error-wrap">
       <GatewayFailureBackoffMarker error={error} />
-      <h1 className="ui-state-title">{t(locale, "error.title")}</h1>
-      <p className="ui-state-body">{queryFailureMessage(locale, error)}</p>
-      {showInlineDetails ? (
-        <ul className="form-errors-list mt-3">
-          {error.details!.map((detail, index) => (
-            <li key={`${index}-${detail}`}>{detail}</li>
-          ))}
-        </ul>
-      ) : null}
+      <PageErrorState
+        error={{
+          title: t(locale, "error.title"),
+          message: queryFailureMessage(locale, error),
+          details: showInlineDetails ? error.details : undefined,
+        }}
+      />
       <PageFailureActions locale={locale} />
       {technical.length > 0 ? (
         <details className="mt-4 text-sm text-muted">
@@ -62,16 +68,14 @@ export function SectionFailure({
   message?: string;
 }) {
   return (
-    <div className="ui-alert" role="status">
-      <p>{message || (error ? queryFailureMessage(locale, error) : undefined) || t(locale, "error.unavailable")}</p>
-      {error?.details?.length ? (
-        <ul className="form-errors-list mt-2">
-          {error.details.map((detail, index) => (
-            <li key={`${index}-${detail}`}>{detail}</li>
-          ))}
-        </ul>
-      ) : null}
-    </div>
+    <SectionErrorState
+      message={
+        message ||
+        (error ? queryFailureMessage(locale, error) : undefined) ||
+        t(locale, "error.unavailable")
+      }
+      details={error?.details}
+    />
   );
 }
 
@@ -93,14 +97,7 @@ function SkeletonBar({
 
 function PageLoadingSpinner({ locale }: { locale?: Locale }) {
   const label = locale ? t(locale, "common.loading") : undefined;
-  return (
-    <LoadingIndicator
-      layout="centered"
-      size="lg"
-      label={label}
-      className="page-loading-spinner"
-    />
-  );
+  return <PageLoadingState label={label} />;
 }
 
 function PageHeaderSkeleton() {
@@ -196,7 +193,7 @@ export function DetailSkeleton({
   aside?: boolean;
 }) {
   return (
-    <div className="page-stack" aria-busy="true" aria-live="polite">
+    <PageContentStack aria-busy="true" aria-live="polite">
       {label ? <span className="sr-only">{label}</span> : null}
       <PageLoadingSpinner locale={locale} />
       <PageHeaderSkeleton />
@@ -211,7 +208,7 @@ export function DetailSkeleton({
           </aside>
         ) : null}
       </div>
-    </div>
+    </PageContentStack>
   );
 }
 
@@ -223,7 +220,7 @@ export function ListPageSkeleton({
   locale?: Locale;
 }) {
   return (
-    <div className="page-stack" aria-busy="true" aria-live="polite">
+    <PageContentStack aria-busy="true" aria-live="polite">
       {label ? <span className="sr-only">{label}</span> : null}
       <PageLoadingSpinner locale={locale} />
       <PageHeaderSkeleton />
@@ -232,68 +229,13 @@ export function ListPageSkeleton({
           <DetailPanelSkeleton fields={0} gridRows={8} />
         </div>
       </div>
-    </div>
+    </PageContentStack>
   );
 }
 
 export function ListGridSkeleton({ locale }: { locale?: Locale }) {
-  const label = locale ? t(locale, "common.loading") : undefined;
-  return (
-    <div className="list-grid-skeleton" aria-busy="true" aria-live="polite">
-      {label ? <span className="sr-only">{label}</span> : null}
-      <ListGridSkeletonTable />
-    </div>
-  );
-}
-
-function ListGridSkeletonTable() {
-  const columns = 6;
-  const rows = 10;
-  return (
-    <div className="data-grid" data-loading>
-      <div className="data-grid-shell card">
-        <div className="list-grid-skeleton-toolbar" aria-hidden>
-          <SkeletonBar className="list-grid-skeleton-search" />
-          <SkeletonBar className="list-grid-skeleton-actions" />
-        </div>
-        <div className="data-grid-table-wrap">
-          <table className="data-grid-table">
-            <thead>
-              <tr>
-                {Array.from({ length: columns }, (_, index) => (
-                  <th key={index} className="data-grid-head">
-                    <SkeletonBar className="h-3 w-full max-w-[5.5rem]" />
-                  </th>
-                ))}
-                <th className="data-grid-head data-grid-cell-action" aria-hidden />
-              </tr>
-            </thead>
-            <tbody>
-              {Array.from({ length: rows }, (_, row) => (
-                <tr key={row} className="data-grid-row data-grid-row-skeleton">
-                  {Array.from({ length: columns }, (__, col) => (
-                    <td key={col} className="data-grid-cell">
-                      <SkeletonBar
-                        className="h-4 rounded"
-                        style={{ width: `${55 + ((row + col) % 4) * 12}%` }}
-                      />
-                    </td>
-                  ))}
-                  <td className="data-grid-cell data-grid-cell-action">
-                    <SkeletonBar className="mx-auto h-4 w-8 rounded" />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div className="list-grid-skeleton-footer" aria-hidden>
-          <SkeletonBar className="h-4 w-32" />
-          <SkeletonBar className="h-9 w-48" />
-        </div>
-      </div>
-    </div>
-  );
+  const label = locale ? t(locale, "common.loading") : "Loading";
+  return <AgencyListGridSkeleton label={label} />;
 }
 
 export function PageSkeleton({ label }: { label?: string }) {
@@ -302,29 +244,29 @@ export function PageSkeleton({ label }: { label?: string }) {
 
 export function MetricsSkeleton() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <PageStatGrid>
       {Array.from({ length: 4 }, (_, index) => (
-        <div key={index} className="card ui-surface-pad">
+        <Surface key={index}>
           <SkeletonBar className="h-4 w-24" />
           <SkeletonBar className="mt-3 h-8 w-16" />
           <SkeletonBar className="mt-2 h-3 w-32 max-w-full" />
-        </div>
+        </Surface>
       ))}
-    </div>
+    </PageStatGrid>
   );
 }
 
 export function DashboardSkeleton({ locale }: { locale?: Locale } = {}) {
   return (
-    <div className="page-stack" aria-busy="true" aria-live="polite">
+    <PageContentStack aria-busy="true" aria-live="polite">
       <PageLoadingSpinner locale={locale} />
-      <div className="card ui-surface-pad">
+      <Surface>
         <SkeletonBar className="h-4 w-28" />
         <SkeletonBar className="mt-3 h-6 w-40" />
         <SkeletonBar className="mt-4 h-10 w-full max-w-md" />
-      </div>
+      </Surface>
       <MetricsSkeleton />
-      <div className="card ui-surface-pad">
+      <Surface>
         <SkeletonBar className="h-4 w-24" />
         <SkeletonBar className="mt-3 h-6 w-40" />
         <div className="mt-4 flex flex-wrap gap-2">
@@ -333,49 +275,49 @@ export function DashboardSkeleton({ locale }: { locale?: Locale } = {}) {
           ))}
         </div>
         <div className="mt-6 grid gap-4 lg:grid-cols-2">
-          <div className="card ui-surface-pad">
+          <Surface>
             <SkeletonBar className="h-5 w-32" />
             <SkeletonBar className="mt-4 h-56 w-full" />
-          </div>
-          <div className="card ui-surface-pad">
+          </Surface>
+          <Surface>
             <SkeletonBar className="h-5 w-32" />
             <SkeletonBar className="mt-4 h-56 w-full" />
-          </div>
+          </Surface>
         </div>
-      </div>
-    </div>
+      </Surface>
+    </PageContentStack>
   );
 }
 
 export function CardSkeleton() {
   return (
-    <div className="card ui-surface-pad">
+    <Surface>
       <SkeletonBar className="h-5 w-32" />
       <SkeletonBar className="mt-3 h-4 w-full max-w-md" />
-    </div>
+    </Surface>
   );
 }
 
 export function ForbiddenState({ locale }: { locale: Locale }) {
   return (
-    <div className="card ui-surface-pad">
+    <Surface>
       <h1 className="ui-state-title">{t(locale, "error.forbiddenTitle")}</h1>
       <p className="ui-state-body">{t(locale, "error.forbiddenBody")}</p>
       <ButtonLink href="/" layout="full" className="mt-4">
         {t(locale, "error.home")}
       </ButtonLink>
-    </div>
+    </Surface>
   );
 }
 
 export function NotFoundState({ locale }: { locale: Locale }) {
   return (
-    <div className="card ui-surface-pad">
+    <Surface>
       <h1 className="ui-state-title">{t(locale, "error.notFoundTitle")}</h1>
       <p className="ui-state-body">{t(locale, "error.notFoundBody")}</p>
       <ButtonLink href="/" layout="full" className="mt-4">
         {t(locale, "error.home")}
       </ButtonLink>
-    </div>
+    </Surface>
   );
 }

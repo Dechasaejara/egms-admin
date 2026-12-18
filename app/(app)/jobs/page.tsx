@@ -5,6 +5,7 @@ import { listJobSchedules } from "@/lib/api/admin";
 import { Field } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
+import { ButtonLink } from "@/components/ui/Button";
 import { PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
@@ -12,7 +13,6 @@ import { requireAdminPage } from "@/lib/dal";
 import { t } from "@/lib/i18n";
 import { query } from "@/lib/query";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
-import Link from "next/link";
 
 export default async function JobsPage() {
   const { locale } = await loadPageBootstrap();
@@ -31,9 +31,9 @@ export default async function JobsPage() {
         title={t(locale, "admin.jobsTitle")}
         description={t(locale, "admin.jobsBody")}
         actions={
-          <Link className="btn btn-secondary" href="/reports">
+          <ButtonLink href="/reports" variant="secondary">
             {t(locale, "nav.exports")}
-          </Link>
+          </ButtonLink>
         }
       />
       <PageListShell>

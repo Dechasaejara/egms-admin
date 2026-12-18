@@ -8,10 +8,19 @@ import {
 } from "@/lib/actions/inspection-templates";
 import { defaultChecklistJson } from "@/lib/inspection-templates";
 import { INSPECTION_TYPES, type InspectionTemplate } from "@/lib/api/types";
-import { BilingualField, Field } from "@/components/ui/Bilingual";
+import { BilingualField } from "@/components/ui/Bilingual";
+import { Button } from "@/components/ui/Button";
+import { Surface } from "@/components/ui/Card";
 import { DropdownField } from "@/components/ui/Dropdown";
+import {
+  FormGrid,
+  FormGridItem,
+  FormGridRow,
+  formGridClass,
+} from "@/components/ui/FormGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { SwitchField } from "@/components/ui/SwitchField";
+import { TextArea, TextField } from "@/components/ui/TextField";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import { titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
@@ -30,16 +39,26 @@ function TemplateFields({
 }) {
   return (
     <>
-      {!template ? (
-        <Field label={t(locale, "common.code")}>
-          <input className="field font-mono" name="code" required autoComplete="off" />
-        </Field>
-      ) : (
-        <Field label={t(locale, "common.code")}>
-          <input className="field font-mono" value={template.code ?? template.id} readOnly disabled />
-        </Field>
-      )}
-      <div className="sm:col-span-2">
+      <FormGridItem span={6}>
+        {!template ? (
+          <TextField
+            label={t(locale, "common.code")}
+            name="code"
+            required
+            autoComplete="off"
+            className="font-mono"
+          />
+        ) : (
+          <TextField
+            label={t(locale, "common.code")}
+            value={template.code ?? template.id}
+            readOnly
+            disabled
+            className="font-mono"
+          />
+        )}
+      </FormGridItem>
+      <FormGridRow>
         <BilingualField
           locale={locale}
           enName="nameEn"
@@ -48,46 +67,51 @@ function TemplateFields({
           enDefault={template?.nameEn}
           amDefault={template?.nameAm}
         />
-      </div>
-      <DropdownField
-        label={t(locale, "admin.inspectionType")}
-        locale={locale}
-        name="inspectionType"
-        required
-        defaultValue={template?.inspectionType ?? INSPECTION_TYPES[0]}
-        options={INSPECTION_TYPES.map((type) => ({
-          value: type,
-          label: titleCase(type),
-        }))}
-      />
-      {template ? (
+      </FormGridRow>
+      <FormGridItem span={6}>
         <DropdownField
-          label={t(locale, "common.status")}
+          label={t(locale, "admin.inspectionType")}
           locale={locale}
-          name="status"
-          defaultValue={template.status ?? "ACTIVE"}
-          options={STATUS_OPTIONS.map((option) => ({
-            value: option.value,
-            label: t(locale, `status.${option.value}`),
+          name="inspectionType"
+          required
+          defaultValue={template?.inspectionType ?? INSPECTION_TYPES[0]}
+          options={INSPECTION_TYPES.map((type) => ({
+            value: type,
+            label: titleCase(type),
           }))}
         />
-      ) : null}
-      <SwitchField
-        name="isDefault"
-        label={t(locale, "admin.defaultTemplate")}
-        defaultChecked={template?.isDefault}
-      />
-      <div className="sm:col-span-2">
-        <Field label={t(locale, "admin.checklistJson")}>
-          <textarea
-            className="field min-h-40 font-mono text-xs"
-            name="checklistJson"
-            defaultValue={defaultChecklistJson(template)}
-            spellCheck={false}
+      </FormGridItem>
+      {template ? (
+        <FormGridItem span={6}>
+          <DropdownField
+            label={t(locale, "common.status")}
+            locale={locale}
+            name="status"
+            defaultValue={template.status ?? "ACTIVE"}
+            options={STATUS_OPTIONS.map((option) => ({
+              value: option.value,
+              label: t(locale, `status.${option.value}`),
+            }))}
           />
-        </Field>
+        </FormGridItem>
+      ) : null}
+      <FormGridRow>
+        <SwitchField
+          name="isDefault"
+          label={t(locale, "admin.defaultTemplate")}
+          defaultChecked={template?.isDefault}
+        />
+      </FormGridRow>
+      <FormGridRow>
+        <TextArea
+          label={t(locale, "admin.checklistJson")}
+          name="checklistJson"
+          defaultValue={defaultChecklistJson(template)}
+          spellCheck={false}
+          className="min-h-40 font-mono text-xs"
+        />
         <p className="mt-2 text-sm text-ink-soft">{t(locale, "admin.checklistJsonHint")}</p>
-      </div>
+      </FormGridRow>
     </>
   );
 }
@@ -100,16 +124,14 @@ export function CreateInspectionTemplateForm({
   modal?: boolean;
 }) {
   return (
-    <MutationForm
-      action={createInspectionTemplateAction}
-      locale={locale}
-      className="grid gap-4 sm:grid-cols-2"
-    >
+    <MutationForm action={createInspectionTemplateAction} locale={locale}>
       {modal ? <input type="hidden" name="_modal" value="1" /> : null}
-      <TemplateFields locale={locale} />
-      <div className="col-span-full flex justify-end">
-        <SubmitButton locale={locale}>{t(locale, "common.save")}</SubmitButton>
-      </div>
+      <FormGrid className={formGridClass(modal)}>
+        <TemplateFields locale={locale} />
+        <FormGridRow className="flex justify-end">
+          <SubmitButton locale={locale}>{t(locale, "common.save")}</SubmitButton>
+        </FormGridRow>
+      </FormGrid>
     </MutationForm>
   );
 }
@@ -130,15 +152,16 @@ export function EditInspectionTemplateForm({
       <MutationForm
         action={updateInspectionTemplateAction.bind(null, template.id)}
         locale={locale}
-        className="grid gap-4 sm:grid-cols-2"
       >
         {modal ? <input type="hidden" name="_modal" value="1" /> : null}
-        <TemplateFields locale={locale} template={template} />
-        <div className="col-span-full flex justify-end">
-          <SubmitButton locale={locale}>{t(locale, "common.save")}</SubmitButton>
-        </div>
+        <FormGrid className={formGridClass(modal)}>
+          <TemplateFields locale={locale} template={template} />
+          <FormGridRow className="flex justify-end">
+            <SubmitButton locale={locale}>{t(locale, "common.save")}</SubmitButton>
+          </FormGridRow>
+        </FormGrid>
       </MutationForm>
-      <div className="rounded-[var(--radius-card)] border border-line p-4">
+      <Surface>
         <p className="font-medium">{t(locale, "common.confirmDestructive")}</p>
         {confirmDelete ? (
           <WorkflowForm
@@ -148,15 +171,16 @@ export function EditInspectionTemplateForm({
             variant="danger"
           />
         ) : (
-          <button
+          <Button
             type="button"
-            className="btn btn-danger mt-3"
+            variant="danger"
+            className="mt-3"
             onClick={() => setConfirmDelete(true)}
           >
             {t(locale, "common.remove")}
-          </button>
+          </Button>
         )}
-      </div>
+      </Surface>
     </div>
   );
 }

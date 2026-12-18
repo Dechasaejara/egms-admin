@@ -1,3 +1,4 @@
+import { Button } from "@dechasaejara/react";
 import { decodeDotGrid, dotCodeSvg } from "@/lib/dotcode-grid";
 import { formatDateTime } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
@@ -55,13 +56,14 @@ export function DotCodePreview({
           {t(locale, "ops.dotCodeSize", { pitch: String(pitch), size: sizeMm })}
         </p>
         {download ? (
-          <a
-            className="btn btn-secondary mt-3"
-            href={download}
-            download={`${mark.uid || mark.stampId || "dot-code"}.svg`}
-          >
-            {t(locale, "ops.dotCodeDownload")}
-          </a>
+          <Button variant="secondary" className="mt-3" asChild>
+            <a
+              href={download}
+              download={`${mark.uid || mark.stampId || "dot-code"}.svg`}
+            >
+              {t(locale, "ops.dotCodeDownload")}
+            </a>
+          </Button>
         ) : null}
       </div>
       <dl className="grid gap-3 text-sm">

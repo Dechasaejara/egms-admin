@@ -29,6 +29,7 @@ import {
   type MorLogoPreset,
   type ProdLogoPreset,
 } from "@/lib/cap-designer/types";
+import { Card } from "@/components/ui/Card";
 import { t, type Locale } from "@/lib/i18n";
 
 function fontOptions(fonts: readonly string[], locale: Locale) {
@@ -57,7 +58,7 @@ function ControlCard({
   children: ReactNode;
 }) {
   return (
-    <section className="card cap-designer-control-card">
+    <Card className="cap-designer-control-card">
       <header className="cap-designer-control-head">
         <h3>{title}</h3>
         <div className="cap-designer-control-meta">
@@ -66,7 +67,7 @@ function ControlCard({
         </div>
       </header>
       {children}
-    </section>
+    </Card>
   );
 }
 

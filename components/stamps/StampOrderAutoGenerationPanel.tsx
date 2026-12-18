@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { StampOrder, StampOrderAutoGeneration } from "@/lib/api/types";
+import { ButtonLink } from "@/components/ui/Button";
 import { DetailPanel } from "@/components/ui/DetailLayout";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { t, type Locale } from "@/lib/i18n";
@@ -63,9 +64,9 @@ export function StampOrderAutoGenerationPanel({
         </ul>
       ) : null}
       {partial ? (
-        <Link href={stampBatchesListPath()} className="btn btn-ghost mt-3">
+        <ButtonLink href={stampBatchesListPath()} variant="ghost" className="mt-3">
           {t(locale, "stamps.autoGenerationManual")}
-        </Link>
+        </ButtonLink>
       ) : null}
     </DetailPanel>
   );

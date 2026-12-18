@@ -11,12 +11,15 @@ import {
 } from "react";
 import {
   applyColorPreset,
+  applyDesignStyle,
   applyTheme,
   applyThemeFont,
   writeColorPresetCookie,
+  writeDesignStyleCookie,
   writeThemeCookie,
   writeThemeFontCookie,
 } from "@/lib/theme-client";
+import type { DesignStyle } from "@/lib/design-style";
 import {
   normalizeThemeColor,
   paletteFromPreset,
@@ -31,10 +34,12 @@ export type ThemeContextValue = {
   colorPreset: ColorPresetId;
   palette: ThemePalette;
   font: ThemeFont;
+  designStyle: DesignStyle;
   setTheme: (theme: Theme) => void;
   setColorPreset: (preset: Exclude<ColorPresetId, "custom">) => void;
   setPaletteColor: (key: keyof ThemePalette, value: string) => void;
   setFont: (font: ThemeFont) => void;
+  setDesignStyle: (style: DesignStyle) => void;
 };
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -44,18 +49,21 @@ export function ThemeProvider({
   colorPreset: initialColorPreset,
   palette: initialPalette,
   font: initialFont,
+  designStyle: initialDesignStyle,
   children,
 }: {
   theme: Theme;
   colorPreset: ColorPresetId;
   palette: ThemePalette;
   font: ThemeFont;
+  designStyle: DesignStyle;
   children: ReactNode;
 }) {
   const [theme, setThemeState] = useState(initialTheme);
   const [colorPreset, setColorPresetState] = useState(initialColorPreset);
   const [palette, setPaletteState] = useState(initialPalette);
   const [font, setFontState] = useState(initialFont);
+  const [designStyle, setDesignStyleState] = useState(initialDesignStyle);
 
   useEffect(() => {
     setThemeState(initialTheme);
@@ -72,6 +80,10 @@ export function ThemeProvider({
   useEffect(() => {
     setFontState(initialFont);
   }, [initialFont]);
+
+  useEffect(() => {
+    setDesignStyleState(initialDesignStyle);
+  }, [initialDesignStyle]);
 
   const setTheme = useCallback((next: Theme) => {
     writeThemeCookie(next);
@@ -104,18 +116,37 @@ export function ThemeProvider({
     setFontState(next);
   }, []);
 
+  const setDesignStyle = useCallback((next: DesignStyle) => {
+    writeDesignStyleCookie(next);
+    applyDesignStyle(next);
+    setDesignStyleState(next);
+  }, []);
+
   const value = useMemo(
     () => ({
       theme,
       colorPreset,
       palette,
       font,
+      designStyle,
       setTheme,
       setColorPreset,
       setPaletteColor,
       setFont,
+      setDesignStyle,
     }),
-    [theme, colorPreset, palette, font, setTheme, setColorPreset, setPaletteColor, setFont],
+    [
+      theme,
+      colorPreset,
+      palette,
+      font,
+      designStyle,
+      setTheme,
+      setColorPreset,
+      setPaletteColor,
+      setFont,
+      setDesignStyle,
+    ],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

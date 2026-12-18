@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Dropdown, type DropdownOption } from "@/components/ui/Dropdown";
-import { PageSection } from "@/components/ui/PageSection";
+import { PageSection } from "@dechasaejara/react";
 import { SwitchField } from "@/components/ui/SwitchField";
 import type { Locale } from "@/lib/i18n";
 

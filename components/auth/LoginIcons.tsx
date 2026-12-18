@@ -1,8 +1,9 @@
-import { NavIcon } from "@/components/layout/NavIcon";
+import { NavIcon } from "@dechasaejara/react";
+import { NavIcon as NavIconExtended } from "@/components/layout/NavIcon";
 
 const FEATURE_NAV_ICON = {
-  governance: "audit",
-  operators: "org",
+  governance: "file",
+  operators: "users",
   platform: "settings",
 } as const;
 
@@ -16,6 +17,10 @@ export function LoginShieldIcon() {
   return <NavIcon name="shield" className="login-security-icon-svg" />;
 }
 
+export function LoginKeyIcon() {
+  return <NavIcon name="users" className="login-key-icon" />;
+}
+
 export function LoginAlertIcon() {
   return <NavIcon name="alert" className="login-alert-svg" />;
 }
@@ -25,5 +30,8 @@ export function LoginMfaIcon() {
 }
 
 export function LoginPasswordVisibilityIcon({ visible }: { visible: boolean }) {
-  return <NavIcon name={visible ? "eyeOff" : "eye"} className="login-password-icon" />;
+  if (visible) {
+    return <NavIcon name="eye" className="login-password-icon" />;
+  }
+  return <NavIconExtended name="eyeOff" className="login-password-icon" />;
 }

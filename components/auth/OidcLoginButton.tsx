@@ -6,7 +6,9 @@ import { getOidcUserManager, resetOidcUserManager } from "@/lib/auth/oidc-client
 import { clearOidcSignedOut } from "@/lib/auth/signed-out";
 import { getOidcIssuerForBrowser } from "@/lib/auth/oidc-config";
 import { safeRedirectPath } from "@/lib/auth/access-token";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@dechasaejara/react";
+import { LoginKeyIcon } from "@/components/auth/LoginIcons";
+import { LoginSignInTypewriter } from "@/components/auth/LoginSignInTypewriter";
 import { t, type Locale } from "@/lib/i18n";
 
 export function OidcLoginButton({
@@ -65,16 +67,21 @@ export function OidcLoginButton({
       <Button
         type="button"
         variant="primary"
-        layout="full"
         size="lg"
+        fullWidth
         className="login-oidc-signin"
+        leadingIcon={<LoginKeyIcon />}
         onClick={() => void onSignIn()}
         disabled={busy}
         loading={busy}
-        loadingLabel={loadingLabel}
+        loadingText={loadingLabel}
         aria-busy={busy}
       >
-        {t(locale, "login.oidcSignIn")}
+        <LoginSignInTypewriter
+          locale={locale}
+          text={t(locale, "login.oidcSignIn")}
+          animate={!busy}
+        />
       </Button>
       {error ? <p className="login-oidc-error">{error}</p> : null}
     </div>

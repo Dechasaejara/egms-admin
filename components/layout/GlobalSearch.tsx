@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { Button, Input } from "@dechasaejara/react";
 import { useEffect, useId, useRef, useState } from "react";
 import { GridIcon } from "@/components/ui/data-grid/icons";
 import { unifiedSearchAction } from "@/lib/actions/search";
 import type { SearchHit } from "@/lib/api/types";
 import { t, queryFailureMessage, type Locale } from "@/lib/i18n";
 import { groupSearchHits, searchResultHref, searchResultTitle } from "@/lib/search";
-import { LoadingIndicator } from "@/components/ui/Feedback";
+import { LoadingIndicator } from "@dechasaejara/react";
 
 const MIN_QUERY = 2;
 const DEBOUNCE_MS = 350;
@@ -56,7 +57,7 @@ export function GlobalSearch({ locale }: { locale: Locale }) {
     }, DEBOUNCE_MS);
 
     return () => window.clearTimeout(timer);
-  }, [query]);
+  }, [query, locale]);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -83,50 +84,64 @@ export function GlobalSearch({ locale }: { locale: Locale }) {
   const trimmed = query.trim();
   const showPanel = open && trimmed.length >= MIN_QUERY;
   const groups = groupSearchHits(hits);
+  const placeholder = t(locale, "search.placeholder");
 
   return (
-    <div ref={rootRef} className="app-global-search">
-      <label className="app-global-search-field">
-        <span className="sr-only">{t(locale, "search.placeholder")}</span>
-        <span className="app-global-search-icon" aria-hidden>
-          <GridIcon name="search" />
-        </span>
-        <input
-          ref={inputRef}
-          className="app-global-search-input"
-          type="search"
-          value={query}
-          role="combobox"
-          aria-expanded={showPanel}
-          aria-controls={listId}
-          aria-autocomplete="list"
-          autoComplete="off"
-          placeholder={t(locale, "search.placeholder")}
-          onFocus={() => {
-            if (trimmed.length >= MIN_QUERY) setOpen(true);
-          }}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setOpen(true);
+    <div
+      ref={rootRef}
+      className="app-global-search agency-topbar-search"
+      role="search"
+    >
+      <span className="app-global-search-leading" aria-hidden>
+        <GridIcon name="search" />
+      </span>
+
+      <Input
+        ref={inputRef}
+        type="search"
+        variant="subtle"
+        size="sm"
+        label={placeholder}
+        classNames={{
+          root: "app-global-search-field agency-field",
+          label: "sr-only",
+          input: "agency-topbar-search-input app-global-search-input",
+        }}
+        value={query}
+        role="combobox"
+        aria-expanded={showPanel}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        autoComplete="off"
+        placeholder={placeholder}
+        onFocus={() => {
+          if (trimmed.length >= MIN_QUERY) setOpen(true);
+        }}
+        onChange={(event) => {
+          setQuery(event.target.value);
+          setOpen(true);
+        }}
+      />
+
+      {query ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          iconOnly
+          className="app-global-search-clear agency-topbar-search-trigger"
+          aria-label={t(locale, "grid.clearSearch")}
+          leadingIcon={<GridIcon name="close" />}
+          onClick={() => {
+            setQuery("");
+            setHits([]);
+            setOpen(false);
+            inputRef.current?.focus();
           }}
         />
-        {query ? (
-          <button
-            type="button"
-            className="app-global-search-clear"
-            aria-label={t(locale, "grid.clearSearch")}
-            onClick={() => {
-              setQuery("");
-              setHits([]);
-              setOpen(false);
-            }}
-          >
-            <GridIcon name="close" />
-          </button>
-        ) : (
-          <kbd className="app-global-search-kbd">{t(locale, "search.shortcut")}</kbd>
-        )}
-      </label>
+      ) : (
+        <kbd className="app-global-search-kbd">{t(locale, "search.shortcut")}</kbd>
+      )}
 
       {showPanel ? (
         <div id={listId} className="app-global-search-panel" role="listbox">

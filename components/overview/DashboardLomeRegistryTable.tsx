@@ -1,5 +1,10 @@
 import Link from "next/link";
-import { DashboardSection } from "@/components/overview/DashboardSection";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@dechasaejara/react";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { AdminDashboardExtras } from "@/lib/admin-dashboard";
@@ -39,18 +44,18 @@ export function DashboardLomeRegistryTable({
   if (rows.length === 0) return null;
 
   return (
-    <section className="card dashboard-lome-table-card ui-surface-pad">
-      <div className="dashboard-lome-table-head">
-        <DashboardSection
-          title={t(locale, "overview.recentRegistryTitle")}
-          description={t(locale, "overview.recentRegistryDesc")}
-        />
-        <Link href="/uid-policies" className="ui-link dashboard-lome-view-all">
+    <Card variant="outlined" padding="md">
+      <div className="egms-dashboard-table-head">
+        <CardHeader>
+          <CardTitle>{t(locale, "overview.recentRegistryTitle")}</CardTitle>
+          <CardDescription>{t(locale, "overview.recentRegistryDesc")}</CardDescription>
+        </CardHeader>
+        <Link href="/uid-policies" className="ui-link egms-dashboard-view-all">
           {t(locale, "overview.viewAll")}
         </Link>
       </div>
-      <div className="table-scroll mt-4">
-        <table className="ui-table dashboard-lome-table">
+      <div className="table-scroll">
+        <table className="ui-table">
           <thead>
             <tr>
               <th>{t(locale, "common.code")}</th>
@@ -81,6 +86,6 @@ export function DashboardLomeRegistryTable({
           </tbody>
         </table>
       </div>
-    </section>
+    </Card>
   );
 }

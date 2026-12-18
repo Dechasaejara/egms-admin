@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Input } from "@dechasaejara/react";
 import { GridIcon } from "@/components/ui/data-grid/icons";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -20,6 +21,7 @@ function ServerGridSearchInner({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [value, setValue] = useState(defaultValue);
+  const label = placeholder ?? t(locale, "grid.search");
 
   useEffect(() => {
     setValue(defaultValue);
@@ -41,14 +43,14 @@ function ServerGridSearchInner({
   }, [param, pathname, router, searchParams, value]);
 
   return (
-    <label className="data-grid-search">
-      <span className="sr-only">{placeholder ?? t(locale, "grid.search")}</span>
-      <input
-        className="data-grid-search-input"
+    <div className="data-grid-search">
+      <Input
         type="search"
+        aria-label={label}
+        className="data-grid-search-input"
         value={value}
         onChange={(event) => setValue(event.target.value)}
-        placeholder={placeholder ?? t(locale, "grid.search")}
+        placeholder={label}
       />
       {value ? (
         <button
@@ -60,7 +62,7 @@ function ServerGridSearchInner({
           <GridIcon name="close" />
         </button>
       ) : null}
-    </label>
+    </div>
   );
 }
 

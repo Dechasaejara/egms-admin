@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { NavIcon } from "@/components/layout/NavIcon";
 import { iconTileToneAttrs, type ThemeTone } from "@/components/theme";
+import { Card } from "@/components/ui/Card";
 import { DashboardSection } from "@/components/overview/DashboardSection";
 import type { DashboardMetric } from "@/lib/dashboard";
 import {
@@ -30,22 +31,23 @@ function MetricCard({
   const title = dashboardMetricTitle(locale, metric);
   const hint = dashboardMetricHint(locale, metric);
   const tone = metricTone(toneIndex);
-  const cardClass = [
-    "card",
-    "dashboard-metric-card",
-    "ui-surface-pad",
-    metric.href ? "card-interactive" : "",
-    metric.queue ? "card-queue" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
 
   const body = (
     <>
       <div className="dashboard-metric-head">
-        <div className="icon-tile dashboard-metric-icon" {...iconTileToneAttrs(tone)} aria-hidden>
+        <span
+          className={
+            tone === "success"
+              ? "mehbub-kpi-icon mehbub-kpi-icon--success"
+              : tone === "warn"
+                ? "mehbub-kpi-icon mehbub-kpi-icon--warning"
+                : "mehbub-kpi-icon"
+          }
+          {...iconTileToneAttrs(tone)}
+          aria-hidden
+        >
           <NavIcon name={metric.icon} />
-        </div>
+        </span>
         {metric.href ? (
           <NavIcon name="chevron" className="ui-icon-sm dashboard-metric-chevron" aria-hidden />
         ) : null}
@@ -70,13 +72,29 @@ function MetricCard({
 
   if (metric.href) {
     return (
-      <Link href={metric.href} className={cardClass}>
-        {body}
-      </Link>
+      <Card
+        asChild
+        pad
+        interactive
+        variant="outlined"
+        tone={metric.queue ? "queue" : "default"}
+        className="dashboard-metric-card"
+      >
+        <Link href={metric.href}>{body}</Link>
+      </Card>
     );
   }
 
-  return <article className={cardClass}>{body}</article>;
+  return (
+    <Card
+      pad
+      variant="outlined"
+      tone={metric.queue ? "queue" : "default"}
+      className="dashboard-metric-card"
+    >
+      {body}
+    </Card>
+  );
 }
 
 function groupMetrics(metrics: DashboardMetric[]) {

@@ -1,0 +1,98 @@
+/**
+ * Thin EGMS ↔ Mehbub design-style bridge.
+ *
+ * Presets (`styles/presets/*.css`) own `.agency-card` / button / shell geometry.
+ * This file only:
+ * 1) Aliases preset radius/shadow into Crown tokens used by legacy EGMS CSS
+ * 2) Applies radius to EGMS-only chrome presets never see (header panels, etc.)
+ *
+ * Do NOT re-paint `.agency-card` background/shadow here — that fights package updates.
+ */
+
+.agency-root[data-design-style] {
+  --radius: var(--agency-radius-md, var(--radius));
+  --radius-card: var(--agency-radius-lg, var(--radius-card));
+  --shadow: var(--agency-shadow-sm, var(--agency-shadow-md, var(--shadow)));
+  --shadow-lg: var(--agency-shadow-lg, var(--shadow-lg));
+  --shadow-hover: var(--agency-shadow-md, var(--shadow-hover));
+}
+
+/* EGMS-only chrome that is not an agency-* primitive */
+.agency-root[data-design-style] :is(
+  .page-header,
+  .detail-panel,
+  .page-panel,
+  .list-page-panel,
+  .header-chrome-panel,
+  .app-global-search-panel,
+  .ui-list-row,
+  .page-stat,
+  .data-grid-shell
+) {
+  border-radius: var(--agency-radius-lg, var(--radius-card));
+}
+
+.agency-root[data-design-style] :is(
+  .create-btn,
+  .header-chrome-btn-unified,
+  .header-chrome-menu-item
+) {
+  border-radius: var(--agency-button-radius, var(--agency-radius-md, var(--radius)));
+}
+
+.agency-root[data-design-style] :is(
+  .header-chrome-avatar,
+  .header-chrome-profile-avatar,
+  .agency-avatar
+) {
+  border-radius: 999px;
+}
+
+.agency-root[data-design-style] :is(
+  .header-chrome-panel,
+  .app-global-search-panel,
+  .page-panel,
+  .detail-panel,
+  .list-page-panel
+) {
+  box-shadow: var(--agency-shadow-sm, var(--shadow));
+}
+
+.agency-root[data-design-style="flat"] :is(
+  .header-chrome-panel,
+  .app-global-search-panel,
+  .page-panel,
+  .detail-panel,
+  .list-page-panel,
+  .create-btn,
+  .header-chrome-btn-unified
+) {
+  box-shadow: none;
+}
+
+.agency-root[data-design-style="glassmorphism"] :is(
+  .header-chrome-panel,
+  .app-global-search-panel
+) {
+  backdrop-filter: blur(var(--glass-blur, 12px));
+  background: color-mix(in srgb, var(--surface-card, var(--surface)) 82%, transparent);
+}
+
+.agency-root[data-design-style="glassmorphism"] .header-chrome-btn-unified {
+  background: color-mix(in srgb, var(--surface-canvas, var(--workspace-bg)) 72%, transparent);
+}
+
+.agency-root[data-design-style="neobrutalism"] :is(
+  .create-btn,
+  .header-chrome-btn-unified,
+  .header-chrome-panel,
+  .page-panel,
+  .detail-panel
+) {
+  border-width: 2px;
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--foreground) 88%, transparent);
+}
+
+.agency-root[data-design-style="bento"] .header-chrome-btn-unified {
+  border-radius: var(--agency-radius-sm, var(--agency-radius-md, 8px));
+}

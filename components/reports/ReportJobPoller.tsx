@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { ButtonLink } from "@/components/ui/Button";
 import { t, type Locale } from "@/lib/i18n";
 
 const TERMINAL = new Set(["COMPLETED", "FAILED", "EXPIRED", "CANCELLED"]);
@@ -46,23 +47,5 @@ export function ReportJobPoller({
         {t(locale, "reports.backToReports")}
       </Link>
     </div>
-  );
-}
-
-function ButtonLink({
-  href,
-  children,
-  variant,
-  layout,
-}: {
-  href: string;
-  children: React.ReactNode;
-  variant: "primary";
-  layout: "full";
-}) {
-  return (
-    <Link href={href} className={`btn btn-${variant} ${layout === "full" ? "w-full" : ""}`}>
-      {children}
-    </Link>
   );
 }

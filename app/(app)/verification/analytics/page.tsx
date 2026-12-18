@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import {
   getScanAnalyticsVolume,
   getVerificationAnalytics,
 } from "@/lib/api/verification-admin";
+import { ButtonLink } from "@/components/ui/Button";
 import {
   DetailField,
   DetailFieldGrid,
@@ -74,14 +74,15 @@ export default async function VerificationAnalyticsPage({
               {t(locale, "verification.days")}:
             </span>
             {DAY_OPTIONS.map((option) => (
-              <Link
+              <ButtonLink
                 key={option}
                 href={`/verification/analytics?days=${option}`}
-                className={option === days ? "btn btn-sm" : "btn btn-sm btn-ghost"}
+                variant={option === days ? "primary" : "ghost"}
+                size="sm"
                 aria-current={option === days ? "page" : undefined}
               >
                 {option}
-              </Link>
+              </ButtonLink>
             ))}
           </nav>
         }

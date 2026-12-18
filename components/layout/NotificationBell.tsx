@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  closeHeaderDropdown,
   HeaderChromeButton,
   HeaderChromeMenu,
   HeaderChromePanel,
@@ -24,7 +25,7 @@ import {
   notificationPreview,
   notificationTitle,
 } from "@/lib/notifications";
-import { LoadingIndicator } from "@/components/ui/Feedback";
+import { LoadingIndicator } from "@dechasaejara/react";
 
 const RECONNECT_MS_MIN = 5000;
 const RECONNECT_MS_MAX = 60_000;
@@ -55,11 +56,22 @@ function scheduleIdle(callback: () => void, timeoutMs: number) {
   return () => window.clearTimeout(timer);
 }
 
+function NotificationInboxOpenEffect({
+  onOpen,
+  onClose,
+}: {
+  onOpen: () => void;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    onOpen();
+    return onClose;
+  }, [onOpen, onClose]);
+  return null;
+}
+
 export function NotificationBell({ locale }: { locale: Locale }) {
-  const panelId = useId();
-  const rootRef = useRef<HTMLDivElement>(null);
   const toast = useToast();
-  const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | undefined>();
   const [items, setItems] = useState<Notification[]>([]);
@@ -69,8 +81,7 @@ export function NotificationBell({ locale }: { locale: Locale }) {
   const reconnectDelayRef = useRef(RECONNECT_MS_MIN);
   const sourceRef = useRef<EventSource | null>(null);
   const mountedRef = useRef(true);
-  const openRef = useRef(open);
-  openRef.current = open;
+  const panelOpenRef = useRef(false);
   const unreadInFlightRef = useRef<Promise<void> | null>(null);
   const lastUnreadAtRef = useRef(0);
   const unreadReconcileTimerRef = useRef<number | undefined>(undefined);
@@ -189,7 +200,7 @@ export function NotificationBell({ locale }: { locale: Locale }) {
       scheduleUnreadReconcile();
       const title = payload.subject?.trim() || payload.body?.trim();
       if (title) toast.show(title, "ok");
-      if (openRef.current) void refreshInbox();
+      if (panelOpenRef.current) void refreshInbox();
     });
 
     source.onerror = () => {
@@ -223,19 +234,13 @@ export function NotificationBell({ locale }: { locale: Locale }) {
     };
   }, [connectStream]);
 
-  useEffect(() => {
-    if (!open) return;
+  const onInboxPanelOpen = useCallback(() => {
+    panelOpenRef.current = true;
     void refreshInbox();
-  }, [open, refreshInbox]);
+  }, [refreshInbox]);
 
-  useEffect(() => {
-    function onPointerDown(event: MouseEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    }
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
+  const onInboxPanelClose = useCallback(() => {
+    panelOpenRef.current = false;
   }, []);
 
   const badge =
@@ -247,24 +252,22 @@ export function NotificationBell({ locale }: { locale: Locale }) {
 
   return (
     <HeaderChromeMenu>
-      <div ref={rootRef} className="app-notification-bell">
+      <div className="app-notification-bell">
         <HeaderChromeButton
           label={bellLabel}
-          expanded={open}
-          aria-controls={panelId}
           badge={badge}
-          showChevron={false}
-          onClick={() => setOpen((current) => !current)}
         >
           <GridIcon name="bell" className="header-chrome-icon" />
         </HeaderChromeButton>
 
-        {open ? (
-          <HeaderChromePanel
-            id={panelId}
-            title={t(locale, "notifications.title")}
-            align="end"
-          >
+        <HeaderChromePanel
+          title={t(locale, "notifications.title")}
+          align="end"
+        >
+          <NotificationInboxOpenEffect
+            onOpen={onInboxPanelOpen}
+            onClose={onInboxPanelClose}
+          />
             <div className="app-notification-panel-head">
               {unreadCount > 0 ? (
                 <p className="app-notification-panel-meta">
@@ -327,7 +330,7 @@ export function NotificationBell({ locale }: { locale: Locale }) {
                           className="app-notification-item-link"
                           onClick={() => {
                             void handleMarkRead(notification);
-                            setOpen(false);
+                            closeHeaderDropdown();
                           }}
                         >
                           {content}
@@ -347,12 +350,14 @@ export function NotificationBell({ locale }: { locale: Locale }) {
               </ul>
             ) : null}
             <p className="app-notification-panel-meta">
-              <Link href="/notifications/preferences" onClick={() => setOpen(false)}>
+              <Link
+                href="/notifications/preferences"
+                onClick={() => closeHeaderDropdown()}
+              >
                 {t(locale, "notifications.preferences")}
               </Link>
             </p>
-          </HeaderChromePanel>
-        ) : null}
+        </HeaderChromePanel>
       </div>
     </HeaderChromeMenu>
   );

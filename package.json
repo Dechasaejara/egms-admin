@@ -19,6 +19,9 @@
     "docs:dev-handbook": "node scripts/build-dev-handbook.mjs"
   },
   "dependencies": {
+    "@dechasaejara/brand-egms": "^0.3.0",
+    "@dechasaejara/react": "^0.12.1",
+    "@dechasaejara/themes": "^0.5.0",
     "leaflet": "^1.9.4",
     "next": "16.3.2",
     "oidc-client-ts": "^3.5.0",
@@ -28,6 +31,7 @@
     "recharts": "^3.10.1"
   },
   "devDependencies": {
+    "@dechasaejara/cli": "^0.4.0",
     "@emnapi/core": "1.11.3",
     "@emnapi/runtime": "1.11.3",
     "@tailwindcss/postcss": "^4",

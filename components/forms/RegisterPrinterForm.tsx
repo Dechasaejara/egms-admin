@@ -1,8 +1,15 @@
 import { registerPrinterAction } from "@/lib/actions/operations";
 import type { Facility } from "@/lib/api/types";
-import { Field } from "@/components/ui/Bilingual";
 import { DropdownField } from "@/components/ui/Dropdown";
+import {
+  FormGrid,
+  FormGridItem,
+  FormGridRow,
+  formGridClass,
+  modalFormShellClass,
+} from "@/components/ui/FormGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
+import { TextField } from "@/components/ui/TextField";
 import { t, type Locale } from "@/lib/i18n";
 
 export function RegisterPrinterForm({
@@ -19,36 +26,50 @@ export function RegisterPrinterForm({
       action={registerPrinterAction}
       locale={locale}
       refreshOnSettle
-      className={modal ? "grid gap-4 sm:grid-cols-2" : "page-panel page-form-grid"}
+      className={modalFormShellClass(modal, !modal)}
     >
       {modal ? <input type="hidden" name="_modal" value="1" /> : null}
-      <DropdownField
-        locale={locale}
-        label={t(locale, "common.facility")}
-        name="facilityId"
-        required
-        options={facilities.map((facility) => ({
-          value: facility.id,
-          label: facility.nameEn,
-          searchText: `${facility.nameEn} ${facility.nameAm ?? ""}`,
-        }))}
-      />
-      <Field label={t(locale, "ops.deviceCode")}>
-        <input className="field font-mono" name="deviceCode" required autoComplete="off" />
-      </Field>
-      <DropdownField
-        locale={locale}
-        label={t(locale, "ops.printerClass")}
-        name="printerClass"
-        required
-        options={[
-          { value: "LINE", label: "LINE" },
-          { value: "HANDHELD", label: "HANDHELD" },
-        ]}
-      />
-      <SubmitButton locale={locale} className="w-full sm:col-span-2 sm:ml-auto sm:w-auto">
-        {t(locale, "ops.registerPrinter")}
-      </SubmitButton>
+      <FormGrid className={formGridClass(modal)}>
+        <FormGridItem span={6}>
+          <DropdownField
+            locale={locale}
+            label={t(locale, "common.facility")}
+            name="facilityId"
+            required
+            options={facilities.map((facility) => ({
+              value: facility.id,
+              label: facility.nameEn,
+              searchText: `${facility.nameEn} ${facility.nameAm ?? ""}`,
+            }))}
+          />
+        </FormGridItem>
+        <FormGridItem span={6}>
+          <TextField
+            label={t(locale, "ops.deviceCode")}
+            name="deviceCode"
+            required
+            autoComplete="off"
+            className="font-mono"
+          />
+        </FormGridItem>
+        <FormGridItem span={6}>
+          <DropdownField
+            locale={locale}
+            label={t(locale, "ops.printerClass")}
+            name="printerClass"
+            required
+            options={[
+              { value: "LINE", label: "LINE" },
+              { value: "HANDHELD", label: "HANDHELD" },
+            ]}
+          />
+        </FormGridItem>
+        <FormGridRow className="flex justify-end">
+          <SubmitButton locale={locale} className="w-full sm:w-auto">
+            {t(locale, "ops.registerPrinter")}
+          </SubmitButton>
+        </FormGridRow>
+      </FormGrid>
     </MutationForm>
   );
 }

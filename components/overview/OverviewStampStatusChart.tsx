@@ -1,49 +1,16 @@
 "use client";
 
 import {
-  Bar,
   BarChart,
-  CartesianGrid,
-  Cell,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { CHART_COLORS } from "@/components/overview/DashboardCharts";
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  DonutChart,
+} from "@dechasaejara/react";
 import { formatQty } from "@/lib/format";
 import { statusLabel, t, type Locale } from "@/lib/i18n";
 import type { OverviewStampStatusCount } from "@/lib/overview-stamp-dashboard-params";
-
-type ChartRow = {
-  status: string;
-  label: string;
-  count: number;
-  share: number;
-};
-
-function ChartTooltip({
-  locale,
-  active,
-  payload,
-}: {
-  locale: Locale;
-  active?: boolean;
-  payload?: Array<{ payload?: ChartRow }>;
-}) {
-  if (!active || !payload?.length) return null;
-  const row = payload[0]?.payload;
-  if (!row) return null;
-  return (
-    <div className="dashboard-tooltip">
-      <p>{row.label}</p>
-      <p>{formatQty(row.count, locale)}</p>
-      <p>{row.share}%</p>
-    </div>
-  );
-}
 
 export function OverviewStampStatusChart({
   locale,
@@ -57,13 +24,16 @@ export function OverviewStampStatusChart({
   total: number;
 }) {
   const denominator = total > 0 ? total : 1;
-  const data: ChartRow[] = rows
+  const data = rows
     .filter((row) => row.count > 0)
     .map((row) => ({
       status: row.status,
       label: statusLabel(locale, row.status),
-      count: row.count,
-      share: Math.round((row.count / denominator) * 1000) / 10,
+      value: row.count,
+      color:
+        selectedStatus && row.status !== selectedStatus
+          ? "color-mix(in srgb, var(--agency-color-muted) 55%, transparent)"
+          : undefined,
     }));
 
   if (!data.length) {
@@ -72,99 +42,47 @@ export function OverviewStampStatusChart({
     );
   }
 
-  const donutData = data.slice(0, 8);
+  const donutData = data.slice(0, 8).map(({ label, value, color }) => ({
+    label,
+    value,
+    color,
+  }));
+  const rankData = data.slice(0, 10).map(({ label, value, color }) => ({
+    label,
+    value,
+    color,
+  }));
 
   return (
-    <div className="dashboard-lome-charts-row overview-stamp-charts">
-      <article className="card dashboard-lome-chart-card ui-surface-pad">
-        <h3 className="ui-section-title">{t(locale, "overview.stampLiveMix")}</h3>
-        <p className="ui-section-desc">{t(locale, "overview.stampLiveMixDesc")}</p>
-        <div className="dashboard-lome-donut-wrap">
-          <div className="dashboard-lome-donut-chart">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={donutData}
-                  dataKey="count"
-                  nameKey="label"
-                  innerRadius="58%"
-                  outerRadius="82%"
-                  paddingAngle={2}
-                  stroke="var(--surface)"
-                  strokeWidth={2}
-                >
-                  {donutData.map((row, index) => (
-                    <Cell
-                      key={row.status}
-                      fill={CHART_COLORS[index % CHART_COLORS.length]}
-                      opacity={
-                        selectedStatus && row.status !== selectedStatus ? 0.35 : 1
-                      }
-                    />
-                  ))}
-                </Pie>
-                <Tooltip content={<ChartTooltip locale={locale} />} />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-          <div className="dashboard-lome-donut-total">
-            <span className="ui-metric-value">{formatQty(total, locale)}</span>
-            <span className="ui-section-desc">{t(locale, "overview.totalLabel")}</span>
-          </div>
-          <ul className="dashboard-lome-donut-legend">
-            {donutData.map((row, index) => (
-              <li key={row.status}>
-                <span
-                  className="overview-stamp-legend-swatch"
-                  style={{ background: CHART_COLORS[index % CHART_COLORS.length] }}
-                  aria-hidden
-                />
-                <span className="dashboard-lome-legend-label">{row.label}</span>
-                <span className="font-mono text-sm">{formatQty(row.count, locale)}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </article>
+    <div className="mehbub-dashboard-charts overview-stamp-charts">
+      <Card variant="outlined" padding="md" className="mehbub-panel-grow">
+        <CardHeader>
+          <CardTitle>{t(locale, "overview.stampLiveMix")}</CardTitle>
+          <CardDescription>{t(locale, "overview.stampLiveMixDesc")}</CardDescription>
+        </CardHeader>
+        <DonutChart
+          data={donutData}
+          size={168}
+          thickness={22}
+          centerLabel={t(locale, "overview.totalLabel")}
+          centerValue={formatQty(total, locale)}
+          ariaLabel={t(locale, "overview.stampLiveMix")}
+          showLegend
+        />
+      </Card>
 
-      <article className="card dashboard-lome-chart-card ui-surface-pad">
-        <h3 className="ui-section-title">{t(locale, "overview.stampLiveRank")}</h3>
-        <p className="ui-section-desc">{t(locale, "overview.stampLiveRankDesc")}</p>
-        <div className="dashboard-lome-chart-area">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart
-              data={data.slice(0, 10)}
-              layout="vertical"
-              margin={{ top: 8, right: 16, left: 4, bottom: 8 }}
-            >
-              <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" horizontal={false} />
-              <XAxis type="number" tick={{ fill: "var(--muted)", fontSize: 11 }} />
-              <YAxis
-                type="category"
-                dataKey="label"
-                width={120}
-                tick={{ fill: "var(--muted)", fontSize: 11 }}
-              />
-              <Tooltip content={<ChartTooltip locale={locale} />} />
-              <Bar dataKey="count" radius={[0, 6, 6, 0]}>
-                {data.slice(0, 10).map((row, index) => (
-                  <Cell
-                    key={row.status}
-                    fill={
-                      selectedStatus && row.status === selectedStatus
-                        ? CHART_COLORS[1]
-                        : CHART_COLORS[index % CHART_COLORS.length]
-                    }
-                    opacity={
-                      selectedStatus && row.status !== selectedStatus ? 0.4 : 1
-                    }
-                  />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </article>
+      <Card variant="outlined" padding="md" className="mehbub-panel-grow">
+        <CardHeader>
+          <CardTitle>{t(locale, "overview.stampLiveRank")}</CardTitle>
+          <CardDescription>{t(locale, "overview.stampLiveRankDesc")}</CardDescription>
+        </CardHeader>
+        <BarChart
+          data={rankData}
+          orientation="horizontal"
+          showValues
+          ariaLabel={t(locale, "overview.stampLiveRank")}
+        />
+      </Card>
     </div>
   );
 }

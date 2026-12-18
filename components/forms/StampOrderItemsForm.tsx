@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { Field, geoLabel } from "@/components/ui/Bilingual";
-import { Dropdown } from "@/components/ui/Dropdown";
 import { Button } from "@/components/ui/Button";
+import { Surface } from "@/components/ui/Card";
+import { Dropdown } from "@/components/ui/Dropdown";
 import { t, type Locale } from "@/lib/i18n";
 import type { Product, ReferenceItem } from "@/lib/api/types";
 
@@ -25,7 +26,7 @@ export function StampOrderItemsForm({
   return (
     <div className="space-y-3">
       {lines.map((line, index) => (
-        <div key={index} className="card ui-surface-pad grid gap-3 sm:grid-cols-3">
+        <Surface key={index} className="grid gap-3 sm:grid-cols-3">
           <input type="hidden" name={`items[${index}].productId`} value={line.productId} />
           <input type="hidden" name={`items[${index}].markingTypeId`} value={line.markingTypeId} />
           <input type="hidden" name={`items[${index}].requestedQty`} value={line.requestedQty} />
@@ -97,7 +98,7 @@ export function StampOrderItemsForm({
               {t(locale, "common.remove")}
             </Button>
           ) : null}
-        </div>
+        </Surface>
       ))}
       <Button
         type="button"

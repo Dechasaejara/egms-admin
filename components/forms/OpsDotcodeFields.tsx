@@ -1,4 +1,5 @@
 import { Field } from "@/components/ui/Bilingual";
+import { FORM_GRID_FULL_CLASS, FormGridItem } from "@/components/ui/FormGrid";
 import type { OpsDotcodeValue } from "@/lib/system-config";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -6,29 +7,30 @@ import { t, type Locale } from "@/lib/i18n";
 export function OpsDotcodeFields({
   locale,
   value,
-  span2 = "sm:col-span-2",
 }: {
   locale: Locale;
   value?: OpsDotcodeValue;
-  span2?: string;
 }) {
+  const fullRow = FORM_GRID_FULL_CLASS;
   const offlineOn = value?.offlineQrVerify === true;
 
   return (
     <>
-      <Field label={t(locale, "admin.syncGenerateCap")}>
-        <input
-          className="field"
-          name="syncGenerateCap"
-          type="number"
-          min={1}
-          max={5000}
-          step={1}
-          defaultValue={value?.syncGenerateCap ?? 500}
-          required
-        />
-      </Field>
-      <div className={span2}>
+      <FormGridItem span={6}>
+        <Field label={t(locale, "admin.syncGenerateCap")}>
+          <input
+            className="field"
+            name="syncGenerateCap"
+            type="number"
+            min={1}
+            max={5000}
+            step={1}
+            defaultValue={value?.syncGenerateCap ?? 500}
+            required
+          />
+        </Field>
+      </FormGridItem>
+      <div className={fullRow}>
         <label className="flex min-h-[var(--touch)] items-start gap-3">
           <input
             type="checkbox"

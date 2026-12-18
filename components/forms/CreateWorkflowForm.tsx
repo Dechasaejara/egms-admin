@@ -1,7 +1,13 @@
 import { upsertWorkflowAction } from "@/lib/actions/admin";
-import { Field } from "@/components/ui/Bilingual";
+import {
+  FormGrid,
+  FormGridItem,
+  FormGridRow,
+  formGridClass,
+} from "@/components/ui/FormGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { SwitchField } from "@/components/ui/SwitchField";
+import { TextArea, TextField } from "@/components/ui/TextField";
 import { t, type Locale } from "@/lib/i18n";
 import { workflowDefinitionDefaults } from "@/lib/workflow-form";
 import type { WorkflowDefinition } from "@/lib/api/types";
@@ -18,72 +24,73 @@ export function CreateWorkflowForm({
   const defaults = workflowDefinitionDefaults(workflow?.definition);
 
   return (
-    <MutationForm
-      action={upsertWorkflowAction}
-      locale={locale}
-      className={modal ? "grid gap-4 sm:grid-cols-2" : "page-form-grid max-w-3xl"}
-    >
+    <MutationForm action={upsertWorkflowAction} locale={locale}>
       {modal ? <input type="hidden" name="_modal" value="1" /> : null}
-      <Field label={t(locale, "common.code")}>
-        <input
-          className="field font-mono"
-          name="code"
-          defaultValue={workflow?.code}
-          readOnly={Boolean(workflow)}
-          disabled={Boolean(workflow)}
-          required
-          autoComplete="off"
-        />
-      </Field>
-      <Field label={t(locale, "common.name")}>
-        <input
-          className="field"
-          name="name"
-          defaultValue={workflow?.name}
-          required
-          autoComplete="off"
-        />
-      </Field>
-      <Field label={t(locale, "admin.entityType")}>
-        <input
-          className="field"
-          name="entityType"
-          defaultValue={workflow?.entityType}
-          required
-          autoComplete="off"
-        />
-      </Field>
-      <Field label={t(locale, "admin.workflowVersion")}>
-        <input
-          className="field"
-          name="definitionVersion"
-          type="number"
-          min={1}
-          step={1}
-          defaultValue={defaults.version}
-          required
-        />
-      </Field>
-      <SwitchField
-        name="isActive"
-        label={t(locale, "admin.active")}
-        defaultChecked={workflow?.isActive !== false}
-        className="sm:col-span-2"
-      />
-      <div className="sm:col-span-2">
-        <Field label={t(locale, "admin.workflowDescription")}>
-          <textarea
-            className="field min-h-24"
+      <FormGrid className={modal ? formGridClass(modal) : `${formGridClass(modal)} max-w-3xl`}>
+        <FormGridItem span={6}>
+          <TextField
+            label={t(locale, "common.code")}
+            name="code"
+            defaultValue={workflow?.code}
+            readOnly={Boolean(workflow)}
+            disabled={Boolean(workflow)}
+            required
+            autoComplete="off"
+            className="font-mono"
+          />
+        </FormGridItem>
+        <FormGridItem span={6}>
+          <TextField
+            label={t(locale, "common.name")}
+            name="name"
+            defaultValue={workflow?.name}
+            required
+            autoComplete="off"
+          />
+        </FormGridItem>
+        <FormGridItem span={6}>
+          <TextField
+            label={t(locale, "admin.entityType")}
+            name="entityType"
+            defaultValue={workflow?.entityType}
+            required
+            autoComplete="off"
+          />
+        </FormGridItem>
+        <FormGridItem span={6}>
+          <TextField
+            label={t(locale, "admin.workflowVersion")}
+            name="definitionVersion"
+            type="number"
+            min={1}
+            step={1}
+            defaultValue={defaults.version}
+            required
+          />
+        </FormGridItem>
+        <FormGridRow>
+          <SwitchField
+            name="isActive"
+            label={t(locale, "admin.active")}
+            defaultChecked={workflow?.isActive !== false}
+          />
+        </FormGridRow>
+        <FormGridRow>
+          <TextArea
+            label={t(locale, "admin.workflowDescription")}
             name="definitionDescription"
             defaultValue={defaults.description}
             placeholder={t(locale, "admin.workflowDescriptionPlaceholder")}
+            rows={3}
           />
-        </Field>
-      </div>
-      <p className="text-sm text-ink-soft sm:col-span-2">{t(locale, "admin.workflowFormHint")}</p>
-      <div className="col-span-full flex justify-end">
-        <SubmitButton locale={locale}>{t(locale, "common.save")}</SubmitButton>
-      </div>
+        </FormGridRow>
+        <FormGridRow>
+          <p className="text-sm text-ink-soft">{t(locale, "admin.workflowFormHint")}</p>
+        </FormGridRow>
+        <FormGridRow className="flex justify-end">
+          <SubmitButton locale={locale}>{t(locale, "common.save")}</SubmitButton>
+        </FormGridRow>
+      </FormGrid>
     </MutationForm>
   );
 }

@@ -1,5 +1,6 @@
 import { NavIcon } from "@/components/layout/NavIcon";
 import { DashboardSection } from "@/components/overview/DashboardSection";
+import { Surface } from "@/components/ui/Card";
 import type { AdminDashboardExtras } from "@/lib/admin-dashboard";
 import { dashboardOutcomeLabel } from "@/lib/dashboard-labels";
 import { formatQty } from "@/lib/format";
@@ -48,7 +49,7 @@ export function DashboardActivityTimeline({
   if (items.length === 0) return null;
 
   return (
-    <section className="card dashboard-lome-activity ui-surface-pad">
+    <Surface className="dashboard-lome-activity">
       <DashboardSection
         title={t(locale, "overview.recentActivityTitle")}
         description={t(locale, "overview.recentActivityDesc")}
@@ -66,6 +67,6 @@ export function DashboardActivityTimeline({
           </li>
         ))}
       </ul>
-    </section>
+    </Surface>
   );
 }

@@ -3,6 +3,7 @@
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { NavIcon } from "@/components/layout/NavIcon";
+import { Button } from "@/components/ui/Button";
 import { t, type Locale } from "@/lib/i18n";
 import { clearGatewayNetworkFailure } from "@/lib/ui/gateway-backoff";
 
@@ -12,11 +13,14 @@ export function OverviewStampRefreshButton({ locale }: { locale: Locale }) {
   const [pending, startTransition] = useTransition();
 
   return (
-    <button
+    <Button
       type="button"
-      className="btn btn-secondary btn-sm overview-stamp-refresh"
+      variant="secondary"
+      size="sm"
+      className="overview-stamp-refresh"
       disabled={pending}
       aria-busy={pending}
+      icon={<NavIcon name="refresh" />}
       onClick={() => {
         clearGatewayNetworkFailure();
         startTransition(() => {
@@ -24,8 +28,7 @@ export function OverviewStampRefreshButton({ locale }: { locale: Locale }) {
         });
       }}
     >
-      <NavIcon name="refresh" />
-      <span>{t(locale, "grid.refresh")}</span>
-    </button>
+      {t(locale, "grid.refresh")}
+    </Button>
   );
 }

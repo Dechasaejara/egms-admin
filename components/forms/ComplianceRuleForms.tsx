@@ -7,10 +7,18 @@ import {
   GeneralRuleExpressionFields,
   VerificationRuleExpressionFields,
 } from "@/components/forms/ComplianceRuleExpressionFields";
-import { Field } from "@/components/ui/Bilingual";
 import { DropdownField } from "@/components/ui/Dropdown";
+import {
+  FORM_GRID_FULL_CLASS,
+  FormGrid,
+  FormGridItem,
+  FormGridRow,
+  formGridClass,
+  modalFormShellClass,
+} from "@/components/ui/FormGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { SwitchField } from "@/components/ui/SwitchField";
+import { TextField } from "@/components/ui/TextField";
 import { t, type Locale } from "@/lib/i18n";
 
 const RULE_CATEGORIES = ["VERIFICATION", "LICENSING", "STAMPS", "GENERAL"] as const;
@@ -21,65 +29,70 @@ function RuleIdentityFields({
   rule,
   category,
   onCategoryChange,
-  span2,
 }: {
   locale: Locale;
   rule?: ComplianceRule;
   category: string;
   onCategoryChange: (value: string) => void;
-  span2: string;
 }) {
   return (
     <>
       {rule ? <input type="hidden" name="code" value={rule.code} /> : null}
-      <Field label={t(locale, "common.code")}>
-        <input
-          className="field font-mono"
+      <FormGridItem span={6}>
+        <TextField
+          label={t(locale, "common.code")}
           name={rule ? undefined : "code"}
           defaultValue={rule?.code}
           readOnly={Boolean(rule)}
           disabled={Boolean(rule)}
           required={!rule}
           autoComplete="off"
+          className="font-mono"
         />
-      </Field>
-      <Field label={t(locale, "common.name")}>
-        <input
-          className="field"
+      </FormGridItem>
+      <FormGridItem span={6}>
+        <TextField
+          label={t(locale, "common.name")}
           name="name"
           defaultValue={rule?.name ?? ""}
           required
           autoComplete="off"
         />
-      </Field>
-      <DropdownField
-        label={t(locale, "admin.ruleCategory")}
-        locale={locale}
-        name="category"
-        required
-        value={category}
-        onValueChange={onCategoryChange}
-        options={RULE_CATEGORIES.map((item) => ({
-          value: item,
-          label: item,
-        }))}
-      />
-      <DropdownField
-        label={t(locale, "verification.severity")}
-        locale={locale}
-        name="severity"
-        defaultValue={rule?.severity ?? "HIGH"}
-        options={SEVERITIES.map((severity) => ({
-          value: severity,
-          label: t(locale, `status.${severity}`),
-        }))}
-      />
-      <SwitchField
-        name="enabled"
-        label={t(locale, "admin.enabled")}
-        defaultChecked={rule?.enabled !== false}
-        className={span2}
-      />
+      </FormGridItem>
+      <FormGridItem span={6}>
+        <DropdownField
+          label={t(locale, "admin.ruleCategory")}
+          locale={locale}
+          name="category"
+          required
+          value={category}
+          onValueChange={onCategoryChange}
+          options={RULE_CATEGORIES.map((item) => ({
+            value: item,
+            label: item,
+          }))}
+        />
+      </FormGridItem>
+      <FormGridItem span={6}>
+        <DropdownField
+          label={t(locale, "verification.severity")}
+          locale={locale}
+          name="severity"
+          defaultValue={rule?.severity ?? "HIGH"}
+          options={SEVERITIES.map((severity) => ({
+            value: severity,
+            label: t(locale, `status.${severity}`),
+          }))}
+        />
+      </FormGridItem>
+      <FormGridRow>
+        <SwitchField
+          name="enabled"
+          label={t(locale, "admin.enabled")}
+          defaultChecked={rule?.enabled !== false}
+          className={FORM_GRID_FULL_CLASS}
+        />
+      </FormGridRow>
     </>
   );
 }
@@ -95,38 +108,35 @@ function ComplianceRuleFormBody({
   modal?: boolean;
   defaultCategory?: string;
 }) {
-  const span2 = modal ? "sm:col-span-2" : "page-form-grid-span-2";
   const [category, setCategory] = useState(rule?.category ?? defaultCategory);
 
   return (
     <>
       {modal ? <input type="hidden" name="_modal" value="1" /> : null}
-      <RuleIdentityFields
-        locale={locale}
-        rule={rule}
-        category={category}
-        onCategoryChange={setCategory}
-        span2={span2}
-      />
-      {category === "VERIFICATION" ? (
-        <VerificationRuleExpressionFields
+      <FormGrid className={formGridClass(modal)}>
+        <RuleIdentityFields
           locale={locale}
-          expression={rule?.expression as Record<string, unknown> | undefined}
-          spanClassName={span2}
+          rule={rule}
+          category={category}
+          onCategoryChange={setCategory}
         />
-      ) : (
-        <GeneralRuleExpressionFields
-          locale={locale}
-          expression={rule?.expression as Record<string, unknown> | undefined}
-          spanClassName={span2}
-        />
-      )}
-      <SubmitButton
-        locale={locale}
-        className={modal ? "col-span-full w-full sm:ml-auto sm:w-auto" : `${span2} w-full sm:w-fit`}
-      >
-        {t(locale, rule ? "common.update" : "common.save")}
-      </SubmitButton>
+        {category === "VERIFICATION" ? (
+          <VerificationRuleExpressionFields
+            locale={locale}
+            expression={rule?.expression as Record<string, unknown> | undefined}
+          />
+        ) : (
+          <GeneralRuleExpressionFields
+            locale={locale}
+            expression={rule?.expression as Record<string, unknown> | undefined}
+          />
+        )}
+        <FormGridRow className={modal ? "flex justify-end" : undefined}>
+          <SubmitButton locale={locale} className={modal ? "sm:w-auto" : undefined}>
+            {t(locale, rule ? "common.update" : "common.save")}
+          </SubmitButton>
+        </FormGridRow>
+      </FormGrid>
     </>
   );
 }
@@ -144,7 +154,7 @@ export function CreateComplianceRuleForm({
     <MutationForm
       action={upsertComplianceRuleAction}
       locale={locale}
-      className={modal ? "grid gap-4 sm:grid-cols-2" : "page-form-grid"}
+      className={modal ? undefined : modalFormShellClass(false, true)}
     >
       <ComplianceRuleFormBody
         locale={locale}
@@ -168,7 +178,7 @@ export function EditComplianceRuleForm({
     <MutationForm
       action={upsertComplianceRuleAction}
       locale={locale}
-      className={modal ? "grid gap-4 sm:grid-cols-2" : "page-form-grid"}
+      className={modal ? undefined : modalFormShellClass(false, true)}
     >
       <ComplianceRuleFormBody locale={locale} rule={rule} modal={modal} />
     </MutationForm>

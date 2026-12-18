@@ -1,0 +1,27 @@
+---
+description: Feature modules — readable domain UI, URL state, a11y/responsive; import UI via adapters only
+globs: features/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# features/ — domain ownership
+
+```text
+features/<domain>/
+  components/   # List | Detail | Form | Filters
+  server/       # queries | mutations (server-only when privileged)
+  schemas/ types.ts
+  __tests__/
+```
+
+- One primary job per file; name for behavior (`OrganizationList`, `listOrganizations`)
+- Never import `app/`; never park **new** domain UI under `components/<domain>/`
+- UI controls only from `@/components/ui/*` — DS gap → ask human to publish
+- State order: derived → local → URL → context → global (last resort; no Zustand by default)
+- Lists: server pagination + URL search params; hide actions user cannot succeed with
+- Forms: labels, server validate, pending/disable double-submit, field errors
+- Responsive: stack on narrow; table overflow scoped; ~44px targets; no hover-only essential actions
+- a11y: semantic HTML, focus visible, Escape closes overlays, `prefers-reduced-motion`
+- Clarity > clever one-liners; early returns; no casual `any`; no noisy comments
+
+Promote to `components/` only when a **second** feature needs the same piece.

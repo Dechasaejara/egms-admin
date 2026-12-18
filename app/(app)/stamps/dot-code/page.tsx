@@ -6,6 +6,7 @@ import { getUidBatch } from "@/lib/api/uid";
 import { DotCodeLoadForm } from "@/components/stamps/DotCodeLoadForm";
 import { DotCodePreview } from "@/components/stamps/DotCodePreview";
 import { dotCodePageHref } from "@/lib/dot-code-nav";
+import { ButtonLink } from "@/components/ui/Button";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { DetailPanel } from "@/components/ui/DetailLayout";
 import { PageHeader } from "@/components/ui/PageHeader";

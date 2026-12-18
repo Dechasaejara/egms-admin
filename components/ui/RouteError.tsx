@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/Button";
+import { Surface } from "@/components/ui/Card";
 import { t, type Locale } from "@/lib/i18n";
 import { isLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
 
@@ -19,7 +20,7 @@ export function RouteError({
 }) {
   const locale = cookieLocale();
   return (
-    <div className="card p-6 sm:p-8" role="alert">
+    <Surface role="alert" className="sm:p-8">
       <h1 className="text-lg font-semibold text-ink">{t(locale, "error.title")}</h1>
       <p className="mt-2 text-sm text-ink-soft">
         {error.message?.includes("Minified React error") &&
@@ -35,6 +36,6 @@ export function RouteError({
       <Button type="button" className="mt-4" onClick={reset}>
         {t(locale, "error.retry")}
       </Button>
-    </div>
+    </Surface>
   );
 }

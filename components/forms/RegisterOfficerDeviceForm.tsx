@@ -1,9 +1,16 @@
 import { registerOfficerDeviceAction } from "@/lib/actions/officer-devices";
 import type { AuthUser } from "@/lib/api/types";
 import { displayName } from "@/lib/auth/permissions";
-import { Field } from "@/components/ui/Bilingual";
 import { DropdownField } from "@/components/ui/Dropdown";
+import {
+  FormGrid,
+  FormGridItem,
+  FormGridRow,
+  formGridClass,
+  modalFormShellClass,
+} from "@/components/ui/FormGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
+import { TextField } from "@/components/ui/TextField";
 import { t, type Locale } from "@/lib/i18n";
 
 export function RegisterOfficerDeviceForm({
@@ -22,36 +29,58 @@ export function RegisterOfficerDeviceForm({
       action={registerOfficerDeviceAction}
       locale={locale}
       refreshOnSettle
-      className={modal ? "grid gap-4 sm:grid-cols-2" : "page-panel page-form-grid"}
+      className={modalFormShellClass(modal, !modal)}
     >
       {modal ? <input type="hidden" name="_modal" value="1" /> : null}
-      {officerId ? (
-        <input type="hidden" name="officerId" value={officerId} />
-      ) : (
-        <DropdownField
-          locale={locale}
-          label={t(locale, "officerDevices.fieldOfficer")}
-          name="officerId"
-          required
-          options={officers.map((officer) => ({
-            value: officer.id,
-            label: displayName(officer),
-            searchText: [officer.username, officer.email, displayName(officer)].join(" "),
-          }))}
-        />
-      )}
-      <Field label={t(locale, "officerDevices.deviceCode")}>
-        <input className="field font-mono" name="deviceCode" required autoComplete="off" />
-      </Field>
-      <Field label={t(locale, "officerDevices.displayName")}>
-        <input className="field" name="displayName" required autoComplete="off" />
-      </Field>
-      <Field label={t(locale, "officerDevices.manufacturerSerial")}>
-        <input className="field font-mono" name="manufacturerSerial" autoComplete="off" />
-      </Field>
-      <SubmitButton locale={locale} className="w-full sm:col-span-2 sm:ml-auto sm:w-auto">
-        {t(locale, "officerDevices.registerReader")}
-      </SubmitButton>
+      <FormGrid className={formGridClass(modal)}>
+        {officerId ? (
+          <input type="hidden" name="officerId" value={officerId} />
+        ) : (
+          <FormGridRow>
+            <DropdownField
+              locale={locale}
+              label={t(locale, "officerDevices.fieldOfficer")}
+              name="officerId"
+              required
+              options={officers.map((officer) => ({
+                value: officer.id,
+                label: displayName(officer),
+                searchText: [officer.username, officer.email, displayName(officer)].join(" "),
+              }))}
+            />
+          </FormGridRow>
+        )}
+        <FormGridItem span={6}>
+          <TextField
+            label={t(locale, "officerDevices.deviceCode")}
+            name="deviceCode"
+            required
+            autoComplete="off"
+            className="font-mono"
+          />
+        </FormGridItem>
+        <FormGridItem span={6}>
+          <TextField
+            label={t(locale, "officerDevices.displayName")}
+            name="displayName"
+            required
+            autoComplete="off"
+          />
+        </FormGridItem>
+        <FormGridItem span={6}>
+          <TextField
+            label={t(locale, "officerDevices.manufacturerSerial")}
+            name="manufacturerSerial"
+            autoComplete="off"
+            className="font-mono"
+          />
+        </FormGridItem>
+        <FormGridRow className="flex justify-end">
+          <SubmitButton locale={locale} className="w-full sm:w-auto">
+            {t(locale, "officerDevices.registerReader")}
+          </SubmitButton>
+        </FormGridRow>
+      </FormGrid>
     </MutationForm>
   );
 }

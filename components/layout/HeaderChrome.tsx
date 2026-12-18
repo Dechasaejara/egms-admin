@@ -1,10 +1,21 @@
 "use client";
 
-import type { ButtonHTMLAttributes, ReactNode } from "react";
-import { DropdownChevron } from "@/components/ui/DropdownChevron";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@dechasaejara/react";
+import { cx } from "@dechasaejara/utils";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import { forwardRef } from "react";
 
-export function HeaderChromeCluster({ children }: { children: ReactNode }) {
-  return <div className="header-chrome-cluster">{children}</div>;
+/** Closes any open header DS dropdown (Escape is handled by `DropdownMenu`). */
+export function closeHeaderDropdown() {
+  if (typeof document === "undefined") return;
+  document.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+  );
 }
 
 export function HeaderChromeMenu({
@@ -14,32 +25,55 @@ export function HeaderChromeMenu({
   children: ReactNode;
   className?: string;
 }) {
-  return <div className={`header-chrome-menu ${className}`.trim()}>{children}</div>;
+  return (
+    <DropdownMenu className={cx("header-chrome-menu agency-dropdown", className)}>
+      {children}
+    </DropdownMenu>
+  );
 }
 
-export function HeaderChromeButton({
-  label,
-  expanded,
-  badge,
-  showChevron = true,
-  children,
-  className = "",
-  ...props
-}: {
-  label: string;
-  expanded?: boolean;
-  badge?: string;
-  /** Chevron affordance for menu triggers (default on). */
-  showChevron?: boolean;
-  children: ReactNode;
-  className?: string;
-} & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">) {
+export const HeaderChromeMenuItem = forwardRef<
+  HTMLButtonElement,
+  ComponentPropsWithoutRef<typeof DropdownMenuItem>
+>(function HeaderChromeMenuItem({ className, ...props }, ref) {
   return (
-    <button
-      type="button"
-      className={`header-chrome-btn ${className}`.trim()}
+    <DropdownMenuItem
+      ref={ref}
+      className={cx("header-chrome-menu-item agency-dropdown-item", className)}
+      {...props}
+    />
+  );
+});
+
+export const HeaderChromeButton = forwardRef<
+  HTMLButtonElement,
+  {
+    label: string;
+    badge?: string;
+    children: ReactNode;
+    className?: string;
+    /** Wider account chip (avatar + optional name). */
+    profile?: boolean;
+  } & Omit<ComponentPropsWithoutRef<"button">, "children">
+>(function HeaderChromeButton(
+  { label, badge, children, className = "", profile = false, ...props },
+  ref,
+) {
+  return (
+    <DropdownMenuTrigger
+      ref={ref}
+      className={cx(
+        "agency-dropdown-trigger agency-button agency-button--ghost agency-button--sm",
+        "header-chrome-btn header-chrome-btn-unified",
+        profile
+          ? "header-chrome-btn-profile egms-admin-header-account-trigger"
+          : "egms-admin-header-tool",
+        className,
+      )}
+      data-variant="ghost"
+      data-size="sm"
+      data-icon-only={profile ? undefined : ""}
       aria-label={label}
-      aria-expanded={expanded}
       {...props}
     >
       {children}
@@ -48,10 +82,9 @@ export function HeaderChromeButton({
           {badge}
         </span>
       ) : null}
-      {showChevron ? <DropdownChevron open={expanded} tone="header" /> : null}
-    </button>
+    </DropdownMenuTrigger>
   );
-}
+});
 
 export function HeaderChromePanel({
   id,
@@ -59,22 +92,27 @@ export function HeaderChromePanel({
   ariaLabel,
   children,
   align = "end",
+  className = "",
 }: {
   id?: string;
   title?: string;
   ariaLabel?: string;
   children: ReactNode;
   align?: "start" | "end";
+  className?: string;
 }) {
   return (
-    <div
+    <DropdownMenuContent
       id={id}
-      className={`header-chrome-panel ${align === "start" ? "header-chrome-panel-start" : ""}`.trim()}
-      role="menu"
+      className={cx(
+        "header-chrome-panel agency-dropdown-menu",
+        align === "start" && "header-chrome-panel-start",
+        className,
+      )}
       aria-label={ariaLabel ?? title}
     >
       {title ? <p className="header-chrome-panel-title">{title}</p> : null}
       {children}
-    </div>
+    </DropdownMenuContent>
   );
 }

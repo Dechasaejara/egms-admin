@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { listIntegrationRequests } from "@/lib/api/edge";
+import { ButtonLink } from "@/components/ui/Button";
 import {
   DetailField,
   DetailFieldGrid,

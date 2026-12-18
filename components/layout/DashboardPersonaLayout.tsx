@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
+import { Inline, Stack } from "@dechasaejara/react";
 
-/** Main + right rail — same grid as Lome overview for tax/org dashboards. */
+/** Main + optional side rail using DS layout primitives. */
 export function DashboardPersonaLayout({
   main,
   aside,
@@ -9,13 +10,13 @@ export function DashboardPersonaLayout({
   aside?: ReactNode;
 }) {
   if (!aside) {
-    return <div className="dashboard-lome-center">{main}</div>;
+    return <Stack gap="lg">{main}</Stack>;
   }
 
   return (
-    <div className="dashboard-lome">
-      <div className="dashboard-lome-center">{main}</div>
-      <aside className="dashboard-lome-rail">{aside}</aside>
-    </div>
+    <Inline gap="lg" align="start" wrap className="egms-dashboard-persona">
+      <div className="mehbub-panel-grow">{main}</div>
+      <aside className="mehbub-panel-side">{aside}</aside>
+    </Inline>
   );
 }

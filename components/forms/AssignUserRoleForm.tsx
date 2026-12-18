@@ -5,6 +5,11 @@ import { assignRolesAction } from "@/lib/actions/users";
 import type { AdminPermission, Organization } from "@/lib/api/types";
 import { geoLabel } from "@/components/ui/Bilingual";
 import { DropdownField } from "@/components/ui/Dropdown";
+import {
+  FormGrid,
+  FormGridRow,
+  MODAL_FORM_GRID_CLASS,
+} from "@/components/ui/FormGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -34,12 +39,10 @@ export function AssignUserRoleForm({
   );
 
   return (
-    <MutationForm
-      action={assignRolesAction.bind(null, userId)}
-      locale={locale}
-      className="grid gap-4"
-    >
+    <MutationForm action={assignRolesAction.bind(null, userId)} locale={locale}>
       <input type="hidden" name="_modal" value="1" />
+      <FormGrid className={MODAL_FORM_GRID_CLASS}>
+      <FormGridRow>
       <DropdownField
         label={t(locale, "users.roles")}
         locale={locale}
@@ -55,6 +58,8 @@ export function AssignUserRoleForm({
           searchText: `${role.name} ${role.code}`,
         }))}
       />
+      </FormGridRow>
+      <FormGridRow>
       <DropdownField
         label={t(locale, "users.roleOrganization")}
         locale={locale}
@@ -74,7 +79,11 @@ export function AssignUserRoleForm({
           })),
         ]}
       />
+      </FormGridRow>
+      <FormGridRow>
       <p className="-mt-2 text-xs text-muted">{t(locale, "users.roleOrganizationHint")}</p>
+      </FormGridRow>
+      <FormGridRow>
       <div className="access-user-role-perms">
         <p className="label">{t(locale, "admin.permissions")}</p>
         <p className="access-perm-hint">{t(locale, "users.rolePermissionsHint")}</p>
@@ -93,11 +102,13 @@ export function AssignUserRoleForm({
           <p className="access-perm-empty">{t(locale, "admin.emptyPermissions")}</p>
         )}
       </div>
-      <div className="flex justify-end">
+      </FormGridRow>
+      <FormGridRow className="flex justify-end">
         <SubmitButton locale={locale} disabled={!roleId || roles.length === 0}>
           {t(locale, "common.assign")}
         </SubmitButton>
-      </div>
+      </FormGridRow>
+      </FormGrid>
     </MutationForm>
   );
 }

@@ -1,6 +1,7 @@
 import { listUidPolicies } from "@/lib/api/uid";
 import { UidBatchCard } from "@/components/uid/UidBatchGenerateForm";
-import { PageSection } from "@/components/ui/PageSection";
+import { Surface } from "@/components/ui/Card";
+import { PageSection } from "@dechasaejara/react";
 import { SectionFailure } from "@/components/ui/QueryState";
 import { listAllIssuableStampBatches } from "@/lib/platform-lists";
 import { query } from "@/lib/query";
@@ -27,12 +28,8 @@ export async function UidGeneratePanel({
   }
 
   const activePolicies = policies.ok ? policies.data : [];
-  const shellClass = embedded
-    ? "uid-generate-panel space-y-4"
-    : "card ui-surface-pad space-y-4";
-
-  return (
-    <section className={shellClass}>
+  const body = (
+    <>
       <div>
         {!embedded ? (
           <h2 className="ui-section-title">{t(locale, "uid.generateTitle")}</h2>
@@ -58,8 +55,14 @@ export async function UidGeneratePanel({
           ))}
         </ul>
       )}
-    </section>
+    </>
   );
+
+  if (embedded) {
+    return <section className="uid-generate-panel space-y-4">{body}</section>;
+  }
+
+  return <Surface className="space-y-4">{body}</Surface>;
 }
 
 export async function UidGenerateSection({

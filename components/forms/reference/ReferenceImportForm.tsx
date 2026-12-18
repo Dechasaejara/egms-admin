@@ -10,6 +10,14 @@ import {
   ReferenceUnitFields,
 } from "@/components/forms/reference/ReferenceFieldGroups";
 import { DropdownField } from "@/components/ui/Dropdown";
+import {
+  FORM_GRID_FULL_CLASS,
+  FormGrid,
+  FormGridItem,
+  FormGridRow,
+  formGridClass,
+  modalFormShellClass,
+} from "@/components/ui/FormGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import type { QueryResult } from "@/lib/query";
 import { t, type Locale } from "@/lib/i18n";
@@ -33,37 +41,46 @@ export function ReferenceImportForm({
   modal?: boolean;
 }) {
   const [resource, setResource] = useState(defaultResource);
-  const span2 = modal ? "sm:col-span-2" : "page-form-grid-span-2";
-  const gridClass = modal ? "grid gap-4 sm:grid-cols-2" : "page-form-grid max-w-3xl";
 
   return (
-    <MutationForm action={importReferenceAction} locale={locale} className={gridClass}>
+    <MutationForm
+      action={importReferenceAction}
+      locale={locale}
+      className={modal ? undefined : modalFormShellClass(false)}
+    >
       {modal ? <input type="hidden" name="_modal" value="1" /> : null}
-      <DropdownField
-        label={t(locale, "admin.importResource")}
-        locale={locale}
-        name="resource"
-        required
-        value={resource}
-        onValueChange={setResource}
-        options={IMPORT_RESOURCES.map((item) => ({
-          value: item.value,
-          label: t(locale, item.labelKey),
-        }))}
-      />
-      {resource === "region" ? <ReferenceRegionFields locale={locale} /> : null}
-      {resource === "language" ? <ReferenceLanguageFields locale={locale} /> : null}
-      {resource === "unit-of-measure" ? <ReferenceUnitFields locale={locale} /> : null}
-      {resource === "goods-category" ? (
-        <ReferenceCategoryFields locale={locale} categories={categories} />
-      ) : null}
-      <p className={`text-sm text-ink-soft ${span2}`}>{t(locale, "admin.importHint")}</p>
-      <SubmitButton
-        locale={locale}
-        className={modal ? "col-span-full w-full sm:ml-auto sm:w-auto" : `${span2} w-full sm:w-fit`}
-      >
-        {t(locale, "admin.importRun")}
-      </SubmitButton>
+      <FormGrid className={`${formGridClass(modal)}${modal ? "" : " max-w-3xl"}`}>
+        <FormGridItem span={6}>
+          <DropdownField
+            label={t(locale, "admin.importResource")}
+            locale={locale}
+            name="resource"
+            required
+            value={resource}
+            onValueChange={setResource}
+            options={IMPORT_RESOURCES.map((item) => ({
+              value: item.value,
+              label: t(locale, item.labelKey),
+            }))}
+          />
+        </FormGridItem>
+        {resource === "region" ? <ReferenceRegionFields locale={locale} /> : null}
+        {resource === "language" ? <ReferenceLanguageFields locale={locale} /> : null}
+        {resource === "unit-of-measure" ? <ReferenceUnitFields locale={locale} /> : null}
+        {resource === "goods-category" ? (
+          <ReferenceCategoryFields locale={locale} categories={categories} />
+        ) : null}
+        <FormGridRow>
+          <p className={`text-sm text-ink-soft ${FORM_GRID_FULL_CLASS}`}>
+            {t(locale, "admin.importHint")}
+          </p>
+        </FormGridRow>
+        <FormGridRow className={modal ? "flex justify-end" : undefined}>
+          <SubmitButton locale={locale} className={modal ? "sm:w-auto" : undefined}>
+            {t(locale, "admin.importRun")}
+          </SubmitButton>
+        </FormGridRow>
+      </FormGrid>
     </MutationForm>
   );
 }

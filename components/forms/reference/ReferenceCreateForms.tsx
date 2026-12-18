@@ -10,8 +10,15 @@ import {
   ReferenceUnitFields,
 } from "@/components/forms/reference/ReferenceFieldGroups";
 import { DropdownField } from "@/components/ui/Dropdown";
-import { BilingualField, Field, geoLabel } from "@/components/ui/Bilingual";
+import { BilingualField, geoLabel } from "@/components/ui/Bilingual";
+import {
+  FormGrid,
+  FormGridItem,
+  FormGridRow,
+  formGridClass,
+} from "@/components/ui/FormGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
+import { TextField } from "@/components/ui/TextField";
 import type { QueryResult } from "@/lib/query";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -27,28 +34,30 @@ function ParentSelect({
   defaultValue?: string;
 }) {
   return (
-    <DropdownField
-      label={t(locale, "reference.parent")}
-      locale={locale}
-      name={name}
-      required
-      placeholder={t(locale, "common.select")}
-      defaultValue={defaultValue}
-      options={
-        options.ok
-          ? options.data.map((item) => ({
-              value: item.id,
-              label: geoLabel(
-                {
-                  nameEn: item.nameEn || item.name || item.code,
-                  nameAm: item.nameAm || item.nativeName,
-                },
-                locale,
-              ),
-            }))
-          : []
-      }
-    />
+    <FormGridItem span={6}>
+      <DropdownField
+        label={t(locale, "reference.parent")}
+        locale={locale}
+        name={name}
+        required
+        placeholder={t(locale, "common.select")}
+        defaultValue={defaultValue}
+        options={
+          options.ok
+            ? options.data.map((item) => ({
+                value: item.id,
+                label: geoLabel(
+                  {
+                    nameEn: item.nameEn || item.name || item.code,
+                    nameAm: item.nameAm || item.nativeName,
+                  },
+                  locale,
+                ),
+              }))
+            : []
+        }
+      />
+    </FormGridItem>
   );
 }
 
@@ -67,13 +76,14 @@ function CreateFormShell({
     <MutationForm
       action={createReferenceAction.bind(null, resource)}
       locale={locale}
-      className="grid gap-4 sm:grid-cols-2"
     >
       {modal ? <input type="hidden" name="_modal" value="1" /> : null}
-      {children}
-      <div className="col-span-full flex justify-end">
-        <SubmitButton locale={locale}>{t(locale, "reference.create")}</SubmitButton>
-      </div>
+      <FormGrid className={formGridClass(modal)}>
+        {children}
+        <FormGridRow className="flex justify-end">
+          <SubmitButton locale={locale}>{t(locale, "reference.create")}</SubmitButton>
+        </FormGridRow>
+      </FormGrid>
     </MutationForm>
   );
 }
@@ -115,17 +125,23 @@ export function CreateZoneForm({
 }) {
   return (
     <CreateFormShell locale={locale} resource="zones" modal={modal}>
-      <Field label={t(locale, "common.code")}>
-        <input className="field font-mono" name="code" required autoComplete="off" />
-      </Field>
+      <FormGridItem span={6}>
+        <TextField
+          label={t(locale, "common.code")}
+          name="code"
+          required
+          autoComplete="off"
+          className="font-mono"
+        />
+      </FormGridItem>
       {defaultRegionId ? (
         <input type="hidden" name="regionId" value={defaultRegionId} />
       ) : (
         <ParentSelect locale={locale} name="regionId" options={regions} />
       )}
-      <div className="sm:col-span-2">
+      <FormGridRow>
         <BilingualField locale={locale} enName="nameEn" amName="nameAm" required />
-      </div>
+      </FormGridRow>
       <ReferenceEffectiveFields locale={locale} />
     </CreateFormShell>
   );
@@ -144,17 +160,23 @@ export function CreateWoredaForm({
 }) {
   return (
     <CreateFormShell locale={locale} resource="woredas" modal={modal}>
-      <Field label={t(locale, "common.code")}>
-        <input className="field font-mono" name="code" required autoComplete="off" />
-      </Field>
+      <FormGridItem span={6}>
+        <TextField
+          label={t(locale, "common.code")}
+          name="code"
+          required
+          autoComplete="off"
+          className="font-mono"
+        />
+      </FormGridItem>
       {defaultZoneId ? (
         <input type="hidden" name="zoneId" value={defaultZoneId} />
       ) : (
         <ParentSelect locale={locale} name="zoneId" options={zones} />
       )}
-      <div className="sm:col-span-2">
+      <FormGridRow>
         <BilingualField locale={locale} enName="nameEn" amName="nameAm" required />
-      </div>
+      </FormGridRow>
       <ReferenceEffectiveFields locale={locale} />
     </CreateFormShell>
   );
@@ -173,17 +195,23 @@ export function CreateKebeleForm({
 }) {
   return (
     <CreateFormShell locale={locale} resource="kebeles" modal={modal}>
-      <Field label={t(locale, "common.code")}>
-        <input className="field font-mono" name="code" required autoComplete="off" />
-      </Field>
+      <FormGridItem span={6}>
+        <TextField
+          label={t(locale, "common.code")}
+          name="code"
+          required
+          autoComplete="off"
+          className="font-mono"
+        />
+      </FormGridItem>
       {defaultWoredaId ? (
         <input type="hidden" name="woredaId" value={defaultWoredaId} />
       ) : (
         <ParentSelect locale={locale} name="woredaId" options={woredas} />
       )}
-      <div className="sm:col-span-2">
+      <FormGridRow>
         <BilingualField locale={locale} enName="nameEn" amName="nameAm" required />
-      </div>
+      </FormGridRow>
       <ReferenceEffectiveFields locale={locale} />
     </CreateFormShell>
   );

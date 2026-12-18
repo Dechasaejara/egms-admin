@@ -1,0 +1,114 @@
+/**
+ * Layout-only helpers mirrored from the Mehbub studio dashboard.
+ * Surface/border/shadow come from AgencyProvider + presets — do not paint here.
+ */
+
+.page-shell .agency-workspace-page {
+  padding: 0;
+}
+
+.mehbub-widget-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.mehbub-panel-grow {
+  flex: 1 1 28rem;
+  min-width: min(100%, 28rem);
+}
+
+.mehbub-panel-side {
+  flex: 0 1 22rem;
+  min-width: min(100%, 18rem);
+}
+
+.mehbub-dashboard-charts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 1rem;
+}
+
+.mehbub-dashboard-charts > * {
+  min-width: 0;
+}
+
+.egms-dashboard-kpi-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.egms-dashboard-spark {
+  margin-top: 0.75rem;
+}
+
+.egms-dashboard-spark .agency-sparkline-svg {
+  width: 100%;
+  height: 2.75rem;
+}
+
+.egms-dashboard-chart-area {
+  margin-top: 0.75rem;
+  height: 14rem;
+  min-height: 12rem;
+}
+
+.egms-dashboard-status-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.egms-dashboard-status-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.egms-dashboard-status-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--success, var(--agency-color-success, #16a34a));
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--success, #16a34a) 22%, transparent);
+}
+
+.egms-dashboard-status-dot[data-status="DOWN"],
+.egms-dashboard-status-dot[data-status="ERROR"],
+.egms-dashboard-status-dot[data-status="FAILED"] {
+  background: var(--error, var(--agency-color-danger, #dc2626));
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--error, #dc2626) 22%, transparent);
+}
+
+.egms-dashboard-status-name {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-primary, var(--foreground));
+}
+
+.egms-dashboard-table-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.egms-dashboard-view-all {
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.egms-dashboard-persona {
+  width: 100%;
+}

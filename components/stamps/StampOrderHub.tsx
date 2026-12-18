@@ -21,6 +21,7 @@ import {
   StampHierarchyRail,
 } from "@/components/stamps/StampHierarchyRail";
 import { BilingualName } from "@/components/ui/Bilingual";
+import { ButtonLink } from "@/components/ui/Button";
 import {
   DetailField,
   DetailFieldGrid,
@@ -337,18 +338,18 @@ export async function StampOrderHub({
               <LifecycleNextStep>
                 <p className="text-sm text-ink-soft">{t(locale, "stamps.allBatchesIssued")}</p>
                 <div className="flex flex-wrap gap-3">
-                  <Link
+                  <ButtonLink
                     href={inventoryListHref("stamps", {
                       organizationId: order.organizationId,
                       batchId: stampBatchId || batches[0]?.id,
                     })}
-                    className="btn btn-primary"
+                    variant="primary"
                   >
                     {t(locale, "nav.inventory")}
-                  </Link>
-                  <Link href={stampBatchesListPath()} className="btn btn-ghost">
+                  </ButtonLink>
+                  <ButtonLink href={stampBatchesListPath()} variant="ghost">
                     {t(locale, "nav.issueUids")}
-                  </Link>
+                  </ButtonLink>
                 </div>
               </LifecycleNextStep>
             ) : null}

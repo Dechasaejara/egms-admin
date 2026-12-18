@@ -114,7 +114,18 @@ export function CapDesignerSvgExportModal({
       open={open}
       onClose={onClose}
       size="wide"
-      ariaLabel={t(locale, "designer.export.svgTitle")}
+      title={t(locale, "designer.export.svgTitle")}
+      description={t(locale, "designer.export.svgBody")}
+      footer={
+        <>
+          <Button type="button" variant="ghost" onClick={onClose}>
+            {t(locale, "common.cancel")}
+          </Button>
+          <Button type="button" variant="primary" onClick={download}>
+            {t(locale, "designer.export.download")}
+          </Button>
+        </>
+      }
     >
       <div className="cap-designer-svg-export">
         <section className="cap-designer-svg-export-stage" aria-label={t(locale, "designer.export.previewLabel")}>
@@ -182,15 +193,6 @@ export function CapDesignerSvgExportModal({
               ))}
             </div>
           </fieldset>
-
-          <div className="cap-designer-svg-export-actions">
-            <Button type="button" variant="ghost" onClick={onClose}>
-              {t(locale, "common.cancel")}
-            </Button>
-            <Button type="button" variant="primary" onClick={download}>
-              {t(locale, "designer.export.download")}
-            </Button>
-          </div>
         </aside>
       </div>
     </FormModal>

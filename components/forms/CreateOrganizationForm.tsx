@@ -2,9 +2,17 @@ import type { OrganizationType } from "@/lib/api/types";
 import { createOrganizationAction } from "@/lib/actions/organizations";
 import type { GeoNode } from "@/lib/api/types";
 import { GeoCascade } from "@/components/forms/GeoCascade";
-import { BilingualField, Field } from "@/components/ui/Bilingual";
+import { BilingualField } from "@/components/ui/Bilingual";
 import { DropdownField } from "@/components/ui/Dropdown";
+import {
+  FormGrid,
+  FormGridItem,
+  FormGridRow,
+  formGridClass,
+  modalFormShellClass,
+} from "@/components/ui/FormGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
+import { TextField } from "@/components/ui/TextField";
 import { titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -27,42 +35,49 @@ export function CreateOrganizationForm({
     <MutationForm
       action={createOrganizationAction}
       locale={locale}
-      className={modal ? "grid gap-4 sm:grid-cols-2" : "page-panel space-y-5"}
+      className={modal ? undefined : modalFormShellClass(false, true)}
       validateKey="organization"
     >
       {modal ? <input type="hidden" name="_modal" value="1" /> : null}
-      <DropdownField
-        label={t(locale, "common.organizationType")}
-        locale={locale}
-        name="organizationType"
-        required
-        defaultValue={types[0]}
-        options={types.map((type) => ({
-          value: type,
-          label: titleCase(type),
-        }))}
-      />
-      <Field label={t(locale, "common.tin")}>
-        <input className="field" name="tin" required />
-      </Field>
-      <div className={modal ? "sm:col-span-2" : undefined}>
-        <BilingualField
-          locale={locale}
-          enName="legalNameEn"
-          amName="legalNameAm"
-          kind="legal"
-          required
-        />
-      </div>
-      <div className={modal ? "sm:col-span-2" : undefined}>
-        <GeoCascade regions={regions} locale={locale} />
-      </div>
-      <SubmitButton
-        locale={locale}
-        className={modal ? "col-span-full w-full sm:ml-auto sm:w-auto" : undefined}
-      >
-        {t(locale, "orgs.create")}
-      </SubmitButton>
+      <FormGrid className={formGridClass(modal)}>
+        <FormGridItem span={6}>
+          <DropdownField
+            label={t(locale, "common.organizationType")}
+            locale={locale}
+            name="organizationType"
+            required
+            defaultValue={types[0]}
+            options={types.map((type) => ({
+              value: type,
+              label: titleCase(type),
+            }))}
+          />
+        </FormGridItem>
+        <FormGridItem span={6}>
+          <TextField label={t(locale, "common.tin")} name="tin" required />
+        </FormGridItem>
+        <FormGridRow>
+          <BilingualField
+            locale={locale}
+            enName="legalNameEn"
+            amName="legalNameAm"
+            kind="legal"
+            required
+          />
+        </FormGridRow>
+        <FormGridRow>
+          <GeoCascade regions={regions} locale={locale} />
+        </FormGridRow>
+        {modal ? (
+          <SubmitButton locale={locale}>{t(locale, "orgs.create")}</SubmitButton>
+        ) : (
+          <FormGridRow className="flex justify-end">
+            <SubmitButton locale={locale} className="sm:w-auto">
+              {t(locale, "orgs.create")}
+            </SubmitButton>
+          </FormGridRow>
+        )}
+      </FormGrid>
     </MutationForm>
   );
 }

@@ -3,9 +3,15 @@
 import { useState } from "react";
 import { inviteMemberAction } from "@/lib/actions/organizations";
 import type { AssignableRole } from "@/lib/api/organizations";
-import { Field } from "@/components/ui/Bilingual";
 import { DropdownField } from "@/components/ui/Dropdown";
+import {
+  FormGrid,
+  FormGridItem,
+  FormGridRow,
+  PAGE_FORM_GRID_CLASS,
+} from "@/components/ui/FormGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
+import { TextField } from "@/components/ui/TextField";
 import { SectionFailure } from "@/components/ui/QueryState";
 import type { QueryFailure } from "@/lib/query";
 import { t, type Locale } from "@/lib/i18n";
@@ -32,34 +38,42 @@ export function InviteMemberForm({
     <MutationForm
       action={inviteMemberAction.bind(null, organizationId)}
       locale={locale}
-      className="page-form-grid"
     >
-      <Field label={t(locale, "orgs.userId")}>
-        <input className="field font-mono" name="userId" required />
-      </Field>
-      {rolesError ? (
-        <div className="page-form-grid-span-2">
-          <SectionFailure locale={locale} error={rolesError} />
-        </div>
-      ) : (
-        <div>
-          <DropdownField
-            label={t(locale, "orgs.assignableRole")}
-            locale={locale}
-            name="roleCode"
-            value={roleCode}
-            onValueChange={setRoleCode}
+      <FormGrid className={PAGE_FORM_GRID_CLASS}>
+        <FormGridItem span={6}>
+          <TextField
+            label={t(locale, "orgs.userId")}
+            name="userId"
             required
-            clearable={false}
-            placeholder={t(locale, "orgs.assignableRolePlaceholder")}
-            options={roleOptions}
+            className="font-mono"
           />
-          <p className="mt-1 text-xs text-muted">{t(locale, "orgs.assignableRoleHint")}</p>
-        </div>
-      )}
-      <SubmitButton locale={locale} className="page-form-grid-span-2 sm:w-fit">
-        {t(locale, "orgs.invite")}
-      </SubmitButton>
+        </FormGridItem>
+        {rolesError ? (
+          <FormGridRow>
+            <SectionFailure locale={locale} error={rolesError} />
+          </FormGridRow>
+        ) : (
+          <FormGridItem span={6}>
+            <DropdownField
+              label={t(locale, "orgs.assignableRole")}
+              locale={locale}
+              name="roleCode"
+              value={roleCode}
+              onValueChange={setRoleCode}
+              required
+              clearable={false}
+              placeholder={t(locale, "orgs.assignableRolePlaceholder")}
+              options={roleOptions}
+            />
+            <p className="mt-1 text-xs text-muted">{t(locale, "orgs.assignableRoleHint")}</p>
+          </FormGridItem>
+        )}
+        <FormGridRow>
+          <SubmitButton locale={locale} className="sm:w-fit">
+            {t(locale, "orgs.invite")}
+          </SubmitButton>
+        </FormGridRow>
+      </FormGrid>
     </MutationForm>
   );
 }

@@ -20,10 +20,7 @@ import {
 } from "@/lib/auth/access-token";
 import { shouldRedirectAuthenticatedCallbackHome } from "@/lib/auth/navigation-policy";
 import { refreshSessionTokens } from "@/lib/auth/refresh-coordinator";
-import {
-  decideAfterFailedRefresh,
-  sanitizeLoginErrorDetail,
-} from "@/lib/auth/session-refresh-policy";
+import { decideAfterFailedRefresh } from "@/lib/auth/session-refresh-policy";
 import { resolveRefreshProvider } from "@/lib/auth/token-kind";
 
 const PUBLIC_PATHS = ["/login", "/callback", "/auth/callback", "/silent-renew"];
@@ -84,7 +81,6 @@ function loginRedirect(
     reset?: boolean;
     sessionRenew?: boolean;
     preserveNext?: boolean;
-    errorDescription?: string;
   } = {},
 ) {
   const url = request.nextUrl.clone();
@@ -92,8 +88,6 @@ function loginRedirect(
   url.search = "";
   if (options.reset) url.searchParams.set("reset", "1");
   if (options.sessionRenew) url.searchParams.set("error", "session_renew");
-  const detail = sanitizeLoginErrorDetail(options.errorDescription);
-  if (detail) url.searchParams.set("error_description", detail);
   if (options.preserveNext && !options.reset) {
     url.searchParams.set("next", request.nextUrl.pathname);
   }
@@ -173,7 +167,6 @@ export async function proxy(request: NextRequest) {
       return loginRedirect(request, {
         sessionRenew: true,
         preserveNext: true,
-        errorDescription: refreshAttempt.ok ? undefined : refreshAttempt.message,
       });
     }
 

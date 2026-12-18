@@ -44,8 +44,11 @@ export function isOidcInvalidGrantPayload(payload: Record<string, unknown>) {
 
 const LOGIN_ERROR_DETAIL_MAX = 280;
 
-/** Safe IdP / gateway message for login `error_description` (no tokens). */
-export function sanitizeLoginErrorDetail(value?: string | null) {
+/** Keycloak / gateway internals — never surface on the login card. */
+const LOGIN_ERROR_DETAIL_SUPPRESS =
+  /required\s+client|session\s+doesn'?t\s+have|client\s+not\s+found|invalid\s+client|unauthorized\s+client|session\s+not\s+active|token\s+is\s+not\s+active|expired/i;
+
+function trimLoginErrorDetail(value?: string | null) {
   const trimmed = value?.replace(/\s+/g, " ").trim();
   if (!trimmed) return undefined;
   return trimmed.length > LOGIN_ERROR_DETAIL_MAX
@@ -53,8 +56,17 @@ export function sanitizeLoginErrorDetail(value?: string | null) {
     : trimmed;
 }
 
+/** Safe IdP / gateway message for login UI (no tokens / no Keycloak internals). */
+export function sanitizeLoginErrorDetail(value?: string | null) {
+  const trimmed = trimLoginErrorDetail(value);
+  if (!trimmed) return undefined;
+  if (LOGIN_ERROR_DETAIL_SUPPRESS.test(trimmed)) return undefined;
+  return trimmed;
+}
+
 /**
  * Prefer OAuth `error_description`, then `error`, then Nest `{ error: { message } }`.
+ * Used for refresh classification — keeps raw IdP text (not login UI).
  */
 export function readRefreshFailureMessage(
   payload: Record<string, unknown> | null | undefined,
@@ -63,29 +75,29 @@ export function readRefreshFailureMessage(
   if (payload) {
     const description = payload.error_description;
     if (typeof description === "string") {
-      const next = sanitizeLoginErrorDetail(description);
+      const next = trimLoginErrorDetail(description);
       if (next) return next;
     }
     const error = payload.error;
     if (typeof error === "string") {
-      const next = sanitizeLoginErrorDetail(error);
+      const next = trimLoginErrorDetail(error);
       if (next) return next;
     }
     if (error && typeof error === "object") {
       const nested = error as { message?: unknown; code?: unknown };
       if (typeof nested.message === "string") {
-        const next = sanitizeLoginErrorDetail(nested.message);
+        const next = trimLoginErrorDetail(nested.message);
         if (next) return next;
       }
       if (typeof nested.code === "string") {
-        const next = sanitizeLoginErrorDetail(nested.code);
+        const next = trimLoginErrorDetail(nested.code);
         if (next) return next;
       }
     }
     if (typeof payload.message === "string") {
-      const next = sanitizeLoginErrorDetail(payload.message);
+      const next = trimLoginErrorDetail(payload.message);
       if (next) return next;
     }
   }
-  return sanitizeLoginErrorDetail(fallback);
+  return trimLoginErrorDetail(fallback);
 }

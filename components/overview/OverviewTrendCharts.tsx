@@ -1,4 +1,5 @@
 import { AnalyticsTrendPanel } from "@/components/analytics/AnalyticsTrendPanel";
+import { Surface } from "@/components/ui/Card";
 import { DashboardSection } from "@/components/overview/DashboardSection";
 import type { AnalyticsTrend } from "@/lib/api/types";
 import { analyticsMetricLabel } from "@/lib/analytics-labels";
@@ -18,7 +19,7 @@ export function OverviewTrendCharts({
   if (trends.length === 0) return null;
 
   return (
-    <section className="card">
+    <Surface>
       <DashboardSection
         title={t(locale, titleKey)}
         description={t(locale, descriptionKey)}
@@ -33,6 +34,6 @@ export function OverviewTrendCharts({
           />
         ))}
       </div>
-    </section>
+    </Surface>
   );
 }

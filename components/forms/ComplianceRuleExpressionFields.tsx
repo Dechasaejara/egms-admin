@@ -1,23 +1,26 @@
-import { Field } from "@/components/ui/Bilingual";
+import {
+  FORM_GRID_FULL_CLASS,
+  FormGridItem,
+  FormGridRow,
+} from "@/components/ui/FormGrid";
+import { TextArea, TextField } from "@/components/ui/TextField";
 import { t, type Locale } from "@/lib/i18n";
 import { verificationExpressionDefaults } from "@/lib/compliance-rule-form";
 
 export function VerificationRuleExpressionFields({
   locale,
   expression,
-  spanClassName = "page-form-grid-span-2",
 }: {
   locale: Locale;
   expression?: Record<string, unknown> | null;
-  spanClassName?: string;
 }) {
   const defaults = verificationExpressionDefaults(expression);
 
   return (
     <>
-      <Field label={t(locale, "verification.scanCount")}>
-        <input
-          className="field"
+      <FormGridItem span={6}>
+        <TextField
+          label={t(locale, "verification.scanCount")}
           name="scanCountThreshold"
           type="number"
           min={1}
@@ -25,10 +28,10 @@ export function VerificationRuleExpressionFields({
           defaultValue={defaults.scanCountThreshold}
           required
         />
-      </Field>
-      <Field label={t(locale, "verification.scanWindow")}>
-        <input
-          className="field"
+      </FormGridItem>
+      <FormGridItem span={6}>
+        <TextField
+          label={t(locale, "verification.scanWindow")}
           name="scanCountWindowMinutes"
           type="number"
           min={1}
@@ -36,10 +39,10 @@ export function VerificationRuleExpressionFields({
           defaultValue={defaults.scanCountWindowMinutes}
           required
         />
-      </Field>
-      <Field label={t(locale, "verification.distance")}>
-        <input
-          className="field"
+      </FormGridItem>
+      <FormGridItem span={6}>
+        <TextField
+          label={t(locale, "verification.distance")}
           name="distanceThresholdKm"
           type="number"
           min={0}
@@ -47,10 +50,10 @@ export function VerificationRuleExpressionFields({
           defaultValue={defaults.distanceThresholdKm}
           required
         />
-      </Field>
-      <Field label={t(locale, "verification.travelWindow")}>
-        <input
-          className="field"
+      </FormGridItem>
+      <FormGridItem span={6}>
+        <TextField
+          label={t(locale, "verification.travelWindow")}
           name="travelWindowMinutes"
           type="number"
           min={1}
@@ -58,10 +61,10 @@ export function VerificationRuleExpressionFields({
           defaultValue={defaults.travelWindowMinutes}
           required
         />
-      </Field>
-      <Field label={t(locale, "verification.maxSpeed")}>
-        <input
-          className="field"
+      </FormGridItem>
+      <FormGridItem span={6}>
+        <TextField
+          label={t(locale, "verification.maxSpeed")}
           name="maxTravelSpeedKmh"
           type="number"
           min={0}
@@ -69,10 +72,12 @@ export function VerificationRuleExpressionFields({
           defaultValue={defaults.maxTravelSpeedKmh}
           required
         />
-      </Field>
-      <p className={`text-sm text-ink-soft ${spanClassName}`}>
-        {t(locale, "admin.verificationRuleExpressionHint")}
-      </p>
+      </FormGridItem>
+      <FormGridRow>
+        <p className={`text-sm text-ink-soft ${FORM_GRID_FULL_CLASS}`}>
+          {t(locale, "admin.verificationRuleExpressionHint")}
+        </p>
+      </FormGridRow>
     </>
   );
 }
@@ -80,26 +85,25 @@ export function VerificationRuleExpressionFields({
 export function GeneralRuleExpressionFields({
   locale,
   expression,
-  spanClassName = "page-form-grid-span-2",
 }: {
   locale: Locale;
   expression?: Record<string, unknown> | null;
-  spanClassName?: string;
 }) {
   const notes =
     expression && typeof expression.notes === "string" ? expression.notes : "";
 
   return (
-    <div className={spanClassName}>
-      <Field label={t(locale, "admin.expressionNotes")}>
-        <textarea
-          className="field min-h-24"
-          name="expressionNotes"
-          defaultValue={notes}
-          placeholder={t(locale, "admin.expressionNotesPlaceholder")}
-        />
-      </Field>
-      <p className="mt-2 text-sm text-ink-soft">{t(locale, "admin.generalRuleExpressionHint")}</p>
-    </div>
+    <FormGridRow>
+      <TextArea
+        label={t(locale, "admin.expressionNotes")}
+        name="expressionNotes"
+        defaultValue={notes}
+        placeholder={t(locale, "admin.expressionNotesPlaceholder")}
+        className="min-h-24"
+      />
+      <p className="mt-2 text-sm text-ink-soft">
+        {t(locale, "admin.generalRuleExpressionHint")}
+      </p>
+    </FormGridRow>
   );
 }

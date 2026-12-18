@@ -8,6 +8,7 @@ import { StampReturnFields } from "@/components/forms/StampReturnFields";
 import { BilingualName } from "@/components/ui/Bilingual";
 import type { DataGridCreate, DataGridServerPagination } from "@/components/ui/DataGrid";
 import { DataGrid } from "@/components/ui/DataGrid";
+import { FormGrid, FormGridRow, formGridClass } from "@/components/ui/FormGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useGridSelection } from "@/components/ui/useGridSelection";
@@ -125,18 +126,23 @@ export function StampOpsPanel({
           <MutationForm
             action={createStampReturnAction}
             locale={locale}
-            className="grid gap-4"
             onSuccess={afterMutation}
           >
-            <StampReturnFields
-              locale={locale}
-              stampIds={selectedRowIds}
-              organizationId={returnOrganizationId}
-              facilities={facilities}
-            />
-            <SubmitButton locale={locale} variant="ghost" className="w-full sm:w-fit">
-              {t(locale, "common.create")}
-            </SubmitButton>
+            <FormGrid className={formGridClass(true)}>
+              <FormGridRow>
+                <StampReturnFields
+                  locale={locale}
+                  stampIds={selectedRowIds}
+                  organizationId={returnOrganizationId}
+                  facilities={facilities}
+                />
+              </FormGridRow>
+              <FormGridRow>
+                <SubmitButton locale={locale} variant="ghost" className="w-full sm:w-fit">
+                  {t(locale, "common.create")}
+                </SubmitButton>
+              </FormGridRow>
+            </FormGrid>
           </MutationForm>
         ),
       }

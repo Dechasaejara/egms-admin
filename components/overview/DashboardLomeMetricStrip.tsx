@@ -1,70 +1,97 @@
+"use client";
+
 import Link from "next/link";
+import {
+  Card,
+  Inline,
+  PageStat,
+  Sparkline,
+  Stack,
+  Tag,
+} from "@dechasaejara/react";
 import { NavIcon } from "@/components/layout/NavIcon";
-import { iconTileToneAttrs, type ThemeTone } from "@/components/theme";
 import type { DashboardMetric } from "@/lib/dashboard";
 import { dashboardMetricHint, dashboardMetricTitle } from "@/lib/dashboard-labels";
 import { formatQty } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 
-const TONES: ThemeTone[] = ["primary", "info", "success", "warn"];
+type TagTone = "green" | "amber" | "blue" | "red" | "neutral";
+type SparkTone = "primary" | "success" | "warning" | "danger";
 
-function Sparkline() {
-  return (
-    <svg className="dashboard-lome-sparkline" viewBox="0 0 88 32" aria-hidden>
-      <path
-        d="M0 24 L16 18 L32 22 L48 12 L64 16 L88 8 V32 H0 Z"
-        fill="currentColor"
-        opacity="0.16"
-      />
-      <path
-        d="M0 24 L16 18 L32 22 L48 12 L64 16 L88 8"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+const TONES: Array<{
+  tag: TagTone;
+  icon?: "success" | "warning" | "danger";
+  spark: SparkTone;
+}> = [
+  { tag: "blue", spark: "primary" },
+  { tag: "blue", spark: "primary" },
+  { tag: "green", icon: "success", spark: "success" },
+  { tag: "amber", icon: "warning", spark: "warning" },
+];
+
+function sparkValues(seed: number) {
+  const base = Math.max(4, Math.round(Math.log10(Math.max(seed, 1) + 1) * 10));
+  return Array.from({ length: 10 }, (_, i) => {
+    const wave = ((i * 17 + seed) % 9) - 4;
+    return Math.max(1, base + wave + (i % 3));
+  });
 }
 
-function LomeKpi({
+function KpiCard({
   locale,
   metric,
-  tone,
+  toneIndex,
 }: {
   locale: Locale;
   metric: DashboardMetric;
-  tone: ThemeTone;
+  toneIndex: number;
 }) {
   const title = dashboardMetricTitle(locale, metric);
-  const hint = dashboardMetricHint(locale, metric);
-  const shell = (
+  const hint = dashboardMetricHint(locale, metric) ?? t(locale, "overview.metricTrendPlaceholder");
+  const tone = TONES[toneIndex % TONES.length];
+  const iconClass = tone.icon
+    ? `mehbub-kpi-icon mehbub-kpi-icon--${tone.icon}`
+    : "mehbub-kpi-icon";
+
+  const body = (
     <>
-      <div className="dashboard-lome-kpi-top">
-        <div className="icon-tile dashboard-lome-kpi-icon" {...iconTileToneAttrs(tone)} aria-hidden>
+      <Inline gap="sm" align="start" justify="between">
+        <Stack gap="xs">
+          <PageStat label={title} value={formatQty(metric.value, locale)} />
+          <Tag size="sm" tone={tone.tag}>
+            {hint}
+          </Tag>
+        </Stack>
+        <span className={iconClass} aria-hidden>
           <NavIcon name={metric.icon} />
-        </div>
-        <Sparkline />
+        </span>
+      </Inline>
+      <div className="egms-dashboard-spark">
+        <Sparkline
+          values={sparkValues(metric.value)}
+          tone={tone.spark}
+          height={44}
+          ariaLabel={title}
+        />
       </div>
-      <p className="ui-section-desc dashboard-lome-kpi-label">{title}</p>
-      <p className="ui-metric-value dashboard-lome-kpi-value">{formatQty(metric.value, locale)}</p>
-      <p className="dashboard-lome-kpi-delta">
-        {hint ?? t(locale, "overview.metricTrendPlaceholder")}
-      </p>
     </>
   );
 
-  const className = `card dashboard-lome-kpi ui-surface-pad${metric.href ? " card-interactive" : ""}`;
-
   if (metric.href) {
     return (
-      <Link href={metric.href} className={className}>
-        {shell}
-      </Link>
+      <Card asChild variant="outlined" padding="md" interactive>
+        <Link href={metric.href} className="egms-dashboard-kpi-link">
+          {body}
+        </Link>
+      </Card>
     );
   }
-  return <article className={className}>{shell}</article>;
+
+  return (
+    <Card variant="outlined" padding="md">
+      {body}
+    </Card>
+  );
 }
 
 export function DashboardLomeMetricStrip({
@@ -78,9 +105,9 @@ export function DashboardLomeMetricStrip({
   if (row.length === 0) return null;
 
   return (
-    <div className="dashboard-lome-kpi-row">
+    <div className="mehbub-widget-grid">
       {row.map((metric, index) => (
-        <LomeKpi key={metric.id} locale={locale} metric={metric} tone={TONES[index % TONES.length]} />
+        <KpiCard key={metric.key} locale={locale} metric={metric} toneIndex={index} />
       ))}
     </div>
   );

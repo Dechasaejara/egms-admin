@@ -28,10 +28,11 @@ export default async function LoginPage({
   } = await searchParams;
   const signInRejected = error === "sign_in_rejected";
   const accountInactive = error === "account_inactive";
-  const sessionEnded = error === "session_ended";
-  const sessionRenew = error === "session_renew";
   const oidcConfigError = error === "invalid_redirect_uri" || error === "invalid_request";
-  const errorDescription = sanitizeLoginErrorDetail(errorDescriptionRaw);
+  const showActionableAlert = signInRejected || accountInactive || oidcConfigError;
+  const errorDescription = showActionableAlert
+    ? sanitizeLoginErrorDetail(errorDescriptionRaw)
+    : undefined;
   void getAuthMode();
   const oidcPrimary = isOidcPrimary();
   const localLoginEnabled = isLocalLoginEnabled();
@@ -43,9 +44,6 @@ export default async function LoginPage({
         locale={locale}
         signInRejected={signInRejected}
         accountInactive={accountInactive}
-        sessionEnded={sessionEnded}
-        sessionExpired={reset === "1"}
-        sessionRenew={sessionRenew}
         oidcConfigError={oidcConfigError}
         errorDescription={errorDescription}
       />

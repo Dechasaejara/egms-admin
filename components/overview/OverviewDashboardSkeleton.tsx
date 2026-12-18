@@ -1,18 +1,21 @@
+import { Stack } from "@dechasaejara/react";
 import { CardSkeleton, MetricsSkeleton } from "@/components/ui/QueryState";
 
 /** Home dashboard streaming fallback — metrics first, no full-page spinner. */
 export function OverviewDashboardSkeleton() {
   return (
-    <div className="dashboard-lome" aria-busy="true" aria-live="polite">
-      <div className="dashboard-lome-center">
-        <CardSkeleton />
-        <MetricsSkeleton />
-        <div className="dashboard-lome-charts-row">
-          <CardSkeleton />
+    <Stack gap="lg" aria-busy="true" aria-live="polite">
+      <CardSkeleton />
+      <MetricsSkeleton />
+      <div className="mehbub-dashboard-charts">
+        <div className="mehbub-panel-grow">
           <CardSkeleton />
         </div>
-        <CardSkeleton />
+        <div className="mehbub-panel-side">
+          <CardSkeleton />
+        </div>
       </div>
-    </div>
+      <CardSkeleton />
+    </Stack>
   );
 }

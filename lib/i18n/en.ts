@@ -283,7 +283,18 @@ export const en = {
     language: "Language",
     theme: {
       label: "Theme",
+      designStyle: "Design style",
+      shellStyle: "App look",
       appearance: "Appearance",
+      shellStyles: {
+        modern: "Modern",
+        minimalist: "Minimal",
+        flat: "Flat",
+        glassmorphism: "Glass",
+        neumorphism: "Soft UI",
+        neobrutalism: "Bold",
+        bento: "Bento",
+      },
       colorTheme: "Color theme",
       explore: "Explore colors",
       light: "Light",
@@ -638,7 +649,7 @@ export const en = {
   },
   login: {
     title: "Sign in",
-    tagline: "Platform super administration · Ethiopian Goods Marking System",
+    tagline: "Transparent • Compliant • Trusted",
     ministryEyebrow: "Ministry of Revenues",
     welcome: "Welcome back!",
     welcomeLead:
@@ -646,7 +657,7 @@ export const en = {
     signInTitle: "Continue with your identity provider",
     visualFooter: "Transparent • Compliant • Trusted",
     body: "Use your organization SSO account. Only super administrators may use this console.",
-    panelTitle: "EGMS platform administration",
+    panelTitle: "EGMS Platform Administration",
     panelBody:
       "Oversight for organizations, serialization, factory operations, and system-wide controls.",
     signedOut: "You signed out successfully.",
@@ -2139,6 +2150,7 @@ export const en = {
     middleName: "Middle name",
     preferredLanguage: "Preferred language",
     profileSaved: "Account preferences saved.",
+    appearanceLead: "Shell layout, light or dark mode, colors, and typography for this browser.",
     notificationsTitle: "Notifications",
     notificationsLead: "Manage in-app notification categories and quiet hours.",
     idpSecurityTitle: "Identity provider",

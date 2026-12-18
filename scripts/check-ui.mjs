@@ -7,6 +7,36 @@ const HEX = /#[0-9a-fA-F]{3,8}\b/;
 const PALETTE = /\b(text|bg|border|ring|from|to|via)-(zinc|slate|neutral|gray)-/;
 const errors = [];
 
+/** Wave 9 — forbid Crown `btn btn-*` anywhere in app/components. */
+const CROWN_BTN = /\bclassName=(?:\{|")[^"'`}]*\bbtn\s+btn-/;
+/** Wave 7 — surfaces use Card/Surface, not Crown `card ui-surface-pad`. */
+const LEGACY_CARD_PAD = /\bcard\s+ui-surface-pad\b/;
+/** Wave 8 — prefer FormGrid over Tailwind `grid gap-4` on forms. */
+const LEGACY_FORM_GRID = /\bgrid gap-4/;
+const FORM_GRID_WAVE8_DEFER = new Set([]);
+
+const FORM_GRID_GOLD_PATH_PREFIXES = [
+  "app/(app)/account/",
+  "app/(app)/organizations/",
+  "app/(app)/facilities/",
+  "app/login/",
+  "components/organizations/",
+  "components/auth/",
+  "components/forms/LoginForm.tsx",
+  "components/forms/ChangePasswordForm.tsx",
+  "components/forms/CreateOrganizationForm.tsx",
+  "components/forms/EditOrganizationForm.tsx",
+  "components/forms/OrgEditButton.tsx",
+  "components/forms/CreateFacilityForm.tsx",
+  "components/forms/EditFacilityForm.tsx",
+];
+
+function isGoldFormGridPath(rel) {
+  return FORM_GRID_GOLD_PATH_PREFIXES.some(
+    (prefix) => rel === prefix || rel.startsWith(prefix),
+  );
+}
+
 function walk(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (SKIP.has(entry.name)) continue;
@@ -19,7 +49,7 @@ function walk(dir) {
 function check(file) {
   const rel = path.relative(ROOT, file).replaceAll("\\", "/");
   const text = fs.readFileSync(file, "utf8");
-  if (rel === "app/globals.css") return;
+  if (rel === "app/globals.css" || rel === "app/agency-bridge.css") return;
   if (HEX.test(text) && !rel.startsWith("lib/i18n/")) {
     errors.push(`${rel}: raw hex color — use tokens in app/globals.css`);
   }
@@ -49,6 +79,39 @@ function check(file) {
     !text.includes("locale=")
   ) {
     errors.push(`${rel}: GeoCascade missing locale`);
+  }
+  if (rel.endsWith(".tsx") && CROWN_BTN.test(text)) {
+    errors.push(
+      `${rel}: Crown btn classes — use Button / ButtonLink from @/components/ui/Button`,
+    );
+  }
+  if (
+    rel.endsWith(".tsx") &&
+    rel !== "components/ui/Card.tsx" &&
+    LEGACY_CARD_PAD.test(text)
+  ) {
+    errors.push(
+      `${rel}: legacy card ui-surface-pad — use Card / Surface from @/components/ui/Card`,
+    );
+  }
+  if (
+    rel.endsWith(".tsx") &&
+    rel.startsWith("components/forms/") &&
+    !FORM_GRID_WAVE8_DEFER.has(rel) &&
+    LEGACY_FORM_GRID.test(text)
+  ) {
+    errors.push(
+      `${rel}: legacy form grid — use FormGrid from @/components/ui/FormGrid`,
+    );
+  }
+  if (
+    rel.endsWith(".tsx") &&
+    isGoldFormGridPath(rel) &&
+    LEGACY_FORM_GRID.test(text)
+  ) {
+    errors.push(
+      `${rel}: legacy form grid on gold path — use FormGrid from @/components/ui/FormGrid`,
+    );
   }
 }
 

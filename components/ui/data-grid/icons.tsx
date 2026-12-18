@@ -158,7 +158,7 @@ export function GridIcon({
   return (
     <svg
       viewBox="0 0 24 24"
-      className={["data-grid-icon", className].filter(Boolean).join(" ")}
+      className={["agency-data-grid-icon", className].filter(Boolean).join(" ")}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.9"

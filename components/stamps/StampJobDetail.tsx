@@ -8,6 +8,7 @@ import { StampGenerationPoller } from "@/components/stamps/StampGenerationPoller
 import { canCreateUid } from "@/lib/auth/permissions";
 import { uidBatchSigningActive } from "@/lib/uid-batch";
 import { GeneratedStampsGrid } from "@/components/stamps/GeneratedStampsGrid";
+import { ButtonLink } from "@/components/ui/Button";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import { stampOrderItemTitle } from "@/components/stamps/StampOrderGrids";
@@ -236,20 +237,20 @@ export async function StampJobDetail({
           >
             <LifecycleNextStep>
               <div className="flex flex-wrap gap-3">
-                <Link href={stampBatchesListPath()} className="btn btn-ghost">
+                <ButtonLink href={stampBatchesListPath()} variant="ghost">
                   {t(locale, "nav.issueUids")}
-                </Link>
+                </ButtonLink>
                 {batch.stampBatchId ? (
-                  <Link href={stampBatchPath(batch.stampBatchId)} className="btn btn-ghost">
+                  <ButtonLink href={stampBatchPath(batch.stampBatchId)} variant="ghost">
                     {t(locale, "stamps.batch")}
-                  </Link>
+                  </ButtonLink>
                 ) : null}
                 {generated ? (
-                  <Link href={`/stamps/dot-code?job=${batch.id}`} className="btn btn-primary">
+                  <ButtonLink href={`/stamps/dot-code?job=${batch.id}`} variant="primary">
                     {t(locale, "nav.dotCode")}
-                  </Link>
+                  </ButtonLink>
                 ) : null}
-                <Link
+                <ButtonLink
                   href={inventoryListHref("stamps", {
                     organizationId:
                       stampOrder?.organizationId ??
@@ -259,10 +260,10 @@ export async function StampJobDetail({
                       stampBatchRecord?.id ??
                       (stampBatch.ok ? stampBatch.data.id : undefined),
                   })}
-                  className="btn btn-ghost"
+                  variant="ghost"
                 >
                   {t(locale, "nav.inventory")}
-                </Link>
+                </ButtonLink>
               </div>
             </LifecycleNextStep>
           </LifecycleAside>

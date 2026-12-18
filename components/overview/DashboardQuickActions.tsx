@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { NavIcon } from "@/components/layout/NavIcon";
 import { DashboardSection } from "@/components/overview/DashboardSection";
+import { Surface } from "@/components/ui/Card";
 import type { AuthUser } from "@/lib/api/types";
 import { hasAdminSystem } from "@/lib/auth/permissions";
 import { filterNav, NAV_TREE, type NavNode } from "@/lib/nav";
@@ -40,7 +41,7 @@ export function DashboardQuickActions({
   if (links.length === 0) return null;
 
   return (
-    <section className="card ui-surface-pad">
+    <Surface>
       <DashboardSection
         title={t(locale, "overview.quickActionsTitle")}
         description={t(locale, "overview.quickActionsDescription")}
@@ -58,6 +59,6 @@ export function DashboardQuickActions({
           </li>
         ))}
       </ul>
-    </section>
+    </Surface>
   );
 }

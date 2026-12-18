@@ -3,6 +3,7 @@ import { listUidPolicies } from "@/lib/api/uid";
 import type { UidPolicy } from "@/lib/api/types";
 import { DropdownField } from "@/components/ui/Dropdown";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
+import { PageSection } from "@dechasaejara/react";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { loadBusinessStampOrderConfig } from "@/lib/stamp-issue-cap";
 import { t, type Locale } from "@/lib/i18n";
@@ -19,9 +20,8 @@ export async function UidAutoGeneratePanel({ locale }: { locale: Locale }) {
   const selectedPolicyId = config?.autoGenerateSerializationRuleId ?? "";
 
   return (
-    <section className="card mb-4 p-4">
-      <h2 className="text-lg font-semibold text-ink">{t(locale, "uid.autoGenerateTitle")}</h2>
-      <p className="mt-1 text-sm text-ink-soft">{t(locale, "uid.autoGenerateBody")}</p>
+    <PageSection title={t(locale, "uid.autoGenerateTitle")} className="mb-4">
+      <p className="text-sm text-ink-soft">{t(locale, "uid.autoGenerateBody")}</p>
       {enabled ? (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <StatusBadge status="ACTIVE" locale={locale} />
@@ -67,6 +67,6 @@ export async function UidAutoGeneratePanel({ locale }: { locale: Locale }) {
           {t(locale, "common.save")}
         </SubmitButton>
       </MutationForm>
-    </section>
+    </PageSection>
   );
 }

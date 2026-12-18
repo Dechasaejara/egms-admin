@@ -6,6 +6,7 @@ import { loginAction, mfaAction } from "@/lib/actions/auth";
 import { completeLoginNavigation } from "@/lib/auth/complete-login-navigation";
 import { useActionToast } from "@/components/ui/useActionToast";
 import { Button } from "@/components/ui/Button";
+import { TextField } from "@/components/ui/TextField";
 import { t, type Locale } from "@/lib/i18n";
 
 function PasswordToggle({
@@ -73,12 +74,10 @@ export function LoginForm({
         </div>
 
         <div className="login-field">
-          <label htmlFor="mfa-code" className="label">
-            {t(locale, "common.mfaCode")}
-          </label>
-          <input
+          <TextField
             id="mfa-code"
-            className="field login-mfa-input font-mono"
+            className="login-mfa-input font-mono"
+            label={t(locale, "common.mfaCode")}
             name="code"
             inputMode="numeric"
             pattern="[0-9]*"
@@ -90,7 +89,13 @@ export function LoginForm({
           />
         </div>
 
-        <Button type="submit" layout="full" className="login-submit" loading={mfaPending} loadingLabel={t(locale, "common.verifying")}>
+        <Button
+          type="submit"
+          layout="full"
+          className="login-submit"
+          loading={mfaPending}
+          loadingLabel={t(locale, "common.verifying")}
+        >
           {t(locale, "common.verifyContinue")}
         </Button>
       </form>
@@ -102,12 +107,10 @@ export function LoginForm({
       {nextPath !== "/" ? <input type="hidden" name="next" value={nextPath} /> : null}
 
       <div className="login-field">
-        <label htmlFor="identifier" className="label">
-          {t(locale, "common.identifier")}
-        </label>
-        <input
+        <TextField
           id="identifier"
-          className="field"
+          className="login-input"
+          label={t(locale, "common.identifier")}
           name="identifier"
           type="text"
           autoComplete="username"
@@ -116,23 +119,31 @@ export function LoginForm({
       </div>
 
       <div className="login-field">
-        <label htmlFor="password" className="label">
-          {t(locale, "common.password")}
-        </label>
         <div className="login-password-wrap">
-          <input
+          <TextField
             id="password"
-            className="field login-password-input"
+            className="login-password-input"
+            label={t(locale, "common.password")}
             name="password"
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
             required
           />
-          <PasswordToggle locale={locale} show={showPassword} onToggle={() => setShowPassword((value) => !value)} />
+          <PasswordToggle
+            locale={locale}
+            show={showPassword}
+            onToggle={() => setShowPassword((value) => !value)}
+          />
         </div>
       </div>
 
-      <Button type="submit" layout="full" className="login-submit" loading={loginPending} loadingLabel={t(locale, "common.signingIn")}>
+      <Button
+        type="submit"
+        layout="full"
+        className="login-submit"
+        loading={loginPending}
+        loadingLabel={t(locale, "common.signingIn")}
+      >
         {t(locale, "common.signIn")}
       </Button>
     </form>

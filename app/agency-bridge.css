@@ -1,0 +1,723 @@
+/**
+ * One-way aliases: Mehbub AgencyProvider tokens → legacy EGMS names.
+ * Source of truth is `.agency-root` vars from `themeToCssVariables` + EgmsTheme.
+ * Do not invent a second surface ladder here.
+ *
+ * 0 canvas  — --workspace-bg ← --surface-canvas
+ * 1 surface — --surface ← --surface-card
+ * 2 inset   — --control-bg ← --surface-muted
+ */
+.agency-root {
+  --primary: var(--agency-color-primary, var(--primary));
+  --primary-dark: color-mix(
+    in srgb,
+    var(--agency-color-primary, var(--primary)) 72%,
+    #000
+  );
+  --primary-light: color-mix(
+    in srgb,
+    var(--agency-color-primary, var(--primary)) 72%,
+    #fff
+  );
+  --secondary: var(--agency-color-secondary, var(--secondary));
+  --accent: var(--agency-color-accent, var(--accent));
+  --on-primary: var(--agency-color-on-primary, var(--on-primary));
+  --on-primary-muted: color-mix(
+    in srgb,
+    var(--agency-color-on-primary, #fff) 94%,
+    var(--agency-color-primary, var(--primary))
+  );
+
+  --foreground: var(--agency-color-text-primary, var(--foreground));
+  --foreground-muted: var(--agency-color-text-muted, var(--foreground-muted));
+  --foreground-soft: color-mix(
+    in srgb,
+    var(--agency-color-text-primary, var(--foreground)) 88%,
+    #fff
+  );
+  --background-canvas: var(--surface-canvas, var(--background-canvas));
+  --background: var(--surface-canvas, var(--background));
+  --surface: var(--surface-card, var(--surface));
+  --border: var(--agency-color-border-default, var(--border));
+  --border-strong: color-mix(
+    in srgb,
+    var(--agency-color-border-default, var(--border)) 160%,
+    #000
+  );
+
+  --error: var(--agency-color-danger, var(--error));
+  --success: var(--agency-color-success, var(--success));
+
+  --primary-soft: color-mix(
+    in srgb,
+    var(--agency-color-primary, var(--primary)) 12%,
+    var(--surface-card, var(--surface))
+  );
+  --primary-surface: color-mix(
+    in srgb,
+    var(--agency-color-primary, var(--primary)) 6%,
+    var(--surface-card, var(--surface))
+  );
+  --primary-ring: color-mix(
+    in srgb,
+    var(--agency-color-primary, var(--primary)) 32%,
+    transparent
+  );
+  --secondary-soft: color-mix(
+    in srgb,
+    var(--agency-color-secondary, var(--secondary)) 16%,
+    var(--surface-card, var(--surface))
+  );
+  --secondary-surface: color-mix(
+    in srgb,
+    var(--agency-color-secondary, var(--secondary)) 8%,
+    var(--surface-card, var(--surface))
+  );
+  --accent-soft: color-mix(
+    in srgb,
+    var(--agency-color-accent, var(--accent)) 18%,
+    var(--surface-card, var(--surface))
+  );
+
+  --surface-muted: color-mix(
+    in srgb,
+    var(--agency-color-primary, var(--primary)) 8%,
+    var(--surface-card, var(--surface))
+  );
+  --control-bg: var(--surface-muted);
+  --header-bg: var(--surface-topbar, var(--header-bg));
+  --workspace-bg: var(--surface-canvas, var(--workspace-bg));
+  --workspace-surface: var(--surface-card, var(--workspace-surface));
+  --canvas: var(--workspace-bg);
+
+  --brand: var(--primary);
+  --brand-dark: var(--primary-dark);
+  --brand-light: var(--primary-soft);
+  --brand-ring: var(--primary-ring);
+  --ink: var(--foreground);
+  --ink-soft: var(--foreground-soft);
+  --muted: var(--foreground-muted);
+  --hairline: var(--border);
+  --ok: var(--success);
+  --bad: var(--error);
+  --on-brand: var(--on-primary);
+  --on-brand-muted: var(--on-primary-muted);
+
+  --radius: var(--agency-radius-md, var(--radius));
+  --radius-card: var(--agency-radius-lg, var(--radius-card));
+}
+
+/* Mehbub AppLayout fills the viewport; keep EGMS workspace stacking. */
+.egms-app-layout.agency-app-layout,
+.egms-app-layout.agency-app-shell {
+  min-height: 100%;
+}
+
+.egms-app-layout .agency-app-shell-main,
+.egms-app-layout .agency-app-layout-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+}
+
+.egms-app-layout .egms-app-main-column {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.egms-app-layout .app-workspace {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Main content — DS page canvas + EGMS width / scroll padding. */
+.egms-app-layout .agency-app-shell-main,
+.egms-app-layout .agency-app-layout-main {
+  padding: 0;
+}
+
+.egms-page-canvas.agency-page-canvas {
+  width: min(100%, 112rem);
+  max-width: 112rem;
+  margin-inline: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: clamp(1.5rem, 2vw, 2.25rem) clamp(1.25rem, 2.5vw, 3rem)
+    var(--app-main-end-gap);
+  gap: var(--page-stack-gap);
+}
+
+/* Main chrome footer — align with page canvas, sit below scrollable workspace */
+.egms-app-footer {
+  flex-shrink: 0;
+  width: 100%;
+  margin-top: auto;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface-canvas, var(--header-bg));
+}
+
+.egms-app-footer-bar {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 112rem);
+  max-width: 112rem;
+  margin-inline: auto;
+  min-height: var(--app-footer-min-height);
+  padding: 0.65rem clamp(1.25rem, 2.5vw, 3rem)
+    max(0.65rem, env(safe-area-inset-bottom, 0px));
+}
+
+.egms-app-footer .app-footer-copy {
+  margin: 0;
+  text-align: center;
+}
+
+/* Breadcrumbs in page chrome */
+.page-header-crumb,
+.agency-admin-page-header-crumb .agency-breadcrumb,
+.agency-workspace-page-breadcrumb .agency-breadcrumb {
+  margin-bottom: 0.25rem;
+}
+
+/* Record detail — DS header + legacy `.page-header-record` chip layout */
+.route-page:has(> .detail-layout) .agency-admin-page-header.page-header-record {
+  align-items: flex-start;
+  gap: 1rem 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-subtle, var(--agency-color-border));
+}
+
+.route-page:has(> .detail-layout) .agency-admin-page-header.page-header-record .page-header-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  border-radius: var(--radius-card, var(--agency-radius-md));
+}
+
+.route-page:has(> .detail-layout) .agency-admin-page-header.page-header-record .agency-admin-page-header-side {
+  align-items: flex-end;
+  gap: 0.65rem;
+  min-width: min(100%, 22rem);
+}
+
+.route-page:has(> .detail-layout) .agency-admin-page-header.page-header-record .agency-admin-page-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  max-width: 28rem;
+}
+
+.route-page:has(> .detail-layout) .agency-admin-page-header.page-header-record .agency-admin-header-fact {
+  min-width: 0;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--border-subtle, var(--agency-color-border));
+  border-radius: var(--radius-card, var(--agency-radius-md));
+  background: color-mix(in srgb, var(--surface-muted) 55%, transparent);
+}
+
+@media (max-width: 47.99rem) {
+  .route-page:has(> .detail-layout) .agency-admin-page-header.page-header-record {
+    flex-direction: column;
+  }
+
+  .route-page:has(> .detail-layout) .agency-admin-page-header.page-header-record .agency-admin-page-header-side {
+    align-items: flex-start;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .route-page:has(> .detail-layout) .agency-admin-page-header.page-header-record .agency-admin-page-header-meta {
+    justify-content: flex-start;
+    max-width: none;
+  }
+}
+
+.agency-breadcrumb-link--home {
+  color: var(--agency-color-muted, var(--foreground-muted));
+}
+
+.agency-breadcrumb-link--home .ui-icon,
+.agency-breadcrumb-link--home svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* In-content trail links (detail grids, stamp panels) */
+a.page-crumb-link {
+  color: var(--agency-color-muted, var(--foreground-muted));
+  font-size: var(--agency-breadcrumb-font-size, 0.875rem);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--agency-radius-sm, 6px);
+}
+
+a.page-crumb-link:hover {
+  color: var(--agency-color-text, var(--foreground));
+  text-decoration: underline;
+}
+
+a.page-crumb-link:focus-visible {
+  outline: 2px solid var(--agency-color-action-primary, var(--primary));
+  outline-offset: 2px;
+}
+
+.page-stack.agency-stack,
+.route-page.route-page-stack.agency-stack {
+  gap: var(--page-stack-gap);
+}
+
+/* Detail fields — 12-col grid with half-width cells; aside stays single column. */
+.detail-field-grid.agency-layout-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 48rem) {
+  .detail-field-grid.agency-layout-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+.detail-layout-aside .detail-field-grid .agency-grid-col {
+  grid-column: span 12;
+}
+
+/* ── EGMS Admin header (DS Button / Tooltip / Switch / Avatar / Dropdown) ── */
+.egms-admin-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  isolation: isolate;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--surface-topbar, var(--surface-card)) 92%, transparent),
+      color-mix(in srgb, var(--surface-topbar, var(--surface-card)) 88%, transparent)
+    );
+  backdrop-filter: blur(14px) saturate(1.15);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  border-bottom: 1px solid color-mix(in srgb, var(--border-subtle, var(--border)) 88%, transparent);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #fff 55%, transparent),
+    0 10px 28px color-mix(in srgb, var(--agency-color-text, #12324a) 4%, transparent);
+}
+
+.egms-admin-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.25rem;
+  min-height: 3.85rem;
+  padding: 0.55rem clamp(0.9rem, 2.2vw, 1.65rem);
+}
+
+.egms-admin-header-start,
+.egms-admin-header-end {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.egms-admin-header-start {
+  flex: 1 1 auto;
+  gap: 0.65rem;
+}
+
+.egms-admin-header-end {
+  flex: 0 0 auto;
+  gap: 0.55rem;
+}
+
+.egms-admin-header-menu.agency-button {
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 1px solid var(--border-subtle, var(--border));
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, var(--surface-canvas, var(--surface)) 88%, transparent);
+  color: var(--foreground-muted);
+  box-shadow: none;
+}
+
+.egms-admin-header-menu.agency-button:hover,
+.egms-admin-header-menu.agency-button:focus-visible {
+  color: var(--accent-primary, var(--primary));
+  border-color: color-mix(in srgb, var(--accent-primary, var(--primary)) 32%, var(--border-subtle, var(--border)));
+  background: color-mix(in srgb, var(--accent-primary, var(--primary)) 10%, var(--surface-canvas, var(--surface)));
+}
+
+.egms-admin-header-menu-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.egms-admin-header-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: min(36rem, 100%);
+}
+
+.egms-admin-header-spacer {
+  flex: 1 1 auto;
+}
+
+.egms-admin-header-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem;
+  border: 1px solid var(--border-subtle, var(--border));
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--surface-canvas, var(--surface)) 82%, transparent);
+}
+
+.egms-admin-header-theme {
+  display: inline-flex;
+  align-items: center;
+}
+
+.egms-admin-header-theme-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 2.4rem;
+  padding: 0 0.7rem 0 0.65rem;
+  border: 1px solid var(--border-subtle, var(--border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-canvas, var(--surface)) 82%, transparent);
+}
+
+.egms-admin-header-theme-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  color: var(--foreground-muted);
+}
+
+.egms-admin-header-account {
+  display: inline-flex;
+  align-items: center;
+  padding-inline-start: 0.55rem;
+  margin-inline-start: 0.1rem;
+  border-inline-start: 1px solid var(--border-subtle, var(--border));
+}
+
+/* Controls inside the new header */
+.egms-admin-header .egms-admin-header-tool.agency-button {
+  width: 2.2rem;
+  height: 2.2rem;
+  min-width: 2.2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--foreground-muted);
+  box-shadow: none;
+}
+
+.egms-admin-header .egms-admin-header-tool.agency-button:hover,
+.egms-admin-header .egms-admin-header-tool.agency-button:focus-visible,
+.egms-admin-header .egms-admin-header-tool.agency-button[aria-expanded="true"] {
+  color: var(--accent-primary, var(--primary));
+  background: color-mix(in srgb, var(--accent-primary, var(--primary)) 12%, transparent);
+}
+
+.egms-admin-header .header-chrome-menu .header-chrome-btn-unified .header-chrome-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.egms-admin-header .egms-admin-header-account-trigger.agency-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: auto;
+  height: 2.4rem;
+  min-width: 2.4rem;
+  padding: 0.15rem 0.55rem 0.15rem 0.15rem;
+  border: 1px solid var(--border-subtle, var(--border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-canvas, var(--surface)) 88%, transparent);
+  color: var(--foreground);
+  box-shadow: none;
+}
+
+.egms-admin-header .egms-admin-header-account-trigger.agency-button:hover,
+.egms-admin-header .egms-admin-header-account-trigger.agency-button:focus-visible,
+.egms-admin-header .egms-admin-header-account-trigger.agency-button[aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--accent-primary, var(--primary)) 30%, var(--border-subtle, var(--border)));
+  background: color-mix(in srgb, var(--accent-primary, var(--primary)) 8%, var(--surface-canvas, var(--surface)));
+}
+
+.egms-admin-header .header-chrome-menu .header-chrome-btn-unified .header-chrome-avatar {
+  width: 1.85rem;
+  height: 1.85rem;
+  flex: 0 0 1.85rem;
+  font-size: 0.6rem;
+}
+
+.egms-admin-header .header-chrome-menu .header-chrome-btn-profile .header-chrome-chevron {
+  width: 0.85rem;
+  height: 0.85rem;
+  flex: 0 0 0.85rem;
+  color: var(--foreground-muted);
+}
+
+.egms-admin-header .header-chrome-menu .header-chrome-panel.agency-dropdown-menu {
+  border-radius: 1rem;
+  box-shadow: var(--agency-shadow-lg, var(--shadow-lg));
+}
+
+.egms-admin-header .header-chrome-badge {
+  top: 0.15rem;
+  inset-inline-end: 0.1rem;
+}
+
+.egms-admin-header .egms-admin-header-search .app-global-search.agency-topbar-search {
+  max-width: none;
+}
+
+.egms-admin-header .app-global-search .agency-topbar-search-input,
+.egms-admin-header .app-global-search-input {
+  height: 2.4rem;
+  border-radius: 0.9rem;
+  background: color-mix(in srgb, var(--surface-canvas, var(--surface)) 90%, transparent);
+  border-color: var(--border-subtle, var(--border));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 40%, transparent);
+}
+
+.egms-admin-header .app-global-search .agency-topbar-search-input:focus-visible,
+.egms-admin-header .app-global-search-input:focus-visible {
+  border-color: color-mix(in srgb, var(--accent-primary, var(--primary)) 45%, var(--border-subtle, var(--border)));
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--accent-primary, var(--primary)) 16%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 40%, transparent);
+}
+
+@media (max-width: 63.99rem) {
+  .egms-admin-header-inner {
+    gap: 0.65rem;
+    padding-inline: 0.75rem;
+  }
+
+  .egms-admin-header-end {
+    gap: 0.4rem;
+  }
+
+  .egms-admin-header-tools {
+    padding: 0.15rem;
+  }
+
+  .egms-admin-header-account {
+    padding-inline-start: 0.4rem;
+  }
+
+  .egms-admin-header .egms-admin-header-account-trigger.agency-button {
+    padding-inline-end: 0.3rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .egms-admin-header-theme-control {
+    padding-inline: 0.45rem;
+  }
+
+  .egms-admin-header-theme-icon {
+    display: none;
+  }
+}
+
+/* Topbar search (Mehbub input + EGMS typeahead panel). */
+.app-global-search.agency-topbar-search {
+  width: 100%;
+  max-width: min(48rem, 100%);
+}
+
+.app-global-search-leading {
+  position: absolute;
+  inset-inline-start: 0.65rem;
+  top: 50%;
+  z-index: 1;
+  display: inline-flex;
+  translate: 0 -50%;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.app-global-search-leading svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.app-global-search .agency-topbar-search-input {
+  padding-inline-start: 2.35rem;
+}
+
+.app-global-search .app-global-search-field {
+  width: 100%;
+  margin: 0;
+}
+
+.app-global-search .app-global-search-field .agency-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.app-global-search-kbd {
+  position: absolute;
+  inset-inline-end: 0.55rem;
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+  font-size: 0.6875rem;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  padding: 0.1rem 0.35rem;
+  background: var(--control-bg);
+}
+
+.app-global-search-clear.agency-topbar-search-trigger {
+  position: absolute;
+  inset-inline-end: 0.25rem;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.app-global-search-panel {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  right: 0;
+  z-index: var(--z-dropdown);
+  max-height: min(24rem, 70vh);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.85rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  padding: 0.35rem;
+}
+
+.app-global-search-meta {
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.app-global-search-error {
+  color: var(--error);
+}
+
+.app-global-search-group-title {
+  margin: 0.25rem 0 0;
+  padding: 0.35rem 0.65rem 0.2rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.app-global-search-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-global-search-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.55rem;
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+.app-global-search-item:hover,
+.app-global-search-item:focus-visible {
+  background: var(--primary-surface);
+}
+
+.app-global-search-item-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.app-global-search-item-subtitle,
+.app-global-search-item-match {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.account-appearance-panel {
+  scroll-margin-top: 5.5rem;
+}
+
+.account-appearance-panel .theme-settings-panel {
+  max-width: 40rem;
+}
+
+.theme-shell-style-option.agency-button,
+.theme-preset-option.agency-button {
+  justify-content: flex-start;
+  text-align: left;
+  font-weight: 500;
+  min-height: auto;
+  height: auto;
+  padding: 0.45rem 0.55rem;
+}
+
+.egms-sidebar-foot {
+  margin-top: auto;
+}
+
+.agency-root[data-theme="dark"],
+.agency-root[data-color-mode="dark"] {
+  --primary-soft: color-mix(
+    in srgb,
+    var(--agency-color-primary, var(--primary)) 22%,
+    transparent
+  );
+  --primary-surface: color-mix(
+    in srgb,
+    var(--agency-color-primary, var(--primary)) 14%,
+    transparent
+  );
+  --secondary-soft: color-mix(
+    in srgb,
+    var(--agency-color-secondary, var(--secondary)) 22%,
+    transparent
+  );
+  --surface-muted: color-mix(
+    in srgb,
+    var(--agency-color-primary, var(--primary)) 12%,
+    transparent
+  );
+  --foreground-soft: color-mix(
+    in srgb,
+    var(--agency-color-text-primary, var(--foreground)) 88%,
+    #000
+  );
+}
+
+/* Wave 8 — full-width rows inside Mehbub FormGrid */
+.agency-form-grid > .agency-form-grid-full,
+.agency-form-grid > .page-form-grid-span-2 {
+  grid-column: 1 / -1;
+}

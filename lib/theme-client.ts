@@ -1,5 +1,6 @@
 "use client";
 
+import { DESIGN_STYLE_COOKIE, type DesignStyle } from "@/lib/design-style";
 import {
   paletteFromPreset,
   themeColorVars,
@@ -59,4 +60,12 @@ export function applyColorPreset(preset: ColorPresetId, palette?: ThemePalette) 
 
 export function applyThemeFont(font: ThemeFont) {
   document.documentElement.dataset.font = font;
+}
+
+export function writeDesignStyleCookie(style: DesignStyle) {
+  writeCookie(DESIGN_STYLE_COOKIE, style);
+}
+
+export function applyDesignStyle(style: DesignStyle) {
+  document.documentElement.dataset.designStyle = style;
 }

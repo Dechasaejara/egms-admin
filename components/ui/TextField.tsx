@@ -1,8 +1,10 @@
-import { useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
+"use client";
 
-function cx(...parts: Array<string | false | 0 | 0n | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import {
+  Input,
+  TextArea as AgencyTextArea,
+} from "@dechasaejara/react";
 
 type FieldChrome = {
   label?: ReactNode;
@@ -11,6 +13,12 @@ type FieldChrome = {
   success?: boolean;
 };
 
+function asText(node: ReactNode): string | undefined {
+  if (node == null || node === false) return undefined;
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  return undefined;
+}
+
 type TextFieldProps = FieldChrome & Omit<ComponentPropsWithoutRef<"input">, "size">;
 
 export function TextField({
@@ -18,39 +26,18 @@ export function TextField({
   hint,
   error,
   success = false,
-  id,
   className,
   ...props
 }: TextFieldProps) {
-  const generatedId = useId();
-  const fieldId = id ?? generatedId;
-  const messageId = `${fieldId}-message`;
-  const describedBy = error || hint ? messageId : undefined;
-
   return (
-    <div className="ds-field">
-      {label ? (
-        <label className="label" htmlFor={fieldId}>
-          {label}
-        </label>
-      ) : null}
-      <input
-        id={fieldId}
-        className={cx("field", error && "field-invalid", success && !error && "field-success", className)}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        {...props}
-      />
-      {error ? (
-        <span id={messageId} className="field-message field-message-error">
-          {error}
-        </span>
-      ) : hint ? (
-        <span id={messageId} className="field-message">
-          {hint}
-        </span>
-      ) : null}
-    </div>
+    <Input
+      label={asText(label) ?? (label ? String(label) : undefined)}
+      hint={asText(hint)}
+      error={asText(error)}
+      className={className}
+      data-success={success && !error ? "true" : undefined}
+      {...props}
+    />
   );
 }
 
@@ -61,38 +48,17 @@ export function TextArea({
   hint,
   error,
   success = false,
-  id,
   className,
   ...props
 }: TextAreaProps) {
-  const generatedId = useId();
-  const fieldId = id ?? generatedId;
-  const messageId = `${fieldId}-message`;
-  const describedBy = error || hint ? messageId : undefined;
-
   return (
-    <div className="ds-field">
-      {label ? (
-        <label className="label" htmlFor={fieldId}>
-          {label}
-        </label>
-      ) : null}
-      <textarea
-        id={fieldId}
-        className={cx("field", error && "field-invalid", success && !error && "field-success", className)}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        {...props}
-      />
-      {error ? (
-        <span id={messageId} className="field-message field-message-error">
-          {error}
-        </span>
-      ) : hint ? (
-        <span id={messageId} className="field-message">
-          {hint}
-        </span>
-      ) : null}
-    </div>
+    <AgencyTextArea
+      label={asText(label) ?? (label ? String(label) : undefined)}
+      hint={asText(hint)}
+      error={asText(error)}
+      className={className}
+      data-success={success && !error ? "true" : undefined}
+      {...props}
+    />
   );
 }

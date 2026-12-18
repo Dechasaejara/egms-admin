@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Field } from "@/components/ui/Bilingual";
+import { Button } from "@/components/ui/Button";
 import { t, type Locale } from "@/lib/i18n";
 import type { MaxIssueQuantity } from "@/lib/system-config";
 

@@ -1,0 +1,22 @@
+---
+description: Server lib — API envelope, auth/DAL, permissions; no client credentials or duplicate endpoints
+globs: lib/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# lib/ — server boundary
+
+- Mark privileged modules `server-only`; browser never holds service credentials
+- EGMS only via `lib/api/*` — envelope, `page`/`limit`, codes from `egms-docs`
+- Show `error.message`; log `correlationId` — never tokens/secrets/PII in logs
+- Auth: Keycloak PKCE, public client `egms-admin`; session in `lib/auth` + `lib/dal`
+- Every mutation path: authenticate → validate → authorize (`/auth/me` + ownership) → act → revalidate
+- UI hide ≠ authorization; Proxy redirects are not the permission system
+- No duplicate endpoint logic outside `lib/api/*`; no invented fields vs `egms-docs`
+- Cache only with documented freshness; never share user-specific data across users
+- Prefer DTOs/minimal fields; treat IDs and bodies as untrusted
+
+```ts
+import "server-only";
+export async function listOrganizations(params: ListParams) { /* envelope */ }
+```

@@ -1,9 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+
+function isModalDialogOpen() {
+  return Boolean(document.querySelector("dialog[open]"));
+}
 
 const INTERACTIVE =
-  "a,button,[role='button'],[role='link'],input,textarea,select,label,summary,[data-cursor='pointer'],.card-interactive,.btn,.data-grid-row";
+  "a,button,[role='button'],[role='link'],input,textarea,select,label,summary,[data-cursor='pointer'],.card-interactive,.agency-button,.create-btn,.data-grid-row";
 
 const TEXT_TARGET =
   "input,textarea,select,[contenteditable='true'],[contenteditable=''],.ProseMirror";
@@ -16,6 +21,7 @@ type TrailPoint = { x: number; y: number; id: number };
  */
 export function GlobalCursor() {
   const [enabled, setEnabled] = useState(false);
+  const [portalHost, setPortalHost] = useState<HTMLElement | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
@@ -35,6 +41,10 @@ export function GlobalCursor() {
   });
 
   useEffect(() => {
+    setPortalHost(document.body);
+  }, []);
+
+  useEffect(() => {
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => setEnabled(fine.matches && !motion.matches);
@@ -52,21 +62,29 @@ export function GlobalCursor() {
 
     document.documentElement.classList.add("egms-cursor-on");
 
+    const syncModalSuppression = () => {
+      const blocked = isModalDialogOpen();
+      document.documentElement.classList.toggle("egms-cursor-modal-open", blocked);
+    };
+
     const paint = () => {
       const s = state.current;
+      const blocked = isModalDialogOpen();
       s.rx += (s.x - s.rx) * 0.22;
       s.ry += (s.y - s.ry) * 0.22;
+
+      const show = s.visible && !s.text && !blocked;
 
       if (dotRef.current) {
         dotRef.current.style.transform = `translate3d(${s.x}px, ${s.y}px, 0) translate(-50%, -50%) scale(${
           s.down ? 0.55 : s.hover ? 0.35 : 1
         })`;
-        dotRef.current.style.opacity = s.visible && !s.text ? "1" : "0";
+        dotRef.current.style.opacity = show ? "1" : "0";
       }
       if (ringRef.current) {
         const scale = s.down ? 0.72 : s.hover ? 1.55 : 1;
         ringRef.current.style.transform = `translate3d(${s.rx}px, ${s.ry}px, 0) translate(-50%, -50%) scale(${scale})`;
-        ringRef.current.style.opacity = s.visible && !s.text ? (s.hover ? "0.95" : "0.75") : "0";
+        ringRef.current.style.opacity = show ? (s.hover ? "0.95" : "0.75") : "0";
         ringRef.current.dataset.hover = s.hover ? "1" : "0";
       }
       if (trailRef.current) {
@@ -74,7 +92,7 @@ export function GlobalCursor() {
         for (let i = 0; i < nodes.length; i += 1) {
           const el = nodes[i] as HTMLElement;
           const point = s.trails[i];
-          if (!point) {
+          if (!point || !show) {
             el.style.opacity = "0";
             continue;
           }
@@ -120,6 +138,15 @@ export function GlobalCursor() {
       state.current.down = false;
     };
 
+    syncModalSuppression();
+    const modalObserver = new MutationObserver(syncModalSuppression);
+    modalObserver.observe(document.documentElement, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["open"],
+    });
+
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
     window.addEventListener("pointerup", onUp, { passive: true });
@@ -127,7 +154,9 @@ export function GlobalCursor() {
 
     return () => {
       cancelAnimationFrame(rafRef.current);
+      modalObserver.disconnect();
       document.documentElement.classList.remove("egms-cursor-on");
+      document.documentElement.classList.remove("egms-cursor-modal-open");
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
@@ -135,9 +164,9 @@ export function GlobalCursor() {
     };
   }, [enabled]);
 
-  if (!enabled) return null;
+  if (!enabled || !portalHost) return null;
 
-  return (
+  return createPortal(
     <div ref={rootRef} className="egms-cursor" aria-hidden>
       <div ref={trailRef} className="egms-cursor-trail">
         {Array.from({ length: 8 }, (_, i) => (
@@ -146,6 +175,7 @@ export function GlobalCursor() {
       </div>
       <div ref={ringRef} className="egms-cursor-ring" />
       <div ref={dotRef} className="egms-cursor-dot" />
-    </div>
+    </div>,
+    portalHost,
   );
 }

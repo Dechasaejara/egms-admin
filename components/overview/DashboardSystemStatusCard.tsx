@@ -1,4 +1,9 @@
-import { DashboardSection } from "@/components/overview/DashboardSection";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@dechasaejara/react";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { DashboardHealthItem } from "@/lib/dashboard";
 import { t, type Locale } from "@/lib/i18n";
@@ -15,27 +20,27 @@ export function DashboardSystemStatusCard({
   if (!healthStatus && healthItems.length === 0) return null;
 
   return (
-    <section className="card dashboard-lome-status ui-surface-pad">
-      <DashboardSection
-        title={t(locale, "overview.systemStatusTitle")}
-        description={t(locale, "overview.healthDescription")}
-      />
+    <Card variant="outlined" padding="md">
+      <CardHeader>
+        <CardTitle>{t(locale, "overview.systemStatusTitle")}</CardTitle>
+        <CardDescription>{t(locale, "overview.healthDescription")}</CardDescription>
+      </CardHeader>
       {healthStatus ? (
-        <div className="mt-3">
+        <div>
           <StatusBadge status={healthStatus} locale={locale} />
         </div>
       ) : null}
       {healthItems.length > 0 ? (
-        <ul className="dashboard-lome-status-list mt-4">
+        <ul className="egms-dashboard-status-list">
           {healthItems.map((item) => (
             <li key={item.name}>
-              <span className="dashboard-lome-status-dot" data-status={item.status} aria-hidden />
-              <span className="dashboard-lome-status-name">{item.name}</span>
+              <span className="egms-dashboard-status-dot" data-status={item.status} aria-hidden />
+              <span className="egms-dashboard-status-name">{item.name}</span>
               <StatusBadge status={item.status} locale={locale} />
             </li>
           ))}
         </ul>
       ) : null}
-    </section>
+    </Card>
   );
 }

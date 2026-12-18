@@ -14,7 +14,7 @@ import { setOrganizationAction } from "@/lib/actions/organizations";
 import { NavIcon } from "@/components/layout/NavIcon";
 import { geoLabel } from "@/components/ui/Bilingual";
 import { Dropdown } from "@/components/ui/Dropdown";
-import { Spinner } from "@/components/ui/Feedback";
+import { Spinner } from "@dechasaejara/react";
 import { useSetOrganizationScopeListLoading } from "@/components/ui/OrganizationScopeTransition";
 import { t, type Locale } from "@/lib/i18n";
 import { ALL_ORGANIZATIONS } from "@/lib/organization-scope";

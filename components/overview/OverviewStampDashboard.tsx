@@ -1,12 +1,23 @@
 import Link from "next/link";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Inline,
+  PageStat,
+  Sparkline,
+  Stack,
+  Tag,
+} from "@dechasaejara/react";
 import { NavIcon } from "@/components/layout/NavIcon";
+import { ButtonLink } from "@/components/ui/Button";
+import { Surface } from "@/components/ui/Card";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
-import { DashboardSection } from "@/components/overview/DashboardSection";
 import { OverviewStampDashboardFilters } from "@/components/overview/OverviewStampDashboardFilters";
 import { OverviewStampRefreshButton } from "@/components/overview/OverviewStampRefreshButton";
 import { OverviewStampStatusChart } from "@/components/overview/OverviewStampStatusChart";
 import { SectionFailure } from "@/components/ui/QueryState";
-import { iconTileToneAttrs, type ThemeTone } from "@/components/theme";
 import { formatQty } from "@/lib/format";
 import { statusLabel, t, type Locale } from "@/lib/i18n";
 import { ALL_ORGANIZATIONS } from "@/lib/organization-scope";
@@ -23,30 +34,26 @@ import {
 import { stampListOrganizationParam } from "@/lib/stamp-list-organization.server";
 import { queryStampScopeOrganizations } from "@/lib/stamps/scope-organizations";
 
-const KPI_TONES: ThemeTone[] = ["primary", "info", "success", "warn"];
+type TagTone = "green" | "amber" | "blue" | "neutral";
+type SparkTone = "primary" | "success" | "warning";
+
+const KPI_TONES: Array<{ tag: TagTone; icon?: "success" | "warning"; spark: SparkTone }> = [
+  { tag: "blue", spark: "primary" },
+  { tag: "blue", spark: "primary" },
+  { tag: "green", icon: "success", spark: "success" },
+  { tag: "amber", icon: "warning", spark: "warning" },
+];
 
 function firstParam(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
 }
 
-function Sparkline() {
-  return (
-    <svg className="dashboard-lome-sparkline" viewBox="0 0 88 32" aria-hidden>
-      <path
-        d="M0 24 L16 18 L32 22 L48 12 L64 16 L88 8 V32 H0 Z"
-        fill="currentColor"
-        opacity="0.16"
-      />
-      <path
-        d="M0 24 L16 18 L32 22 L48 12 L64 16 L88 8"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+function sparkValues(seed: number) {
+  const base = Math.max(4, Math.round(Math.log10(Math.max(seed, 1) + 1) * 10));
+  return Array.from({ length: 10 }, (_, i) => {
+    const wave = ((i * 17 + seed) % 9) - 4;
+    return Math.max(1, base + wave + (i % 3));
+  });
 }
 
 type KpiCard = {
@@ -93,11 +100,10 @@ export async function OverviewStampDashboard({
   return (
     <section className="overview-stamp-dashboard" id="overview-stamp-live-panel">
       <div className="overview-stamp-dashboard-head">
-        <DashboardSection
-          title={t(locale, "overview.stampLiveTitle")}
-          description={t(locale, "overview.stampLiveDescription")}
-          className="overview-stamp-dashboard-title"
-        />
+        <CardHeader className="overview-stamp-dashboard-title">
+          <CardTitle>{t(locale, "overview.stampLiveTitle")}</CardTitle>
+          <CardDescription>{t(locale, "overview.stampLiveDescription")}</CardDescription>
+        </CardHeader>
         <div className="overview-stamp-dashboard-actions">
           <OverviewStampRefreshButton locale={locale} />
           {organizations.ok ? (
@@ -114,28 +120,28 @@ export async function OverviewStampDashboard({
         </div>
       </div>
 
-      <OverviewStampDashboardFilters
-        locale={locale}
-        domain={domain}
-        selectedStatus={selectedStatus}
-        organizationId={organizationId}
-        domainTotals={model?.domainTotals}
-        statusRows={model?.rows}
-        statusBreakdown={model?.statusBreakdown ?? organizationId !== ALL_ORGANIZATIONS}
-      />
-
-      {!model ? (
-        <div className="mt-4">
-          <SectionFailure locale={locale} message={t(locale, "error.unavailable")} />
-        </div>
-      ) : (
-        <OverviewStampDashboardBody
+      <Stack gap="lg">
+        <OverviewStampDashboardFilters
           locale={locale}
-          model={model}
           domain={domain}
           selectedStatus={selectedStatus}
+          organizationId={organizationId}
+          domainTotals={model?.domainTotals}
+          statusRows={model?.rows}
+          statusBreakdown={model?.statusBreakdown ?? organizationId !== ALL_ORGANIZATIONS}
         />
-      )}
+
+        {!model ? (
+          <SectionFailure locale={locale} message={t(locale, "error.unavailable")} />
+        ) : (
+          <OverviewStampDashboardBody
+            locale={locale}
+            model={model}
+            domain={domain}
+            selectedStatus={selectedStatus}
+          />
+        )}
+      </Stack>
     </section>
   );
 }
@@ -239,15 +245,13 @@ function OverviewStampDashboardBody({
         total={displayTotal}
       />
 
-      <div className="overview-stamp-cta card ui-surface-pad">
+      <Surface className="overview-stamp-cta">
         <div>
           <p className="ui-section-title">{t(locale, "overview.stampLiveCtaTitle")}</p>
           <p className="ui-section-desc">{t(locale, "overview.stampLiveCtaBody")}</p>
         </div>
-        <Link href={listHref} className="btn">
-          {t(locale, "overview.stampLiveOpenList")}
-        </Link>
-      </div>
+        <ButtonLink href={listHref}>{t(locale, "overview.stampLiveOpenList")}</ButtonLink>
+      </Surface>
     </div>
   );
 }
@@ -294,12 +298,12 @@ function OverviewStampAllOrgsBody({
   return (
     <div className="overview-stamp-body">
       <OverviewStampKpiRow locale={locale} kpis={kpis} />
-      <div className="overview-stamp-cta card ui-surface-pad">
+      <Surface className="overview-stamp-cta">
         <div>
           <p className="ui-section-title">{t(locale, "overview.stampLiveCtaTitle")}</p>
           <p className="ui-section-desc">{t(locale, "overview.stampLiveAllOrgsHint")}</p>
         </div>
-      </div>
+      </Surface>
     </div>
   );
 }
@@ -312,33 +316,48 @@ function OverviewStampKpiRow({
   kpis: KpiCard[];
 }) {
   return (
-    <div className="dashboard-lome-kpi-row">
-      {kpis.map((kpi, index) => (
-        <Link
-          key={kpi.key}
-          href={kpi.href}
-          className="card dashboard-lome-kpi ui-surface-pad card-interactive"
-        >
-          <div className="dashboard-lome-kpi-top">
-            <div
-              className="icon-tile dashboard-lome-kpi-icon"
-              {...iconTileToneAttrs(KPI_TONES[index % KPI_TONES.length])}
-              aria-hidden
-            >
-              <NavIcon name={kpi.icon} />
-            </div>
-            <Sparkline />
-          </div>
-          <p className="ui-section-desc dashboard-lome-kpi-label">{kpi.label}</p>
-          <p className="ui-metric-value dashboard-lome-kpi-value overview-stamp-kpi-value">
-            <span>{formatQty(kpi.value, locale)}</span>
-            <span className="overview-stamp-kpi-pct" aria-label={`${kpi.share}%`}>
-              {kpi.share}%
-            </span>
-          </p>
-          <p className="dashboard-lome-kpi-delta">{kpi.hint}</p>
-        </Link>
-      ))}
+    <div className="mehbub-widget-grid">
+      {kpis.map((kpi, index) => {
+        const tone = KPI_TONES[index % KPI_TONES.length];
+        const iconClass = tone.icon
+          ? `mehbub-kpi-icon mehbub-kpi-icon--${tone.icon}`
+          : "mehbub-kpi-icon";
+        return (
+          <Card key={kpi.key} asChild variant="outlined" padding="md" interactive>
+            <Link href={kpi.href} className="egms-dashboard-kpi-link">
+              <Inline gap="sm" align="start" justify="between">
+                <Stack gap="xs">
+                  <PageStat
+                    label={kpi.label}
+                    value={
+                      <span className="overview-stamp-kpi-value">
+                        <span>{formatQty(kpi.value, locale)}</span>
+                        <span className="overview-stamp-kpi-pct" aria-label={`${kpi.share}%`}>
+                          {kpi.share}%
+                        </span>
+                      </span>
+                    }
+                  />
+                  <Tag size="sm" tone={tone.tag}>
+                    {kpi.hint}
+                  </Tag>
+                </Stack>
+                <span className={iconClass} aria-hidden>
+                  <NavIcon name={kpi.icon} />
+                </span>
+              </Inline>
+              <div className="egms-dashboard-spark">
+                <Sparkline
+                  values={sparkValues(kpi.value)}
+                  tone={tone.spark}
+                  height={44}
+                  ariaLabel={kpi.label}
+                />
+              </div>
+            </Link>
+          </Card>
+        );
+      })}
     </div>
   );
 }

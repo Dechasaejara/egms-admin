@@ -1,4 +1,13 @@
 import type { ReactNode } from "react";
+import {
+  DetailLayout as AgencyDetailLayout,
+  DetailMeta as AgencyDetailMeta,
+  DetailSummary as AgencyDetailSummary,
+  GridCol,
+  LayoutGrid,
+  SectionTitle,
+  CaptionText,
+} from "@dechasaejara/react";
 import { NavIcon } from "@/components/layout/NavIcon";
 import { DetailSectionTabs } from "@/components/ui/DetailSectionTabs";
 
@@ -13,35 +22,21 @@ export function DetailLayout({
   sectionTabs?: boolean;
 }) {
   return (
-    <div className="detail-layout detail-layout--record">
-      {sectionTabs ? <DetailSectionTabs /> : null}
-      <div className="detail-layout-body">
-        <div className="detail-layout-main">
-          <div className="detail-stage">{main}</div>
-        </div>
-        {aside ? <aside className="detail-layout-aside">{aside}</aside> : null}
-      </div>
-    </div>
+    <AgencyDetailLayout
+      className="detail-layout detail-layout--record"
+      tabs={sectionTabs ? <DetailSectionTabs /> : undefined}
+      main={main}
+      aside={aside}
+    />
   );
 }
 
 export function DetailSummary({ children }: { children: ReactNode }) {
-  return <dl className="detail-summary">{children}</dl>;
+  return <AgencyDetailSummary>{children}</AgencyDetailSummary>;
 }
 
 export function DetailMeta({ label, value }: { label: string; value: ReactNode }) {
-  const pill =
-    typeof value === "string" || typeof value === "number" ? (
-      <span className="detail-value-pill">{value}</span>
-    ) : (
-      value
-    );
-  return (
-    <div className="detail-meta">
-      <dt className="detail-meta-label">{label}</dt>
-      <dd className="detail-meta-value">{pill}</dd>
-    </div>
-  );
+  return <AgencyDetailMeta label={label} value={value} />;
 }
 
 export function DetailPanel({
@@ -67,39 +62,62 @@ export function DetailPanel({
   tabLabel?: string;
   tabIcon?: string;
 }) {
-  const toneClass = tone === "aside" ? "detail-panel-aside" : "";
+  const hasHead = Boolean(title || description || icon || actions);
   return (
     <section
       id={id}
-      className={`detail-panel ${toneClass} ${className}`.trim()}
+      className={[
+        "agency-admin-detail-panel",
+        "detail-panel",
+        tone === "aside" ? "agency-admin-detail-panel--aside detail-panel-aside" : "",
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
       data-tab-label={tabLabel}
       data-tab-icon={tabIcon}
     >
-      {title || description || icon || actions ? (
-        <div className="detail-panel-head">
-          <div className="detail-panel-heading">
+      {hasHead ? (
+        <div className="agency-admin-detail-panel-head detail-panel-head">
+          <div className="agency-admin-detail-panel-heading detail-panel-heading">
             {icon ? (
-              <span className="icon-tile">{icon}</span>
+              <span className="agency-admin-detail-panel-icon icon-tile" aria-hidden>
+                {icon}
+              </span>
             ) : title ? (
               <span className="icon-tile detail-panel-mark" aria-hidden>
                 <NavIcon name="record" />
               </span>
             ) : null}
             <div className="min-w-0">
-              {title ? <h2 className="ui-section-title detail-panel-title">{title}</h2> : null}
-              {description ? <p className="ui-section-desc detail-panel-desc">{description}</p> : null}
+              {title ? (
+                <SectionTitle className="detail-panel-title">{title}</SectionTitle>
+              ) : null}
+              {description ? (
+                <CaptionText className="agency-admin-detail-panel-desc detail-panel-desc">
+                  {description}
+                </CaptionText>
+              ) : null}
             </div>
           </div>
-          {actions ? <div className="detail-panel-actions">{actions}</div> : null}
+          {actions ? (
+            <div className="agency-admin-detail-panel-actions detail-panel-actions">
+              {actions}
+            </div>
+          ) : null}
         </div>
       ) : null}
-      <div className="detail-panel-body">{children}</div>
+      <div className="agency-admin-detail-panel-body detail-panel-body">{children}</div>
     </section>
   );
 }
 
 export function DetailFieldGrid({ children }: { children: ReactNode }) {
-  return <dl className="detail-field-grid">{children}</dl>;
+  return (
+    <LayoutGrid as="dl" gap="md" className="detail-field-grid agency-layout-grid">
+      {children}
+    </LayoutGrid>
+  );
 }
 
 export function DetailField({
@@ -115,7 +133,12 @@ export function DetailField({
 }) {
   const empty = value === undefined || value === null || value === "";
   return (
-    <div className={`detail-field${icon ? " detail-field-with-icon" : ""}`}>
+    <GridCol
+      as="div"
+      span="full"
+      md={6}
+      className={`detail-field agency-grid-col${icon ? " detail-field-with-icon" : ""}`}
+    >
       {icon ? (
         <span className="detail-field-icon" aria-hidden>
           <NavIcon name={icon} />
@@ -135,7 +158,7 @@ export function DetailField({
           {empty ? "—" : value}
         </dd>
       </div>
-    </div>
+    </GridCol>
   );
 }
 

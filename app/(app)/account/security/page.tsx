@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { OidcAccountSecurityPanel } from "@/components/account/OidcAccountSecurityPanel";
 import { DetailPanel } from "@/components/ui/DetailLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -32,9 +31,9 @@ export default async function AccountSecurityPage() {
         ) : (
           <DetailPanel title={t(locale, "account.localPasswordTitle")}>
             <p className="text-sm text-muted">{t(locale, "account.localPasswordLead")}</p>
-            <Link className="btn btn-primary mt-4 inline-flex" href="/login/change-password">
+            <ButtonLink href="/login/change-password" variant="primary" className="mt-4">
               {t(locale, "login.changePasswordTitle")}
-            </Link>
+            </ButtonLink>
           </DetailPanel>
         )}
       </PageListShell>

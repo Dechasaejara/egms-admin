@@ -1,6 +1,15 @@
 import Link from "next/link";
+import { AppBreadcrumb } from "@/components/ui/AppBreadcrumb";
 import type { StampCrumb } from "@/lib/stamp-nav";
 import { t, type Locale } from "@/lib/i18n";
+
+function stampCrumbItems(crumbs: StampCrumb[]) {
+  return crumbs.map((crumb, index) => {
+    const isLast = index === crumbs.length - 1;
+    const href = crumb.href && index < crumbs.length - 1 ? crumb.href : undefined;
+    return { label: crumb.label, href };
+  });
+}
 
 export function StampBreadcrumb({
   locale,
@@ -9,38 +18,13 @@ export function StampBreadcrumb({
   locale: Locale;
   crumbs: StampCrumb[];
 }) {
-  if (!crumbs.length) return null;
-
   return (
-    <nav className="page-crumb" aria-label={t(locale, "common.breadcrumb")}>
-      <ol>
-        {crumbs.map((crumb, index) => {
-          const isCurrent = !crumb.href || index === crumbs.length - 1;
-          return (
-            <li
-              key={`${crumb.label}-${index}`}
-              className={isCurrent && !crumb.href ? "page-crumb-current" : undefined}
-              aria-current={isCurrent && !crumb.href ? "page" : undefined}
-            >
-              {crumb.href && index < crumbs.length - 1 ? (
-                <Link href={crumb.href} className="page-crumb-link">
-                  {crumb.label}
-                </Link>
-              ) : (
-                <span className={isCurrent ? "page-crumb-current" : "page-crumb-muted"}>
-                  {crumb.label}
-                </span>
-              )}
-              {index < crumbs.length - 1 ? (
-                <span className="page-crumb-sep" aria-hidden>
-                  /
-                </span>
-              ) : null}
-            </li>
-          );
-        })}
-      </ol>
-    </nav>
+    <AppBreadcrumb
+      ariaLabel={t(locale, "common.breadcrumb")}
+      items={stampCrumbItems(crumbs)}
+      className="page-header-crumb"
+      homeIconMuted={false}
+    />
   );
 }
 
@@ -67,7 +51,7 @@ export function StampHierarchyRail({
                 ›
               </span>
             ) : null}
-            <Link href={crumb.href!} className="page-crumb-link">
+            <Link href={crumb.href!} className="agency-breadcrumb-link">
               {crumb.label}
             </Link>
           </li>

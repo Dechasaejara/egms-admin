@@ -1,5 +1,6 @@
 "use client";
 
+import { Input } from "@dechasaejara/react";
 import { THEME_PALETTE_FIELDS } from "@/components/theme/constants";
 import { useTheme } from "@/components/theme/ThemeContext";
 import { t, type Locale } from "@/lib/i18n";
@@ -12,16 +13,19 @@ export function ThemePaletteFields({ locale }: { locale: Locale }) {
       <p className="theme-preset-heading">{t(locale, "common.theme.explore")}</p>
       <div className="theme-color-fields">
         {THEME_PALETTE_FIELDS.map((field) => (
-          <label key={field.key} className="theme-color-field">
-            <span className="theme-color-label">{t(locale, field.labelKey)}</span>
-            <input
-              className="theme-color-input"
-              type="color"
-              value={palette[field.key]}
-              aria-label={t(locale, field.labelKey)}
-              onChange={(event) => setPaletteColor(field.key, event.target.value)}
-            />
-          </label>
+          <Input
+            key={field.key}
+            type="color"
+            size="sm"
+            label={t(locale, field.labelKey)}
+            classNames={{
+              root: "theme-color-field",
+              label: "theme-color-label",
+              input: "theme-color-input agency-input",
+            }}
+            value={palette[field.key]}
+            onChange={(event) => setPaletteColor(field.key, event.target.value)}
+          />
         ))}
       </div>
     </div>

@@ -12,6 +12,7 @@ import { PrintPoolPanel } from "@/components/stamps/PrintPoolPanel";
 import { StampBatchGenerationPanel } from "@/components/stamps/StampBatchGenerationPanel";
 import { UidBatchGenerateForm } from "@/components/uid/UidBatchGenerateForm";
 import { BilingualName } from "@/components/ui/Bilingual";
+import { ButtonLink } from "@/components/ui/Button";
 import { DataGrid } from "@/components/ui/DataGrid";
 import {
   DetailField,

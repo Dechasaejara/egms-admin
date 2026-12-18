@@ -2,10 +2,15 @@
 
 import Link from "next/link";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
-import { Spinner } from "@/components/ui/Feedback";
+import {
+  Button as AgencyButton,
+  type ButtonSize as AgencyButtonSize,
+  type ButtonVariant as AgencyButtonVariant,
+} from "@dechasaejara/react";
 import { PlusIcon } from "@/components/ui/PlusIcon";
+import { t, type Locale } from "@/lib/i18n";
 
-/** Crown UI hierarchy: primary → accent actions; secondary/tertiary → alternatives; ghost/text → low emphasis; danger → destructive. */
+/** Crown UI hierarchy preserved for call sites; mapped onto Mehbub Button. */
 export type ButtonVariant =
   | "primary"
   | "secondary"
@@ -15,15 +20,33 @@ export type ButtonVariant =
   | "accent"
   | "create";
 
-/** Filled (default), outline, or text-only — matches Crown filled / outlined / text rows. */
 export type ButtonAppearance = "filled" | "outline" | "text";
-
 export type ButtonLayout = "inline" | "full";
 export type ButtonTone = "default" | "inverse";
 export type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl";
 
 function cx(...parts: Array<string | false | undefined>) {
   return parts.filter(Boolean).join(" ");
+}
+
+function mapVariant(
+  variant: ButtonVariant,
+  appearance: ButtonAppearance,
+): AgencyButtonVariant {
+  if (appearance === "outline") return "outline";
+  if (appearance === "text" || variant === "ghost") return "ghost";
+  if (variant === "danger") return "destructive";
+  if (variant === "accent") return "tinted";
+  if (variant === "create") return "primary";
+  if (variant === "secondary") return "secondary";
+  if (variant === "tertiary") return "tertiary";
+  return "primary";
+}
+
+function mapSize(size: ButtonSize): AgencyButtonSize {
+  if (size === "xs" || size === "sm") return "sm";
+  if (size === "lg" || size === "xl") return "lg";
+  return "md";
 }
 
 function resolveAppearance(
@@ -33,30 +56,6 @@ function resolveAppearance(
   if (appearance) return appearance;
   if (variant === "ghost") return "text";
   return "filled";
-}
-
-function variantClasses(variant: ButtonVariant, compact?: boolean) {
-  if (variant === "create") {
-    return cx("create-btn", compact && "data-grid-create-btn");
-  }
-  return cx("btn", `btn-${variant}`);
-}
-
-function appearanceClasses(variant: ButtonVariant, appearance: ButtonAppearance) {
-  if (variant === "create" || variant === "accent") return undefined;
-  if (appearance === "outline") return "btn-outline";
-  if (appearance === "text") return variant === "ghost" ? undefined : "btn-text";
-  return undefined;
-}
-
-function layoutClasses(layout: ButtonLayout) {
-  return layout === "full" ? "w-full min-[480px]:w-auto" : undefined;
-}
-
-function sizeClasses(variant: ButtonVariant, size: ButtonSize) {
-  if (variant === "create" && size === "md") return undefined;
-  if (size === "md") return undefined;
-  return `btn-${size}`;
 }
 
 type SharedProps = {
@@ -76,41 +75,6 @@ type SharedProps = {
 export type ButtonProps = SharedProps &
   Omit<ComponentPropsWithoutRef<"button">, "children">;
 
-function ButtonContent({
-  variant,
-  loading,
-  loadingLabel,
-  icon,
-  iconPosition = "start",
-  children,
-}: Pick<
-  SharedProps,
-  "variant" | "loading" | "loadingLabel" | "icon" | "iconPosition" | "children"
->) {
-  if (loading) {
-    return (
-      <>
-        <Spinner className="spinner spinner-inline" />
-        {loadingLabel ? <span className="btn-label">{loadingLabel}</span> : null}
-      </>
-    );
-  }
-
-  const iconEl = icon ? (
-    <span className={variant === "create" ? "create-btn-icon" : "btn-icon"} aria-hidden>
-      {icon}
-    </span>
-  ) : null;
-
-  return (
-    <>
-      {icon && iconPosition === "start" ? iconEl : null}
-      {children ? <span className="btn-label">{children}</span> : null}
-      {icon && iconPosition === "end" ? iconEl : null}
-    </>
-  );
-}
-
 export function Button({
   variant = "primary",
   appearance,
@@ -129,34 +93,35 @@ export function Button({
   ...props
 }: ButtonProps) {
   const resolvedAppearance = resolveAppearance(variant, appearance);
+  const agencyVariant = mapVariant(variant, resolvedAppearance);
+  const leading = iconPosition !== "end" ? icon : undefined;
+  const trailing = iconPosition === "end" ? icon : undefined;
 
   return (
-    <button
+    <AgencyButton
       type={type}
+      variant={agencyVariant}
+      size={mapSize(size)}
+      loading={loading}
+      loadingText={loadingLabel}
+      leadingIcon={leading}
+      trailingIcon={trailing}
+      fullWidth={layout === "full"}
+      disabled={disabled}
       className={cx(
-        variantClasses(variant, compact),
-        appearanceClasses(variant, resolvedAppearance),
-        sizeClasses(variant, size),
-        layoutClasses(layout),
+        variant === "create" && "create-btn",
+        variant === "create" && compact && "data-grid-create-btn",
+        tone === "inverse" && "btn-tone-inverse",
         className,
       )}
       data-tone={tone === "inverse" ? "inverse" : undefined}
       data-size={size}
       data-appearance={variant === "create" ? "filled" : resolvedAppearance}
-      disabled={disabled || loading}
-      aria-busy={loading || props["aria-busy"]}
+      data-egms-variant={variant}
       {...props}
     >
-      <ButtonContent
-        variant={variant}
-        loading={loading}
-        loadingLabel={loadingLabel}
-        icon={icon}
-        iconPosition={iconPosition}
-      >
-        {children}
-      </ButtonContent>
-    </button>
+      {children}
+    </AgencyButton>
   );
 }
 
@@ -177,25 +142,31 @@ export function ButtonLink({
   ...props
 }: ButtonLinkProps) {
   const resolvedAppearance = resolveAppearance(variant, appearance);
+  const agencyVariant = mapVariant(variant, resolvedAppearance);
+  const leading = iconPosition !== "end" ? icon : undefined;
+  const trailing = iconPosition === "end" ? icon : undefined;
 
   return (
-    <Link
+    <AgencyButton
+      variant={agencyVariant}
+      size={mapSize(size)}
+      leadingIcon={leading}
+      trailingIcon={trailing}
+      fullWidth={layout === "full"}
+      asChild
       className={cx(
-        variantClasses(variant, compact),
-        appearanceClasses(variant, resolvedAppearance),
-        sizeClasses(variant, size),
-        layoutClasses(layout),
+        variant === "create" && "create-btn",
+        variant === "create" && compact && "data-grid-create-btn",
+        tone === "inverse" && "btn-tone-inverse",
         className,
       )}
       data-tone={tone === "inverse" ? "inverse" : undefined}
       data-size={size}
       data-appearance={variant === "create" ? "filled" : resolvedAppearance}
-      {...props}
+      data-egms-variant={variant}
     >
-      <ButtonContent variant={variant} icon={icon} iconPosition={iconPosition}>
-        {children}
-      </ButtonContent>
-    </Link>
+      <Link {...props}>{children}</Link>
+    </AgencyButton>
   );
 }
 
@@ -240,5 +211,45 @@ export function CreateLink({
     >
       {children}
     </ButtonLink>
+  );
+}
+
+/** Pending-aware submit/action control (egms forms). */
+export function ActionButton({
+  locale,
+  pending,
+  children,
+  variant = "primary",
+  layout = "full",
+  className,
+  label,
+  pendingLabel,
+  type = "submit",
+  disabled,
+}: {
+  locale: Locale;
+  pending: boolean;
+  children: ReactNode;
+  variant?: ButtonVariant;
+  layout?: ButtonLayout;
+  className?: string;
+  label?: string;
+  pendingLabel?: string;
+  type?: "submit" | "button";
+  disabled?: boolean;
+}) {
+  return (
+    <Button
+      type={type}
+      variant={variant}
+      layout={layout}
+      className={className}
+      disabled={disabled}
+      loading={pending}
+      loadingLabel={pendingLabel ?? t(locale, "common.working")}
+      aria-label={label}
+    >
+      {children}
+    </Button>
   );
 }

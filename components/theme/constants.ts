@@ -1,3 +1,4 @@
+import { DESIGN_STYLES, type DesignStyle } from "@/lib/design-style";
 import {
   COLOR_PRESET_IDS,
   FONTS,
@@ -7,7 +8,8 @@ import {
   type ThemePalette,
 } from "@/lib/theme";
 
-export { COLOR_PRESET_IDS, FONTS, THEMES };
+export { COLOR_PRESET_IDS, DESIGN_STYLES, FONTS, THEMES };
+export type { DesignStyle };
 
 export const THEME_MODE_LABEL_KEYS = {
   light: "common.theme.light",
@@ -35,4 +37,14 @@ export const THEME_FONT_LABEL_KEYS: Record<ThemeFont, string> = {
   nunito: "common.theme.fonts.nunito",
   manrope: "common.theme.fonts.manrope",
   dm: "common.theme.fonts.dm",
+};
+
+export const DESIGN_STYLE_LABEL_KEYS: Record<DesignStyle, string> = {
+  modern: "common.theme.shellStyles.modern",
+  minimalist: "common.theme.shellStyles.minimalist",
+  flat: "common.theme.shellStyles.flat",
+  glassmorphism: "common.theme.shellStyles.glassmorphism",
+  neumorphism: "common.theme.shellStyles.neumorphism",
+  neobrutalism: "common.theme.shellStyles.neobrutalism",
+  bento: "common.theme.shellStyles.bento",
 };

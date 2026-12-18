@@ -1,0 +1,36 @@
+---
+description: Design-system adapters + layout chrome — stable import surface for DS/Next upgrades
+globs: components/ui/**/*.{ts,tsx},components/layout/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# components/ — DS adapters & chrome
+
+| Path | Role |
+| --- | --- |
+| `ui/*` | Thin 1:1 adapters → `@dechasaejara/react` only |
+| `layout/*` | AppShell / headers — compose adapters |
+
+## Import law
+
+- `features` / `app` / `layout` → `@/components/ui/*` only (target state)
+- Only `components/ui/*` imports `@dechasaejara/react` controls
+
+## DS gap
+
+Missing control → stop → tell human:
+
+```text
+DS gap — publish required
+Need: <component + props>
+Ask: add to @dechasaejara/react, publish, bump here
+Won't: local fork
+```
+
+## Upgrades
+
+- DS/Next bumps: retarget adapters + providers first; keep features stable
+- One bump slice at a time; no redesign + feature + bump together
+- No deep DS internals; no copy-paste of DS source into this repo
+- Do not thicken Crown / bridge CSS; remove only in a dedicated cleanup slice
+- Motion: purposeful, DS-first, honor reduced-motion; no decorative noise

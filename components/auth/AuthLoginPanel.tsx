@@ -1,7 +1,6 @@
 "use client";
 
 import { LoginForm } from "@/components/forms/LoginForm";
-import { LoginShieldIcon } from "@/components/auth/LoginIcons";
 import { OidcLoginButton } from "@/components/auth/OidcLoginButton";
 import { useOidcSessionResume } from "@/components/auth/useOidcSessionResume";
 import { t, type Locale } from "@/lib/i18n";
@@ -25,12 +24,7 @@ export function AuthLoginPanel({
   );
 
   return (
-    <section className="login-signin-panel" aria-labelledby="login-signin-heading">
-      <h2 id="login-signin-heading" className="login-signin-title">
-        {t(locale, "login.signInTitle")}
-      </h2>
-      <p className="login-signin-lead">{t(locale, "login.body")}</p>
-
+    <section className="login-signin-panel" aria-label={t(locale, "login.oidcSignIn")}>
       <div className="login-auth-stack">
         <OidcLoginButton
           locale={locale}
@@ -47,17 +41,12 @@ export function AuthLoginPanel({
             ) : null}
             <LoginForm locale={locale} nextPath={nextPath} />
             {oidcPrimary ? (
-              <p className="login-auth-local-hint">{t(locale, "login.localDevHint")}</p>
+              <p className="login-auth-local-hint">
+                {t(locale, "login.localDevHint")}
+              </p>
             ) : null}
           </>
-        ) : (
-          <p className="login-security-notice">
-            <span className="login-security-icon">
-              <LoginShieldIcon />
-            </span>
-            <span>{t(locale, "login.oidcOnlyHint")}</span>
-          </p>
-        )}
+        ) : null}
       </div>
     </section>
   );

@@ -1,66 +1,37 @@
 "use client";
 
+import { useCallback, useMemo, type ReactNode } from "react";
 import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+  ToastProvider as AgencyToastProvider,
+  useToast as useAgencyToast,
+} from "@dechasaejara/react";
 
 export type ToastKind = "ok" | "error";
-
-type ToastItem = {
-  id: string;
-  message: string;
-  kind: ToastKind;
-};
 
 type ToastContextValue = {
   show: (message: string, kind: ToastKind) => void;
 };
 
-const ToastContext = createContext<ToastContextValue | null>(null);
-
-const TOAST_DURATION_MS = 4500;
-
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toasts, setToasts] = useState<ToastItem[]>([]);
-
-  const show = useCallback((message: string, kind: ToastKind) => {
-    if (!message) return;
-    const id = crypto.randomUUID();
-    setToasts((current) => [...current, { id, message, kind }]);
-    window.setTimeout(() => {
-      setToasts((current) => current.filter((toast) => toast.id !== id));
-    }, TOAST_DURATION_MS);
-  }, []);
-
-  const value = useMemo(() => ({ show }), [show]);
-
   return (
-    <ToastContext.Provider value={value}>
+    <AgencyToastProvider position="bottom-right" defaultDuration={4500}>
       {children}
-      <div className="toast-stack" aria-live="polite" aria-relevant="additions">
-        {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            className={`toast toast-${toast.kind}`}
-            role={toast.kind === "error" ? "alert" : "status"}
-          >
-            {toast.message}
-          </div>
-        ))}
-      </div>
-    </ToastContext.Provider>
+    </AgencyToastProvider>
   );
 }
 
-export function useToast() {
-  const ctx = useContext(ToastContext);
-  if (!ctx) {
-    throw new Error("useToast must be used within ToastProvider");
-  }
-  return ctx;
+export function useToast(): ToastContextValue {
+  const { toast } = useAgencyToast();
+  const show = useCallback(
+    (message: string, kind: ToastKind) => {
+      if (!message) return;
+      toast({
+        title: message,
+        tone: kind === "error" ? "danger" : "success",
+        duration: 4500,
+      });
+    },
+    [toast],
+  );
+  return useMemo(() => ({ show }), [show]);
 }

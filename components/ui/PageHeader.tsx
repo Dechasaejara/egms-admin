@@ -1,4 +1,8 @@
 import type { ReactNode } from "react";
+import {
+  AdminPageHeader,
+  HeaderFact as AgencyHeaderFact,
+} from "@dechasaejara/react";
 import { NavIcon } from "@/components/layout/NavIcon";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { CreateLink } from "@/components/ui/Button";
@@ -11,7 +15,7 @@ export type PageNewButton = {
   label: string;
 };
 
-export async function PageHeader({
+export function PageHeader({
   title,
   titleEn,
   titleAm,
@@ -24,7 +28,6 @@ export async function PageHeader({
   createAction,
   action,
   actions,
-  banner,
   breadcrumb = true,
   breadcrumbLabels,
 }: {
@@ -40,7 +43,6 @@ export async function PageHeader({
   createAction?: ReactNode;
   action?: PageNewButton;
   actions?: ReactNode;
-  banner?: ReactNode;
   breadcrumb?: boolean;
   breadcrumbLabels?: Record<string, string>;
 }) {
@@ -54,7 +56,7 @@ export async function PageHeader({
       : title;
   const hasActions = Boolean(createAction || createLink || actions);
   const actionCluster = hasActions ? (
-    <div className="page-header-actions">
+    <>
       {actions}
       {createAction}
       {createLink ? (
@@ -62,88 +64,35 @@ export async function PageHeader({
           {createLink.label}
         </CreateLink>
       ) : null}
-    </div>
+    </>
   ) : null;
 
   const crumb = breadcrumb ? (
     <PageBreadcrumb locale={locale} current={currentCrumb} segmentLabels={breadcrumbLabels} />
   ) : null;
 
+  const titleNode =
+    titleEn || titleAm ? (
+      <BilingualName en={titleEn} am={titleAm} locale={locale} />
+    ) : (
+      title
+    );
+
   const header = (
-    <header
-      className={`page-header ${status ? "page-header-record" : "page-header-list"}${banner ? " page-header-hero" : ""}`}
-    >
-      {banner ? (
-        <div className="page-header-hero-main">
-          <div className="page-header-heading">
-            {mark ? (
-              <span className="icon-tile page-header-icon" aria-hidden>
-                <NavIcon name={mark} />
-              </span>
-            ) : null}
-            <div className="page-header-heading-copy">
-              <h1 className="page-header-title">
-                {titleEn || titleAm ? (
-                  <BilingualName en={titleEn} am={titleAm} locale={locale} />
-                ) : (
-                  title
-                )}
-              </h1>
-            </div>
-            {status ? <HeaderStatus status={status} locale={locale} /> : null}
-          </div>
-          {description ? <p className="page-header-description">{description}</p> : null}
-          {status && meta ? <div className="page-header-meta ui-page-meta">{meta}</div> : null}
-        </div>
-      ) : (
-        <div className="page-header-copy">
-          {crumb}
-          <div className="page-header-heading">
-            {mark ? (
-              <span className="icon-tile page-header-icon" aria-hidden>
-                <NavIcon name={mark} />
-              </span>
-            ) : null}
-            <h1 className="page-header-title">
-              {titleEn || titleAm ? (
-                <BilingualName en={titleEn} am={titleAm} locale={locale} />
-              ) : (
-                title
-              )}
-            </h1>
-          </div>
-          {description ? <p className="page-header-description">{description}</p> : null}
-        </div>
-      )}
-      {banner}
-      {!banner && status ? (
-        <div className="page-header-side">
-          <div className="page-header-pills">
-            <HeaderStatus status={status} locale={locale} />
-            {meta}
-          </div>
-          {actionCluster}
-        </div>
-      ) : null}
-      {!status && (meta || actionCluster) ? (
-        <div className="page-header-side">
-          {meta ? <div className="page-header-meta ui-page-meta">{meta}</div> : null}
-          {actionCluster}
-        </div>
-      ) : banner ? (
-        actionCluster
-      ) : null}
-    </header>
+    <AdminPageHeader
+      title={titleNode}
+      description={description}
+      icon={mark ? <NavIcon name={mark} /> : undefined}
+      breadcrumb={crumb}
+      status={status ?? undefined}
+      meta={meta}
+      actions={actionCluster}
+      variant={status ? "record" : "list"}
+      className={status ? "page-header page-header-record" : "page-header page-header-list"}
+    />
   );
 
-  if (!banner) return header;
-
-  return (
-    <div className="page-header-stack">
-      {crumb}
-      {header}
-    </div>
-  );
+  return header;
 }
 
 export function HeaderFact({
@@ -153,28 +102,7 @@ export function HeaderFact({
   label: string;
   children: ReactNode;
 }) {
-  return (
-    <div className="page-header-fact">
-      <span className="page-header-fact-label">{label}</span>
-      <span className="page-header-fact-value">{children}</span>
-    </div>
-  );
-}
-
-function HeaderStatus({
-  status,
-  locale,
-}: {
-  status: string;
-  locale?: Locale;
-}) {
-  const lang = locale ?? "en";
-  return (
-    <div className="page-header-status">
-      <span className="page-header-status-label">{t(lang, "common.status")}</span>
-      <StatusBadge status={status} locale={lang} />
-    </div>
-  );
+  return <AgencyHeaderFact label={label}>{children}</AgencyHeaderFact>;
 }
 
 export function StatusRail({

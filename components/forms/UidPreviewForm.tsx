@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { previewUidAction } from "@/lib/actions/uid";
-import { ActionButton } from "@/components/ui/Feedback";
+import { ActionButton } from "@/components/ui/Button";
 import { ActionFeedback } from "@/components/ui/ActionFeedback";
 import { t, type Locale } from "@/lib/i18n";
 

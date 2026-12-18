@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { DashboardLomeAdmin } from "@/components/overview/DashboardLomeAdmin";
 import { OverviewHeroTrendPanel } from "@/components/overview/OverviewHeroTrendPanel";
 import { PageFailure, SectionFailure, CardSkeleton } from "@/components/ui/QueryState";
+import { Surface } from "@/components/ui/Card";
 import {
   adminDashboardExtras,
   normalizeAdminDashboard,
@@ -49,9 +50,9 @@ function AdminOverviewDashboard({
 
   if (empty) {
     return (
-      <section className="card ui-surface-pad">
+      <Surface>
         <p className="ui-section-desc">{t(locale, "overview.empty")}</p>
-      </section>
+      </Surface>
     );
   }
 

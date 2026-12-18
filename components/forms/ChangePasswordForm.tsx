@@ -5,6 +5,7 @@ import { changePasswordAction } from "@/lib/actions/auth";
 import { completeLoginNavigation } from "@/lib/auth/complete-login-navigation";
 import { useActionToast } from "@/components/ui/useActionToast";
 import { Button } from "@/components/ui/Button";
+import { TextField } from "@/components/ui/TextField";
 import { t, type Locale } from "@/lib/i18n";
 
 export function ChangePasswordForm({ locale }: { locale: Locale }) {
@@ -15,48 +16,40 @@ export function ChangePasswordForm({ locale }: { locale: Locale }) {
     if (state.navigateTo) completeLoginNavigation(state.navigateTo);
   }, [state.navigateTo]);
 
-  const errorMessage = state.errorKey
-    ? t(locale, state.errorKey)
-    : state.error;
+  const errorMessage = state.errorKey ? t(locale, state.errorKey) : state.error;
 
   return (
     <form action={formAction} className="login-form">
       <p className="login-auth-local-hint">{t(locale, "login.changePasswordBody")}</p>
       <div className="login-field">
-        <label className="login-label" htmlFor="currentPassword">
-          {t(locale, "login.currentPassword")}
-        </label>
-        <input
+        <TextField
           id="currentPassword"
+          className="login-input"
+          label={t(locale, "login.currentPassword")}
           name="currentPassword"
           type="password"
-          className="field login-input"
           autoComplete="current-password"
           required
         />
       </div>
       <div className="login-field">
-        <label className="login-label" htmlFor="newPassword">
-          {t(locale, "login.newPassword")}
-        </label>
-        <input
+        <TextField
           id="newPassword"
+          className="login-input"
+          label={t(locale, "login.newPassword")}
           name="newPassword"
           type="password"
-          className="field login-input"
           autoComplete="new-password"
           required
         />
       </div>
       <div className="login-field">
-        <label className="login-label" htmlFor="confirmPassword">
-          {t(locale, "login.confirmPassword")}
-        </label>
-        <input
+        <TextField
           id="confirmPassword"
+          className="login-input"
+          label={t(locale, "login.confirmPassword")}
           name="confirmPassword"
           type="password"
-          className="field login-input"
           autoComplete="new-password"
           required
         />

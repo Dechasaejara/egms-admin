@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AccountAppearanceSection } from "@/components/account/AccountAppearanceSection";
 import { AccountProfileForm } from "@/components/account/AccountProfileForm";
 import { getShellLanguages } from "@/lib/app-shell-data";
 import {
@@ -51,11 +51,13 @@ export default async function AccountPage() {
           <AccountProfileForm locale={locale} user={user} languages={languages} />
         </DetailPanel>
 
+        <AccountAppearanceSection locale={locale} />
+
         <DetailPanel title={t(locale, "account.notificationsTitle")}>
           <p className="text-sm text-muted">{t(locale, "account.notificationsLead")}</p>
-          <Link className="btn btn-ghost mt-3 inline-flex" href="/notifications/preferences">
+          <ButtonLink href="/notifications/preferences" variant="ghost" className="mt-3">
             {t(locale, "notifications.preferences")}
-          </Link>
+          </ButtonLink>
         </DetailPanel>
       </PageListShell>
     </>

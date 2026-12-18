@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { FieldGroup } from "@/components/ui/FormGrid";
 import { TextField } from "@/components/ui/TextField";
 import { localizedLabel } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
@@ -22,15 +23,22 @@ export function geoLabel(node: { nameEn?: string | null; nameAm?: string | null 
 export function Field({
   label,
   children,
+  htmlFor,
+  hint,
+  error,
+  required,
 }: {
   label: string;
   children: ReactNode;
+  htmlFor?: string;
+  hint?: ReactNode;
+  error?: ReactNode;
+  required?: boolean;
 }) {
   return (
-    <label className="ds-field">
-      <span className="label">{label}</span>
+    <FieldGroup label={label} htmlFor={htmlFor} hint={hint} error={error} required={required}>
       {children}
-    </label>
+    </FieldGroup>
   );
 }
 

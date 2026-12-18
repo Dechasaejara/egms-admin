@@ -1,0 +1,27 @@
+---
+description: EGMS Admin always-on — in-place slice loop, precedence, DS gap, no second app
+alwaysApply: true
+---
+
+# EGMS Admin
+
+**Truth:** `decissions.md` → `AGENTS.md` → `egms-docs` → installed Next docs (`node_modules/next/dist/docs/`).  
+**Depth (on demand):** skill `egms-admin-engineering` → `Nextjs_engineering.md`. Do not paste the handbook into every turn.
+
+## Slice loop
+
+1. One outcome: `list` | `detail` | `dashboard` | `form` | `auth` | `static` | `upgrade`
+2. Plan + Won't if multi-file/risky; implement smallest complete change **in this repo**
+3. Verify real commands → `PASS` | `FAIL` | `NOT RUN` — never invent PASS
+4. Human owns commit/push unless they explicitly ask
+
+## Hard stops
+
+- DS control missing → stop; ask human to publish `@dechasaejara/*`; no local fork
+- Secrets/tokens → server-only; never client storage/logs
+- No unrelated routes, dependency bumps, or architecture rewrites in a feature slice
+- Do not scaffold or continue a parallel greenfield admin app — refactor here
+
+## Skills
+
+`egms-admin-slice` · `egms-admin-parity` · `egms-admin-foundation` · `egms-admin-review` · `egms-admin-engineering`

@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
-import Link from "next/link";
 import { NavIcon } from "@/components/layout/NavIcon";
+import { PageBreadcrumbClient } from "@/components/ui/PageBreadcrumbClient";
 import {
   formatBreadcrumbSegment,
   isBreadcrumbIdSegment,
@@ -41,37 +41,22 @@ export async function PageBreadcrumb({
     ? current?.trim() || crumbLabel(resolved, trail[0].labelKey, segmentLabels)
     : current?.trim() || crumbLabel(resolved, last, segmentLabels);
 
+  const items = [
+  {
+      label: <NavIcon name="overview" />,
+      href: "/",
+    },
+    ...parents.map((crumb) => ({
+      label: crumbLabel(resolved, crumb.labelKey, segmentLabels),
+      href: crumb.href,
+    })),
+    { label: currentLabel },
+  ];
+
   return (
-    <nav className="page-crumb" aria-label={t(resolved, "common.breadcrumb")}>
-      <ol>
-        <li>
-          <Link href="/" className="page-crumb-home" aria-label={t(resolved, "nav.overview")}>
-            <NavIcon name="overview" />
-          </Link>
-          <span className="page-crumb-sep" aria-hidden>
-            /
-          </span>
-        </li>
-        {parents.map((crumb, index) => (
-          <li key={`${crumb.href ?? crumb.labelKey}-${index}`}>
-            {crumb.href ? (
-              <Link href={crumb.href} className="page-crumb-link">
-                {crumbLabel(resolved, crumb.labelKey, segmentLabels)}
-              </Link>
-            ) : (
-              <span className="page-crumb-muted">
-                {crumbLabel(resolved, crumb.labelKey, segmentLabels)}
-              </span>
-            )}
-            <span className="page-crumb-sep" aria-hidden>
-              /
-            </span>
-          </li>
-        ))}
-        <li className="page-crumb-current" aria-current="page">
-          {currentLabel}
-        </li>
-      </ol>
-    </nav>
+    <PageBreadcrumbClient
+      ariaLabel={t(resolved, "common.breadcrumb")}
+      items={items}
+    />
   );
 }

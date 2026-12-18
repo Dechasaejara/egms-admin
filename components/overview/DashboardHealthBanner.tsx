@@ -1,4 +1,5 @@
 import { DashboardSection } from "@/components/overview/DashboardSection";
+import { Surface } from "@/components/ui/Card";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { DashboardHealthItem } from "@/lib/dashboard";
 import { formatDate } from "@/lib/format";
@@ -18,7 +19,7 @@ export function DashboardHealthBanner({
   if (!healthStatus && healthItems.length === 0 && !generatedAt) return null;
 
   return (
-    <section className="card ui-surface-pad">
+    <Surface>
       <div className="dashboard-health-layout">
         <div>
           <DashboardSection
@@ -53,6 +54,6 @@ export function DashboardHealthBanner({
           </div>
         ) : null}
       </div>
-    </section>
+    </Surface>
   );
 }

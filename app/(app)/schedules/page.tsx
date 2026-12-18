@@ -1,5 +1,4 @@
 import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
-import Link from "next/link";
 import {
   createMaintenanceWindowAction,
   createCipWindowAction,
@@ -10,6 +9,7 @@ import { listMaintenanceWindows, listCipWindows } from "@/lib/api/platform";
 import type { ScheduleWindow } from "@/lib/api/types";
 import { ScheduleWindowForm } from "@/components/platform/ScheduleWindowForm";
 import { BilingualName } from "@/components/ui/Bilingual";
+import { ButtonLink } from "@/components/ui/Button";
 import { DataGrid } from "@/components/ui/DataGrid";
 import type { DataGridCreate } from "@/components/ui/data-grid/types";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";

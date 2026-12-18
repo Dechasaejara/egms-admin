@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
+import { cx } from "@dechasaejara/utils";
+import { useMemo, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   HeaderChromeButton,
   HeaderChromeMenu,
+  HeaderChromeMenuItem,
   HeaderChromePanel,
 } from "@/components/layout/HeaderChrome";
 import { NavIcon } from "@/components/layout/NavIcon";
@@ -21,10 +23,7 @@ export function LocaleSwitcher({
   locale: Locale;
   languages: ReferenceItem[];
 }) {
-  const panelId = useId();
-  const rootRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
-  const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
 
   const options = useMemo(
@@ -40,63 +39,43 @@ export function LocaleSwitcher({
     options.find((option) => option.value === locale)?.label ??
     t(locale, "common.language");
 
-  useEffect(() => {
-    function onPointerDown(event: MouseEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    }
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, []);
-
   function onLocaleChange(next: string) {
     if (!isLocale(next) || next === locale || pending) return;
     writeLocaleCookie(next);
-    setOpen(false);
     startTransition(() => {
       router.refresh();
     });
   }
 
   return (
-    <HeaderChromeMenu>
-      <div ref={rootRef}>
-        <HeaderChromeButton
-          label={t(locale, "common.language")}
-          expanded={open}
-          aria-controls={panelId}
-          disabled={pending}
-          onClick={() => setOpen((current) => !current)}
-        >
-          <NavIcon name="globe" className="header-chrome-icon" />
-          <span className="sr-only">{activeLabel}</span>
-        </HeaderChromeButton>
+    <HeaderChromeMenu className="locale-switcher">
+      <HeaderChromeButton
+        label={t(locale, "common.language")}
+        disabled={pending}
+      >
+        <NavIcon name="globe" className="header-chrome-icon" />
+        <span className="sr-only">{activeLabel}</span>
+      </HeaderChromeButton>
 
-        {open ? (
-          <HeaderChromePanel id={panelId} title={t(locale, "common.language")}>
-            <ul className="header-chrome-menu-list">
-              {options.map((option) => (
-                <li key={option.value}>
-                  <button
-                    type="button"
-                    className={`header-chrome-menu-item ${
-                      option.value === locale ? "is-active" : ""
-                    }`.trim()}
-                    disabled={pending}
-                    onClick={() => onLocaleChange(option.value)}
-                  >
-                    <span className="header-chrome-locale-code" aria-hidden>
-                      {option.value.toUpperCase()}
-                    </span>
-                    {option.label}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </HeaderChromePanel>
-        ) : null}
-      </div>
+      <HeaderChromePanel title={t(locale, "common.language")}>
+        <ul className="header-chrome-menu-list">
+          {options.map((option) => (
+            <li key={option.value}>
+              <HeaderChromeMenuItem
+                type="button"
+                className={cx(option.value === locale && "is-active")}
+                disabled={pending}
+                onClick={() => onLocaleChange(option.value)}
+              >
+                <span className="header-chrome-locale-code" aria-hidden>
+                  {option.value.toUpperCase()}
+                </span>
+                {option.label}
+              </HeaderChromeMenuItem>
+            </li>
+          ))}
+        </ul>
+      </HeaderChromePanel>
     </HeaderChromeMenu>
   );
 }

@@ -1,7 +1,12 @@
 import type { ReactNode } from "react";
+import {
+  ListPagePanel as AgencyListPagePanel,
+  ListSection as AgencyListSection,
+  PageEmptyState as AgencyPageEmptyState,
+  PageListShell as AgencyPageListShell,
+} from "@dechasaejara/react";
 import { NavIcon } from "@/components/layout/NavIcon";
 import { OrganizationScopedListContent } from "@/components/ui/OrganizationScopedListContent";
-import { themeSurface } from "@/components/theme";
 import type { Locale } from "@/lib/i18n";
 
 /** Standard list-page body: PageHeader above, then DataGrid or other card content. */
@@ -22,7 +27,7 @@ export function PageListShell({
     ) : (
       children
     );
-  return <div className={`page-list-shell ${className}`.trim()}>{body}</div>;
+  return <AgencyPageListShell className={className}>{body}</AgencyPageListShell>;
 }
 
 export function ListSection({
@@ -32,12 +37,7 @@ export function ListSection({
   title: string;
   children: ReactNode;
 }) {
-  return (
-    <section className="list-section">
-      <h2 className="ui-section-title">{title}</h2>
-      {children}
-    </section>
-  );
+  return <AgencyListSection title={title}>{children}</AgencyListSection>;
 }
 
 export function ListPagePanel({
@@ -47,12 +47,7 @@ export function ListPagePanel({
   toolbar?: ReactNode;
   children: ReactNode;
 }) {
-  return (
-    <section className="list-page-panel">
-      {toolbar ? <div className="list-page-toolbar">{toolbar}</div> : null}
-      <div className="list-page-body">{children}</div>
-    </section>
-  );
+  return <AgencyListPagePanel toolbar={toolbar}>{children}</AgencyListPagePanel>;
 }
 
 export function PageEmptyState({
@@ -65,11 +60,15 @@ export function PageEmptyState({
   icon?: string;
 }) {
   return (
-    <div className={`${themeSurface.empty} ${className}`.trim()} role="status">
-      <span className="icon-tile ui-empty-state-icon" aria-hidden>
-        <NavIcon name={icon} />
-      </span>
-      <div className="ui-empty-state-copy">{children}</div>
-    </div>
+    <AgencyPageEmptyState
+      className={className}
+      icon={
+        <span className="icon-tile ui-empty-state-icon" aria-hidden>
+          <NavIcon name={icon} />
+        </span>
+      }
+    >
+      {children}
+    </AgencyPageEmptyState>
   );
 }
