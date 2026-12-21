@@ -101,7 +101,7 @@ export function DashboardLomeMetricStrip({
   return (
     <PageGrid gap="md" className="egms-metric-strip">
       {row.map((metric, index) => (
-        <PageColQuarter key={metric.key}>
+        <PageColQuarter key={metric.id}>
           <KpiCard locale={locale} metric={metric} toneIndex={index} />
         </PageColQuarter>
       ))}
