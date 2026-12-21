@@ -5,7 +5,7 @@ import { DashboardSection } from "@/features/overview/DashboardSection";
 import { Surface } from "@/components/ui/Card";
 import type { AdminDashboardExtras } from "@/lib/admin-dashboard";
 import { dashboardOutcomeLabel } from "@/lib/dashboard-labels";
-import { formatDate, formatQty, localizedLabel } from "@/lib/format";
+import { formatQty, localizedLabel } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 

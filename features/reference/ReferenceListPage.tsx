@@ -31,7 +31,7 @@ import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { localizedLabel } from "@/lib/format";
-import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
+import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { parseListPagination, toServerPagination } from "@/lib/list-pagination";
 import {
   referenceConfigForSlug,
@@ -141,22 +141,6 @@ function buildRowCells(
 
   cells.push(<StatusBadge key={`${item.id}-s`} status={item.status} locale={locale} />);
   return cells;
-}
-
-function buildSearchValue(item: AdminReferenceRow) {
-  return [
-    item.nameEn,
-    item.nameAm,
-    item.name,
-    item.nativeName,
-    item.code,
-    item.status,
-    item.symbol,
-    item.descriptionEn,
-    item.descriptionAm,
-  ]
-    .filter(Boolean)
-    .join(" ");
 }
 
 type ReferenceListModel = {
@@ -312,12 +296,11 @@ export async function ReferenceListPage({
         ) : (
           <DataGrid
             locale={locale}
-            features={LIST_GRID_FEATURES}
+            features={SERVER_LIST_GRID_FEATURES}
             exportFilename={`egms-reference-${slug}`}
             create={create}
             edit={edit}
             rowIds={items.map((item) => item.id)}
-            searchValues={items.map(buildSearchValue)}
             columns={columns}
             empty={t(locale, "reference.empty")}
             rows={rows}
