@@ -6,7 +6,10 @@ import {
   DataGrid,
   type DataGridQuery,
 } from "@/components/ui/DataGrid";
-import { ServerListToolbar } from "@/components/ui/ServerListToolbar";
+import {
+  ServerListToolbar,
+  type ServerListToolbarFacet,
+} from "@/components/ui/ServerListToolbar";
 import { statusLabel, t, type Locale } from "@/lib/i18n";
 import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 
@@ -46,6 +49,7 @@ export function CompliancePagedGrid({
   facetAriaLabel,
   showFacet = true,
   facetLabels = "status",
+  extraFacets = [],
   exportFilename,
   viewHref,
   mobilePrimaryColumnId,
@@ -64,6 +68,7 @@ export function CompliancePagedGrid({
   facetAriaLabel: string;
   showFacet?: boolean;
   facetLabels?: "status" | "raw";
+  extraFacets?: ServerListToolbarFacet[];
   exportFilename: string;
   viewHref: string;
   mobilePrimaryColumnId?: string;
@@ -119,6 +124,7 @@ export function CompliancePagedGrid({
                 placeholder: t(locale, "grid.allValues"),
                 ariaLabel: facetAriaLabel,
               },
+              ...extraFacets,
             ]}
           />
         ) : undefined

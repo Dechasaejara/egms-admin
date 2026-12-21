@@ -118,13 +118,6 @@ const optionalStatusQuery = <T extends z.ZodTypeAny>(schema: T) =>
     return value;
   }, schema.optional());
 
-const optionalSearchQuery = z.preprocess((value) => {
-  if (value == null) return undefined;
-  if (typeof value === "string" && value.trim() === "") return undefined;
-  if (typeof value === "string") return value.trim();
-  return value;
-}, z.string().min(1).optional());
-
 const optionalPositiveInt = z.preprocess((value) => {
   if (value == null || value === "") return undefined;
   return value;
@@ -150,7 +143,7 @@ function listPaginationTransform<T extends { page?: number; pageSize?: number; l
 export const listComplianceAlertsQuerySchema = z
   .object({
     status: optionalStatusQuery(complianceAlertStatusSchema),
-    organizationId: optionalSearchQuery,
+    severity: optionalStatusQuery(complianceSeveritySchema),
     page: optionalPositiveInt,
     pageSize: optionalLimit,
     limit: optionalLimit,
@@ -160,7 +153,6 @@ export const listComplianceAlertsQuerySchema = z
 export const listComplianceCasesQuerySchema = z
   .object({
     status: optionalStatusQuery(complianceCaseStatusSchema),
-    organizationId: optionalSearchQuery,
     page: optionalPositiveInt,
     pageSize: optionalLimit,
     limit: optionalLimit,
@@ -169,6 +161,7 @@ export const listComplianceCasesQuerySchema = z
 
 export const listOfficerComplianceCasesQuerySchema = z
   .object({
+    status: optionalStatusQuery(complianceCaseStatusSchema),
     page: optionalPositiveInt,
     pageSize: optionalLimit,
     limit: optionalLimit,
@@ -185,6 +178,7 @@ export const listSuspiciousReportsQuerySchema = z
   })
   .transform(listPaginationTransform);
 
+export type ComplianceSeverityValue = z.infer<typeof complianceSeveritySchema>;
 export type ComplianceAlertStatusValue = z.infer<typeof complianceAlertStatusSchema>;
 export type ComplianceCaseStatusValue = z.infer<typeof complianceCaseStatusSchema>;
 export type SuspiciousReportListStatusValue = z.infer<
@@ -318,6 +312,18 @@ export function parseComplianceAlertListStatus(
   if (!status) return undefined;
   return ALERT_STATUS_SET.has(status)
     ? (status as ComplianceAlertStatusValue)
+    : undefined;
+}
+
+const SEVERITY_SET = new Set<string>(COMPLIANCE_SEVERITIES);
+
+export function parseComplianceSeverity(
+  value?: string | null,
+): ComplianceSeverityValue | undefined {
+  const severity = value?.trim().toUpperCase();
+  if (!severity) return undefined;
+  return SEVERITY_SET.has(severity)
+    ? (severity as ComplianceSeverityValue)
     : undefined;
 }
 

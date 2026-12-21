@@ -1,9 +1,7 @@
 import "server-only";
 import { ApiError, apiPage, apiRequest } from "@/lib/api/client";
-import { getFactoryDevice } from "@/lib/api/factory-print";
 import type { DeviceMonitorListMeta, DeviceMonitorRow } from "@/lib/api/types";
 import {
-  applyFactoryDeviceRegistry,
   coerceMonitorRow,
   mergeMonitorRows,
 } from "@/lib/monitor-normalize";
@@ -45,7 +43,7 @@ function matchMonitorId(row: DeviceMonitorRow, id: string) {
   return row.id === id || row.deviceCode === id;
 }
 
-/** Detail row with list + registry hydration when the monitor payload is sparse. */
+/** Detail row hydrated from the monitor list when the detail payload is sparse. */
 export async function loadDeviceMonitorDetail(token: string, id: string) {
   const raw = await getDeviceMonitor(token, id);
   let row = coerceMonitorRow(raw, id);
@@ -56,13 +54,6 @@ export async function loadDeviceMonitorDetail(token: string, id: string) {
       .map((item) => coerceMonitorRow(item, pickListRowId(item, id)))
       .find((item) => matchMonitorId(item, id));
     if (listRow) row = mergeMonitorRows(row, listRow);
-  } catch (error) {
-    if (!(error instanceof ApiError && (error.status === 404 || error.status === 405))) throw error;
-  }
-
-  try {
-    const registered = await getFactoryDevice(token, id);
-    row = applyFactoryDeviceRegistry(row, registered);
   } catch (error) {
     if (!(error instanceof ApiError && (error.status === 404 || error.status === 405))) throw error;
   }

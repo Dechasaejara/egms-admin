@@ -4,7 +4,6 @@ import { cache } from "react";
 import { apiListAll, apiPage, apiRequest, asReasonBody } from "@/lib/api/client";
 import type {
   Stamp,
-  StampBatch,
   StampOrder,
   StampReturn,
 } from "@/lib/api/types";
@@ -87,23 +86,6 @@ export type StampBatchListFilters = {
   page?: number;
   pageSize?: number;
 };
-
-export function listStampBatchesPage(
-  token: string,
-  organizationId: string,
-  filters: StampBatchListFilters = {},
-) {
-  const { page, pageSize, ...rest } = filters;
-  return apiPage<StampBatch>(`/organizations/${organizationId}/stamp-batches`, {
-    token,
-    query: {
-      ...rest,
-      page,
-      pageSize,
-      limit: pageSize,
-    },
-  });
-}
 
 export async function listIssuableStampBatches(
   token: string,

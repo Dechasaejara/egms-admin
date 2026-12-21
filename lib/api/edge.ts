@@ -92,10 +92,6 @@ export function listEdgeDevicesPage(
   });
 }
 
-export function getEdgeDevice(token: string, id: string) {
-  return apiRequest<EdgeDevice>(`/admin/edge-devices/${id}`, { token });
-}
-
 export function registerEdgeDevice(
   token: string,
   input: {

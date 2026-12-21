@@ -34,7 +34,6 @@ export function listUidPoliciesPage(
   token: string,
   filters: {
     status?: string;
-    organizationId?: string;
     page?: number;
     pageSize?: number;
   } = {},
@@ -43,7 +42,6 @@ export function listUidPoliciesPage(
     token,
     query: {
       status: filters.status || undefined,
-      organizationId: filters.organizationId || undefined,
       page: filters.page,
       pageSize: filters.pageSize,
     },

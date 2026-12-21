@@ -5,9 +5,9 @@ import {
   assignComplianceCase,
   closeComplianceCase,
   escalateComplianceAlert,
-  getComplianceAlert,
+  findComplianceAlert,
   getComplianceCase,
-  getSuspiciousReport,
+  findSuspiciousReport,
   listComplianceAlertsPage,
   listComplianceCasesPage,
   listOfficerComplianceCasesPage,
@@ -78,7 +78,7 @@ export async function listComplianceAlertsForFeature(
   const query = listComplianceAlertsQuerySchema.parse(filters);
   const page = await listComplianceAlertsPage(token, {
     status: query.status,
-    organizationId: query.organizationId,
+    severity: query.severity,
     page: query.page,
     pageSize: query.pageSize,
   });
@@ -92,7 +92,7 @@ export async function getComplianceAlertForFeature(
   token: string,
   id: string,
 ): Promise<ComplianceAlert> {
-  const alert = await getComplianceAlert(token, id);
+  const alert = await findComplianceAlert(token, id);
   return keepAlert("alert detail", alert);
 }
 
@@ -103,7 +103,6 @@ export async function listComplianceCasesForFeature(
   const query = listComplianceCasesQuerySchema.parse(filters);
   const page = await listComplianceCasesPage(token, {
     status: query.status,
-    organizationId: query.organizationId,
     page: query.page,
     pageSize: query.pageSize,
   });
@@ -119,6 +118,7 @@ export async function listOfficerComplianceCasesForFeature(
 ): Promise<Paginated<ComplianceCase>> {
   const query = listOfficerComplianceCasesQuerySchema.parse(filters);
   const page = await listOfficerComplianceCasesPage(token, {
+    status: query.status,
     page: query.page,
     pageSize: query.pageSize,
   });
@@ -156,7 +156,7 @@ export async function getSuspiciousReportForFeature(
   token: string,
   id: string,
 ): Promise<SuspiciousReport> {
-  const report = await getSuspiciousReport(token, id);
+  const report = await findSuspiciousReport(token, id);
   return keepReport("report detail", report);
 }
 
@@ -218,9 +218,9 @@ export {
   assignComplianceCase,
   closeComplianceCase,
   escalateComplianceAlert,
-  getComplianceAlert,
+  findComplianceAlert,
   getComplianceCase,
-  getSuspiciousReport,
+  findSuspiciousReport,
   listComplianceAlerts,
   listComplianceAlertsPage,
   listComplianceCases,

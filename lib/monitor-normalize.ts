@@ -3,7 +3,6 @@ import type {
   DeviceMonitorPrintStats,
   DeviceMonitorRow,
   DeviceMonitorTelemetry,
-  FactoryDevice,
 } from "@/lib/api/types";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -192,16 +191,5 @@ export function mergeMonitorRows(
       (base.productionLines?.length ?? 0) > 0 ? base.productionLines : patch.productionLines,
     printConfirmationRequired:
       base.printConfirmationRequired ?? patch.printConfirmationRequired,
-  };
-}
-
-export function applyFactoryDeviceRegistry(row: DeviceMonitorRow, device: FactoryDevice): DeviceMonitorRow {
-  const printerClass = device.printerClass ?? row.printerClass;
-  return {
-    ...row,
-    deviceCode: row.deviceCode ?? device.deviceCode,
-    printerClass,
-    type: row.type ?? (printerClass ? "PRINTER" : row.type),
-    status: row.status ?? device.status,
   };
 }

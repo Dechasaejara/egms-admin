@@ -3,7 +3,6 @@ import type { AdminReferenceRow } from "@/lib/api/types";
 import {
   CreateKebeleForm,
   CreateLanguageForm,
-  CreateMarkingTypeForm,
   CreatePortForm,
   CreateRegionForm,
   CreateUnitForm,
@@ -122,8 +121,6 @@ export function createFormForResource(
       return <CreateKebeleForm locale={locale} woredas={parents ?? emptyParents} modal />;
     case "units":
       return <CreateUnitForm locale={locale} modal />;
-    case "marking-types":
-      return <CreateMarkingTypeForm locale={locale} modal />;
     case "ports":
       return <CreatePortForm locale={locale} modal />;
     default:

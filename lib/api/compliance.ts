@@ -2,7 +2,7 @@ import "server-only";
 
 import { randomUUID } from "crypto";
 import { cache } from "react";
-import { apiListAll, apiPage, apiRequest } from "@/lib/api/client";
+import { ApiError, apiListAll, apiPage, apiRequest } from "@/lib/api/client";
 import type {
   ComplianceAlert,
   ComplianceCase,
@@ -12,13 +12,13 @@ import type {
 
 export function listComplianceAlerts(
   token: string,
-  filters: { status?: string; organizationId?: string } = {},
+  filters: { status?: string; severity?: string } = {},
 ) {
   return apiListAll<ComplianceAlert>("/compliance/alerts", {
     token,
     query: {
       status: filters.status || undefined,
-      organizationId: filters.organizationId || undefined,
+      severity: filters.severity || undefined,
     },
   });
 }
@@ -27,7 +27,7 @@ export function listComplianceAlertsPage(
   token: string,
   filters: {
     status?: string;
-    organizationId?: string;
+    severity?: string;
     page?: number;
     pageSize?: number;
   } = {},
@@ -36,18 +36,24 @@ export function listComplianceAlertsPage(
     token,
     query: {
       status: filters.status || undefined,
-      organizationId: filters.organizationId || undefined,
+      severity: filters.severity || undefined,
       page: filters.page,
       limit: filters.pageSize,
     },
   });
 }
 
-export const getComplianceAlert = cache(async function getComplianceAlert(
+/** OpenAPI has no `GET /compliance/alerts/{id}`; resolve the row from the list. */
+export const findComplianceAlert = cache(async function findComplianceAlert(
   token: string,
   id: string,
 ) {
-  return apiRequest<ComplianceAlert>(`/compliance/alerts/${id}`, { token });
+  const rows = await listComplianceAlerts(token);
+  const alert = rows.find((row) => row.id === id);
+  if (!alert) {
+    throw new ApiError(404, "NOT_FOUND", "Compliance alert not found");
+  }
+  return alert;
 });
 
 export function acknowledgeComplianceAlert(token: string, id: string) {
@@ -66,14 +72,11 @@ export function escalateComplianceAlert(token: string, id: string) {
 
 export function listComplianceCases(
   token: string,
-  filters: { status?: string; organizationId?: string } = {},
+  filters: { status?: string } = {},
 ) {
   return apiListAll<ComplianceCase>("/compliance/cases", {
     token,
-    query: {
-      status: filters.status || undefined,
-      organizationId: filters.organizationId || undefined,
-    },
+    query: { status: filters.status || undefined },
   });
 }
 
@@ -81,7 +84,6 @@ export function listComplianceCasesPage(
   token: string,
   filters: {
     status?: string;
-    organizationId?: string;
     page?: number;
     pageSize?: number;
   } = {},
@@ -90,24 +92,30 @@ export function listComplianceCasesPage(
     token,
     query: {
       status: filters.status || undefined,
-      organizationId: filters.organizationId || undefined,
       page: filters.page,
       limit: filters.pageSize,
     },
   });
 }
 
-export function listOfficerComplianceCases(token: string) {
-  return apiListAll<ComplianceCase>("/compliance/officer/cases", { token });
+export function listOfficerComplianceCases(
+  token: string,
+  filters: { status?: string } = {},
+) {
+  return apiListAll<ComplianceCase>("/compliance/officer/cases", {
+    token,
+    query: { status: filters.status || undefined },
+  });
 }
 
 export function listOfficerComplianceCasesPage(
   token: string,
-  filters: { page?: number; pageSize?: number } = {},
+  filters: { status?: string; page?: number; pageSize?: number } = {},
 ): Promise<Paginated<ComplianceCase>> {
   return apiPage<ComplianceCase>("/compliance/officer/cases", {
     token,
     query: {
+      status: filters.status || undefined,
       page: filters.page,
       limit: filters.pageSize,
     },
@@ -180,13 +188,17 @@ export function listSuspiciousReportsPage(
   });
 }
 
-export const getSuspiciousReport = cache(async function getSuspiciousReport(
+/** OpenAPI documents only `PATCH /compliance/suspicious-reports/{id}`; resolve the row from the list. */
+export const findSuspiciousReport = cache(async function findSuspiciousReport(
   token: string,
   id: string,
 ) {
-  return apiRequest<SuspiciousReport>(`/compliance/suspicious-reports/${id}`, {
-    token,
-  });
+  const rows = await listSuspiciousReports(token);
+  const report = rows.find((row) => row.id === id);
+  if (!report) {
+    throw new ApiError(404, "NOT_FOUND", "Suspicious report not found");
+  }
+  return report;
 });
 
 export function updateSuspiciousReport(

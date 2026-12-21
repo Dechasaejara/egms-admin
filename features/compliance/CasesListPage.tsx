@@ -44,6 +44,7 @@ async function loadCasesListModel(
   const cases = await query((token) =>
     officerView
       ? listOfficerComplianceCasesForFeature(token, {
+          status: urlQuery.status,
           page: urlQuery.page,
           pageSize: urlQuery.pageSize,
         })
@@ -118,10 +119,9 @@ export async function CasesListPage({
             pageSize={listQuery.pageSize}
             totalItems={totalItems}
             facetParam="status"
-            facetValue={officerView ? undefined : listQuery.status}
-            facetOptions={officerView ? [] : COMPLIANCE_CASE_STATUSES}
+            facetValue={listQuery.status}
+            facetOptions={COMPLIANCE_CASE_STATUSES}
             facetAriaLabel={t(locale, "common.status")}
-            showFacet={!officerView}
             exportFilename="egms-compliance-cases"
             viewHref="/compliance/cases/{id}"
             mobilePrimaryColumnId="column-3"

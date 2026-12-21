@@ -2,7 +2,7 @@ import "server-only";
 
 import {
   createExciseTariff,
-  getExciseTariff,
+  findExciseTariff,
   listExciseTariffs,
   updateExciseTariff,
 } from "@/lib/api/excise-tariffs";
@@ -44,7 +44,7 @@ export async function getExciseTariffForFeature(
   token: string,
   id: string,
 ): Promise<ExciseTariff> {
-  const tariff = await getExciseTariff(token, id);
+  const tariff = await findExciseTariff(token, id);
   return keepExciseTariff("detail", tariff);
 }
 
@@ -69,7 +69,7 @@ export function updateExciseTariffForFeature(
 
 export {
   createExciseTariff,
-  getExciseTariff,
+  findExciseTariff,
   listExciseTariffs,
   updateExciseTariff,
 } from "@/lib/api/excise-tariffs";

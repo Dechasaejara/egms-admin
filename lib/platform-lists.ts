@@ -6,7 +6,6 @@ import {
 import { listFacilities } from "@/lib/api/facilities";
 import {
   getStampOrder,
-  listStampBatchesPage,
   listStampOrders,
   listStampOrdersPage,
   listStampReturns,
@@ -14,7 +13,6 @@ import {
   type StampBatchListFilters,
 } from "@/lib/api/stamps";
 import type { Paginated } from "@/lib/api/types";
-import { ApiError } from "@/lib/api/client";
 import type {
   Facility,
   IssuedLicense,
@@ -29,9 +27,7 @@ import { listProducts } from "@/lib/api/products";
 import { collectIssuableBatches, collectStampBatches } from "@/lib/uid-policy";
 import {
   batchesFromStampOrder,
-  enrichIssuableStampBatchFromListPayload,
   enrichStampBatchForMatching,
-  stampBatchListRowNeedsOrderFetch,
 } from "@/lib/uid-batch";
 
 export type IssuableStampBatch = StampBatch & {
@@ -109,80 +105,35 @@ export async function listAllStampBatchesForUid(
   return byRecent(enrichStampBatches(detailed));
 }
 
-async function listStampBatchesFromApprovedOrdersPage(
-  token: string,
-  organizationId: string,
-  filters: StampBatchListFilters = {},
-): Promise<Paginated<IssuableStampBatch>> {
-  const { page, pageSize, status, ...rest } = filters;
-  const ordersPage = await listStampOrdersPage(token, organizationId, {
-    status: status ?? "APPROVED",
-    page,
-    pageSize,
-  });
-  const detailed = await loadStampBatchesForOrders(token, ordersPage.data);
-  let batches = enrichStampBatches(detailed);
-  if (status && status.toUpperCase() !== "APPROVED") {
-    const wanted = status.toUpperCase();
-    batches = batches.filter((batch) => (batch.status ?? "").toUpperCase() === wanted);
-  }
-  if (rest.stampOrderId) {
-    batches = batches.filter((batch) => batch.stampOrderId === rest.stampOrderId);
-  }
-  return {
-    data: batches,
-    pageInfo: ordersPage.pageInfo,
-  };
-}
-
+/**
+ * OpenAPI has no `GET /organizations/{organizationId}/stamp-batches`. Batches
+ * come from APPROVED stamp orders, paged by order; `status` and
+ * `stampOrderId` narrow the batches of the returned orders.
+ */
 export async function listStampBatchesPageScoped(
   token: string,
   organizationId: string,
   filters: StampBatchListFilters = {},
 ): Promise<Paginated<IssuableStampBatch>> {
-  try {
-    const page = await listStampBatchesPage(token, organizationId, filters);
-    let rows = page.data.map((batch) =>
-      enrichIssuableStampBatchFromListPayload(batch, organizationId, batch),
-    );
-    const orderIds = [
-      ...new Set(
-        rows
-          .filter(stampBatchListRowNeedsOrderFetch)
-          .map((batch) => batch.stampOrderId)
-          .filter((id): id is string => Boolean(id)),
-      ),
-    ];
-    if (orderIds.length) {
-      const orders = await Promise.all(
-        orderIds.map((id) => getStampOrder(token, id).catch(() => null)),
-      );
-      const orderById = new Map(
-        orders
-          .filter((order): order is StampOrder => Boolean(order))
-          .map((order) => [order.id, order]),
-      );
-      rows = rows.map((batch) => {
-        if (!stampBatchListRowNeedsOrderFetch(batch) || !batch.stampOrderId) {
-          return batch;
-        }
-        const order = orderById.get(batch.stampOrderId);
-        return order ? enrichStampBatchForMatching(batch, order) : batch;
-      });
-    }
-    return {
-      data: rows,
-      pageInfo: page.pageInfo,
-    };
-  } catch (error) {
-    if (
-      error instanceof ApiError &&
-      (error.status === 404 || error.code === "NOT_FOUND")
-    ) {
-      return listStampBatchesFromApprovedOrdersPage(token, organizationId, filters);
-    }
-    throw error;
+  const { page, pageSize, status, stampOrderId } = filters;
+  const ordersPage = await listStampOrdersPage(token, organizationId, {
+    status: "APPROVED",
+    page,
+    pageSize,
+  });
+  const detailed = await loadStampBatchesForOrders(token, ordersPage.data);
+  let batches = enrichStampBatches(detailed);
+  if (status) {
+    const wanted = status.toUpperCase();
+    batches = batches.filter((batch) => (batch.status ?? "").toUpperCase() === wanted);
   }
+  if (stampOrderId) {
+    batches = batches.filter((batch) => batch.stampOrderId === stampOrderId);
+  }
+  return {
+    data: batches,
+    pageInfo: ordersPage.pageInfo,
+  };
 }
 
 async function organizationIds(token: string) {

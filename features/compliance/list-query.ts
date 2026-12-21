@@ -6,15 +6,18 @@ import {
   COMPLIANCE_ALERT_LIST_DEFAULT_STATUS,
   parseComplianceAlertListStatus,
   parseComplianceCaseListStatus,
+  parseComplianceSeverity,
   parseSuspiciousReportListStatus,
   SUSPICIOUS_REPORT_LIST_DEFAULT_STATUS,
   type ComplianceAlertStatusValue,
   type ComplianceCaseStatusValue,
+  type ComplianceSeverityValue,
   type SuspiciousReportListStatusValue,
 } from "@/features/compliance/schemas";
 
 export type ComplianceAlertsListUrlQuery = {
   status: ComplianceAlertStatusValue;
+  severity?: ComplianceSeverityValue;
   page: number;
   pageSize: number;
 };
@@ -44,6 +47,7 @@ export function parseComplianceAlertsListUrlQuery(
     status:
       parseComplianceAlertListStatus(one(searchParams.status)) ??
       COMPLIANCE_ALERT_LIST_DEFAULT_STATUS,
+    severity: parseComplianceSeverity(one(searchParams.severity)),
     page: pagination.page,
     pageSize: pagination.pageSize || DEFAULT_PAGE_SIZE,
   };
