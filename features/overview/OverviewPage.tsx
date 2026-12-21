@@ -5,6 +5,7 @@ import { OverviewDashboardSkeleton } from "@/features/overview/OverviewDashboard
 import { OverviewStampDashboard } from "@/features/overview/stamp/OverviewStampDashboard";
 import { PageColFull, PageGrid } from "@/components/ui/LayoutGrid";
 import { CardSkeleton } from "@/components/ui/QueryState";
+import { parseOverviewUrlQuery } from "@/features/overview/schemas";
 import { displayName } from "@/lib/auth/permissions";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { formatDate, formatWeekday } from "@/lib/format";
@@ -21,10 +22,11 @@ export async function OverviewPage({
 }: {
   searchParams: Promise<OverviewSearchParams>;
 }) {
-  const [params, { locale, session }] = await Promise.all([
+  const [rawParams, { locale, session }] = await Promise.all([
     searchParams,
     loadPageBootstrap(true),
   ]);
+  const params = parseOverviewUrlQuery(rawParams);
   const { user } = session;
   const name = displayName(user);
   const now = new Date();
@@ -45,7 +47,14 @@ export async function OverviewPage({
         </PageColFull>
         <PageColFull>
           <Suspense fallback={<CardSkeleton />}>
-            <OverviewStampDashboard locale={locale} searchParams={params} />
+            <OverviewStampDashboard
+              locale={locale}
+              searchParams={{
+                organizationId: params.organizationId,
+                stampsDomain: params.stampsDomain,
+                stampsStatus: params.stampsStatus,
+              }}
+            />
           </Suspense>
         </PageColFull>
       </PageGrid>

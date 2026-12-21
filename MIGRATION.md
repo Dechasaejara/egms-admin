@@ -104,42 +104,43 @@ Skill: `egms-admin-foundation` (upgrade + foundation alignment, not greenfield s
 - [~] `/officer-devices` list / `[id]` → `features/officer-devices`
 - [~] `/edge` (+ devices, gateways) → `features/edge`
 - [~] `/integrations` list / `[id]` → `features/integrations`
-- [ ] `/providers`
+- [~] `/providers` → `features/providers` (Batch 5)
 
 ---
 
 ## Wave 8 — Inventory, distribution, money
 
-- [ ] `/inventory` list / `[id]`
-- [ ] `/distribution` list / `[id]`
-- [ ] `/shipments` (+ entities, loads)
-- [ ] `/payments` list / `[id]`
+- [~] `/inventory` list / `[id]` → `features/inventory`
+- [~] `/distribution` list / `[id]` → `features/distribution`
+- [~] `/shipments` (+ entities, loads) → `features/shipments`
+- [~] `/payments` list / `[id]` → `features/payments`
+- [~] `/onboarding` → `features/onboarding`
 
 ---
 
 ## Wave 9 — Oversight & messaging
 
-- [ ] `/` home dashboard
-- [ ] `/analytics`
-- [ ] `/audit`
-- [~] `/verification/analytics` (+ scans) / `/verification/risk` (shipped with Wave 4 Batch 3)
-- [ ] `/reports` (+ jobs)
-- [ ] `/notifications/ops` / `preferences`
-- [ ] `/broadcasts` list / `[id]`
+- [~] `/` home dashboard → `features/overview` (5-part schemas/api/actions/tests)
+- [ ] `/analytics` (no `app` route in tree; verification analytics covered under Wave 4)
+- [~] `/audit` → `features/audit`
+- [~] `/verification/analytics` (+ scans) / `/verification/risk` (Wave 4 Batch 3)
+- [~] `/reports` (+ jobs) → `features/reports`
+- [~] `/notifications/ops` / `preferences` → `features/notifications`
+- [~] `/broadcasts` list / `[id]` → `features/broadcasts`
 
 ---
 
 ## Wave 10 — Platform config, residual & cleanup
 
-- [ ] `/system-config` list / `[key]` (+ revisions)
-- [ ] `/feature-flags` list / `[id]`
-- [ ] `/templates`
-- [ ] `/workflows`
-- [~] `/designer` (shipped with Wave 5 Batch 3)
-- [ ] `/onboarding`
+- [~] `/system-config` list / `[key]` (+ revisions) → `features/system-config`
+- [~] `/feature-flags` list / `[id]` → `features/feature-flags`
+- [~] `/templates` → `features/templates`
+- [~] `/workflows` → `features/workflows`
+- [~] `/designer` (Wave 5 Batch 3)
+- [~] `/onboarding` (Wave 8 Batch 5)
+- [~] Dashboard route sweep: every non-auth `app/**/page.tsx` is thin → `features/*` or intentional redirect
 - [ ] Retire leftover `components/<domain>/` after all consumers moved
 - [ ] Thin or remove Crown / bridge CSS (dedicated DS cleanup slice)
-- [ ] Any remaining routes not listed above
 
 ---
 

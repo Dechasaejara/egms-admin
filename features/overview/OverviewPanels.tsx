@@ -7,7 +7,7 @@ import {
   adminDashboardExtras,
   normalizeAdminDashboard,
 } from "@/lib/admin-dashboard";
-import { loadAdminDashboard } from "@/lib/admin-dashboard-query";
+import { loadAdminDashboardForFeature } from "@/features/overview/api";
 import { canReadAnalytics } from "@/lib/auth/permissions";
 import type { AuthUser } from "@/lib/api/types";
 import { t, type Locale } from "@/lib/i18n";
@@ -19,7 +19,7 @@ function AdminOverviewDashboard({
 }: {
   locale: Locale;
   user: AuthUser;
-  dashboard: Awaited<ReturnType<typeof loadAdminDashboard>>;
+  dashboard: Awaited<ReturnType<typeof loadAdminDashboardForFeature>>;
 }) {
   if (!dashboard.ok) {
     return <PageFailure locale={locale} error={dashboard.error} />;
@@ -76,6 +76,6 @@ export async function OverviewDashboard({
   locale: Locale;
   user: AuthUser;
 }) {
-  const dashboard = await loadAdminDashboard();
+  const dashboard = await loadAdminDashboardForFeature();
   return <AdminOverviewDashboard locale={locale} user={user} dashboard={dashboard} />;
 }
