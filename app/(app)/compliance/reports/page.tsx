@@ -48,6 +48,7 @@ export default async function SuspiciousReportsPage({
         <DataGrid
           locale={locale}
           features={{ ...LIST_GRID_FEATURES, edit: false }}
+          mobilePrimaryColumnId="column-2"
           exportFilename="egms-suspicious-reports"
           viewHref="/compliance/reports/{id}"
           rowIds={reports.data.map((report) => report.id)}

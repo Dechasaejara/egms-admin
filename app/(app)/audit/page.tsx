@@ -153,6 +153,7 @@ export default async function AuditPage({
                 .filter(Boolean)
                 .join(" "),
             )}
+            mobilePrimaryColumnId="column-3"
             columns={[
               t(locale, "common.when"),
               t(locale, "common.resourceType"),

@@ -48,6 +48,7 @@ export default async function ComplianceAlertsPage({
         <DataGrid
           locale={locale}
           features={{ ...LIST_GRID_FEATURES, edit: false }}
+          mobilePrimaryColumnId="column-3"
           exportFilename="egms-compliance-alerts"
           viewHref="/compliance/alerts/{id}"
           rowIds={alerts.data.map((alert) => alert.id)}

@@ -83,6 +83,7 @@ export default async function ComplianceRulesPage({
         <DataGrid
           locale={locale}
           features={LIST_GRID_FEATURES}
+          mobilePrimaryColumnId="name"
           exportFilename="egms-compliance-rules"
           viewHref="/compliance-rules/{id}"
           create={{

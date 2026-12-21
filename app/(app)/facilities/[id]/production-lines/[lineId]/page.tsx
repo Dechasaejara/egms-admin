@@ -154,6 +154,7 @@ export default async function ProductionLineDetailPage({
                   features={NESTED_GRID_FEATURES}
                   exportFilename="egms-production-runs"
                   viewHref={`/facilities/${facilityId}/production-lines/${lineId}/runs/{id}`}
+                  mobilePrimaryColumnId="column-1"
                   columns={[
                     t(locale, "productionRuns.runNumber"),
                     t(locale, "common.product"),

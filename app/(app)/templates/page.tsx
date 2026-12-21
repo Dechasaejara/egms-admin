@@ -52,6 +52,7 @@ export default async function TemplatesPage() {
           form: <CreateTemplateForm locale={locale} languages={languages} />,
         }}
         rowIds={templates.data.map((item) => item.id ?? `${item.code}-${item.languageId}`)}
+        mobilePrimaryColumnId="column-1"
         columns={[
           t(locale, "common.code"),
           t(locale, "common.name"),

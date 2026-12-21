@@ -41,6 +41,7 @@ export async function OfficerReaderSection({
           <DataGrid
             locale={locale}
             features={NESTED_GRID_FEATURES}
+            mobilePrimaryColumnId="column-1"
             exportFilename="egms-officer-readers"
             viewHref="/officer-devices/{id}"
             rowIds={rows.map((row) => row.id)}

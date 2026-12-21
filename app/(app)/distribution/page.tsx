@@ -158,6 +158,7 @@ export default async function DistributionPage({
               : undefined
           }
           rowIds={partnerRows.map((item) => item.id)}
+          mobilePrimaryColumnId="column-1"
           searchValues={partnerRows.map((item) =>
             [item.code, item.nameEn, item.nameAm, item.type, item.status].filter(Boolean).join(" "),
           )}

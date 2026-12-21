@@ -18,9 +18,9 @@
     "doc:submit": "node scripts/doc-submit.mjs"
   },
   "dependencies": {
-    "@dechasaejara/brand-egms": "^0.3.0",
-    "@dechasaejara/react": "^0.12.1",
-    "@dechasaejara/themes": "^0.5.0",
+    "@dechasaejara/brand-egms": "^0.4.0",
+    "@dechasaejara/react": "^0.13.0",
+    "@dechasaejara/themes": "^0.6.0",
     "leaflet": "^1.9.4",
     "next": "^16.5.3",
     "oidc-client-ts": "^3.5.0",

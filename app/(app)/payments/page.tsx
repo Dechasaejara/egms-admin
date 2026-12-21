@@ -153,6 +153,7 @@ export default async function PaymentsPage({
               .filter(Boolean)
               .join(" ");
           })}
+          mobilePrimaryColumnId="column-1"
           columns={[
             t(locale, "ops.period"),
             t(locale, "common.organization"),
