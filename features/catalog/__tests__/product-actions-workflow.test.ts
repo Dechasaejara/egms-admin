@@ -8,16 +8,16 @@ describe("productActions contract workflow", () => {
     expect(productActions("DRAFT").approve).toBe(false);
   });
 
-  it("lets SUBMITTED, UNDER_REVIEW, and PENDING_APPROVAL approve", () => {
-    expect(productActions("SUBMITTED").approve).toBe(true);
-    expect(productActions("UNDER_REVIEW").approve).toBe(true);
+  it("lets PENDING_APPROVAL approve and reject (OpenAPI: approve/reject a pending product)", () => {
     expect(productActions("PENDING_APPROVAL").approve).toBe(true);
+    expect(productActions("PENDING_APPROVAL").reject).toBe(true);
   });
 
-  it("lets SUBMITTED and UNDER_REVIEW reject", () => {
-    expect(productActions("SUBMITTED").reject).toBe(true);
-    expect(productActions("UNDER_REVIEW").reject).toBe(true);
-    expect(productActions("PENDING_APPROVAL").reject).toBe(false);
+  it("does not treat SUBMITTED or UNDER_REVIEW as product statuses", () => {
+    for (const status of ["SUBMITTED", "UNDER_REVIEW"]) {
+      expect(productActions(status).approve).toBe(false);
+      expect(productActions(status).reject).toBe(false);
+    }
   });
 
   it("lets ACTIVE suspend or discontinue", () => {

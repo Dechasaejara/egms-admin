@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { RECORD_STATUSES } from "@/lib/api/types";
 
-export const EXCISE_TARIFF_STATUSES = ["ACTIVE", "INACTIVE"] as const;
+export const EXCISE_TARIFF_STATUSES = RECORD_STATUSES;
 
 export const exciseTariffStatusSchema = z.enum(EXCISE_TARIFF_STATUSES);
 

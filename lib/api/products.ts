@@ -147,27 +147,24 @@ export function discontinueProduct(token: string, id: string) {
   });
 }
 
-export function approveProduct(token: string, id: string, reason?: string) {
+export function approveProduct(token: string, id: string) {
   return apiRequest<Product>(`/products/${id}/approve`, {
     method: "POST",
     token,
-    body: reason ? { reason } : undefined,
   });
 }
 
-export function rejectProduct(token: string, id: string, reason?: string) {
+export function rejectProduct(token: string, id: string) {
   return apiRequest<Product>(`/products/${id}/reject`, {
     method: "POST",
     token,
-    body: reason ? { reason } : undefined,
   });
 }
 
-export function suspendProduct(token: string, id: string, reason?: string) {
+export function suspendProduct(token: string, id: string) {
   return apiRequest<Product>(`/products/${id}/suspend`, {
     method: "POST",
     token,
-    body: reason ? { reason } : undefined,
   });
 }
 

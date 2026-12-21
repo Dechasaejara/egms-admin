@@ -2117,6 +2117,7 @@ export const en = {
     PROVISIONING: "Provisioning",
     IN_TRANSIT: "In transit",
     ARCHIVED: "Archived",
+    DELETED: "Deleted",
   },
   verification: {
     title: "Verification",

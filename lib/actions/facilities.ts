@@ -53,10 +53,6 @@ async function requireFacilityApprove(): Promise<AuthUser | ActionState> {
   return auth;
 }
 
-function reason(formData: FormData) {
-  return String(formData.get("reason") ?? "").trim();
-}
-
 export async function createFacilityAction(
   _prev: ActionState,
   formData: FormData,
@@ -142,24 +138,24 @@ export async function approveFacilityAction(
 export async function suspendFacilityAction(
   id: string,
   _p: ActionState,
-  formData: FormData,
+  _formData: FormData,
 ) {
   const auth = await requireFacilityApprove();
   if (isActionState(auth)) return auth;
   return runMutation(`/facilities/${id}`, (token) =>
-    suspendFacility(token, id, reason(formData) || undefined),
+    suspendFacility(token, id),
   { authorize: canApproveFacility, okKey: "toast.facilitySuspended" });
 }
 
 export async function closeFacilityAction(
   id: string,
   _p: ActionState,
-  formData: FormData,
+  _formData: FormData,
 ) {
   const auth = await requireFacilityApprove();
   if (isActionState(auth)) return auth;
   return runMutation(`/facilities/${id}`, (token) =>
-    closeFacility(token, id, reason(formData) || undefined),
+    closeFacility(token, id),
   { authorize: canApproveFacility, okKey: "toast.facilityClosed" });
 }
 

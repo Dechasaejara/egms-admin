@@ -18,9 +18,9 @@ import {
 } from "@/features/templates/schemas";
 
 const CONTRACT_CHANNELS = ["SMS", "EMAIL", "PUSH", "USSD", "IN_APP"] as const;
-const CONTRACT_TEMPLATE_STATUSES = ["ACTIVE", "INACTIVE"] as const;
+const CONTRACT_TEMPLATE_STATUSES = ["ACTIVE", "INACTIVE", "SUSPENDED", "ARCHIVED", "DELETED"] as const;
 const UNDOCUMENTED_CHANNELS = ["WEBHOOK", "WHATSAPP", "FAX"] as const;
-const UNDOCUMENTED_TEMPLATE_STATUSES = ["DRAFT", "ARCHIVED", "RETIRED"] as const;
+const UNDOCUMENTED_TEMPLATE_STATUSES = ["DRAFT", "RETIRED"] as const;
 const UNDOCUMENTED_LIST_FILTERS = [
   { channel: "IN_APP" },
   { status: "ACTIVE" },

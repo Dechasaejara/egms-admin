@@ -36,10 +36,6 @@ import {
   type ActionState,
 } from "@/lib/actions/state";
 
-function reason(formData: FormData) {
-  return String(formData.get("reason") ?? "").trim();
-}
-
 async function requireProductCreate(): Promise<AuthUser | ActionState> {
   const auth = await resolveActionUser();
   if (isActionState(auth)) return auth;
@@ -164,36 +160,36 @@ export async function submitProductAction(
 export async function approveProductAction(
   id: string,
   _p: ActionState,
-  formData: FormData,
+  _formData: FormData,
 ) {
   const auth = await requireProductApprove();
   if (isActionState(auth)) return auth;
   return runMutation(`/catalog/${id}`, (token) =>
-    approveProduct(token, id, reason(formData) || undefined),
+    approveProduct(token, id),
   { authorize: canApproveProduct, okKey: "toast.productApproved" });
 }
 
 export async function rejectProductAction(
   id: string,
   _p: ActionState,
-  formData: FormData,
+  _formData: FormData,
 ) {
   const auth = await requireProductApprove();
   if (isActionState(auth)) return auth;
   return runMutation(`/catalog/${id}`, (token) =>
-    rejectProduct(token, id, reason(formData) || undefined),
+    rejectProduct(token, id),
   { authorize: canApproveProduct, okKey: "toast.productRejected" });
 }
 
 export async function suspendProductAction(
   id: string,
   _p: ActionState,
-  formData: FormData,
+  _formData: FormData,
 ) {
   const auth = await requireProductApprove();
   if (isActionState(auth)) return auth;
   return runMutation(`/catalog/${id}`, (token) =>
-    suspendProduct(token, id, reason(formData) || undefined),
+    suspendProduct(token, id),
   { authorize: canApproveProduct, okKey: "toast.productUpdated" });
 }
 

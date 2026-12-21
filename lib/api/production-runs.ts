@@ -98,11 +98,10 @@ export function startProductionRun(token: string, id: string) {
   });
 }
 
-export function pauseProductionRun(token: string, id: string, reason?: string) {
+export function pauseProductionRun(token: string, id: string) {
   return apiRequest<ProductionRun>(`/production-runs/${id}/pause`, {
     method: "POST",
     token,
-    body: reason ? { reason } : undefined,
   });
 }
 
@@ -125,10 +124,9 @@ export function completeProductionRun(
   });
 }
 
-export function cancelProductionRun(token: string, id: string, reason?: string) {
+export function cancelProductionRun(token: string, id: string) {
   return apiRequest<ProductionRun>(`/production-runs/${id}/cancel`, {
     method: "POST",
     token,
-    body: reason ? { reason } : undefined,
   });
 }

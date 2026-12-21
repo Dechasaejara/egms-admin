@@ -212,7 +212,7 @@ export async function FacilityProductionRunPage({
                   runId,
                 )}
                 label={t(locale, "productionRuns.pause")}
-                needsReason
+                reasonField={false}
               />
             ) : null}
             {canUpdate && actions.resume ? (
@@ -238,7 +238,7 @@ export async function FacilityProductionRunPage({
                 )}
                 label={t(locale, "actions.cancel")}
                 variant="danger"
-                needsReason
+                reasonField={false}
               />
             ) : null}
             {actions.complete && canUpdate ? (

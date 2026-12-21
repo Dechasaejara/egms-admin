@@ -304,7 +304,7 @@ export async function ProductDetailPage({
                 locale={locale}
                 action={approveProductAction.bind(null, productId)}
                 label={t(locale, "actions.approve")}
-                needsReason
+                reasonField={false}
               />
             ) : null}
             {actions.reject && canApprove ? (
@@ -313,7 +313,7 @@ export async function ProductDetailPage({
                 action={rejectProductAction.bind(null, productId)}
                 label={t(locale, "actions.reject")}
                 variant="danger"
-                needsReason
+                reasonField={false}
               />
             ) : null}
             {actions.suspend && canApprove ? (
@@ -322,7 +322,7 @@ export async function ProductDetailPage({
                 action={suspendProductAction.bind(null, productId)}
                 label={t(locale, "actions.suspend")}
                 variant="danger"
-                needsReason
+                reasonField={false}
               />
             ) : null}
             {actions.discontinue && canApprove ? (
@@ -331,7 +331,7 @@ export async function ProductDetailPage({
                 action={discontinueProductAction.bind(null, productId)}
                 label={t(locale, "actions.discontinue")}
                 variant="danger"
-                needsReason
+                reasonField={false}
               />
             ) : null}
           </LifecycleAside>

@@ -54,6 +54,22 @@ export function productionRunActions(status?: string | null) {
   };
 }
 
+export function edgeGatewayActions(status?: string | null) {
+  const value = normalizeStatus(status);
+  return {
+    suspend: value !== "SUSPENDED",
+    activate: value === "SUSPENDED",
+  };
+}
+
+export function edgeDeviceActions(status?: string | null) {
+  const value = normalizeStatus(status);
+  return {
+    suspend: value !== "SUSPENDED" && value !== "REVOKED",
+    revoke: value !== "REVOKED",
+  };
+}
+
 export function complianceAlertActions(status?: string | null) {
   const value = normalizeStatus(status);
   return {
@@ -72,11 +88,14 @@ export function complianceCaseActions(status?: string | null) {
 }
 
 export const SUSPICIOUS_REPORT_STATUSES = [
+  "RECEIVED",
   "TRIAGED",
   "LINKED_TO_CASE",
   "RESOLVED",
   "DISMISSED",
 ] as const;
+
+export type SuspiciousReportStatus = (typeof SUSPICIOUS_REPORT_STATUSES)[number];
 
 export function productActions(
   status?: string | null,
@@ -89,10 +108,10 @@ export function productActions(
       ["DRAFT", ""].includes(value) ||
       Boolean(isActive && options?.hasDraftVariants),
     approve:
-      ["SUBMITTED", "UNDER_REVIEW", "PENDING_APPROVAL"].includes(value) ||
+      value === "PENDING_APPROVAL" ||
       Boolean(isActive && options?.hasPendingVariants),
     reject:
-      ["SUBMITTED", "UNDER_REVIEW"].includes(value) ||
+      value === "PENDING_APPROVAL" ||
       Boolean(isActive && options?.hasPendingVariants),
     suspend: value === "ACTIVE",
     discontinue: ["ACTIVE", "SUSPENDED"].includes(value),

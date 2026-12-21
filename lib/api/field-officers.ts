@@ -1,6 +1,7 @@
 import "server-only";
 import { apiListAll, apiPage, apiRequest } from "@/lib/api/client";
 import type { AuthUser } from "@/lib/api/types";
+import type { FieldOfficerListStatus } from "@/lib/field-officers-list-query";
 
 export type FieldOfficerCreateInput = {
   username: string;
@@ -13,7 +14,7 @@ export type FieldOfficerCreateInput = {
 };
 
 export type FieldOfficerStatusInput = {
-  status: string;
+  status: FieldOfficerListStatus;
   reason?: string;
 };
 

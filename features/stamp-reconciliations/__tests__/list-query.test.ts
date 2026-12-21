@@ -8,7 +8,6 @@ const CONTRACT_RECONCILIATION_STATUSES = [
   "VARIANCE",
   "ACKNOWLEDGED",
   "CLOSED",
-  "RESOLVED",
 ] as const;
 
 describe("stamp reconciliations list query", () => {
@@ -25,7 +24,7 @@ describe("stamp reconciliations list query", () => {
     },
   );
 
-  it.each(["OPEN", "PENDING", "MATCHED", "APPROVED", "BOGUS"])(
+  it.each(["OPEN", "PENDING", "MATCHED", "APPROVED", "RESOLVED", "BOGUS"])(
     "rejects undocumented status %s",
     (status) => {
       expect(parseStampReconciliationsListUrlQuery({ status }).status).toBeUndefined();

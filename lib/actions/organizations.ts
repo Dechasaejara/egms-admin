@@ -95,10 +95,10 @@ export async function approveOrgAction(
 export async function suspendOrgAction(
   id: string,
   _prev: ActionState,
-  formData: FormData,
+  _formData: FormData,
 ) {
   return runMutation(`/organizations/${id}`, (token) =>
-    suspendOrganization(token, id, reason(formData) || undefined),
+    suspendOrganization(token, id),
   { authorize: canApproveOrganization, okKey: "toast.organizationSuspended" });
 }
 
@@ -115,10 +115,10 @@ export async function reactivateOrgAction(
 export async function closeOrgAction(
   id: string,
   _prev: ActionState,
-  formData: FormData,
+  _formData: FormData,
 ) {
   return runMutation(`/organizations/${id}`, (token) =>
-    closeOrganization(token, id, reason(formData) || undefined),
+    closeOrganization(token, id),
   { authorize: canApproveOrganization, okKey: "toast.organizationClosed" });
 }
 

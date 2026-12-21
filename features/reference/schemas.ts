@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ADMIN_REFERENCE_RESOURCES } from "@/lib/api/types";
+import { RECORD_STATUSES } from "@/lib/api/types";
 import { REFERENCE_SLUGS } from "@/lib/reference-resources";
 
 export { ADMIN_REFERENCE_RESOURCES, REFERENCE_SLUGS };
@@ -8,7 +9,7 @@ export const CATEGORY_API_RESOURCE = "goods-categories" as const;
 export const REFERENCE_LIST_PAGE_DEFAULT = 1;
 export const REFERENCE_LIST_LIMIT_DEFAULT = 20;
 export const REFERENCE_LIST_LIMIT_MAX = 100;
-export const REFERENCE_RECORD_STATUSES = ["ACTIVE", "INACTIVE"] as const;
+export const REFERENCE_RECORD_STATUSES = RECORD_STATUSES;
 
 export const adminReferenceResourceSchema = z.enum(ADMIN_REFERENCE_RESOURCES);
 export const referenceSlugSchema = z.enum(REFERENCE_SLUGS);

@@ -79,7 +79,7 @@ export function StampReturnWorkflowPanel({
           locale={locale}
           action={cancelStampReturnAction.bind(null, returnId)}
           label={t(locale, "common.cancel")}
-          needsReason
+          reasonField={false}
         />
       </DetailPanel>
     );
@@ -95,7 +95,7 @@ export function StampReturnWorkflowPanel({
             locale={locale}
             action={approveStampReturnAction.bind(null, returnId)}
             label={t(locale, "common.approveReturn")}
-            needsReason
+            reasonField={false}
           />
           <WorkflowForm
             locale={locale}
@@ -116,7 +116,7 @@ export function StampReturnWorkflowPanel({
           locale={locale}
           action={receiveStampReturnAction.bind(null, returnId)}
           label={t(locale, "inventory.receiveReturn")}
-          needsReason
+          reasonField={false}
         />
       </DetailPanel>
     );
@@ -129,7 +129,7 @@ export function StampReturnWorkflowPanel({
           locale={locale}
           action={verifyStampReturnAction.bind(null, returnId)}
           label={t(locale, "inventory.verifyReturn")}
-          needsReason
+          reasonField={false}
         />
       </DetailPanel>
     );
@@ -155,7 +155,7 @@ export function StampReturnApprovePanel({
         locale={locale}
         action={approveStampReturnAction.bind(null, returnId)}
         label={t(locale, "common.approveReturn")}
-        needsReason
+        reasonField={false}
       />
     </DetailPanel>
   );

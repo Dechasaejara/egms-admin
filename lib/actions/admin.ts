@@ -1,6 +1,7 @@
 "use server";
 
 import { hasAdminSystem } from "@/lib/auth/permissions";
+import { FEATURE_FLAG_STATUSES, RECORD_STATUSES } from "@/lib/api/types";
 import {
   cancelReportJob,
   createAdminPermission,
@@ -36,6 +37,16 @@ import { requireAll } from "@/lib/validation/form-data";
 import { organizationalRoleAllowed } from "@/lib/admin-roles";
 import { parseSystemConfigValueFromForm } from "@/lib/validation/system-config";
 import { businessStampOrderValueForPut } from "@/lib/system-config";
+
+function isRecordStatus(value: string): value is (typeof RECORD_STATUSES)[number] {
+  return (RECORD_STATUSES as readonly string[]).includes(value);
+}
+
+function isFeatureFlagStatus(
+  value: string,
+): value is (typeof FEATURE_FLAG_STATUSES)[number] {
+  return (FEATURE_FLAG_STATUSES as readonly string[]).includes(value);
+}
 
 function text(formData: FormData, name: string) {
   return String(formData.get(name) ?? "").trim();
@@ -309,12 +320,10 @@ export async function setRegionStatusAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const status = text(formData, "status") || "INACTIVE";
+  if (!isRecordStatus(status)) return { errorKey: "validation.requiredStatus" };
   return runMutation(referenceRevalidatePaths("regions"), (token) =>
-    setRegionStatus(
-      token,
-      text(formData, "id") || id,
-      text(formData, "status") || "INACTIVE",
-    ),
+    setRegionStatus(token, text(formData, "id") || id, status),
   { authorize: hasAdminSystem, okKey: "toast.referenceSaved" });
 }
 
@@ -323,12 +332,10 @@ export async function setPortStatusAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const status = text(formData, "status") || "INACTIVE";
+  if (!isRecordStatus(status)) return { errorKey: "validation.requiredStatus" };
   return runMutation(referenceRevalidatePaths("ports"), (token) =>
-    setPortStatus(
-      token,
-      text(formData, "id") || id,
-      text(formData, "status") || "INACTIVE",
-    ),
+    setPortStatus(token, text(formData, "id") || id, status),
   { authorize: hasAdminSystem, okKey: "toast.referenceSaved" });
 }
 
@@ -341,11 +348,13 @@ export async function upsertFeatureFlagAction(
     { name: "status", errorKey: "validation.requiredStatus" },
   ]);
   if (required) return required;
+  const flagStatus = text(formData, "status");
+  if (!isFeatureFlagStatus(flagStatus)) return { errorKey: "validation.requiredStatus" };
 
   return runMutation("/feature-flags", (token) =>
     upsertFeatureFlag(token, {
       key: text(formData, "key"),
-      status: text(formData, "status"),
+      status: flagStatus,
       rolloutPercent: optionalNumber(formData, "rolloutPercent") ?? 0,
       environment: optionalText(formData, "environment") ?? "default",
       targetingRules: buildFeatureFlagTargeting(formData),
@@ -362,9 +371,11 @@ export async function setFeatureFlagStatusAction(
     { name: "status", errorKey: "validation.requiredStatus" },
   ]);
   if (required) return required;
+  const flagStatus = text(formData, "status");
+  if (!isFeatureFlagStatus(flagStatus)) return { errorKey: "validation.requiredStatus" };
 
   return runMutation("/feature-flags", (token) =>
-    setFeatureFlagStatus(token, id, text(formData, "status")),
+    setFeatureFlagStatus(token, id, flagStatus),
   { authorize: hasAdminSystem, okKey: "toast.featureFlagUpdated" });
 }
 

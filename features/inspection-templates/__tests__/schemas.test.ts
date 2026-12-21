@@ -27,13 +27,8 @@ const UNDOCUMENTED_INSPECTION_TYPES = [
   "SURPRISE",
   "FIELD",
 ] as const;
-const CONTRACT_TEMPLATE_STATUSES = ["ACTIVE", "INACTIVE"] as const;
-const UNDOCUMENTED_TEMPLATE_STATUSES = [
-  "DRAFT",
-  "ARCHIVED",
-  "DELETED",
-  "PENDING",
-] as const;
+const CONTRACT_TEMPLATE_STATUSES = ["ACTIVE", "INACTIVE", "SUSPENDED", "ARCHIVED", "DELETED"] as const;
+const UNDOCUMENTED_TEMPLATE_STATUSES = ["DRAFT", "PENDING", "RETIRED"] as const;
 
 describe("inspection type schema", () => {
   it("locks documented INSPECTION_TYPES", () => {
@@ -99,7 +94,7 @@ describe("inspection template payloads", () => {
 
   it("rejects undocumented update status", () => {
     expect(
-      safeParseUpdateInspectionTemplateInput({ status: "ARCHIVED" }).success,
+      safeParseUpdateInspectionTemplateInput({ status: "DRAFT" }).success,
     ).toBe(false);
   });
 
