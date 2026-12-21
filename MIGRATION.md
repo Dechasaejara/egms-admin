@@ -36,8 +36,8 @@ Skill: `egms-admin-foundation` (upgrade + foundation alignment, not greenfield s
 
 ## Wave 1 — Gold registry
 
-- [~] `/organizations` list (paged) → `features/organizations`
-- [ ] `/organizations/[id]` detail
+- [~] `/organizations` list (paged) → `features/organizations` — Stitch/visual golden template (`features/README.md`)
+- [~] `/organizations/[id]` detail → `features/organizations` (permission gate, KPIs from real totals, contract statuses)
 - [ ] `/organizations/[id]/members/[memberId]`
 - [ ] `/facilities` list (bounded + org scope) → `features/facilities`
 - [ ] `/facilities/new`

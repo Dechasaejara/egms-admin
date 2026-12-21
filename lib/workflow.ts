@@ -4,14 +4,17 @@ export function normalizeStatus(status?: string | null) {
   return statusKey(status);
 }
 
-export function orgActions(status?: string | null) {
+export function orgActions(status?: string | null, kycStatus?: string | null) {
   const value = normalizeStatus(status);
+  const kyc = normalizeStatus(kycStatus);
   return {
-    submit: ["DRAFT", "REGISTERED", ""].includes(value),
-    submitKyc: ["SUBMITTED", "PENDING_KYC", "PENDING"].includes(value),
-    verifyKyc: ["PENDING_KYC", "KYC_SUBMITTED", "SUBMITTED"].includes(value),
-    rejectKyc: ["PENDING_KYC", "KYC_SUBMITTED", "SUBMITTED"].includes(value),
-    approve: ["KYC_VERIFIED", "VERIFIED", "PENDING_APPROVAL", "SUBMITTED"].includes(value),
+    submit: value === "APPLICATION" || value === "",
+    submitKyc:
+      ["APPLICATION", "PENDING_VERIFICATION"].includes(value) &&
+      ["", "NOT_STARTED", "REJECTED"].includes(kyc),
+    verifyKyc: kyc === "PENDING",
+    rejectKyc: kyc === "PENDING",
+    approve: value === "PENDING_VERIFICATION" && kyc === "VERIFIED",
     suspend: value === "ACTIVE",
     reactivate: value === "SUSPENDED",
     close: ["ACTIVE", "SUSPENDED"].includes(value),

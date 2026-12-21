@@ -1,6 +1,6 @@
 import { getRegions } from "@/lib/api/reference";
 import { getOrganizationTypes } from "@/lib/api/organizations";
-import { CreateOrganizationForm } from "@/components/forms/CreateOrganizationForm";
+import { CreateOrganizationForm } from "@/features/organizations/forms/CreateOrganizationForm";
 import { PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";

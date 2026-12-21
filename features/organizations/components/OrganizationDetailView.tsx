@@ -10,10 +10,13 @@ import {
   suspendOrgAction,
   verifyKycAction,
 } from "@/lib/actions/organizations";
-import type { AssignableRole } from "@/lib/api/organizations";
+import type { AuthUser } from "@/lib/api/types";
+import { canManageOrganizationMembers } from "@/lib/auth/permissions";
 import { NavIcon } from "@/components/layout/NavIcon";
 import { InviteMemberForm } from "@/components/forms/InviteMemberForm";
 import { OrgEditButton } from "@/components/forms/OrgEditButton";
+import { OrganizationKpiRow } from "@/features/organizations/components/OrganizationKpiRow";
+import type { OrganizationDetailModel } from "@/features/organizations/load-organization-detail";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { ButtonLink } from "@/components/ui/Button";
 import { DataGrid } from "@/components/ui/DataGrid";
@@ -29,19 +32,11 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
-import type {
-  Facility,
-  IssuedLicense,
-  LicenseApplication,
-  Organization,
-  OrganizationMember,
-  Product,
-} from "@/lib/api/types";
+import type { Organization } from "@/lib/api/types";
 import { formatDateTime, titleCase } from "@/lib/format";
 import { isManufacturerOrg } from "@/lib/org-type";
 import { t, type Locale } from "@/lib/i18n";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
-import type { QueryResult } from "@/lib/query";
 import { orgActions } from "@/lib/workflow";
 
 function OrgTimeline({ locale, org }: { locale: Locale; org: Organization }) {
@@ -104,32 +99,40 @@ function categoryLabel(product: {
   };
 }
 
+function nestedCount(result: { ok: true; data: unknown[] } | { ok: false }) {
+  return result.ok ? result.data.length : "—";
+}
+
 export function OrganizationDetailView({
   locale,
-  org,
-  members,
-  assignableRoles,
-  facilities,
-  products,
-  applications,
-  licenses,
+  actor,
+  organizationId,
+  model,
 }: {
   locale: Locale;
-  org: Organization;
-  members: QueryResult<OrganizationMember[]>;
-  assignableRoles: QueryResult<AssignableRole[]>;
-  facilities: QueryResult<Facility[]>;
-  products: QueryResult<Product[]>;
-  applications: QueryResult<LicenseApplication[]>;
-  licenses: QueryResult<IssuedLicense[]>;
+  actor: AuthUser;
+  organizationId: string;
+  model: OrganizationDetailModel;
 }) {
-  const id = org.id;
-  const actions = orgActions(org.status);
+  const {
+    org,
+    members,
+    assignableRoles,
+    facilities,
+    products,
+    applications,
+    licenses,
+    canUpdate,
+    canApprove,
+  } = model;
+  const id = organizationId || org.id;
+  const actions = orgActions(org.status, org.kycStatus);
   const memberRows = members.ok ? members.data : [];
   const facilityRows = facilities.ok ? facilities.data : [];
   const productRows = products.ok ? products.data : [];
   const applicationRows = applications.ok ? applications.data : [];
   const licenseRows = licenses.ok ? licenses.data : [];
+  const canInvite = canManageOrganizationMembers(actor);
 
   const breadcrumbLabels: Record<string, string> = {
     [id]: org.organizationCode ?? org.legalNameEn ?? id.slice(0, 8),
@@ -151,7 +154,11 @@ export function OrganizationDetailView({
               : org.tradeNameEn || org.tradeNameAm
             : undefined
         }
-        actions={<OrgEditButton locale={locale} organization={org} />}
+        actions={
+          canUpdate ? (
+            <OrgEditButton locale={locale} organization={org} />
+          ) : undefined
+        }
         meta={
           <>
             {org.organizationCode ? (
@@ -166,8 +173,51 @@ export function OrganizationDetailView({
             <HeaderFact label={t(locale, "orgs.registrationNumber")}>
               {org.registrationNumber || "—"}
             </HeaderFact>
+            {org.kycStatus ? (
+              <HeaderFact label={t(locale, "orgs.kyc")}>
+                <StatusBadge status={org.kycStatus} locale={locale} />
+              </HeaderFact>
+            ) : null}
           </>
         }
+      />
+
+      <OrganizationKpiRow
+        locale={locale}
+        metrics={[
+          {
+            id: "facilities",
+            label: t(locale, "orgs.kpiFacilities"),
+            value: nestedCount(facilities),
+            caption: t(locale, "orgs.kpiFacilitiesCaption"),
+            tone: "primary",
+            icon: <NavIcon name="facility" />,
+          },
+          {
+            id: "products",
+            label: t(locale, "orgs.kpiProducts"),
+            value: nestedCount(products),
+            caption: t(locale, "orgs.kpiProductsCaption"),
+            tone: "primary",
+            icon: <NavIcon name="product" />,
+          },
+          {
+            id: "applications",
+            label: t(locale, "orgs.kpiApplications"),
+            value: nestedCount(applications),
+            caption: t(locale, "orgs.kpiApplicationsCaption"),
+            tone: "warning",
+            icon: <NavIcon name="license" />,
+          },
+          {
+            id: "licenses",
+            label: t(locale, "orgs.kpiLicenses"),
+            value: nestedCount(licenses),
+            caption: t(locale, "orgs.kpiLicensesCaption"),
+            tone: "success",
+            icon: <NavIcon name="license" />,
+          },
+        ]}
       />
 
       <DetailLayout
@@ -513,21 +563,25 @@ export function OrganizationDetailView({
                     status: member.status,
                   }))}
                   empty={t(locale, "orgs.noMembers")}
-                  create={{
-                    label: t(locale, "orgs.invite"),
-                    title: t(locale, "orgs.inviteMember"),
-                    description: t(locale, "orgs.membersHint"),
-                    form: (
-                      <InviteMemberForm
-                        locale={locale}
-                        organizationId={id}
-                        roles={assignableRoles.ok ? assignableRoles.data : null}
-                        rolesError={
-                          assignableRoles.ok ? undefined : assignableRoles.error
+                  create={
+                    canInvite
+                      ? {
+                          label: t(locale, "orgs.invite"),
+                          title: t(locale, "orgs.inviteMember"),
+                          description: t(locale, "orgs.membersHint"),
+                          form: (
+                            <InviteMemberForm
+                              locale={locale}
+                              organizationId={id}
+                              roles={assignableRoles.ok ? assignableRoles.data : null}
+                              rolesError={
+                                assignableRoles.ok ? undefined : assignableRoles.error
+                              }
+                            />
+                          ),
                         }
-                      />
-                    ),
-                  }}
+                      : undefined
+                  }
                 />
               ) : (
                 <SectionFailure locale={locale} error={members.error} />
@@ -543,7 +597,7 @@ export function OrganizationDetailView({
             icon={<NavIcon name="refresh" />}
           >
             <OrgTimeline locale={locale} org={org} />
-            {actions.submit ? (
+            {canUpdate && actions.submit ? (
               <WorkflowForm
                 locale={locale}
                 action={submitOrgAction.bind(null, id)}
@@ -551,7 +605,7 @@ export function OrganizationDetailView({
                 variant="ghost"
               />
             ) : null}
-            {actions.submitKyc ? (
+            {canUpdate && actions.submitKyc ? (
               <WorkflowForm
                 locale={locale}
                 action={submitKycAction.bind(null, id)}
@@ -559,7 +613,7 @@ export function OrganizationDetailView({
                 variant="ghost"
               />
             ) : null}
-            {actions.verifyKyc ? (
+            {canApprove && actions.verifyKyc ? (
               <WorkflowForm
                 locale={locale}
                 action={verifyKycAction.bind(null, id)}
@@ -567,7 +621,7 @@ export function OrganizationDetailView({
                 needsReason
               />
             ) : null}
-            {actions.rejectKyc ? (
+            {canApprove && actions.rejectKyc ? (
               <WorkflowForm
                 locale={locale}
                 action={rejectKycAction.bind(null, id)}
@@ -576,14 +630,14 @@ export function OrganizationDetailView({
                 needsReason
               />
             ) : null}
-            {actions.approve ? (
+            {canApprove && actions.approve ? (
               <WorkflowForm
                 locale={locale}
                 action={approveOrgAction.bind(null, id)}
                 label={t(locale, "orgs.approve")}
               />
             ) : null}
-            {actions.suspend ? (
+            {canApprove && actions.suspend ? (
               <WorkflowForm
                 locale={locale}
                 action={suspendOrgAction.bind(null, id)}
@@ -593,7 +647,7 @@ export function OrganizationDetailView({
                 needsReason
               />
             ) : null}
-            {actions.reactivate ? (
+            {canApprove && actions.reactivate ? (
               <WorkflowForm
                 locale={locale}
                 action={reactivateOrgAction.bind(null, id)}
@@ -601,7 +655,7 @@ export function OrganizationDetailView({
                 variant="ghost"
               />
             ) : null}
-            {actions.close ? (
+            {canApprove && actions.close ? (
               <WorkflowForm
                 locale={locale}
                 action={closeOrgAction.bind(null, id)}
