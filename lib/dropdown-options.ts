@@ -1,3 +1,5 @@
+import type { SelectOption } from "@dechasaejara/react";
+
 export type DropdownOption = {
   value: string;
   label: string;
@@ -8,15 +10,7 @@ export type DropdownOption = {
   searchText?: string;
 };
 
-export type DropdownSelectOption = {
-  value: string;
-  label: string;
-  disabled?: boolean;
-  description?: string;
-  searchText?: string;
-};
-
-export function toSelectOptions(options: DropdownOption[]): DropdownSelectOption[] {
+export function toSelectOptions(options: DropdownOption[]): SelectOption[] {
   return options.map((option) => {
     const description = option.description?.trim() || undefined;
     const searchText = option.searchText?.trim() || undefined;
