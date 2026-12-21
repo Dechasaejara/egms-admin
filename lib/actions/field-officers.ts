@@ -20,6 +20,7 @@ import {
   type ActionState,
 } from "@/lib/actions/state";
 import { withAccessToken } from "@/lib/dal";
+import { FIELD_OFFICER_LIST_STATUSES } from "@/lib/field-officers-list-query";
 import {
   optionalTextField,
   requireAll,
@@ -99,6 +100,9 @@ export async function patchFieldOfficerStatusAction(
 
   const status = textField(formData, "status").trim();
   if (!status) return { errorKey: "validation.requiredStatus" };
+  if (!(FIELD_OFFICER_LIST_STATUSES as readonly string[]).includes(status)) {
+    return { errorKey: "validation.requiredStatus" };
+  }
 
   const reason = optionalTextField(formData, "reason");
   const needsReason =

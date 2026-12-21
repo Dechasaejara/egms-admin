@@ -24,8 +24,8 @@ import {
   resolveActionUser,
 } from "@/lib/actions/action-auth";
 import { withAccessToken } from "@/lib/dal";
+import { packagingLevelSchema } from "@/features/catalog/schemas";
 import {
-  optionalNumberField,
   optionalTextField,
   requireAll,
   textField,
@@ -99,7 +99,6 @@ export async function createProductAction(
     descriptionEn: optionalTextField(formData, "descriptionEn"),
     descriptionAm: optionalTextField(formData, "descriptionAm"),
     manufacturerReference: optionalTextField(formData, "manufacturerReference"),
-    exciseRate: optionalNumberField(formData, "exciseRate"),
   };
   const organizationId = textField(formData, "organizationId");
   if (formData.get("_modal") === "1") {
@@ -138,9 +137,6 @@ export async function updateProductAction(
         brandNameAm: String(formData.get("brandNameAm") ?? "") || undefined,
         descriptionEn: String(formData.get("descriptionEn") ?? "") || undefined,
         descriptionAm: String(formData.get("descriptionAm") ?? "") || undefined,
-        exciseRate: formData.get("exciseRate")
-          ? Number(formData.get("exciseRate"))
-          : undefined,
       }),
     formData.get("_modal") === "1"
       ? { authorize: canUpdateProduct, layout: true, okKey: "toast.productUpdated" }
@@ -252,9 +248,12 @@ export async function addPackagingAction(
   ]);
   if (required) return required;
 
+  const level = packagingLevelSchema.safeParse(textField(formData, "level"));
+  if (!level.success) return { errorKey: "validation.requiredType" };
+
   return runMutation(`/catalog/${productId}`, (token) =>
     addProductPackaging(token, productId, {
-      level: textField(formData, "level"),
+      level: level.data,
       code: textField(formData, "code"),
       unitsPerParent: formData.get("unitsPerParent")
         ? Number(formData.get("unitsPerParent"))

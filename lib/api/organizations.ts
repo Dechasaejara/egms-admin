@@ -24,6 +24,26 @@ export type CreateOrganizationInput = {
   contactPhone?: string;
 };
 
+export type UpdateOrganizationInput = {
+  legalNameEn?: string;
+  legalNameAm?: string;
+  tradeNameEn?: string;
+  tradeNameAm?: string;
+  website?: string;
+  contactEmail?: string;
+  contactPhone?: string;
+};
+
+export type CreateOrganizationMemberInput = {
+  username: string;
+  firstName: string;
+  lastName: string;
+  roleCode: string;
+  email?: string;
+  phone?: string;
+  middleName?: string;
+};
+
 export function createOrganization(
   token: string,
   input: CreateOrganizationInput,
@@ -100,7 +120,7 @@ export const getOrganization = cache(async function getOrganization(
 export function updateOrganization(
   token: string,
   id: string,
-  input: Partial<CreateOrganizationInput>,
+  input: UpdateOrganizationInput,
 ) {
   return apiRequest<Organization>(`/organizations/${id}`, {
     method: "PUT",
@@ -217,7 +237,7 @@ export function getOrganizationTypes(token?: string) {
 export function inviteOrganizationMember(
   token: string,
   organizationId: string,
-  input: { userId: string; roleCode: string },
+  input: CreateOrganizationMemberInput,
 ) {
   return apiRequest<OrganizationMember>(
     `/organizations/${organizationId}/members`,

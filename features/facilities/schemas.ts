@@ -36,19 +36,84 @@ export const facilitySchema = z
   })
   .passthrough();
 
-export const createFacilityInputSchema = z.object({
-  organizationId: z.string().min(1),
-  nameEn: z.string().min(1),
-  nameAm: z.string().min(1),
-  type: facilityTypeSchema,
-  regionId: z.string().min(1),
-  zoneId: z.string().min(1),
-  woredaId: z.string().min(1),
-  kebeleId: z.string().min(1),
-  addressLine1: optionalText,
-  latitude: z.number().optional(),
-  longitude: z.number().optional(),
-});
+export const createFacilityWarehouseInputSchema = z
+  .object({
+    nameEn: z.string().min(1),
+    nameAm: z.string().min(1),
+    regionId: z.string().min(1),
+    zoneId: z.string().min(1),
+    woredaId: z.string().min(1),
+    kebeleId: z.string().min(1),
+    addressLine1: optionalText,
+    latitude: z.number().optional(),
+    longitude: z.number().optional(),
+    distributionRadiusKm: z.number().optional(),
+  })
+  .strict();
+
+export const createFacilityInputSchema = z
+  .object({
+    organizationId: z.string().min(1),
+    nameEn: z.string().min(1),
+    nameAm: z.string().min(1),
+    type: facilityTypeSchema,
+    regionId: z.string().min(1),
+    zoneId: z.string().min(1),
+    woredaId: z.string().min(1),
+    kebeleId: z.string().min(1),
+    addressLine1: optionalText,
+    latitude: z.number().optional(),
+    longitude: z.number().optional(),
+    parentFacilityId: optionalText,
+    distributionRadiusKm: z.number().optional(),
+    warehouses: z.array(createFacilityWarehouseInputSchema).optional(),
+  })
+  .strict();
+
+export const updateFacilityInputSchema = z
+  .object({
+    nameEn: optionalText,
+    nameAm: optionalText,
+    addressLine1: optionalText,
+    latitude: z.number().optional(),
+    longitude: z.number().optional(),
+    distributionRadiusKm: z.number().optional(),
+  })
+  .strict();
+
+export const createProductionLineInputSchema = z
+  .object({
+    lineCode: z.string().min(1),
+    name: z.string().min(1),
+    description: optionalText,
+  })
+  .strict();
+
+export const updateProductionLineInputSchema = z
+  .object({
+    name: optionalText,
+    description: optionalText,
+  })
+  .strict();
+
+export const createProductionRunInputSchema = z
+  .object({
+    productId: z.string().min(1),
+    plannedQuantity: z.number().optional(),
+  })
+  .strict();
+
+export const updateProductionRunInputSchema = z
+  .object({
+    plannedQuantity: z.number().optional(),
+  })
+  .strict();
+
+export const completeProductionRunInputSchema = z
+  .object({
+    actualQuantity: z.number(),
+  })
+  .strict();
 
 const optionalStatusQuery = z.preprocess((value) => {
   if (value == null) return undefined;
@@ -99,6 +164,7 @@ export type FacilityListStatusValue = z.infer<typeof facilityListStatusSchema>;
 export type FacilityTypeValue = z.infer<typeof facilityTypeSchema>;
 export type FacilityRecord = z.infer<typeof facilitySchema>;
 export type CreateFacilityInputValue = z.infer<typeof createFacilityInputSchema>;
+export type UpdateFacilityInputValue = z.infer<typeof updateFacilityInputSchema>;
 export type ListFacilitiesQuery = z.infer<typeof listFacilitiesQuerySchema>;
 
 export function parseFacility(input: unknown) {

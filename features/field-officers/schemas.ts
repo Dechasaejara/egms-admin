@@ -77,20 +77,24 @@ export const fieldOfficerSchema = z
   })
   .passthrough();
 
-export const createFieldOfficerInputSchema = z.object({
-  username: z.string().min(1),
-  email: z.string().min(1),
-  firstName: z.string().min(1),
-  lastName: z.string().min(1),
-  phone: optionalText,
-  middleName: optionalText,
-  preferredLanguageId: optionalText,
-});
+export const createFieldOfficerInputSchema = z
+  .object({
+    username: z.string().min(1),
+    email: z.string().min(1),
+    firstName: z.string().min(1),
+    lastName: z.string().min(1),
+    phone: optionalText,
+    middleName: optionalText,
+    preferredLanguageId: optionalText,
+  })
+  .strict();
 
-export const patchFieldOfficerStatusInputSchema = z.object({
-  status: fieldOfficerListStatusSchema,
-  reason: optionalText,
-});
+export const patchFieldOfficerStatusInputSchema = z
+  .object({
+    status: fieldOfficerListStatusSchema,
+    reason: optionalText,
+  })
+  .strict();
 
 const optionalStatusQuery = z.preprocess((value) => {
   if (value == null) return undefined;

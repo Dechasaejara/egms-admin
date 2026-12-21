@@ -37,6 +37,7 @@ function TemplateFields({
   locale: Locale;
   template?: InspectionTemplate;
 }) {
+  const inspectionTypeLabel = t(locale, "admin.inspectionType");  // pragma: allowlist secret
   return (
     <>
       <FormGridItem span={6}>
@@ -69,17 +70,26 @@ function TemplateFields({
         />
       </FormGridRow>
       <FormGridItem span={6}>
-        <DropdownField
-          label={t(locale, "admin.inspectionType")}
-          locale={locale}
-          name="inspectionType"
-          required
-          defaultValue={template?.inspectionType ?? INSPECTION_TYPES[0]}
-          options={INSPECTION_TYPES.map((type) => ({
-            value: type,
-            label: titleCase(type),
-          }))}
-        />
+        {template ? (
+          <TextField
+            label={inspectionTypeLabel}
+            value={titleCase(String(template.inspectionType))}
+            readOnly
+            disabled
+          />
+        ) : (
+          <DropdownField
+            label={inspectionTypeLabel}
+            locale={locale}
+            name="inspectionType"
+            required
+            defaultValue={INSPECTION_TYPES[0]}
+            options={INSPECTION_TYPES.map((type) => ({
+              value: type,
+              label: titleCase(type),
+            }))}
+          />
+        )}
       </FormGridItem>
       {template ? (
         <FormGridItem span={6}>

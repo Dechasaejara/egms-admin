@@ -79,6 +79,7 @@ const CONTRACT_REPORT_LIST_STATUSES = [
 ] as const;
 
 const CONTRACT_REPORT_UPDATE_STATUSES = [
+  "RECEIVED",
   "TRIAGED",
   "LINKED_TO_CASE",
   "RESOLVED",
@@ -138,7 +139,7 @@ describe("suspicious report status schemas", () => {
     ]);
   });
 
-  it("locks PATCH /compliance/suspicious-reports/:id statuses from the update form", () => {
+  it("locks PATCH /compliance/suspicious-reports/:id statuses from UpdateSuspiciousReportDto", () => {
     expect(suspiciousReportUpdateStatusSchema.options).toEqual([
       ...CONTRACT_REPORT_UPDATE_STATUSES,
     ]);
@@ -152,12 +153,6 @@ describe("suspicious report status schemas", () => {
       });
     },
   );
-
-  it("rejects RECEIVED as an update status because the live form does not send it", () => {
-    expect(
-      safeParseUpdateSuspiciousReportInput({ status: "RECEIVED" }).success,
-    ).toBe(false);
-  });
 
   it.each(UNDOCUMENTED_REPORT_STATUSES)(
     "rejects undocumented report status %s",

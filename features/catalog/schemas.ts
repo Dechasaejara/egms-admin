@@ -19,12 +19,31 @@ export const PRODUCT_LIST_STATUSES = [
 
 export { PACKAGING_LEVELS };
 
+export const PRODUCT_VARIANT_STATUSES = [
+  "DRAFT",
+  "PENDING_APPROVAL",
+  "ACTIVE",
+  "SUSPENDED",
+  "DISCONTINUED",
+  "REJECTED",
+] as const;
+
+export const PRODUCT_PACKAGING_STATUSES = [
+  "ACTIVE",
+  "INACTIVE",
+  "SUSPENDED",
+  "ARCHIVED",
+  "DELETED",
+] as const;
+
 export const CATALOG_LIST_PAGE_DEFAULT = 1;
 export const CATALOG_LIST_LIMIT_DEFAULT = 20;
 export const CATALOG_LIST_LIMIT_MAX = 100;
 
 export const productListStatusSchema = z.enum(PRODUCT_LIST_STATUSES);
 export const packagingLevelSchema = z.enum(PACKAGING_LEVELS);
+export const productVariantStatusSchema = z.enum(PRODUCT_VARIANT_STATUSES);
+export const productPackagingStatusSchema = z.enum(PRODUCT_PACKAGING_STATUSES);
 
 const optionalText = z.string().optional();
 const productStatusFieldSchema = z.union([
@@ -81,42 +100,85 @@ export const productSchema = z
   })
   .passthrough();
 
-export const createProductInputSchema = z.object({
-  organizationId: z.string().min(1),
-  goodsCategoryId: z.string().min(1),
-  nameEn: z.string().min(1),
-  nameAm: z.string().min(1),
-  primaryUnitId: z.string().min(1),
-  brandNameEn: optionalText,
-  brandNameAm: optionalText,
-  descriptionEn: optionalText,
-  descriptionAm: optionalText,
-  manufacturerReference: optionalText,
-  exciseRate: z.number().optional(),
-});
+export const createProductInputSchema = z
+  .object({
+    organizationId: z.string().min(1),
+    goodsCategoryId: z.string().min(1),
+    nameEn: z.string().min(1),
+    nameAm: z.string().min(1),
+    primaryUnitId: z.string().min(1),
+    brandNameEn: optionalText,
+    brandNameAm: optionalText,
+    descriptionEn: optionalText,
+    descriptionAm: optionalText,
+    manufacturerReference: optionalText,
+    productionLineIds: z.array(z.string().min(1)).optional(),
+  })
+  .strict();
 
-export const createVariantInputSchema = z.object({
-  code: z.string().min(1),
-  nameEn: z.string().min(1),
-  nameAm: z.string().min(1),
-  sku: optionalText,
-  gtin: optionalText,
-  volume: z.number().optional(),
-  unitId: optionalText,
-  descriptionEn: optionalText,
-  descriptionAm: optionalText,
-});
+export const updateProductInputSchema = z
+  .object({
+    nameEn: optionalText,
+    nameAm: optionalText,
+    brandNameEn: optionalText,
+    brandNameAm: optionalText,
+    descriptionEn: optionalText,
+    descriptionAm: optionalText,
+    productionLineIds: z.array(z.string().min(1)).optional(),
+  })
+  .strict();
 
-export const createPackagingInputSchema = z.object({
-  level: packagingLevelSchema,
-  code: z.string().min(1),
-  unitsPerParent: z.number().optional(),
-  widthMm: z.number().optional(),
-  heightMm: z.number().optional(),
-  depthMm: z.number().optional(),
-  netWeightG: z.number().optional(),
-  grossWeightG: z.number().optional(),
-});
+export const createVariantInputSchema = z
+  .object({
+    code: z.string().min(1),
+    nameEn: z.string().min(1),
+    nameAm: z.string().min(1),
+    sku: optionalText,
+    gtin: optionalText,
+    volume: z.number().optional(),
+    unitId: optionalText,
+    descriptionEn: optionalText,
+    descriptionAm: optionalText,
+  })
+  .strict();
+
+export const updateVariantInputSchema = z
+  .object({
+    nameEn: optionalText,
+    nameAm: optionalText,
+    descriptionEn: optionalText,
+    descriptionAm: optionalText,
+    status: productVariantStatusSchema.optional(),
+    volume: z.number().optional(),
+    sku: optionalText,
+    gtin: optionalText,
+  })
+  .strict();
+
+export const createPackagingInputSchema = z
+  .object({
+    level: packagingLevelSchema,
+    code: z.string().min(1),
+    unitsPerParent: z.number().optional(),
+    widthMm: z.number().optional(),
+    heightMm: z.number().optional(),
+    depthMm: z.number().optional(),
+    netWeightG: z.number().optional(),
+    grossWeightG: z.number().optional(),
+  })
+  .strict();
+
+export const updatePackagingInputSchema = z
+  .object({
+    unitsPerParent: z.number().optional(),
+    status: productPackagingStatusSchema.optional(),
+    widthMm: z.number().optional(),
+    heightMm: z.number().optional(),
+    depthMm: z.number().optional(),
+    netWeightG: z.number().optional(),
+    grossWeightG: z.number().optional(),
+  })
+  .strict();
 
 const optionalStatusQuery = z.preprocess((value) => {
   if (value == null) return undefined;

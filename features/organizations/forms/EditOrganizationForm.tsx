@@ -1,8 +1,6 @@
 import { updateOrganizationAction } from "@/lib/actions/organizations";
 import type { Organization } from "@/lib/api/types";
-import { ORGANIZATION_TYPES } from "@/lib/api/types";
 import { BilingualField } from "@/components/ui/Bilingual";
-import { DropdownField } from "@/components/ui/Dropdown";
 import {
   FormGrid,
   FormGridItem,
@@ -26,22 +24,13 @@ export function EditOrganizationForm({
   return (
     <MutationForm action={updateOrganizationAction.bind(null, organization.id)} locale={locale}>
       {modal ? <input type="hidden" name="_modal" value="1" /> : null}
-      <input type="hidden" name="regionId" value={organization.regionId ?? ""} />
-      <input type="hidden" name="zoneId" value={organization.zoneId ?? ""} />
-      <input type="hidden" name="woredaId" value={organization.woredaId ?? ""} />
-      <input type="hidden" name="kebeleId" value={organization.kebeleId ?? ""} />
       <FormGrid className={formGridClass(modal)}>
         <FormGridItem span={6}>
-          <DropdownField
+          <TextField
             label={t(locale, "common.organizationType")}
-            locale={locale}
-            name="organizationType"
-            required
-            defaultValue={organization.organizationType}
-            options={ORGANIZATION_TYPES.map((type) => ({
-              value: type,
-              label: titleCase(type),
-            }))}
+            value={titleCase(organization.organizationType)}
+            readOnly
+            disabled
           />
         </FormGridItem>
         <FormGridItem span={6}>
@@ -77,8 +66,9 @@ export function EditOrganizationForm({
         <FormGridItem span={6}>
           <TextField
             label={t(locale, "orgs.registrationNumber")}
-            name="registrationNumber"
-            defaultValue={organization.registrationNumber ?? ""}
+            value={organization.registrationNumber ?? ""}
+            readOnly
+            disabled
             className="font-mono"
           />
         </FormGridItem>

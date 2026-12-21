@@ -7,6 +7,7 @@ import type {
   StampBatch,
   StampOrder,
   StampReturn,
+  StampReturnReasonCode,
 } from "@/lib/api/types";
 import { collectIssuableBatches } from "@/lib/uid-policy";
 import {
@@ -451,7 +452,7 @@ export function createStampReturn(
     organizationId: string;
     facilityId?: string;
     reason: string;
-    reasonCode?: string;
+    reasonCode: StampReturnReasonCode;
   },
 ) {
   return apiRequest<StampReturn>("/stamp-returns", {
@@ -473,11 +474,11 @@ export function cancelStampReturn(token: string, id: string, reason?: string) {
   });
 }
 
-export function rejectStampReturn(token: string, id: string, reason?: string) {
+export function rejectStampReturn(token: string, id: string, reason: string) {
   return apiRequest<StampReturn>(`/stamp-returns/${id}/reject`, {
     method: "POST",
     token,
-    body: asReasonBody(reason),
+    body: { reason: reason.trim() },
   });
 }
 

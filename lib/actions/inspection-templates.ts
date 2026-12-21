@@ -5,8 +5,13 @@ import {
   createInspectionTemplate,
   deleteInspectionTemplate,
   updateInspectionTemplate,
+  type InspectionTemplateItemInput,
 } from "@/lib/api/inspection-templates";
-import type { InspectionChecklistItem } from "@/lib/api/types";
+import { INSPECTION_TYPES, type InspectionType } from "@/lib/api/types";
+import {
+  INSPECTION_TEMPLATE_STATUSES,
+  type InspectionTemplateStatusValue,
+} from "@/features/inspection-templates/schemas";
 import { runMutation, type ActionState } from "@/lib/actions/state";
 import {
   optionalTextField,
@@ -14,7 +19,7 @@ import {
   textField,
 } from "@/lib/validation/form-data";
 
-function parseChecklist(raw: string): InspectionChecklistItem[] | ActionState {
+function parseChecklist(raw: string): InspectionTemplateItemInput[] | ActionState {
   const trimmed = raw.trim();
   if (!trimmed) return [];
   try {
@@ -22,24 +27,19 @@ function parseChecklist(raw: string): InspectionChecklistItem[] | ActionState {
     if (!Array.isArray(parsed)) {
       return { errorKey: "admin.invalidChecklist" };
     }
-    const items: InspectionChecklistItem[] = [];
+    const items: InspectionTemplateItemInput[] = [];
     for (const row of parsed) {
       if (!row || typeof row !== "object") {
         return { errorKey: "admin.invalidChecklist" };
       }
       const record = row as Record<string, unknown>;
+      const code = String(record.code ?? "").trim();
       const labelEn = String(record.labelEn ?? record.label ?? "").trim();
-      if (!labelEn) return { errorKey: "admin.invalidChecklist" };
-      items.push({
-        code: typeof record.code === "string" ? record.code : undefined,
-        labelEn,
-        labelAm: typeof record.labelAm === "string" ? record.labelAm : undefined,
-        required: record.required === true,
-        position:
-          typeof record.position === "number" && Number.isFinite(record.position)
-            ? record.position
-            : undefined,
-      });
+      const labelAm = String(record.labelAm ?? "").trim();
+      if (!code || !labelEn || !labelAm) {
+        return { errorKey: "admin.invalidChecklist" };  // pragma: allowlist secret
+      }
+      items.push({ code, labelEn, labelAm, required: record.required === true });
     }
     return items;
   } catch {
@@ -63,6 +63,11 @@ export async function createInspectionTemplateAction(
   ]);
   if (required) return required;
 
+  const inspectionType = textField(formData, "inspectionType");
+  if (!(INSPECTION_TYPES as readonly string[]).includes(inspectionType)) {
+    return { errorKey: "admin.inspectionTypeRequired" };  // pragma: allowlist secret
+  }
+
   const checklist = checklistFromForm(formData);
   if (!Array.isArray(checklist)) return checklist;
 
@@ -71,9 +76,9 @@ export async function createInspectionTemplateAction(
       code: textField(formData, "code"),
       nameEn: textField(formData, "nameEn"),
       nameAm: textField(formData, "nameAm"),
-      inspectionType: textField(formData, "inspectionType"),
+      inspectionType: inspectionType as InspectionType,
       isDefault: formData.get("isDefault") === "on",
-      checklist: checklist.length ? checklist : undefined,
+      checklist,
     }),
   { authorize: hasAdminSystem, okKey: "toast.inspectionTemplateSaved" });
 }
@@ -86,9 +91,16 @@ export async function updateInspectionTemplateAction(
   const required = requireAll(formData, [
     { name: "nameEn", errorKey: "validation.requiredNameEn" },
     { name: "nameAm", errorKey: "validation.requiredNameAm" },
-    { name: "inspectionType", errorKey: "admin.inspectionTypeRequired" },
   ]);
   if (required) return required;
+
+  const status = optionalTextField(formData, "status");
+  if (
+    status &&
+    !(INSPECTION_TEMPLATE_STATUSES as readonly string[]).includes(status)
+  ) {
+    return { errorKey: "validation.requiredStatus" };
+  }
 
   const checklist = checklistFromForm(formData);
   if (!Array.isArray(checklist)) return checklist;
@@ -96,9 +108,8 @@ export async function updateInspectionTemplateAction(
   const input: Parameters<typeof updateInspectionTemplate>[2] = {
     nameEn: textField(formData, "nameEn"),
     nameAm: textField(formData, "nameAm"),
-    inspectionType: textField(formData, "inspectionType"),
     isDefault: formData.get("isDefault") === "on",
-    status: optionalTextField(formData, "status"),
+    status: status as InspectionTemplateStatusValue | undefined,
     checklist: checklist.length ? checklist : undefined,
   };
 

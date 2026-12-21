@@ -1,9 +1,10 @@
 import { z } from "zod";
 
 /**
- * Sibling `egms-docs` was unavailable. Values follow `lib/api/uid.ts`
- * (`UID_LIST_STATUSES`), `lib/workflow.ts` (`uidPolicyActions`), and
- * `lib/validation/uid-components.ts`.
+ * Component types and request DTOs follow live OpenAPI (`UidComponentDto`,
+ * `CreateUidPolicyDto`, `PreviewUidPolicyDto`, `GenerateUidBatchDto`).
+ * Policy lifecycle statuses are not enumerated in OpenAPI and follow
+ * `lib/api/uid.ts` (`UID_LIST_STATUSES`) and `lib/workflow.ts`.
  */
 export const UID_POLICY_STATUSES = [
   "DRAFT",
@@ -75,28 +76,53 @@ export const uidPolicySchema = z
   })
   .passthrough();
 
-export const createUidPolicyInputSchema = z.object({
-  code: z.string().min(1),
-  nameEn: z.string().min(1),
-  nameAm: z.string().min(1),
-  template: z.string().min(1),
-  components: z.array(uidComponentSchema).min(1),
-  organizationId: optionalText,
-  productId: optionalText,
-  markingTypeId: optionalText,
-  priority: z.number().optional(),
-  validationRegex: optionalText,
-  minLength: z.number().optional(),
-  maxLength: z.number().optional(),
-});
+export const uidComponentInputSchema = z
+  .object({
+    position: z.number(),
+    type: uidComponentTypeSchema,
+    literalValue: optionalText,
+    sequenceKey: optionalText,
+    width: z.number().optional(),
+    dateFormat: optionalText,
+    paddingCharacter: optionalText,
+    checksumAlgorithm: optionalText,
+  })
+  .strict();
 
-export const previewUidPolicyInputSchema = z.object({
-  organizationCode: z.string().min(1),
-  productCode: z.string().min(1),
-  facilityCode: z.string().min(1),
-  markingTypeCode: z.string().min(1),
-  count: z.number().int().min(1).optional(),
-});
+export const createUidPolicyInputSchema = z
+  .object({
+    code: z.string().min(1),
+    nameEn: z.string().min(1),
+    nameAm: z.string().min(1),
+    template: z.string().min(1),
+    components: z.array(uidComponentInputSchema).min(1),
+    organizationId: optionalText,
+    productId: optionalText,
+    markingTypeId: optionalText,
+    priority: z.number().optional(),
+    validationRegex: optionalText,
+    minLength: z.number().optional(),
+    maxLength: z.number().optional(),
+  })
+  .strict();
+
+export const previewUidPolicyInputSchema = z
+  .object({
+    organizationCode: z.string().min(1),
+    productCode: z.string().min(1),
+    facilityCode: z.string().min(1),
+    markingTypeCode: z.string().min(1),
+    count: z.number().int().min(1).optional(),
+  })
+  .strict();
+
+export const generateUidBatchInputSchema = z
+  .object({
+    stampBatchId: z.string().min(1),
+    serializationRuleId: optionalText,
+    quantity: z.union([z.number().int().min(1), z.literal("max")]).optional(),
+  })
+  .strict();
 
 const optionalStatusQuery = z.preprocess((value) => {
   if (value == null) return undefined;

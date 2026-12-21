@@ -14,7 +14,7 @@ export type CreateProductInput = {
   descriptionEn?: string;
   descriptionAm?: string;
   manufacturerReference?: string;
-  exciseRate?: number;
+  productionLineIds?: string[];
 };
 
 export type UpdateProductInput = {
@@ -24,7 +24,7 @@ export type UpdateProductInput = {
   brandNameAm?: string;
   descriptionEn?: string;
   descriptionAm?: string;
-  exciseRate?: number;
+  productionLineIds?: string[];
 };
 
 export type CreateVariantInput = {

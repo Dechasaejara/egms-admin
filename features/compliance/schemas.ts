@@ -2,8 +2,9 @@ import { z } from "zod";
 import { SUSPICIOUS_REPORT_STATUSES } from "@/lib/workflow";
 
 /**
- * Sibling `egms-docs` was unavailable. Values follow live list defaults,
- * `lib/workflow`, `lib/status`, and `lib/api/compliance.ts`.
+ * Request DTO values follow live OpenAPI (`UpdateSuspiciousReportDto`,
+ * `AssignComplianceCaseDto`, `ResolveComplianceCaseDto`, `CloseComplianceCaseDto`).
+ * List status filters are not enumerated in OpenAPI and follow live list defaults.
  */
 export const COMPLIANCE_ALERT_STATUSES = [
   "OPEN",
@@ -47,7 +48,7 @@ export const suspiciousReportListStatusSchema = z.enum(
   SUSPICIOUS_REPORT_LIST_STATUSES,
 );
 export const suspiciousReportUpdateStatusSchema = z.enum(
-  SUSPICIOUS_REPORT_STATUSES,
+  SUSPICIOUS_REPORT_LIST_STATUSES,
 );
 export const complianceSeveritySchema = z.enum(COMPLIANCE_SEVERITIES);
 
@@ -94,21 +95,29 @@ export const suspiciousReportSchema = z
   })
   .passthrough();
 
-export const assignComplianceCaseInputSchema = z.object({
-  officerUserId: z.string().min(1),
-});
+export const assignComplianceCaseInputSchema = z
+  .object({
+    officerUserId: z.string().min(1),
+  })
+  .strict();
 
-export const resolveComplianceCaseInputSchema = z.object({
-  resolution: z.string().min(1),
-});
+export const resolveComplianceCaseInputSchema = z
+  .object({
+    resolution: z.string().min(1),
+  })
+  .strict();
 
-export const closeComplianceCaseInputSchema = z.object({
-  reason: z.string().min(1).optional(),
-});
+export const closeComplianceCaseInputSchema = z
+  .object({
+    reason: z.string().min(1).optional(),
+  })
+  .strict();
 
-export const updateSuspiciousReportInputSchema = z.object({
-  status: suspiciousReportUpdateStatusSchema,
-});
+export const updateSuspiciousReportInputSchema = z
+  .object({
+    status: suspiciousReportUpdateStatusSchema,
+  })
+  .strict();
 
 const optionalStatusQuery = <T extends z.ZodTypeAny>(schema: T) =>
   z.preprocess((value) => {

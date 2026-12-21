@@ -1,12 +1,14 @@
 import { z } from "zod";
 import { STAMP_LIST_STATUSES, STAMP_RETURN_LIST_STATUSES } from "@/lib/inventory-list";
 import { STAMP_ORDER_LIST_STATUSES } from "@/lib/stamp-orders-list";
+import { STAMP_RETURN_REASON_CODES } from "@/lib/api/types";
 import { STAMP_LIFECYCLE_RAIL } from "@/lib/workflow";
 
 /**
  * Sibling `egms-docs` was unavailable. Values follow live list helpers,
  * `lib/api/stamps.ts`, `lib/workflow.ts`, and `lib/stamp-chunk-progress.ts`.
  */
+export { STAMP_RETURN_REASON_CODES };
 export { STAMP_ORDER_LIST_STATUSES, STAMP_LIST_STATUSES, STAMP_RETURN_LIST_STATUSES };
 
 export const STAMP_ORDER_RAIL_STATUSES = [
@@ -66,6 +68,7 @@ export const stampReturnListStatusSchema = z.enum(STAMP_RETURN_LIST_STATUSES);
 export const stampBatchListStatusSchema = z.enum(STAMP_BATCH_LIST_STATUSES);
 export const stampTransitionKindSchema = z.enum(STAMP_TRANSITION_KINDS);
 export const uidJobStatusSchema = z.enum(UID_JOB_STATUSES);
+export const stampReturnReasonCodeSchema = z.enum(STAMP_RETURN_REASON_CODES);
 
 const optionalText = z.string().optional();
 const optionalNullableText = z.string().nullable().optional();
@@ -162,10 +165,37 @@ export const stampReasonInputSchema = z.object({
   reason: optionalText,
 });
 
-export const stampIdsTransitionInputSchema = z.object({
-  stampIds: z.array(z.string().min(1)).min(1),
-  reason: optionalText,
-});
+export const stampIdsTransitionInputSchema = z
+  .object({
+    stampIds: z.array(z.string().min(1)).min(1),
+    reason: optionalText,
+    productionRunId: optionalText,
+  })
+  .strict();
+
+export const stampHoldInputSchema = z
+  .object({
+    stampIds: z.array(z.string().min(1)).min(1).optional(),
+    stampBatchId: optionalText,
+    reason: optionalText,
+  })
+  .strict();
+
+export const createStampReturnInputSchema = z
+  .object({
+    stampIds: z.array(z.string().min(1)).min(1),
+    organizationId: z.string().min(1),
+    facilityId: optionalText,
+    reasonCode: stampReturnReasonCodeSchema,
+    reason: z.string().min(1),
+  })
+  .strict();
+
+export const rejectStampReturnInputSchema = z
+  .object({
+    reason: z.string().min(1),
+  })
+  .strict();
 
 const optionalStatusQuery = <T extends z.ZodTypeAny>(schema: T) =>
   z.preprocess((value) => {

@@ -9,6 +9,7 @@ import {
   resolveComplianceCase,
   updateSuspiciousReport,
 } from "@/lib/api/compliance";
+import { suspiciousReportUpdateStatusSchema } from "@/features/compliance/schemas";
 import { runMutation, type ActionState } from "@/lib/actions/state";
 import { requireAll, requireTextValue, textField } from "@/lib/validation/form-data";
 
@@ -90,8 +91,13 @@ export async function updateSuspiciousReportAction(
   ]);
   if (required) return required;
 
+  const status = suspiciousReportUpdateStatusSchema.safeParse(
+    textField(formData, "status"),
+  );
+  if (!status.success) return { errorKey: "verification.updateStatus" };
+
   return runMutation(
     ["/compliance/reports", `/compliance/reports/${id}`],
-    (token) => updateSuspiciousReport(token, id, { status: textField(formData, "status") }),
+    (token) => updateSuspiciousReport(token, id, { status: status.data }),
     { authorize: canInspectCompliance, okKey: "toast.verificationReportComplete" });
 }

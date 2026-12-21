@@ -1,7 +1,11 @@
 "use server";
 
 import { canApproveStamps, canManageStamps, canOrderStamps } from "@/lib/auth/permissions";
-import type { AuthUser } from "@/lib/api/types";
+import {
+  STAMP_RETURN_REASON_CODES,
+  type AuthUser,
+  type StampReturnReasonCode,
+} from "@/lib/api/types";
 import {
   activateStamps,
   affixStamps,
@@ -263,6 +267,11 @@ export async function createStampReturnAction(
   if (!organizationId) {
     return { errorKey: "inventory.returnNeedOrg" };
   }
+  const reasonCode = textField(formData, "reasonCode");
+  if (!reasonCode) return { errorKey: "common.reasonCode" };
+  if (!(STAMP_RETURN_REASON_CODES as readonly string[]).includes(reasonCode)) {
+    return { errorKey: "common.reasonCode" };
+  }
   const reasonText = requireTextValue(formData, "reason", "common.reason");
   if (typeof reasonText !== "string") return reasonText;
   return runMutation("/inventory", (token) =>
@@ -270,7 +279,7 @@ export async function createStampReturnAction(
       stampIds: ids,
       organizationId,
       facilityId: optionalTextField(formData, "facilityId"),
-      reasonCode: optionalTextField(formData, "reasonCode"),
+      reasonCode: reasonCode as StampReturnReasonCode,
       reason: reasonText,
     }),
   { authorize: canOrderStamps, okKey: "toast.inventoryTransitionComplete" });
@@ -303,9 +312,11 @@ export async function rejectStampReturnAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const rejectReason = requireTextValue(formData, "reason", "common.reason");
+  if (typeof rejectReason !== "string") return rejectReason;
   return mutateStampReturn(
     id,
-    (token) => rejectStampReturn(token, id, reason(formData) || undefined),
+    (token) => rejectStampReturn(token, id, rejectReason),
     "toast.inventoryTransitionComplete",
     canApproveStamps,
   );
