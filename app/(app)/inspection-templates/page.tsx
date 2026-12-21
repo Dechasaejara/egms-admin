@@ -65,6 +65,7 @@ export default async function InspectionTemplatesPage() {
             ),
           }}
           rowIds={templates.data.map((template) => template.id)}
+          mobilePrimaryColumnId="column-1"
           columns={[
             t(locale, "common.code"),
             t(locale, "common.name"),

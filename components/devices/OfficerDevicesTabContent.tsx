@@ -85,6 +85,7 @@ export async function OfficerDevicesTabContent({
       <DataGrid
         locale={locale}
         features={{ ...SERVER_LIST_GRID_FEATURES, edit: false }}
+        mobilePrimaryColumnId="displayName"
         exportFilename="egms-officer-devices"
         viewHref="/officer-devices/{id}"
         serverPagination={serverPagination}

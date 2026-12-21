@@ -71,6 +71,7 @@ export default async function ReportsPage({
           locale={locale}
           features={{ ...LIST_GRID_FEATURES, edit: false }}
           rowIds={definitions.data.map((item) => item.code)}
+          mobilePrimaryColumnId="column-1"
           columns={[
             t(locale, "common.code"),
             t(locale, "common.name"),

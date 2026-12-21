@@ -53,7 +53,18 @@ export type DataGridProps = {
   create?: DataGridCreate;
 } & Pick<
   AgencyDataGridProps,
-  "query" | "onQueryChange" | "totalItems" | "onServerPageChange" | "onEditRow"
+  | "query"
+  | "onQueryChange"
+  | "totalItems"
+  | "onServerPageChange"
+  | "onEditRow"
+  | "density"
+  | "defaultDensity"
+  | "onDensityChange"
+  | "showDensityToggle"
+  | "mobileView"
+  | "mobileBreakpoint"
+  | "mobilePrimaryColumnId"
 >;
 
 export function DataGrid({
@@ -64,6 +75,10 @@ export function DataGrid({
   createAction: createActionProp,
   initialPageSize = DEFAULT_PAGE_SIZE,
   pageSizeOptions = [...PAGE_SIZE_OPTIONS],
+  density = "comfortable",
+  showDensityToggle = false,
+  mobileView = "cards",
+  mobileBreakpoint = 767,
   ...props
 }: DataGridProps & { createAction?: ReactNode }) {
   const [editId, setEditId] = useState<string | null>(null);
@@ -102,6 +117,10 @@ export function DataGrid({
     <>
       <AgencyDataGrid
         {...props}
+        density={density}
+        showDensityToggle={showDensityToggle}
+        mobileView={mobileView}
+        mobileBreakpoint={mobileBreakpoint}
         initialPageSize={initialPageSize}
         pageSizeOptions={pageSizeOptions}
         createAction={createAction}

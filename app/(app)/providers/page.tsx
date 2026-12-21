@@ -100,6 +100,7 @@ export default async function ProvidersPage() {
           ),
         }}
         rowIds={systems.data.map((item) => item.id)}
+        mobilePrimaryColumnId="column-1"
         columns={[
           t(locale, "common.code"),
           t(locale, "common.name"),

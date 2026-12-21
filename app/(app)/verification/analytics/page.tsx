@@ -155,6 +155,7 @@ export default async function VerificationAnalyticsPage({
             features={{ ...LIST_GRID_FEATURES, edit: false }}
             exportFilename="egms-verification-recent-scans"
             viewHref={`/verification/analytics/scans/{id}?days=${days}`}
+            mobilePrimaryColumnId="column-3"
             columns={[
               t(locale, "verification.scannedAt"),
               t(locale, "verification.channel"),

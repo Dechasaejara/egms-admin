@@ -80,6 +80,7 @@ function UserRolesPanel({
           ...NESTED_GRID_FEATURES,
           edit: canManage,
         }}
+        mobilePrimaryColumnId="name"
         exportFilename="egms-user-roles"
         viewHref={`/users/${userId}/roles/{id}`}
         rowIds={roleRows.map((role) => role.id)}

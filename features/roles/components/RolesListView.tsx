@@ -89,6 +89,7 @@ export function RolesListView({
             <DataGrid
               locale={locale}
               features={LIST_GRID_FEATURES}
+              mobilePrimaryColumnId="name"
               caption={t(locale, "admin.rolesTitle")}
               create={
                 canCreate

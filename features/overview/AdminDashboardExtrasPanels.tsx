@@ -103,6 +103,7 @@ export function AdminDashboardExtrasPanels({
           <DataGrid
             locale={locale}
             features={{ ...LIST_GRID_FEATURES, edit: false }}
+            mobilePrimaryColumnId="column-1"
             viewHref="/uid-policies/{id}"
             rowIds={extras.recentUidPolicies.map((item) => item.id)}
             columns={[

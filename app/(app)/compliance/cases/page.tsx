@@ -62,6 +62,7 @@ export default async function ComplianceCasesPage({
           exportFilename="egms-compliance-cases"
           viewHref="/compliance/cases/{id}"
           rowIds={cases.data.map((item) => item.id)}
+          mobilePrimaryColumnId="column-3"
           columns={[
             t(locale, "common.created"),
             t(locale, "common.status"),

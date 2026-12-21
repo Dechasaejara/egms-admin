@@ -41,6 +41,7 @@ export default async function WorkflowsPage() {
       <DataGrid
         locale={locale}
         features={LIST_GRID_FEATURES}
+        mobilePrimaryColumnId="column-1"
         rowIds={workflows.data.map((item) => item.id ?? item.code)}
         create={{
           label: t(locale, "common.add"),

@@ -173,6 +173,7 @@ export default async function StampReconciliationsPage({
               .filter(Boolean)
               .join(" ");
           })}
+          mobilePrimaryColumnId="column-1"
           columns={[
             t(locale, "ops.period"),
             t(locale, "common.organization"),

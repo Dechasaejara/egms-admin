@@ -127,6 +127,7 @@ export default async function UidPoliciesPage({
               .filter((value) => value !== undefined && value !== null && value !== "")
               .join(" "),
           )}
+          mobilePrimaryColumnId="column-1"
           columns={[
             t(locale, "common.code"),
             t(locale, "common.name"),

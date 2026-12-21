@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, type ReactNode } from "react";
-import { AppLayout } from "@dechasaejara/react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { AppShell as AgencyAppShell } from "@dechasaejara/react";
 import type { AuthUser, PlatformStatus, ReferenceItem } from "@/lib/api/types";
 import {
   canReadNotifications,
@@ -26,6 +26,8 @@ import { AppLogo } from "@/components/ui/AppLogo";
 import { agencyNavItemsForUser } from "@/lib/nav-agency";
 import { t, type Locale } from "@/lib/i18n";
 
+const COLLAPSE_STORAGE_KEY = "egms_sidebar_collapsed";
+
 export function AppShell({
   user,
   pathname,
@@ -42,11 +44,8 @@ export function AppShell({
   locale: Locale;
   languages: ReferenceItem[];
   platform: PlatformStatus | null;
-  /** Server `Suspense` slot — platform banner streams after session. */
   platformBanner?: ReactNode;
-  /** Server `Suspense` slot — language options from reference API. */
   localeSwitcher?: ReactNode;
-  /** Server `Suspense` slot — write-freeze synced with platform status. */
   platformModeSync?: ReactNode;
   children: ReactNode;
 }) {
@@ -59,28 +58,76 @@ export function AppShell({
     [user, locale],
   );
 
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    setHydrated(true);
+    const stored = window.localStorage.getItem(COLLAPSE_STORAGE_KEY);
+    if (stored === "1" || stored === "0") {
+      setCollapsed(stored === "1");
+      return;
+    }
+    setCollapsed(window.matchMedia("(max-width: 1100px)").matches);
+  }, []);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  function persistCollapsed(next: boolean) {
+    setCollapsed(next);
+    window.localStorage.setItem(COLLAPSE_STORAGE_KEY, next ? "1" : "0");
+  }
+
+  function toggleSidebar() {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(max-width: 960px)").matches
+    ) {
+      setMobileOpen((open) => !open);
+      return;
+    }
+    persistCollapsed(!collapsed);
+  }
+
   return (
     <OrganizationScopeTransitionProvider>
       <OidcSessionRenew />
-      <AppLayout
-        className="egms-app-layout"
-        brand={{
-          product,
-          title: appName,
-          href: "/",
-          mark: <AppLogo alt={product} size="sm" />,
+      <AgencyAppShell
+        className="egms-app-layout agency-app-layout"
+        mainClassName="agency-app-layout-main"
+        collapsed={hydrated ? collapsed : false}
+        onCollapsedChange={persistCollapsed}
+        mobileOpen={mobileOpen}
+        onMobileOpenChange={setMobileOpen}
+        sidebar={{
+          brand: {
+            product,
+            title: appName,
+            href: "/",
+            mark: <AppLogo alt={product} size="sm" />,
+          },
+          pathname,
+          items: navItems,
+          linkAs: Link,
+          navAriaLabel: appName,
+          footer: (
+            <div className="sidebar-foot egms-sidebar-foot">
+              <div className="sidebar-foot-art" aria-hidden>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/MOR.jpg" alt="" className="sidebar-foot-photo" />
+              </div>
+              <p className="sidebar-foot-motto">{t(locale, "app.sidebarMotto")}</p>
+            </div>
+          ),
         }}
-        pathname={pathname}
-        items={navItems}
-        linkAs={Link}
-        navAriaLabel={appName}
-        collapseStorageKey="egms_sidebar_collapsed"
-        sidebarToggleLabel={t(locale, "app.collapseSidebar")}
-        renderTopbar={({ onToggleSidebar, sidebarExpanded }) => (
+        topbar={
           <AdminAppHeader
             locale={locale}
-            sidebarExpanded={sidebarExpanded}
-            onToggleSidebar={onToggleSidebar}
+            sidebarExpanded={!collapsed}
+            onToggleSidebar={toggleSidebar}
             search={showSearch ? <GlobalSearch locale={locale} /> : undefined}
             notifications={
               showNotifications ? <NotificationBell locale={locale} /> : undefined
@@ -94,15 +141,6 @@ export function AppShell({
             theme={<HeaderThemeToggle locale={locale} />}
             account={<HeaderProfileMenu locale={locale} user={user} />}
           />
-        )}
-        footer={
-          <div className="sidebar-foot egms-sidebar-foot">
-            <div className="sidebar-foot-art" aria-hidden>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/MOR.jpg" alt="" className="sidebar-foot-photo" />
-            </div>
-            <p className="sidebar-foot-motto">{t(locale, "app.sidebarMotto")}</p>
-          </div>
         }
         frameExtra={
           platformBanner ?? <PlatformBanner locale={locale} status={platform} />
@@ -120,7 +158,7 @@ export function AppShell({
             <AppFooter locale={locale} />
           </div>
         </PlatformModeProvider>
-      </AppLayout>
+      </AgencyAppShell>
     </OrganizationScopeTransitionProvider>
   );
 }
