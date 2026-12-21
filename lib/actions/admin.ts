@@ -170,7 +170,6 @@ export async function createReferenceAction(
     | "woredas"
     | "kebeles"
     | "goods-categories"
-    | "marking-types"
     | "units-of-measure"
     | "languages"
     | "ports",
@@ -232,10 +231,6 @@ export async function createReferenceAction(
   if (resource === "goods-categories") {
     body.parentId = optionalText(formData, "parentId");
     body.isExciseable = formData.get("isExciseable") === "on";
-    body.descriptionEn = optionalText(formData, "descriptionEn");
-    body.descriptionAm = optionalText(formData, "descriptionAm");
-  }
-  if (resource === "marking-types") {
     body.descriptionEn = optionalText(formData, "descriptionEn");
     body.descriptionAm = optionalText(formData, "descriptionAm");
   }

@@ -1,5 +1,5 @@
 import "server-only";
-import { apiListAll, apiRequest } from "@/lib/api/client";
+import { ApiError, apiListAll, apiRequest } from "@/lib/api/client";
 import type { ExciseTariff } from "@/lib/api/types";
 
 export function listExciseTariffs(
@@ -14,8 +14,14 @@ export function listExciseTariffs(
   });
 }
 
-export function getExciseTariff(token: string, id: string) {
-  return apiRequest<ExciseTariff>(`/admin/excise-tariffs/${id}`, { token });
+/** OpenAPI has no `GET /ADM/excise-tariffs/{id}`; resolve the row from the list. */
+export async function findExciseTariff(token: string, id: string) {
+  const rows = await listExciseTariffs(token, { includeInactive: true });
+  const tariff = rows.find((row) => row.id === id);
+  if (!tariff) {
+    throw new ApiError(404, "NOT_FOUND", "Excise tariff not found");
+  }
+  return tariff;
 }
 
 export function createExciseTariff(

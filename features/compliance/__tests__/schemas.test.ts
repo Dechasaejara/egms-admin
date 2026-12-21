@@ -300,6 +300,26 @@ describe("listComplianceAlertsQuerySchema", () => {
   });
 });
 
+describe("listComplianceAlertsQuerySchema severity", () => {
+  it.each(["LOW", "MEDIUM", "HIGH", "CRITICAL"])(
+    "forwards OpenAPI severity %s",
+    (severity) => {
+      expect(
+        listComplianceAlertsQuerySchema.parse({ severity: severity.toLowerCase() }),
+      ).toMatchObject({ severity });
+    },
+  );
+
+  it("rejects undocumented severity and organizationId-less contract", () => {
+    expect(
+      safeParseListComplianceAlertsQuery({ severity: "URGENT" }).success,
+    ).toBe(false);
+    expect(
+      listComplianceAlertsQuerySchema.parse({ organizationId: "org_1" }),
+    ).not.toHaveProperty("organizationId");
+  });
+});
+
 describe("listComplianceCasesQuerySchema", () => {
   it("defaults page to 1 and limit/pageSize to 20", () => {
     expect(parseListComplianceCasesQuery({})).toMatchObject({
@@ -340,6 +360,12 @@ describe("listOfficerComplianceCasesQuerySchema", () => {
       limit: 10,
       pageSize: 10,
     });
+  });
+
+  it("accepts the live OpenAPI officer list status filter", () => {
+    expect(
+      listOfficerComplianceCasesQuerySchema.parse({ status: "assigned" }),
+    ).toMatchObject({ status: "ASSIGNED" });
   });
 
   it("rejects undocumented officer list filters", () => {
