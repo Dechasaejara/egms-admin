@@ -29,10 +29,14 @@ export function updateDistributionPartner(
   );
 }
 
-export function listDistributionPartners(token: string, organizationId: string) {
+export function listDistributionPartners(
+  token: string,
+  organizationId: string,
+  filters: { status?: string } = {},
+) {
   return apiListAll<DistributionPartner>(
     `/organizations/${organizationId}/distribution-partners`,
-    { token },
+    { token, query: filters },
   );
 }
 

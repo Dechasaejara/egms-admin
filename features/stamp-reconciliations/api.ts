@@ -71,6 +71,10 @@ export async function listStampReconciliationsForFeature(
   );
 }
 
+/**
+ * Org list: the gateway call sends no `status` query, so the status filter
+ * and pagination are applied locally over the full walk (not a double filter).
+ */
 export async function listOrganizationStampReconciliationsForFeature(
   token: string,
   organizationId: string,
