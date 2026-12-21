@@ -1,0 +1,183 @@
+import "server-only";
+
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { AuthUser, EdgeGateway } from "@/lib/api/types";
+import {
+  canManageFactoryDevice,
+  canReadFactoryDevice,
+} from "@/lib/auth/permissions";
+import {
+  getEdgeGatewayForFeature,
+  listEdgeGatewaysLookupForFeature,
+} from "@/features/edge/api";
+import {
+  activateGatewayAction,
+  rotateGatewayKeyAction,
+  suspendGatewayAction,
+} from "@/lib/actions/operations";
+import { edgeListHref } from "@/features/edge/list-query";
+import {
+  DetailField,
+  DetailFieldGrid,
+  DetailLayout,
+  DetailPanel,
+} from "@/components/ui/DetailLayout";
+import { LifecycleAside } from "@/components/ui/LifecycleAside";
+import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
+import { formatDate } from "@/lib/format";
+import { t, type Locale } from "@/lib/i18n";
+import { resolveOrganizationScope } from "@/lib/organization-scope.server";
+import { query, queryRecord, type FeatureResult } from "@/lib/query";
+
+function one(value: string | string[] | undefined): string | undefined {
+  if (Array.isArray(value)) return value[0];
+  return value;
+}
+
+async function loadEdgeGatewayDetailModel(
+  actor: AuthUser,
+  id: string,
+  organizationIdParam?: string,
+): Promise<FeatureResult<EdgeGateway>> {
+  if (!canReadFactoryDevice(actor)) return { kind: "forbidden" };
+
+  if (canManageFactoryDevice(actor)) {
+    const record = await queryRecord((token) =>
+      getEdgeGatewayForFeature(token, id),
+    );
+    if (!record.ok) return { kind: "error", error: record.error };
+    return { kind: "ok", data: record.data };
+  }
+
+  const organizationId =
+    actor.organizationId || (await resolveOrganizationScope(organizationIdParam));
+  if (!organizationId) notFound();
+  const rows = await query((token) =>
+    listEdgeGatewaysLookupForFeature(token, organizationId),
+  );
+  if (!rows.ok) return { kind: "error", error: rows.error };
+  const found = rows.data.find((item) => item.id === id);
+  if (!found) notFound();
+  return { kind: "ok", data: found };
+}
+
+export async function EdgeGatewayDetailPage({
+  locale,
+  actor,
+  gatewayId,
+  params,
+}: {
+  locale: Locale;
+  actor: AuthUser;
+  gatewayId: string;
+  params: Record<string, string | string[] | undefined>;
+}) {
+  const model = await loadEdgeGatewayDetailModel(
+    actor,
+    gatewayId,
+    one(params.organizationId),
+  );
+  if (model.kind === "forbidden") return <ForbiddenState locale={locale} />;
+  if (model.kind === "error") {
+    return <PageFailure locale={locale} error={model.error} />;
+  }
+
+  const row = model.data;
+  const canManage = canManageFactoryDevice(actor);
+  const orgScope =
+    one(params.organizationId) ?? actor.organizationId ?? row.organizationId ?? "";
+  const listHref = edgeListHref({ organizationId: orgScope || undefined });
+
+  return (
+    <>
+      <PageHeader
+        locale={locale}
+        title={row.gatewayCode ?? gatewayId.slice(0, 8)}
+        status={row.status}
+        description={t(locale, "ops.edgeBody")}
+        breadcrumbLabels={{ [gatewayId]: row.gatewayCode ?? gatewayId.slice(0, 8) }}
+      />
+      <DetailLayout
+        main={
+          <DetailPanel title={t(locale, "detail.profile")}>
+            <DetailFieldGrid>
+              <DetailField
+                label={t(locale, "ops.gatewayCode")}
+                value={row.gatewayCode}
+                mono
+              />
+              <DetailField
+                label={t(locale, "ops.hardwareSerial")}
+                value={row.hardwareSerial}
+                mono
+              />
+              <DetailField
+                label={t(locale, "common.facility")}
+                value={
+                  row.facilityId ? (
+                    <Link
+                      href={`/facilities/${row.facilityId}`}
+                      className="page-crumb-link font-mono"
+                    >
+                      {row.facilityId}
+                    </Link>
+                  ) : (
+                    "—"
+                  )
+                }
+              />
+              <DetailField
+                label={t(locale, "ops.lastSeen")}
+                value={formatDate(row.lastSeenAt, locale)}
+              />
+              <DetailField label={t(locale, "ops.mode")} value={row.operatingMode} />
+            </DetailFieldGrid>
+            <p className="mt-4 text-sm">
+              <Link href={listHref} className="ui-link">
+                {t(locale, "ops.edgeBackToFleet")}
+              </Link>
+            </p>
+          </DetailPanel>
+        }
+        aside={
+          <LifecycleAside locale={locale} title={t(locale, "common.actions")}>
+            {canManage ? (
+              <>
+                <p className="mb-3 text-sm text-ink-soft">
+                  {t(locale, "ops.edgeKeyRotateHint")}
+                </p>
+                <MutationForm
+                  action={rotateGatewayKeyAction.bind(null, row.id)}
+                  locale={locale}
+                >
+                  <SubmitButton locale={locale} variant="secondary">
+                    {t(locale, "ops.rotateKey")}
+                  </SubmitButton>
+                </MutationForm>
+                <MutationForm
+                  action={suspendGatewayAction.bind(null, row.id)}
+                  locale={locale}
+                >
+                  <SubmitButton locale={locale} variant="secondary">
+                    {t(locale, "ops.suspend")}
+                  </SubmitButton>
+                </MutationForm>
+                <MutationForm
+                  action={activateGatewayAction.bind(null, row.id)}
+                  locale={locale}
+                >
+                  <SubmitButton locale={locale}>{t(locale, "ops.activate")}</SubmitButton>
+                </MutationForm>
+              </>
+            ) : (
+              <p className="text-sm text-ink-soft">{t(locale, "ops.taxReadOnly")}</p>
+            )}
+          </LifecycleAside>
+        }
+      />
+    </>
+  );
+}

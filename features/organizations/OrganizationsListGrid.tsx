@@ -4,7 +4,7 @@ import { useCallback, useMemo } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { Organization } from "@/lib/api/types";
 import { CreateOrganizationFormModal } from "@/features/organizations/forms/CreateOrganizationFormModal";
-import { EditOrganizationForm } from "@/components/forms/EditOrganizationForm";
+import { EditOrganizationForm } from "@/features/organizations/forms/EditOrganizationForm";
 import { BilingualName } from "@/components/ui/Bilingual";
 import {
   DataGrid,

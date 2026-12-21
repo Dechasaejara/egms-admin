@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { stampBatchPath } from "@/lib/stamp-nav";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -11,6 +12,6 @@ export default async function StampOrderBatchRedirectPage({
 }: {
   params: Promise<{ id: string; batchId: string }>;
 }) {
-  const { batchId } = await params;
+  const [{ batchId }] = await Promise.all([params, loadPageBootstrap()]);
   redirect(stampBatchPath(batchId));
 }

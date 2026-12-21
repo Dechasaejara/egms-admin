@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { EditOrganizationForm } from "@/components/forms/EditOrganizationForm";
+import { EditOrganizationForm } from "@/features/organizations/forms/EditOrganizationForm";
 import { NavIcon } from "@/components/layout/NavIcon";
 import { Button } from "@/components/ui/Button";
 import { FormModal } from "@/components/ui/CreateModal";

@@ -1,11 +1,4 @@
-import { OfficerDevicesTabContent } from "@/components/devices/OfficerDevicesTabContent";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { PageListShell } from "@/components/ui/PageListShell";
-import { ForbiddenState } from "@/components/ui/QueryState";
-import { canReadOfficerDevices } from "@/lib/auth/permissions";
-import { parseOfficerDeviceTrustStatus } from "@/lib/officer-devices-list";
-import { t } from "@/lib/i18n";
-import { parseListPagination } from "@/lib/list-pagination";
+import { OfficerDevicesListPage } from "@/features/officer-devices/OfficerDevicesListPage";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
@@ -13,42 +6,20 @@ import { loadPageBootstrap } from "@/lib/page-bootstrap";
 // See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
 export const instant = false;
 
-export default async function OfficerDevicesPage({
+export default async function OfficerDevicesRoutePage({
   searchParams,
 }: {
-  searchParams: Promise<{
-    page?: string;
-    pageSize?: string;
-    officerId?: string;
-    trustStatus?: string;
-  }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const [params, { locale, session }] = await Promise.all([
     searchParams,
     loadPageBootstrap(),
   ]);
-  const { user } = session;
-  if (!canReadOfficerDevices(user)) return <ForbiddenState locale={locale} />;
-
-  const pagination = parseListPagination(params);
-  const officerId = params.officerId?.trim() || undefined;
-  const trustStatus = parseOfficerDeviceTrustStatus(params.trustStatus);
-
   return (
-    <>
-      <PageHeader
-        locale={locale}
-        title={t(locale, "officerDevices.listTitle")}
-      />
-      <PageListShell>
-        <OfficerDevicesTabContent
-          locale={locale}
-          user={user}
-          pagination={pagination}
-          officerId={officerId}
-          trustStatus={trustStatus}
-        />
-      </PageListShell>
-    </>
+    <OfficerDevicesListPage
+      locale={locale}
+      actor={session.user}
+      params={params}
+    />
   );
 }

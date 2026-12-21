@@ -2,7 +2,7 @@ import "server-only";
 
 import { Suspense } from "react";
 import type { AuthUser } from "@/lib/api/types";
-import { listFieldOfficersPage } from "@/lib/api/field-officers";
+import { listFieldOfficersForFeature } from "@/features/field-officers/api";
 import {
   canCreateFieldOfficers,
   canManageFieldOfficers,
@@ -31,7 +31,7 @@ async function loadFieldOfficersListModel(
   if (!canReadFieldOfficers(actor)) return { kind: "forbidden" };
 
   const officers = await query((token) =>
-    listFieldOfficersPage(token, {
+    listFieldOfficersForFeature(token, {
       page: urlQuery.page,
       pageSize: urlQuery.pageSize,
       status: urlQuery.status,

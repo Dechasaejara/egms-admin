@@ -1,11 +1,33 @@
 import "server-only";
-import { apiListAll, apiRequest } from "@/lib/api/client";
-import type { EdgeDevice, EdgeGateway, IntegrationRequest } from "@/lib/api/types";
+import { apiListAll, apiPage, apiRequest } from "@/lib/api/client";
+import type {
+  EdgeDevice,
+  EdgeGateway,
+  IntegrationRequest,
+  Paginated,
+} from "@/lib/api/types";
 
 export function listEdgeGateways(token: string, organizationId: string) {
   return apiListAll<EdgeGateway>(
     `/organizations/${organizationId}/edge-gateways`,
     { token },
+  );
+}
+
+export function listEdgeGatewaysPage(
+  token: string,
+  organizationId: string,
+  filters: { page?: number; pageSize?: number } = {},
+): Promise<Paginated<EdgeGateway>> {
+  return apiPage<EdgeGateway>(
+    `/organizations/${organizationId}/edge-gateways`,
+    {
+      token,
+      query: {
+        page: filters.page,
+        limit: filters.pageSize,
+      },
+    },
   );
 }
 
@@ -56,6 +78,20 @@ export function listEdgeDevices(token: string, organizationId: string) {
   });
 }
 
+export function listEdgeDevicesPage(
+  token: string,
+  organizationId: string,
+  filters: { page?: number; pageSize?: number } = {},
+): Promise<Paginated<EdgeDevice>> {
+  return apiPage<EdgeDevice>(`/organizations/${organizationId}/edge-devices`, {
+    token,
+    query: {
+      page: filters.page,
+      limit: filters.pageSize,
+    },
+  });
+}
+
 export function getEdgeDevice(token: string, id: string) {
   return apiRequest<EdgeDevice>(`/admin/edge-devices/${id}`, { token });
 }
@@ -101,4 +137,17 @@ export function revokeEdgeDevice(token: string, id: string) {
 
 export function listIntegrationRequests(token: string) {
   return apiListAll<IntegrationRequest>("/admin/integration-requests", { token });
+}
+
+export function listIntegrationRequestsPage(
+  token: string,
+  filters: { page?: number; pageSize?: number } = {},
+): Promise<Paginated<IntegrationRequest>> {
+  return apiPage<IntegrationRequest>("/admin/integration-requests", {
+    token,
+    query: {
+      page: filters.page,
+      limit: filters.pageSize,
+    },
+  });
 }

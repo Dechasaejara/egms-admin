@@ -98,7 +98,6 @@ const LIST_PROTOCOL_DEFER = new Set([
   "app/(app)/uid-policies/page.tsx",
   "app/(app)/system-config/page.tsx",
   "app/(app)/broadcasts/page.tsx",
-  "app/(app)/reference/categories/page.tsx",
 ]);
 
 const filtered = errors.filter((e) => {

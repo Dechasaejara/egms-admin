@@ -1,6 +1,6 @@
 import "server-only";
-import { apiListAll, apiRequest } from "@/lib/api/client";
-import type { ComplianceRule } from "@/lib/api/types";
+import { apiListAll, apiPage, apiRequest } from "@/lib/api/client";
+import type { ComplianceRule, Paginated } from "@/lib/api/types";
 
 export function listComplianceRules(
   token: string,
@@ -9,6 +9,20 @@ export function listComplianceRules(
   return apiListAll<ComplianceRule>("/admin/compliance-rules", {
     token,
     query: filters,
+  });
+}
+
+export function listComplianceRulesPage(
+  token: string,
+  filters: { category?: string; page?: number; pageSize?: number } = {},
+): Promise<Paginated<ComplianceRule>> {
+  return apiPage<ComplianceRule>("/admin/compliance-rules", {
+    token,
+    query: {
+      category: filters.category || undefined,
+      page: filters.page,
+      limit: filters.pageSize,
+    },
   });
 }
 

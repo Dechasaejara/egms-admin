@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
-import { ReferenceDetailPage } from "@/components/reference/ReferencePages";
-import { hasAdminSystem } from "@/lib/auth/permissions";
+import { ReferenceDetailPage } from "@/features/reference/ReferenceDetailPage";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { isReferenceSlug } from "@/lib/reference-resources";
 
@@ -18,10 +17,14 @@ export default async function ReferenceResourceDetailPage({
     params,
     loadPageBootstrap(),
   ]);
-  const { user } = session;
-      if (!isReferenceSlug(resource)) notFound();
+  if (!isReferenceSlug(resource)) notFound();
 
-    const admin = hasAdminSystem(user);
-
-  return <ReferenceDetailPage locale={locale} slug={resource} id={id} admin={admin} />;
+  return (
+    <ReferenceDetailPage
+      locale={locale}
+      actor={session.user}
+      slug={resource}
+      id={id}
+    />
+  );
 }

@@ -27,7 +27,8 @@
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "recharts": "^3.10.1"
+    "recharts": "^3.10.1",
+    "zod": "^3.25.0"
   },
   "devDependencies": {
     "@dechasaejara/cli": "^0.4.0",

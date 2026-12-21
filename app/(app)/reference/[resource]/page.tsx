@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
-import { ReferenceListPage } from "@/components/reference/ReferencePages";
-import { hasAdminSystem } from "@/lib/auth/permissions";
+import { ReferenceListPage } from "@/features/reference/ReferenceListPage";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { isReferenceSlug } from "@/lib/reference-resources";
 
@@ -11,17 +10,24 @@ export const instant = false;
 
 export default async function ReferenceResourcePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ resource: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [{ resource }, { locale, session }] = await Promise.all([
+  const [{ resource }, query, { locale, session }] = await Promise.all([
     params,
+    searchParams,
     loadPageBootstrap(),
   ]);
-  const { user } = session;
-      if (!isReferenceSlug(resource)) notFound();
+  if (!isReferenceSlug(resource)) notFound();
 
-    const admin = hasAdminSystem(user);
-
-  return <ReferenceListPage locale={locale} slug={resource} admin={admin} />;
+  return (
+    <ReferenceListPage
+      locale={locale}
+      actor={session.user}
+      slug={resource}
+      params={query}
+    />
+  );
 }

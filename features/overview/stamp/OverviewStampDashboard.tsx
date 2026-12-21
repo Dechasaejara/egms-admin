@@ -23,13 +23,15 @@ import { formatQty } from "@/lib/format";
 import { statusLabel, t, type Locale } from "@/lib/i18n";
 import { ALL_ORGANIZATIONS } from "@/lib/organization-scope";
 import {
+  parseOverviewStampDomain,
+  parseOverviewStampStatus,
+  type OverviewStampDomain,
+} from "@/features/overview/schemas";
+import {
   loadOverviewStampDashboard,
   overviewStampListHref,
   overviewStampShare,
-  parseOverviewStampDomain,
-  parseOverviewStampStatus,
   resolveOverviewStampOrganizationId,
-  type OverviewStampDomain,
   type OverviewStampDashboardModel,
 } from "@/lib/overview-stamp-dashboard";
 import { stampListOrganizationParam } from "@/lib/stamp-list-organization.server";

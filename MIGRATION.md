@@ -36,19 +36,20 @@ Skill: `egms-admin-foundation` (upgrade + foundation alignment, not greenfield s
 
 ## Wave 1 — Gold registry
 
-- [~] `/organizations` list (paged) → `features/organizations`
-- [ ] `/organizations/[id]` detail
-- [ ] `/organizations/[id]/members/[memberId]`
-- [ ] `/facilities` list (bounded + org scope) → `features/facilities`
-- [ ] `/facilities/new`
-- [ ] `/facilities/[id]` detail
+- [~] `/organizations` list (paged) → `features/organizations` — Stitch/visual golden template (`features/README.md`)
+- [~] `/organizations/[id]` detail → `features/organizations` (permission gate, KPIs from real totals, contract statuses)
+- [~] `/organizations/[id]/members/[memberId]` → `features/organizations`
+- [~] `/facilities` list (bounded + org scope) → `features/facilities`
+- [~] `/facilities/new`
+- [~] `/facilities/[id]` detail
+- [~] `/facilities/[id]/production-lines/[lineId]` (+ runs nest) → `features/facilities`
 
 ---
 
 ## Wave 2 — Identity & access
 
 - [x] `/users` list / new / `[id]` (+ roles, sessions nests)
-- [~] `/field-officers` list (URL-driven page/status; create + status edit) → `features/field-officers`
+- [~] `/field-officers` list (URL-driven page/status; create + status edit; 5-part schemas/api/actions/tests) → `features/field-officers`
 - [x] `/roles` list / new / `[id]` (+ permissions nest; catalog tab)
 - [x] `/permissions` → redirect to `/roles?tab=permissions`
 - [x] `/account` + `/account/security`
@@ -57,85 +58,89 @@ Skill: `egms-admin-foundation` (upgrade + foundation alignment, not greenfield s
 
 ## Wave 3 — Catalog & reference
 
-- [ ] `/catalog` list / new / `[id]` (+ variants, packaging)
-- [ ] `/categories` list / `[id]`
-- [ ] `/reference` (+ `[resource]`, `[resource]/[id]`, categories)
+- [~] `/catalog` list / new / `[id]` (+ variants, packaging) → `features/catalog`
+- [~] `/categories` list / `[id]` → redirect to `/reference/categories*`
+- [~] `/reference` (+ `[resource]`, `[resource]/[id]`, categories) → `features/reference`
+- [~] `/excise-tariffs` list / `[id]` → `features/excise-tariffs`
 
 ---
 
 ## Wave 4 — Licensing & compliance
 
-- [ ] `/licenses` list / `[id]` / applications
-- [ ] `/compliance/alerts` list / `[id]`
-- [ ] `/compliance/cases` list / `[id]`
-- [ ] `/compliance/reports` list / `[id]`
-- [ ] `/compliance-rules` list / `[code]`
+- [~] `/licenses` list / `[id]` / applications → `features/licenses`
+- [~] `/compliance/alerts` list / `[id]` → `features/compliance`
+- [~] `/compliance/cases` list / `[id]` → `features/compliance`
+- [~] `/compliance/reports` list / `[id]` → `features/compliance`
+- [~] `/compliance-rules` list / `[code]` → `features/compliance-rules`
+- [~] `/verification/analytics` (+ scans) / `/verification/risk` → `features/verification`
 
 ---
 
 ## Wave 5 — Production & operations
 
-- [ ] `/operations` list / `[lineId]`
-- [ ] `/production`
-- [ ] Facility production-lines / runs nests
-- [ ] `/schedules` (+ changeover, cip, maintenance)
-- [ ] `/jobs`
-- [ ] `/inspection-templates`
+- [~] `/operations` list / `[lineId]` → `features/operations`
+- [~] `/production` → `features/production`
+- [~] Facility production-lines / runs nests (shipped with Wave 1 facilities slice)
+- [~] `/schedules` (+ changeover, cip, maintenance) → `features/schedules`
+- [~] `/jobs` → `features/jobs`
+- [~] `/inspection-templates` → `features/inspection-templates`
+- [~] `/designer` → `features/designer` (studio UI remains under `components/designer`)
 
 ---
 
 ## Wave 6 — Stamps & UID
 
-- [ ] `/stamps` tree (orders, batches, jobs, dot-code, items)
-- [ ] `/uid-policies` list / new / `[id]` (+ components)
-- [ ] `/uid-batches` list / `[id]`
-- [ ] `/issuance`
-- [ ] `/stamp-reconciliations` list / `[id]`
+- [~] `/stamps` tree (orders, batches, jobs, dot-code, items) → `features/stamps`
+- [~] `/uid-policies` list / new / `[id]` (+ components) → `features/uid-policies`
+- [~] `/uid-batches` list / `[id]` → `features/uid-batches`
+- [~] `/issuance` → `features/issuance`
+- [~] `/stamp-reconciliations` list / `[id]` → `features/stamp-reconciliations`
 
 ---
 
 ## Wave 7 — Devices & edge
 
-- [ ] `/devices` list / `[id]`
-- [ ] `/officer-devices` list / `[id]`
-- [ ] `/edge` (+ devices, gateways)
-- [ ] `/integrations` list / `[id]`
-- [ ] `/providers`
+- [~] `/devices` list / `[id]` → `features/devices`
+- [~] `/officer-devices` list / `[id]` → `features/officer-devices`
+- [~] `/edge` (+ devices, gateways) → `features/edge`
+- [~] `/integrations` list / `[id]` → `features/integrations`
+- [~] `/providers` → `features/providers` (Batch 5)
 
 ---
 
 ## Wave 8 — Inventory, distribution, money
 
-- [ ] `/inventory` list / `[id]`
-- [ ] `/distribution` list / `[id]`
-- [ ] `/shipments` (+ entities, loads)
-- [ ] `/payments` list / `[id]`
+- [~] `/inventory` list / `[id]` → `features/inventory`
+- [~] `/distribution` list / `[id]` → `features/distribution`
+- [~] `/shipments` (+ entities, loads) → `features/shipments`
+- [~] `/payments` list / `[id]` → `features/payments`
+- [~] `/onboarding` → `features/onboarding`
 
 ---
 
 ## Wave 9 — Oversight & messaging
 
-- [ ] `/` home dashboard
-- [ ] `/analytics`
-- [ ] `/audit`
-- [ ] `/verification/analytics` (+ scans) / `/verification/risk`
-- [ ] `/reports` (+ jobs)
-- [ ] `/notifications/ops` / `preferences`
-- [ ] `/broadcasts` list / `[id]`
+- [~] `/` home dashboard → `features/overview` (5-part schemas/api/actions/tests)
+- [ ] `/analytics` (no `app` route in tree; verification analytics covered under Wave 4)
+- [~] `/audit` → `features/audit`
+- [~] `/verification/analytics` (+ scans) / `/verification/risk` (Wave 4 Batch 3)
+- [~] `/reports` (+ jobs) → `features/reports`
+- [~] `/notifications/ops` / `preferences` → `features/notifications`
+- [~] `/broadcasts` list / `[id]` → `features/broadcasts`
 
 ---
 
 ## Wave 10 — Platform config, residual & cleanup
 
-- [ ] `/system-config` list / `[key]` (+ revisions)
-- [ ] `/feature-flags` list / `[id]`
-- [ ] `/templates`
-- [ ] `/workflows`
-- [ ] `/designer`
-- [ ] `/onboarding`
+- [~] `/system-config` list / `[key]` (+ revisions) → `features/system-config`
+- [~] `/feature-flags` list / `[id]` → `features/feature-flags`
+- [~] `/templates` → `features/templates`
+- [~] `/workflows` → `features/workflows`
+- [~] `/designer` (Wave 5 Batch 3)
+- [~] `/onboarding` (Wave 8 Batch 5)
+- [~] Dashboard route sweep: every non-auth `app/**/page.tsx` is thin → `features/*` or intentional redirect
 - [ ] Retire leftover `components/<domain>/` after all consumers moved
 - [ ] Thin or remove Crown / bridge CSS (dedicated DS cleanup slice)
-- [ ] Any remaining routes not listed above
 
 ---
 

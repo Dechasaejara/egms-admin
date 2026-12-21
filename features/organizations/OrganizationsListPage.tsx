@@ -1,17 +1,19 @@
 import "server-only";
 
 import { Suspense } from "react";
-import type { AuthUser } from "@/lib/api/types";
+import type { AuthUser, Organization, Paginated } from "@/lib/api/types";
 import { listOrganizationsPage } from "@/lib/api/organizations";
 import {
   canCreateOrganization,
   canReadOrganization,
   canUpdateOrganization,
 } from "@/lib/auth/permissions";
+import { OrganizationKpiRow } from "@/features/organizations/components/OrganizationKpiRow";
 import {
   OrganizationsListGrid,
   type OrganizationsListGridModel,
 } from "@/features/organizations/OrganizationsListGrid";
+import { NavIcon } from "@/components/layout/NavIcon";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
@@ -22,12 +24,27 @@ import {
   parseOrganizationsListUrlQuery,
   type OrganizationsListUrlQuery,
 } from "@/lib/organizations-list";
-import { query, type FeatureResult } from "@/lib/query";
+import { query, type FeatureResult, type QueryResult } from "@/lib/query";
+
+type OrganizationsListKpis = {
+  total: number | null;
+  active: number | null;
+  suspended: number | null;
+  pendingVerification: number | null;
+};
+
+type OrganizationsListPageModel = OrganizationsListGridModel & {
+  kpis: OrganizationsListKpis;
+};
+
+function pageTotal(result: QueryResult<Paginated<Organization>>): number | null {
+  return result.ok ? result.data.pageInfo.totalItems : null;
+}
 
 async function loadOrganizationsListModel(
   actor: AuthUser,
   urlQuery: OrganizationsListUrlQuery,
-): Promise<FeatureResult<OrganizationsListGridModel>> {
+): Promise<FeatureResult<OrganizationsListPageModel>> {
   if (!canReadOrganization(actor)) return { kind: "forbidden" };
 
   const organizations = await query((token) =>
@@ -41,6 +58,39 @@ async function loadOrganizationsListModel(
   if (!organizations.ok) {
     return { kind: "error", error: organizations.error };
   }
+
+  const listIsUnfiltered = !urlQuery.search && !urlQuery.status;
+  const [active, suspended, pendingVerification, registry] = await Promise.all([
+    query((token) =>
+      listOrganizationsPage(token, {
+        page: 1,
+        pageSize: 1,
+        status: "ACTIVE",
+      }),
+    ),
+    query((token) =>
+      listOrganizationsPage(token, {
+        page: 1,
+        pageSize: 1,
+        status: "SUSPENDED",
+      }),
+    ),
+    query((token) =>
+      listOrganizationsPage(token, {
+        page: 1,
+        pageSize: 1,
+        status: "PENDING_VERIFICATION",
+      }),
+    ),
+    listIsUnfiltered
+      ? Promise.resolve(organizations)
+      : query((token) =>
+          listOrganizationsPage(token, {
+            page: 1,
+            pageSize: 1,
+          }),
+        ),
+  ]);
 
   const serverPagination = toServerPagination(
     organizations.data.pageInfo,
@@ -59,6 +109,12 @@ async function loadOrganizationsListModel(
         ...urlQuery,
         page: serverPagination.page,
         pageSize: serverPagination.pageSize,
+      },
+      kpis: {
+        total: pageTotal(registry),
+        active: pageTotal(active),
+        suspended: pageTotal(suspended),
+        pendingVerification: pageTotal(pendingVerification),
       },
     },
   };
@@ -80,6 +136,50 @@ export async function OrganizationsListPage({
     return <PageFailure locale={locale} error={model.error} />;
   }
 
+  const caption = t(locale, "orgs.kpiFromRegistry");
+  const kpiMetrics = [
+    model.data.kpis.total != null
+      ? {
+          id: "total",
+          label: t(locale, "orgs.kpiTotal"),
+          value: model.data.kpis.total,
+          caption,
+          tone: "primary" as const,
+          icon: <NavIcon name="org" />,
+        }
+      : null,
+    model.data.kpis.active != null
+      ? {
+          id: "active",
+          label: t(locale, "orgs.kpiActive"),
+          value: model.data.kpis.active,
+          caption,
+          tone: "success" as const,
+          icon: <NavIcon name="org" />,
+        }
+      : null,
+    model.data.kpis.suspended != null
+      ? {
+          id: "suspended",
+          label: t(locale, "orgs.kpiSuspended"),
+          value: model.data.kpis.suspended,
+          caption,
+          tone: "warning" as const,
+          icon: <NavIcon name="org" />,
+        }
+      : null,
+    model.data.kpis.pendingVerification != null
+      ? {
+          id: "pending",
+          label: t(locale, "orgs.kpiPendingVerification"),
+          value: model.data.kpis.pendingVerification,
+          caption,
+          tone: "warning" as const,
+          icon: <NavIcon name="org" />,
+        }
+      : null,
+  ].filter((metric) => metric !== null);
+
   return (
     <>
       <PageHeader
@@ -95,6 +195,7 @@ export async function OrganizationsListPage({
           </span>
         }
       />
+      <OrganizationKpiRow locale={locale} metrics={kpiMetrics} />
       <PageListShell className="orgs-list-grid">
         <Suspense fallback={<RouteSkeleton />}>
           <OrganizationsListGrid locale={locale} model={model.data} />

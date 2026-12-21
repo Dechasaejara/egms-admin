@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CreateOrganizationForm } from "@/components/forms/CreateOrganizationForm";
+import { CreateOrganizationForm } from "@/features/organizations/forms/CreateOrganizationForm";
 import {
   loadCreateOrganizationLookups,
   type CreateOrganizationLookups,
