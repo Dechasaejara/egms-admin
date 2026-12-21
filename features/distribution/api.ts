@@ -52,7 +52,8 @@ function paginateRows<T>(rows: T[], page: number, pageSize: number): Paginated<T
 /**
  * Gateway list: GET `/organizations/{organizationId}/distribution-partners`
  * with `page` + `limit`. `pageSize` is the UI alias; the wire query uses `limit`.
- * Unpaged array payloads are sliced locally after the gateway response.
+ * `status` is forwarded as a query param and never re-filtered locally.
+ * Unpaged array payloads (no server pagination) are sliced locally.
  */
 export async function listDistributionPartnersForFeature(
   token: string,
@@ -71,16 +72,11 @@ export async function listDistributionPartnersForFeature(
       },
     },
   );
-  const rows = query.status
-    ? page.data.filter(
-        (row) => (row.status ?? "").toUpperCase() === query.status,
-      )
-    : page.data;
   const sliced =
     page.pageInfo.totalItems === page.data.length &&
     page.data.length > query.limit
-      ? paginateRows(rows, query.page, query.limit)
-      : { ...page, data: rows };
+      ? paginateRows(page.data, query.page, query.limit)
+      : page;
   return {
     ...sliced,
     data: sliced.data.map((row) => keepPartner("partner list row", row)),
