@@ -24,8 +24,8 @@ import {
   resolveActionUser,
 } from "@/lib/actions/action-auth";
 import { withAccessToken } from "@/lib/dal";
+import { packagingLevelSchema } from "@/features/catalog/schemas";
 import {
-  optionalNumberField,
   optionalTextField,
   requireAll,
   textField,
@@ -35,10 +35,6 @@ import {
   runRedirect,
   type ActionState,
 } from "@/lib/actions/state";
-
-function reason(formData: FormData) {
-  return String(formData.get("reason") ?? "").trim();
-}
 
 async function requireProductCreate(): Promise<AuthUser | ActionState> {
   const auth = await resolveActionUser();
@@ -99,7 +95,6 @@ export async function createProductAction(
     descriptionEn: optionalTextField(formData, "descriptionEn"),
     descriptionAm: optionalTextField(formData, "descriptionAm"),
     manufacturerReference: optionalTextField(formData, "manufacturerReference"),
-    exciseRate: optionalNumberField(formData, "exciseRate"),
   };
   const organizationId = textField(formData, "organizationId");
   if (formData.get("_modal") === "1") {
@@ -138,9 +133,6 @@ export async function updateProductAction(
         brandNameAm: String(formData.get("brandNameAm") ?? "") || undefined,
         descriptionEn: String(formData.get("descriptionEn") ?? "") || undefined,
         descriptionAm: String(formData.get("descriptionAm") ?? "") || undefined,
-        exciseRate: formData.get("exciseRate")
-          ? Number(formData.get("exciseRate"))
-          : undefined,
       }),
     formData.get("_modal") === "1"
       ? { authorize: canUpdateProduct, layout: true, okKey: "toast.productUpdated" }
@@ -164,36 +156,36 @@ export async function submitProductAction(
 export async function approveProductAction(
   id: string,
   _p: ActionState,
-  formData: FormData,
+  _formData: FormData,
 ) {
   const auth = await requireProductApprove();
   if (isActionState(auth)) return auth;
   return runMutation(`/catalog/${id}`, (token) =>
-    approveProduct(token, id, reason(formData) || undefined),
+    approveProduct(token, id),
   { authorize: canApproveProduct, okKey: "toast.productApproved" });
 }
 
 export async function rejectProductAction(
   id: string,
   _p: ActionState,
-  formData: FormData,
+  _formData: FormData,
 ) {
   const auth = await requireProductApprove();
   if (isActionState(auth)) return auth;
   return runMutation(`/catalog/${id}`, (token) =>
-    rejectProduct(token, id, reason(formData) || undefined),
+    rejectProduct(token, id),
   { authorize: canApproveProduct, okKey: "toast.productRejected" });
 }
 
 export async function suspendProductAction(
   id: string,
   _p: ActionState,
-  formData: FormData,
+  _formData: FormData,
 ) {
   const auth = await requireProductApprove();
   if (isActionState(auth)) return auth;
   return runMutation(`/catalog/${id}`, (token) =>
-    suspendProduct(token, id, reason(formData) || undefined),
+    suspendProduct(token, id),
   { authorize: canApproveProduct, okKey: "toast.productUpdated" });
 }
 
@@ -252,9 +244,12 @@ export async function addPackagingAction(
   ]);
   if (required) return required;
 
+  const level = packagingLevelSchema.safeParse(textField(formData, "level"));
+  if (!level.success) return { errorKey: "validation.requiredType" };
+
   return runMutation(`/catalog/${productId}`, (token) =>
     addProductPackaging(token, productId, {
-      level: textField(formData, "level"),
+      level: level.data,
       code: textField(formData, "code"),
       unitsPerParent: formData.get("unitsPerParent")
         ? Number(formData.get("unitsPerParent"))

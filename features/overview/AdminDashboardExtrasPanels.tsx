@@ -5,9 +5,9 @@ import { DashboardSection } from "@/features/overview/DashboardSection";
 import { Surface } from "@/components/ui/Card";
 import type { AdminDashboardExtras } from "@/lib/admin-dashboard";
 import { dashboardOutcomeLabel } from "@/lib/dashboard-labels";
-import { formatDate, formatQty, localizedLabel } from "@/lib/format";
+import { formatQty, localizedLabel } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
-import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
+import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 
 export function AdminDashboardActivityAside({
   locale,
@@ -68,7 +68,7 @@ export function AdminDashboardExtrasPanels({
         >
           <DataGrid
             locale={locale}
-            features={{ ...LIST_GRID_FEATURES, edit: false }}
+            features={{ ...SERVER_LIST_GRID_FEATURES, edit: false }}
             rowIds={extras.failedBatches.map((item) => item.id)}
             columns={[
               t(locale, "common.uid"),
@@ -102,7 +102,7 @@ export function AdminDashboardExtrasPanels({
         >
           <DataGrid
             locale={locale}
-            features={{ ...LIST_GRID_FEATURES, edit: false }}
+            features={{ ...SERVER_LIST_GRID_FEATURES, edit: false }}
             mobilePrimaryColumnId="column-1"
             viewHref="/uid-policies/{id}"
             rowIds={extras.recentUidPolicies.map((item) => item.id)}

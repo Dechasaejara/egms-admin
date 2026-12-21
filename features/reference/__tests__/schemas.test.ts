@@ -38,12 +38,10 @@ const UNDOCUMENTED_REFERENCE_RESOURCES = [
   "excise-tariffs",
 ] as const;
 
-const CONTRACT_RECORD_STATUSES = ["ACTIVE", "INACTIVE"] as const;
+const CONTRACT_RECORD_STATUSES = ["ACTIVE", "INACTIVE", "SUSPENDED", "ARCHIVED", "DELETED"] as const;
 const UNDOCUMENTED_RECORD_STATUSES = [
   "DRAFT",
   "PENDING",
-  "DELETED",
-  "ARCHIVED",
   "ENABLED",
 ] as const;
 

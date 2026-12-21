@@ -79,6 +79,7 @@ const CONTRACT_REPORT_LIST_STATUSES = [
 ] as const;
 
 const CONTRACT_REPORT_UPDATE_STATUSES = [
+  "RECEIVED",
   "TRIAGED",
   "LINKED_TO_CASE",
   "RESOLVED",
@@ -138,7 +139,7 @@ describe("suspicious report status schemas", () => {
     ]);
   });
 
-  it("locks PATCH /compliance/suspicious-reports/:id statuses from the update form", () => {
+  it("locks PATCH /compliance/suspicious-reports/:id statuses from UpdateSuspiciousReportDto", () => {
     expect(suspiciousReportUpdateStatusSchema.options).toEqual([
       ...CONTRACT_REPORT_UPDATE_STATUSES,
     ]);
@@ -153,10 +154,10 @@ describe("suspicious report status schemas", () => {
     },
   );
 
-  it("rejects RECEIVED as an update status because the live form does not send it", () => {
+  it("accepts RECEIVED as an update status (UpdateSuspiciousReportDto enum)", () => {
     expect(
       safeParseUpdateSuspiciousReportInput({ status: "RECEIVED" }).success,
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it.each(UNDOCUMENTED_REPORT_STATUSES)(
@@ -244,7 +245,7 @@ describe("listComplianceAlertsQuerySchema", () => {
   it("defaults page to 1 and limit/pageSize to 20", () => {
     expect(parseListComplianceAlertsQuery({})).toEqual({
       status: undefined,
-      organizationId: undefined,
+      severity: undefined,
       page: 1,
       limit: 20,
       pageSize: 20,
@@ -255,15 +256,23 @@ describe("listComplianceAlertsQuerySchema", () => {
     expect(
       listComplianceAlertsQuerySchema.parse({
         status: "open",
+        severity: "high",
         page: "2",
         limit: "50",
       }),
     ).toMatchObject({
       status: "OPEN",
+      severity: "HIGH",
       page: 2,
       limit: 50,
       pageSize: 50,
     });
+  });
+
+  it("rejects unsupported organizationId on alerts (not in live OpenAPI)", () => {
+    expect(
+      safeParseListComplianceAlertsQuery({ organizationId: "org_1" }).success,
+    ).toBe(false);
   });
 
   it.each(CONTRACT_ALERT_STATUSES)(
@@ -289,6 +298,26 @@ describe("listComplianceAlertsQuerySchema", () => {
     expect(safeParseListComplianceAlertsQuery({ limit: 101 }).success).toBe(
       false,
     );
+  });
+});
+
+describe("listComplianceAlertsQuerySchema severity", () => {
+  it.each(["LOW", "MEDIUM", "HIGH", "CRITICAL"])(
+    "forwards OpenAPI severity %s",
+    (severity) => {
+      expect(
+        listComplianceAlertsQuerySchema.parse({ severity: severity.toLowerCase() }),
+      ).toMatchObject({ severity });
+    },
+  );
+
+  it("rejects undocumented severity and organizationId", () => {
+    expect(
+      safeParseListComplianceAlertsQuery({ severity: "URGENT" }).success,
+    ).toBe(false);
+    expect(
+      safeParseListComplianceAlertsQuery({ organizationId: "org_1" }).success,
+    ).toBe(false);
   });
 });
 
@@ -319,19 +348,31 @@ describe("listComplianceCasesQuerySchema", () => {
 });
 
 describe("listOfficerComplianceCasesQuerySchema", () => {
-  it("accepts page and limit only", () => {
+  it("accepts page, limit, and live OpenAPI status", () => {
     expect(
-      listOfficerComplianceCasesQuerySchema.parse({ page: 2, limit: 10 }),
+      listOfficerComplianceCasesQuerySchema.parse({
+        status: "assigned",
+        page: 2,
+        limit: 10,
+      }),
     ).toEqual({
+      status: "ASSIGNED",
       page: 2,
       limit: 10,
       pageSize: 10,
     });
   });
 
-  it("rejects undocumented officer list status because GET /compliance/officer/cases is unfiltered", () => {
+  it("accepts the live OpenAPI officer list status filter", () => {
     expect(
-      safeParseListOfficerComplianceCasesQuery({ status: "ASSIGNED" }).success,
+      listOfficerComplianceCasesQuerySchema.parse({ status: "assigned" }),
+    ).toMatchObject({ status: "ASSIGNED" });
+  });
+
+  it("rejects undocumented officer list filters", () => {
+    expect(
+      safeParseListOfficerComplianceCasesQuery({ organizationId: "org_1" })
+        .success,
     ).toBe(false);
   });
 });

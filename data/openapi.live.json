@@ -1,0 +1,391 @@
+{
+  "source": "live /api/v1/docs-json (sanitized extract)",
+  "pathCount": 381,
+  "paths": {
+    "/api/v1/_platform_/audit-events": {
+      "get": {
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "resourceType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "actorUserId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/organizations": {
+      "get": {
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "organizationType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/products/organization/{organizationId}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "goodsCategoryId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "variantStatus",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/organizations/{organizationId}/edge-gateways": {
+      "get": {
+        "parameters": []
+      }
+    },
+    "/api/v1/organizations/{organizationId}/edge-devices": {
+      "get": {
+        "parameters": []
+      }
+    },
+    "/api/v1/_platform_/uid-policies": {
+      "get": {
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/compliance/alerts": {
+      "get": {
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/compliance/cases": {
+      "get": {
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/compliance/officer/cases": {
+      "get": {
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/search/organizations": {
+      "get": {
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "regionId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "zoneId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "woredaId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "dto": {
+    "CreateOrganizationDto": {
+      "properties": [
+        "contactEmail",
+        "contactPhone",
+        "kebeleId",
+        "legalNameAm",
+        "legalNameEn",
+        "organizationType",
+        "regionId",
+        "registrationNumber",
+        "tin",
+        "tradeNameAm",
+        "tradeNameEn",
+        "website",
+        "woredaId",
+        "zoneId"
+      ],
+      "required": [
+        "legalNameAm",
+        "legalNameEn",
+        "organizationType",
+        "tin"
+      ],
+      "enums": {
+        "organizationType": [
+          "MANUFACTURER",
+          "IMPORTER"
+        ]
+      }
+    },
+    "UpdateProductVariantDto": {
+      "properties": [
+        "descriptionAm",
+        "descriptionEn",
+        "gtin",
+        "nameAm",
+        "nameEn",
+        "sku",
+        "status",
+        "volume"
+      ],
+      "required": [],
+      "enums": {
+        "status": [
+          "DRAFT",
+          "PENDING_APPROVAL",
+          "ACTIVE",
+          "SUSPENDED",
+          "DISCONTINUED",
+          "REJECTED"
+        ]
+      }
+    },
+    "UpdateSuspiciousReportDto": {
+      "properties": [
+        "status"
+      ],
+      "required": [
+        "status"
+      ],
+      "enums": {
+        "status": [
+          "RECEIVED",
+          "TRIAGED",
+          "LINKED_TO_CASE",
+          "RESOLVED",
+          "DISMISSED"
+        ]
+      }
+    },
+    "AssignComplianceCaseDto": {
+      "properties": [
+        "officerUserId"
+      ],
+      "required": [
+        "officerUserId"
+      ],
+      "enums": {}
+    },
+    "ResolveComplianceCaseDto": {
+      "properties": [
+        "resolution"
+      ],
+      "required": [
+        "resolution"
+      ],
+      "enums": {}
+    },
+    "CloseComplianceCaseDto": {
+      "properties": [
+        "reason"
+      ],
+      "required": [],
+      "enums": {}
+    }
+  },
+  "enums": {
+    "UpdateFieldOfficerStatusDto.status": [
+      "ACTIVE",
+      "ON_LEAVE",
+      "SUSPENDED",
+      "DEACTIVATED"
+    ],
+    "CreateOrganizationDto.organizationType": [
+      "MANUFACTURER",
+      "IMPORTER"
+    ],
+    "UpdateProductVariantDto.status": [
+      "DRAFT",
+      "PENDING_APPROVAL",
+      "ACTIVE",
+      "SUSPENDED",
+      "DISCONTINUED",
+      "REJECTED"
+    ],
+    "CreateProductPackagingDto.level": [
+      "UNIT",
+      "PRIMARY_PACKAGE",
+      "CASE",
+      "CARTON",
+      "PALLET",
+      "MASTER_CARTON",
+      "OTHER"
+    ],
+    "UidComponentDto.type": [
+      "FIXED_TEXT",
+      "ORGANIZATION_CODE",
+      "PRODUCT_CODE",
+      "MARKING_TYPE_CODE",
+      "FACILITY_CODE",
+      "DATE",
+      "SEQUENCE",
+      "CHECK_DIGIT"
+    ],
+    "CreateStampReturnDto.reasonCode": [
+      "UNUSED_SURPLUS",
+      "DAMAGED_UNUSED",
+      "PRINTING_DEFECT",
+      "EXPIRED_UNUSED",
+      "MISALIGNED",
+      "WRONG_PRODUCT",
+      "PRODUCT_DAMAGED",
+      "PRODUCT_DESTROYED",
+      "QUALITY_REJECT",
+      "RECALL_UNSOLD"
+    ],
+    "UpdateSuspiciousReportDto.status": [
+      "RECEIVED",
+      "TRIAGED",
+      "LINKED_TO_CASE",
+      "RESOLVED",
+      "DISMISSED"
+    ],
+    "CreateInspectionTemplateDto.inspectionType": [
+      "ROUTINE",
+      "COMPLIANCE_FOLLOW_UP",
+      "SUSPICIOUS_MARKING",
+      "FACILITY_AUDIT"
+    ],
+    "SetDistributionPartnerStatusDto.status": [
+      "ACTIVE",
+      "SUSPENDED",
+      "ARCHIVED"
+    ]
+  }
+}

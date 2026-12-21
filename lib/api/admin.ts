@@ -122,16 +122,6 @@ export function listAdminReferencePage(
   });
 }
 
-export function getAdminReference(
-  token: string,
-  resource: AdminReferenceResource,
-  id: string,
-) {
-  return apiRequest<AdminReferenceRow>(`/admin/reference/${resource}/${id}`, {
-    token,
-  });
-}
-
 export function createAdminReference(
   token: string,
   resource:
@@ -140,7 +130,6 @@ export function createAdminReference(
     | "woredas"
     | "kebeles"
     | "goods-categories"
-    | "marking-types"
     | "units-of-measure"
     | "languages"
     | "ports",

@@ -1,7 +1,7 @@
 import "server-only";
 
 import Link from "next/link";
-import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
+import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import type { AuthUser, Organization, StampReconciliation } from "@/lib/api/types";
 import {
   canApproveStampReconciliation,
@@ -12,7 +12,10 @@ import {
   listOrganizationStampReconciliationsForFeature,
   listStampReconciliationsForFeature,
 } from "@/features/stamp-reconciliations/api";
-import { parseStampReconciliationsListUrlQuery } from "@/features/stamp-reconciliations/list-query";
+import {
+  parseStampReconciliationsListUrlQuery,
+  stampReconciliationStatusFacetOptions,
+} from "@/features/stamp-reconciliations/list-query";
 import { STAMP_RECONCILIATION_CLOSED_STATUS } from "@/features/stamp-reconciliations/schemas";
 import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import {
@@ -31,6 +34,7 @@ import {
   PageFailure,
   SectionFailure,
 } from "@/components/ui/QueryState";
+import { ServerListToolbar } from "@/components/ui/ServerListToolbar";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { t, type Locale } from "@/lib/i18n";
 import { toServerPagination } from "@/lib/list-pagination";
@@ -47,9 +51,7 @@ type StampReconciliationsListModel = {
   organizationParam: string;
   national: boolean;
   status?: string;
-  page: number;
-  pageSize: number;
-  totalItems: number;
+  serverPagination: ReturnType<typeof toServerPagination>;
 };
 
 async function loadStampReconciliationsListModel(
@@ -116,9 +118,7 @@ async function loadStampReconciliationsListModel(
       organizationParam,
       national,
       status: urlQuery.status,
-      page: serverPagination.page,
-      pageSize: serverPagination.pageSize,
-      totalItems: serverPagination.totalItems,
+      serverPagination,
     },
   };
 }
@@ -145,20 +145,11 @@ export async function StampReconciliationsListPage({
     organizationParam,
     national,
     status,
+    serverPagination,
   } = model.data;
   const orgById = new Map(
     (organizations.ok ? organizations.data : []).map((org) => [org.id, org]),
   );
-  const varianceHref =
-    status === "VARIANCE"
-      ? organizationParam && organizationParam !== "all"
-        ? `/stamp-reconciliations?organizationId=${organizationParam}`
-        : "/stamp-reconciliations"
-      : `/stamp-reconciliations?status=VARIANCE${
-          organizationParam && organizationParam !== "all"
-            ? `&organizationId=${organizationParam}`
-            : ""
-        }`;
 
   return (
     <>
@@ -178,11 +169,6 @@ export async function StampReconciliationsListPage({
             ) : (
               <SectionFailure locale={locale} error={organizations.error} />
             )}
-            <Link href={varianceHref} className="btn btn-ghost">
-              {status === "VARIANCE"
-                ? t(locale, "common.filter")
-                : t(locale, "ops.varianceQueue")}
-            </Link>
           </div>
         }
       />
@@ -192,7 +178,21 @@ export async function StampReconciliationsListPage({
         ) : null}
         <DataGrid
           locale={locale}
-          features={LIST_GRID_FEATURES}
+          features={SERVER_LIST_GRID_FEATURES}
+          serverPagination={serverPagination}
+          toolbar={
+            <ServerListToolbar
+              locale={locale}
+              facets={[
+                {
+                  value: status ?? "",
+                  options: stampReconciliationStatusFacetOptions(locale),
+                  placeholder: t(locale, "grid.allValues"),
+                  ariaLabel: t(locale, "common.status"),
+                },
+              ]}
+            />
+          }
           viewHref="/stamp-reconciliations/{id}"
           exportFilename="egms-stamp-variance"
           create={
@@ -261,12 +261,6 @@ export async function StampReconciliationsListPage({
               : undefined
           }
           rowIds={rows.map((item) => item.id)}
-          searchValues={rows.map((item) => {
-            const org = item.organizationId ? orgById.get(item.organizationId) : undefined;
-            return [item.periodKey, item.status, org?.legalNameEn, org?.legalNameAm]
-              .filter(Boolean)
-              .join(" ");
-          })}
           mobilePrimaryColumnId="column-1"
           columns={[
             t(locale, "ops.period"),
@@ -279,7 +273,11 @@ export async function StampReconciliationsListPage({
             t(locale, "ops.variance"),
             t(locale, "common.status"),
           ]}
-          empty={t(locale, "ops.emptyReconciliations")}
+          empty={
+            status
+              ? t(locale, "grid.noResults")
+              : t(locale, "ops.emptyReconciliations")
+          }
           rows={rows.map((item) => {
             const org = item.organizationId ? orgById.get(item.organizationId) : undefined;
             return [

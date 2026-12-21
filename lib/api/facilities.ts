@@ -107,18 +107,16 @@ export function approveFacility(token: string, id: string) {
   });
 }
 
-export function suspendFacility(token: string, id: string, reason?: string) {
+export function suspendFacility(token: string, id: string) {
   return apiRequest<Facility>(`/facilities/${id}/suspend`, {
     method: "POST",
     token,
-    body: reason ? { reason } : undefined,
   });
 }
 
-export function closeFacility(token: string, id: string, reason?: string) {
+export function closeFacility(token: string, id: string) {
   return apiRequest<Facility>(`/facilities/${id}/close`, {
     method: "POST",
     token,
-    body: reason ? { reason } : undefined,
   });
 }

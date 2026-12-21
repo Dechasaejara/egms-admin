@@ -1,7 +1,6 @@
 import "server-only";
 
 import {
-  getEdgeDevice,
   getEdgeGateway,
   listEdgeDevices,
   listEdgeDevicesPage,
@@ -101,14 +100,6 @@ export async function getEdgeGatewayForFeature(
   return keepGateway("gateway detail", gateway);
 }
 
-export async function getEdgeDeviceForFeature(
-  token: string,
-  id: string,
-): Promise<EdgeDevice> {
-  const device = await getEdgeDevice(token, id);
-  return keepDevice("device detail", device);
-}
-
 export function provisionEdgeGatewayForFeature(
   token: string,
   input: ProvisionEdgeGatewayInputValue,
@@ -125,7 +116,6 @@ export function registerEdgeDeviceForFeature(
 
 export {
   activateEdgeGateway,
-  getEdgeDevice,
   getEdgeGateway,
   listEdgeDevices,
   listEdgeDevicesPage,

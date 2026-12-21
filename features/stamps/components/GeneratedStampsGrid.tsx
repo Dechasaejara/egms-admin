@@ -3,7 +3,10 @@ import type { DataGridServerPagination } from "@/components/ui/data-grid/types";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { Stamp } from "@/lib/api/types";
 import { t, type Locale } from "@/lib/i18n";
-import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
+import {
+  NESTED_GRID_FEATURES,
+  SERVER_LIST_GRID_FEATURES,
+} from "@/lib/nested-grid";
 
 export function GeneratedStampsGrid({
   locale,
@@ -16,10 +19,15 @@ export function GeneratedStampsGrid({
   serverPagination?: DataGridServerPagination;
   initialPageSize?: number;
 }) {
+  const serverList = Boolean(serverPagination);
+
   return (
     <DataGrid
       locale={locale}
-      features={{ ...NESTED_GRID_FEATURES, edit: false }}
+      features={{
+        ...(serverList ? SERVER_LIST_GRID_FEATURES : NESTED_GRID_FEATURES),
+        edit: false,
+      }}
       exportFilename="egms-generated-stamps"
       viewHref="/inventory/{id}"
       serverPagination={serverPagination}
@@ -32,13 +40,21 @@ export function GeneratedStampsGrid({
         </span>,
         <StatusBadge key={`${stamp.id}-status`} status={stamp.status} locale={locale} />,
       ])}
-      searchValues={stamps.map((stamp) =>
-        [stamp.uid, stamp.id, stamp.status].filter(Boolean).join(" "),
-      )}
-      sortValues={stamps.map((stamp) => ({
-        uid: stamp.uid ?? stamp.id,
-        status: stamp.status,
-      }))}
+      searchValues={
+        serverList
+          ? undefined
+          : stamps.map((stamp) =>
+              [stamp.uid, stamp.id, stamp.status].filter(Boolean).join(" "),
+            )
+      }
+      sortValues={
+        serverList
+          ? undefined
+          : stamps.map((stamp) => ({
+              uid: stamp.uid ?? stamp.id,
+              status: stamp.status,
+            }))
+      }
       empty={t(locale, "inventory.empty")}
     />
   );

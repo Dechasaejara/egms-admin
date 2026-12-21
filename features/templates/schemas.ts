@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { NOTIFICATION_CHANNELS } from "@/lib/api/types";
+import { NOTIFICATION_CHANNELS, RECORD_STATUSES } from "@/lib/api/types";
 
 /**
  * Sibling `egms-docs` was unavailable. Values follow
@@ -13,7 +13,7 @@ export const TEMPLATE_LIST_LIMIT_DEFAULT = 20;
 export const TEMPLATE_LIST_LIMIT_MAX = 100;
 export const TEMPLATE_PERMISSION = "admin:system";
 
-export const NOTIFICATION_TEMPLATE_STATUSES = ["ACTIVE", "INACTIVE"] as const;
+export const NOTIFICATION_TEMPLATE_STATUSES = RECORD_STATUSES;
 
 export const notificationChannelSchema = z.enum(NOTIFICATION_CHANNELS);
 export const notificationTemplateStatusSchema = z.enum(

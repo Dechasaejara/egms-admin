@@ -24,11 +24,9 @@ import { TextArea, TextField } from "@/components/ui/TextField";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import { titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
+import { RECORD_STATUSES } from "@/lib/api/types";
 
-const STATUS_OPTIONS = [
-  { value: "ACTIVE", label: "ACTIVE" },
-  { value: "INACTIVE", label: "INACTIVE" },
-];
+const STATUS_OPTIONS = RECORD_STATUSES.map((value) => ({ value, label: value }));
 
 function TemplateFields({
   locale,
@@ -37,6 +35,7 @@ function TemplateFields({
   locale: Locale;
   template?: InspectionTemplate;
 }) {
+  const inspectionTypeLabel = t(locale, "admin.inspectionType");  // pragma: allowlist secret
   return (
     <>
       <FormGridItem span={6}>
@@ -69,17 +68,26 @@ function TemplateFields({
         />
       </FormGridRow>
       <FormGridItem span={6}>
-        <DropdownField
-          label={t(locale, "admin.inspectionType")}
-          locale={locale}
-          name="inspectionType"
-          required
-          defaultValue={template?.inspectionType ?? INSPECTION_TYPES[0]}
-          options={INSPECTION_TYPES.map((type) => ({
-            value: type,
-            label: titleCase(type),
-          }))}
-        />
+        {template ? (
+          <TextField
+            label={inspectionTypeLabel}
+            value={titleCase(String(template.inspectionType))}
+            readOnly
+            disabled
+          />
+        ) : (
+          <DropdownField
+            label={inspectionTypeLabel}
+            locale={locale}
+            name="inspectionType"
+            required
+            defaultValue={INSPECTION_TYPES[0]}
+            options={INSPECTION_TYPES.map((type) => ({
+              value: type,
+              label: titleCase(type),
+            }))}
+          />
+        )}
       </FormGridItem>
       {template ? (
         <FormGridItem span={6}>

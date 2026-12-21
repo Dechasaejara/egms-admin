@@ -33,6 +33,7 @@ export async function listAuditEventsForFeature(
     to: query.to,
     resourceType: query.resourceType,
     action: query.action,
+    actorUserId: query.actorUserId,
     page: query.page,
     pageSize: query.pageSize,
   });

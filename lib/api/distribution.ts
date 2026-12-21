@@ -2,6 +2,8 @@ import "server-only";
 import { apiListAll, apiRequest } from "@/lib/api/client";
 import type { DistributionPartner } from "@/lib/api/types";
 
+export type DistributionPartnerStatus = "ACTIVE" | "SUSPENDED" | "ARCHIVED";
+
 export function getDistributionPartner(token: string, organizationId: string, id: string) {
   return apiRequest<DistributionPartner>(
     `/organizations/${organizationId}/distribution-partners/${id}`,
@@ -29,10 +31,14 @@ export function updateDistributionPartner(
   );
 }
 
-export function listDistributionPartners(token: string, organizationId: string) {
+export function listDistributionPartners(
+  token: string,
+  organizationId: string,
+  filters: { status?: string } = {},
+) {
   return apiListAll<DistributionPartner>(
     `/organizations/${organizationId}/distribution-partners`,
-    { token },
+    { token, query: filters },
   );
 }
 
@@ -60,7 +66,7 @@ export function setDistributionPartnerStatus(
   token: string,
   organizationId: string,
   id: string,
-  status: string,
+  status: DistributionPartnerStatus,
 ) {
   return apiRequest<DistributionPartner>(
     `/organizations/${organizationId}/distribution-partners/${id}/status`,

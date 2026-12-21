@@ -229,11 +229,6 @@ export async function ShipmentsListPage({
                 : undefined
             }
             rowIds={entities.map((item) => item.id)}
-            searchValues={entities.map((item) =>
-              [item.externalIdentifier, item.entityType, item.status]
-                .filter(Boolean)
-                .join(" "),
-            )}
             columns={[
               t(locale, "ops.externalId"),
               t(locale, "ops.entityType"),
@@ -298,9 +293,6 @@ export async function ShipmentsListPage({
                 : undefined
             }
             rowIds={shipments.map((item) => item.id)}
-            searchValues={shipments.map((item) =>
-              [item.reference, item.status, item.id].filter(Boolean).join(" "),
-            )}
             columns={[
               t(locale, "common.code"),
               t(locale, "ops.source"),

@@ -5,6 +5,11 @@ import { hasAdminSystem } from "@/lib/auth/permissions";
 import { listCategoriesForFeature } from "@/features/reference/api";
 import { listExciseTariffsForFeature } from "@/features/excise-tariffs/api";
 import {
+  EXCISE_TARIFF_ACTIVE_ONLY_VALUE,
+  exciseTariffActiveFacetOptions,
+  parseExciseTariffsListUrlQuery,
+} from "@/features/excise-tariffs/list-query";
+import {
   CreateExciseTariffForm,
   EditExciseTariffForm,
 } from "@/features/excise-tariffs/forms/ExciseTariffForms";
@@ -13,26 +18,31 @@ import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
+import { ServerListToolbar } from "@/components/ui/ServerListToolbar";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { formatDate } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
-import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
+import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { query, type FeatureResult } from "@/lib/query";
 import type { AdminReferenceRow, ExciseTariff } from "@/lib/api/types";
 
 type ExciseTariffsListModel = {
   tariffs: ExciseTariff[];
   categories: AdminReferenceRow[];
+  includeInactive: boolean;
 };
 
 async function loadExciseTariffsListModel(
   actor: AuthUser,
+  params: Record<string, string | string[] | undefined>,
 ): Promise<FeatureResult<ExciseTariffsListModel>> {
   if (!hasAdminSystem(actor)) return { kind: "forbidden" };
 
+  const { includeInactive } = parseExciseTariffsListUrlQuery(params);
+
   const [tariffs, categories] = await Promise.all([
     query((token) =>
-      listExciseTariffsForFeature(token, { includeInactive: true }),
+      listExciseTariffsForFeature(token, { includeInactive }),
     ),
     query((token) => listCategoriesForFeature(token)),
   ]);
@@ -45,6 +55,7 @@ async function loadExciseTariffsListModel(
     data: {
       tariffs: tariffs.data,
       categories: categories.data,
+      includeInactive,
     },
   };
 }
@@ -52,17 +63,19 @@ async function loadExciseTariffsListModel(
 export async function ExciseTariffsListPage({
   locale,
   actor,
+  params,
 }: {
   locale: Locale;
   actor: AuthUser;
+  params: Record<string, string | string[] | undefined>;
 }) {
-  const model = await loadExciseTariffsListModel(actor);
+  const model = await loadExciseTariffsListModel(actor, params);
   if (model.kind === "forbidden") return <ForbiddenState locale={locale} />;
   if (model.kind === "error") {
     return <PageFailure locale={locale} error={model.error} />;
   }
 
-  const { tariffs, categories } = model.data;
+  const { tariffs, categories, includeInactive } = model.data;
 
   return (
     <>
@@ -74,8 +87,22 @@ export async function ExciseTariffsListPage({
       <PageListShell>
         <DataGrid
           locale={locale}
-          features={LIST_GRID_FEATURES}
+          features={SERVER_LIST_GRID_FEATURES}
           exportFilename="egms-excise-tariffs"
+          toolbar={
+            <ServerListToolbar
+              locale={locale}
+              facets={[
+                {
+                  param: "includeInactive",
+                  value: includeInactive ? "" : EXCISE_TARIFF_ACTIVE_ONLY_VALUE,
+                  options: exciseTariffActiveFacetOptions(locale),
+                  placeholder: t(locale, "grid.allValues"),
+                  ariaLabel: t(locale, "common.status"),
+                },
+              ]}
+            />
+          }
           viewHref="/excise-tariffs/{id}"
           create={{
             label: t(locale, "common.add"),
@@ -123,17 +150,6 @@ export async function ExciseTariffsListPage({
               <StatusBadge key={`${tariff.id}-s`} status={tariff.status} locale={locale} />,
             ];
           })}
-          searchValues={tariffs.map((tariff) =>
-            [
-              tariff.goodsCategory?.code,
-              tariff.goodsCategory?.nameEn,
-              tariff.goodsCategory?.nameAm,
-              tariff.rate,
-              tariff.status,
-            ]
-              .filter(Boolean)
-              .join(" "),
-          )}
         />
       </PageListShell>
     </>

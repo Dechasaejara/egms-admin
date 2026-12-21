@@ -14,6 +14,7 @@ export function WorkflowForm({
   variant = "primary",
   appearance,
   needsReason = false,
+  reasonField = true,
   successMessage,
   pendingMessage,
   onSuccess,
@@ -24,6 +25,7 @@ export function WorkflowForm({
   variant?: ButtonVariant;
   appearance?: ButtonAppearance;
   needsReason?: boolean;
+  reasonField?: boolean;
   successMessage?: string;
   pendingMessage?: string;
   onSuccess?: () => void;
@@ -31,13 +33,12 @@ export function WorkflowForm({
   const router = useRouter();
   const [state, formAction, pending] = useActionState(action, {});
   const [confirming, setConfirming] = useState(false);
+  const awaitingConfirm = confirming && !state.ok;
 
   useEffect(() => {
-    if (state.ok) {
-      setConfirming(false);
-      onSuccess?.();
-      router.refresh();
-    }
+    if (!state.ok) return;
+    onSuccess?.();
+    router.refresh();
   }, [state.ok, onSuccess, router]);
 
   return (
@@ -46,14 +47,14 @@ export function WorkflowForm({
       className="workflow-form lifecycle-form"
       aria-busy={pending}
       onSubmit={(event) => {
-        if (variant === "danger" && !confirming) {
+        if (variant === "danger" && !awaitingConfirm) {
           event.preventDefault();
           setConfirming(true);
         }
       }}
     >
       <fieldset disabled={pending} className="contents">
-        {needsReason || confirming ? (
+        {reasonField && (needsReason || awaitingConfirm) ? (
           <label>
             <span className="label">{t(locale, "common.reason")}</span>
             <input
@@ -63,7 +64,7 @@ export function WorkflowForm({
             />
           </label>
         ) : null}
-        {confirming ? (
+        {awaitingConfirm ? (
           <p className="text-xs text-ink-soft">{t(locale, "common.confirmDestructive")}</p>
         ) : null}
         <Button
@@ -74,7 +75,7 @@ export function WorkflowForm({
           loading={pending}
           loadingLabel={t(locale, "common.working")}
         >
-          {confirming ? t(locale, "common.confirm") : label}
+          {awaitingConfirm ? t(locale, "common.confirm") : label}
         </Button>
       </fieldset>
       <ActionFeedback

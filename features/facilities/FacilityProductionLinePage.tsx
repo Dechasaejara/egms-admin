@@ -242,7 +242,7 @@ export async function FacilityProductionLinePage({
                 )}
                 label={t(locale, "actions.suspend")}
                 variant="danger"
-                needsReason
+                reasonField={false}
               />
             ) : null}
             {model.data.canUpdate && actions.reactivate ? (
@@ -266,7 +266,7 @@ export async function FacilityProductionLinePage({
                 )}
                 label={t(locale, "productionLines.decommission")}
                 variant="danger"
-                needsReason
+                reasonField={false}
               />
             ) : null}
           </LifecycleAside>

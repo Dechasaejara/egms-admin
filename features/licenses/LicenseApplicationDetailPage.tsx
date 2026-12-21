@@ -233,7 +233,7 @@ export async function LicenseApplicationDetailPage({
                 locale={locale}
                 action={reviewLicenseAction.bind(null, applicationId)}
                 label={t(locale, "actions.review")}
-                needsReason
+                reasonField={false}
               />
             ) : null}
             {actions.approve && canApprove ? (
@@ -241,7 +241,7 @@ export async function LicenseApplicationDetailPage({
                 locale={locale}
                 action={approveLicenseAction.bind(null, applicationId)}
                 label={t(locale, "actions.approveIssue")}
-                needsReason
+                reasonField={false}
               />
             ) : null}
             {actions.reject && canApprove ? (
@@ -259,7 +259,7 @@ export async function LicenseApplicationDetailPage({
                 action={withdrawLicenseAction.bind(null, applicationId)}
                 label={t(locale, "actions.withdraw")}
                 variant="ghost"
-                needsReason
+                reasonField={false}
               />
             ) : null}
           </LifecycleAside>

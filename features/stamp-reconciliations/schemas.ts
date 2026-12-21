@@ -1,15 +1,13 @@
 import { z } from "zod";
 
 /**
- * Sibling `egms-docs` was unavailable. Values follow the live
- * `/stamp-reconciliations` console, `lib/api/stamp-reconciliations.ts`,
- * and status tones used by the list/detail badges.
+ * Values follow the live OpenAPI: acknowledge keeps the row open for tax
+ * review, and `POST .../resolve` closes it ("row becomes CLOSED").
  */
 export const STAMP_RECONCILIATION_STATUSES = [
   "VARIANCE",
   "ACKNOWLEDGED",
   "CLOSED",
-  "RESOLVED",
 ] as const;
 
 export const STAMP_RECONCILIATION_VARIANCE_STATUS = "VARIANCE" as const;

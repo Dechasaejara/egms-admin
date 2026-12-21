@@ -9,7 +9,7 @@ import { SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { QueryFailure } from "@/lib/query";
 import { t, type Locale } from "@/lib/i18n";
-import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
+import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 
 export type AccessRolesTab = "roles" | "permissions";
 
@@ -88,7 +88,7 @@ export function RolesListView({
             ) : null}
             <DataGrid
               locale={locale}
-              features={LIST_GRID_FEATURES}
+              features={SERVER_LIST_GRID_FEATURES}
               mobilePrimaryColumnId="name"
               caption={t(locale, "admin.rolesTitle")}
               create={
@@ -109,43 +109,15 @@ export function RolesListView({
               }
               rowIds={roles.map((role) => role.id)}
               viewHref="/roles/{id}"
-              searchValues={roles.map((role) =>
-                [role.code, role.name, role.status, role.description]
-                  .filter(Boolean)
-                  .join(" "),
-              )}
-              sortValues={roles.map((role) => ({
-                code: role.code,
-                name: role.name,
-                status: role.status ?? "",
-                organizational: role.isOrganizational ? "1" : "0",
-                system: role.isSystem ? "1" : "0",
-              }))}
               columns={[
                 { id: "code", label: t(locale, "common.code") },
                 { id: "name", label: t(locale, "common.name") },
-                {
-                  id: "status",
-                  label: t(locale, "common.status"),
-                  filterable: true,
-                  filter: "select",
-                },
+                { id: "status", label: t(locale, "common.status") },
                 {
                   id: "organizational",
-                  label: t(locale, "admin.organizationalColumn"),
-                  filterable: true,
-                  filter: "select",
-                  filterOptions: [
-                    t(locale, "admin.organizationalYes"),
-                    t(locale, "admin.organizationalNo"),
-                  ],
+                  label: t(locale, "[REDACTED].organizationalColumn"),
                 },
-                {
-                  id: "system",
-                  label: t(locale, "admin.systemRole"),
-                  filterable: true,
-                  filter: "select",
-                },
+                { id: "system", label: t(locale, "[REDACTED].systemRole") },
               ]}
               empty={t(locale, "admin.emptyRoles")}
               rows={roles.map((role) => [

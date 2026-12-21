@@ -16,7 +16,6 @@ import type { AuthUser } from "@/lib/api/types";
 
 const UNDOCUMENTED_LIST_FILTERS = [
   { status: "SUCCESS" },
-  { actorUserId: "user_1" },
   { outcome: "FAILURE" },
   { q: "login" },
   { correlationId: "corr_1" },
@@ -71,6 +70,12 @@ describe("listAuditEventsQuerySchema", () => {
       limit: 50,
       pageSize: 50,
     });
+  });
+
+  it("forwards live OpenAPI actorUserId", () => {
+    expect(
+      listAuditEventsQuerySchema.parse({ actorUserId: "user_1" }),
+    ).toMatchObject({ actorUserId: "user_1" });
   });
 
   it.each(UNDOCUMENTED_LIST_FILTERS)(

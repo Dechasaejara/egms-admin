@@ -34,6 +34,7 @@ export async function listOrganizationsForFeature(
   const page = await listOrganizationsPage(token, {
     search: query.search,
     status: query.status,
+    organizationType: query.organizationType,
     page: query.page,
     pageSize: query.pageSize,
   });

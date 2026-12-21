@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
+import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { provisionGatewayAction, registerEdgeDeviceAction } from "@/lib/actions/operations";
 import { listEdgeDevices, listEdgeGateways } from "@/lib/api/edge";
 import { listAllFacilities } from "@/lib/platform-lists";
@@ -71,7 +71,7 @@ export async function EdgeFleetTabContent({
       <ListSection title={t(locale, "ops.gateways")}>
         <DataGrid
           locale={locale}
-          features={LIST_GRID_FEATURES}
+          features={SERVER_LIST_GRID_FEATURES}
           viewHref={
             organizationId ? `/edge/gateways/{id}?organizationId=${organizationId}` : undefined
           }
@@ -143,7 +143,7 @@ export async function EdgeFleetTabContent({
       <ListSection title={t(locale, "ops.fleetDevices")}>
         <DataGrid
           locale={locale}
-          features={LIST_GRID_FEATURES}
+          features={SERVER_LIST_GRID_FEATURES}
           viewHref={
             organizationId ? `/edge/devices/{id}?organizationId=${organizationId}` : undefined
           }

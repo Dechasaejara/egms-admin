@@ -48,16 +48,6 @@ export function getStampMark(
   });
 }
 
-/**
- * OpenAPI documents this route; many gateways do not mount it.
- * Prefer `getStampByUid` → `getStampMark(uuid)` (see `lib/dotcode-load.ts`).
- */
-export function getStampMarkByUid(token: string, uid: string) {
-  return apiRequest<StampMark>(`/stamps/uid/${encodeURIComponent(uid)}/mark`, {
-    token,
-  });
-}
-
 export function isMissingStampMark(error: unknown) {
   return error instanceof ApiError && error.status === 404;
 }

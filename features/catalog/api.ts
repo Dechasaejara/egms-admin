@@ -40,6 +40,7 @@ export async function listProductsForFeature(
   const page = await listProductsPage(token, organizationId, {
     search: query.search,
     status: query.status,
+    variantStatus: query.variantStatus,
     goodsCategoryId: query.goodsCategoryId,
     page: query.page,
     pageSize: query.pageSize,

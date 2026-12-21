@@ -11,7 +11,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { t, type Locale } from "@/lib/i18n";
-import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
+import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { toServerPagination } from "@/lib/list-pagination";
 import { query, type FeatureResult } from "@/lib/query";
 import { formatConfigValue } from "@/lib/system-config";
@@ -81,7 +81,7 @@ export async function SystemConfigListPage({
       <PageListShell>
         <DataGrid
           locale={locale}
-          features={LIST_GRID_FEATURES}
+          features={SERVER_LIST_GRID_FEATURES}
           serverPagination={serverPagination}
           create={{
             label: t(locale, "admin.newConfig"),
@@ -106,16 +106,6 @@ export async function SystemConfigListPage({
           }}
           rowIds={rows.map((item) => item.key)}
           viewHref="/system-config/{id}"
-          searchValues={rows.map((item) =>
-            [
-              item.key,
-              item.environment,
-              item.description,
-              formatConfigValue(item, locale),
-            ]
-              .filter(Boolean)
-              .join(" "),
-          )}
           columns={[
             t(locale, "admin.configKey"),
             t(locale, "admin.configValue"),

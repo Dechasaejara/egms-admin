@@ -12,7 +12,7 @@ import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { featureFlagEffectKey } from "@/lib/feature-flag-effects";
 import { t, type Locale } from "@/lib/i18n";
-import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
+import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { toServerPagination } from "@/lib/list-pagination";
 import { query, type FeatureResult } from "@/lib/query";
 
@@ -81,7 +81,7 @@ export async function FeatureFlagsListPage({
       <PageListShell>
         <DataGrid
           locale={locale}
-          features={LIST_GRID_FEATURES}
+          features={SERVER_LIST_GRID_FEATURES}
           serverPagination={serverPagination}
           create={{
             label: t(locale, "admin.newFlag"),
@@ -101,18 +101,6 @@ export async function FeatureFlagsListPage({
           }}
           viewHref="/feature-flags/{id}"
           rowIds={rows.map((flag) => flag.id!)}
-          searchValues={rows.map((flag) =>
-            [flag.key, flag.status, flag.environment, flag.rolloutPercent]
-              .filter((value) => value != null && value !== "")
-              .join(" "),
-          )}
-          sortValues={rows.map((flag) => ({
-            key: flag.key,
-            effect: featureFlagEffectKey(flag.key) ?? "",
-            status: flag.status,
-            rollout: flag.rolloutPercent ?? 0,
-            environment: flag.environment ?? "",
-          }))}
           columns={[
             { id: "key", label: t(locale, "admin.flagKey") },
             { id: "effect", label: t(locale, "admin.flagEffect") },

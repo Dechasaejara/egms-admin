@@ -1,3 +1,4 @@
+import { ORGANIZATION_TYPES, type OrganizationType } from "@/lib/api/types";
 import {
   DEFAULT_PAGE_SIZE,
   parseListPagination,
@@ -12,6 +13,9 @@ export const ORGANIZATION_LIST_STATUSES = [
   "SUSPENDED",
   "CLOSED",
 ] as const;
+
+/** OpenAPI CreateOrganizationDto / GET /organizations `organizationType`. */
+export const ORGANIZATION_LIST_TYPES = ORGANIZATION_TYPES;
 
 export type OrganizationListStatus = (typeof ORGANIZATION_LIST_STATUSES)[number];
 
@@ -32,6 +36,25 @@ export function organizationStatusFacetOptions(locale: Locale) {
   return ORGANIZATION_LIST_STATUSES.map((status) => ({
     value: status,
     label: statusLabel(locale, status),
+  }));
+}
+
+const ORGANIZATION_LIST_TYPE_SET = new Set<string>(ORGANIZATION_LIST_TYPES);
+
+export function parseOrganizationListType(
+  value?: string | null,
+): OrganizationType | undefined {
+  const type = value?.trim().toUpperCase();
+  if (!type) return undefined;
+  return ORGANIZATION_LIST_TYPE_SET.has(type)
+    ? (type as OrganizationType)
+    : undefined;
+}
+
+export function organizationTypeFacetOptions(locale: Locale) {
+  return ORGANIZATION_LIST_TYPES.map((type) => ({
+    value: type,
+    label: statusLabel(locale, type),
   }));
 }
 
@@ -90,6 +113,7 @@ export function organizationListColumns(locale: Locale) {
 export type OrganizationsListUrlQuery = {
   search?: string;
   status?: OrganizationListStatus;
+  organizationType?: OrganizationType;
   page: number;
   pageSize: number;
 };
@@ -105,10 +129,14 @@ export function parseOrganizationsListUrlQuery(
   const pagination = parseListPagination(searchParams);
   const search = one(searchParams.q)?.trim() || undefined;
   const status = parseOrganizationListStatus(one(searchParams.status));
+  const organizationType = parseOrganizationListType(
+    one(searchParams.organizationType),
+  );
 
   return {
     search,
     status,
+    organizationType,
     page: pagination.page,
     pageSize: pagination.pageSize || DEFAULT_PAGE_SIZE,
   };

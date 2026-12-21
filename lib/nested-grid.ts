@@ -10,6 +10,7 @@ export const SERVER_LIST_GRID_FEATURES: DataGridFeatures = {
   ...LIST_GRID_FEATURES,
   search: false,
   filters: false,
+  sorting: false,
 };
 
 export const NESTED_GRID_FEATURES: DataGridFeatures = {

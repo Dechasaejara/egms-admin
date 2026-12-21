@@ -8,7 +8,6 @@ import {
   getStampByUid,
   getStampOrder,
   getStampReturn,
-  listStampBatchesPage,
   listStampOrdersPage,
   listStampReturnsPage,
   listStampsPage,
@@ -103,9 +102,9 @@ export async function listStampOrdersForFeature(
 }
 
 /**
- * Live list uses `listStampBatchesPageScoped`, which calls
- * GET `/organizations/{organizationId}/stamp-batches` with `page` + `limit`
- * and falls back to approved-order batches when that route is missing.
+ * OpenAPI has no organization stamp-batch list; `listStampBatchesPageScoped`
+ * pages APPROVED `/organizations/{organizationId}/stamp-orders` with `page` + `limit`
+ * and reads each order's batches.
  */
 export async function listStampBatchesForFeature(
   token: string,
@@ -202,7 +201,6 @@ export {
   getStampOrder,
   getStampReturn,
   getUidBatch,
-  listStampBatchesPage,
   listStampBatchesPageScoped,
   listStampOrdersPage,
   listStampReturnsPage,

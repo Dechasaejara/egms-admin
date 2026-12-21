@@ -187,6 +187,7 @@ describe("listOrganizationsQuerySchema", () => {
     expect(parseListOrganizationsQuery({})).toEqual({
       search: undefined,
       status: undefined,
+      organizationType: undefined,
       page: 1,
       limit: 20,
       pageSize: 20,
@@ -198,16 +199,28 @@ describe("listOrganizationsQuerySchema", () => {
       listOrganizationsQuerySchema.parse({
         search: "  acme  ",
         status: "pending_verification",
+        organizationType: "manufacturer",
         page: "2",
         limit: "50",
       }),
     ).toEqual({
       search: "acme",
       status: "PENDING_VERIFICATION",
+      organizationType: "MANUFACTURER",
       page: 2,
       limit: 50,
       pageSize: 50,
     });
+  });
+
+  it("forwards live OpenAPI organizationType and rejects stale types", () => {
+    expect(
+      listOrganizationsQuerySchema.parse({ organizationType: "IMPORTER" }),
+    ).toMatchObject({ organizationType: "IMPORTER" });
+    expect(
+      safeParseListOrganizationsQuery({ organizationType: "DISTRIBUTOR" })
+        .success,
+    ).toBe(false);
   });
 
   it("accepts pageSize as the UI alias for limit", () => {

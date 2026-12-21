@@ -2,8 +2,9 @@ import { z } from "zod";
 import { SUSPICIOUS_REPORT_STATUSES } from "@/lib/workflow";
 
 /**
- * Sibling `egms-docs` was unavailable. Values follow live list defaults,
- * `lib/workflow`, `lib/status`, and `lib/api/compliance.ts`.
+ * Request DTO values follow live OpenAPI (`UpdateSuspiciousReportDto`,
+ * `AssignComplianceCaseDto`, `ResolveComplianceCaseDto`, `CloseComplianceCaseDto`).
+ * List status filters are not enumerated in OpenAPI and follow live list defaults.
  */
 export const COMPLIANCE_ALERT_STATUSES = [
   "OPEN",
@@ -47,7 +48,7 @@ export const suspiciousReportListStatusSchema = z.enum(
   SUSPICIOUS_REPORT_LIST_STATUSES,
 );
 export const suspiciousReportUpdateStatusSchema = z.enum(
-  SUSPICIOUS_REPORT_STATUSES,
+  SUSPICIOUS_REPORT_LIST_STATUSES,
 );
 export const complianceSeveritySchema = z.enum(COMPLIANCE_SEVERITIES);
 
@@ -94,21 +95,29 @@ export const suspiciousReportSchema = z
   })
   .passthrough();
 
-export const assignComplianceCaseInputSchema = z.object({
-  officerUserId: z.string().min(1),
-});
+export const assignComplianceCaseInputSchema = z
+  .object({
+    officerUserId: z.string().min(1),
+  })
+  .strict();
 
-export const resolveComplianceCaseInputSchema = z.object({
-  resolution: z.string().min(1),
-});
+export const resolveComplianceCaseInputSchema = z
+  .object({
+    resolution: z.string().min(1),
+  })
+  .strict();
 
-export const closeComplianceCaseInputSchema = z.object({
-  reason: z.string().min(1).optional(),
-});
+export const closeComplianceCaseInputSchema = z
+  .object({
+    reason: z.string().min(1).optional(),
+  })
+  .strict();
 
-export const updateSuspiciousReportInputSchema = z.object({
-  status: suspiciousReportUpdateStatusSchema,
-});
+export const updateSuspiciousReportInputSchema = z
+  .object({
+    status: suspiciousReportUpdateStatusSchema,
+  })
+  .strict();
 
 const optionalStatusQuery = <T extends z.ZodTypeAny>(schema: T) =>
   z.preprocess((value) => {
@@ -117,13 +126,6 @@ const optionalStatusQuery = <T extends z.ZodTypeAny>(schema: T) =>
     if (typeof value === "string") return value.trim().toUpperCase();
     return value;
   }, schema.optional());
-
-const optionalSearchQuery = z.preprocess((value) => {
-  if (value == null) return undefined;
-  if (typeof value === "string" && value.trim() === "") return undefined;
-  if (typeof value === "string") return value.trim();
-  return value;
-}, z.string().min(1).optional());
 
 const optionalPositiveInt = z.preprocess((value) => {
   if (value == null || value === "") return undefined;
@@ -147,28 +149,40 @@ function listPaginationTransform<T extends { page?: number; pageSize?: number; l
   };
 }
 
+const optionalSeverityQuery = z.preprocess((value) => {
+  if (value == null) return undefined;
+  if (typeof value === "string" && value.trim() === "") return undefined;
+  if (typeof value === "string") return value.trim().toUpperCase();
+  return value;
+}, z.enum(COMPLIANCE_SEVERITIES).optional());
+
+/** Live OpenAPI GET /compliance/alerts: status, severity (+ page/limit via conventions). */
 export const listComplianceAlertsQuerySchema = z
   .object({
     status: optionalStatusQuery(complianceAlertStatusSchema),
-    organizationId: optionalSearchQuery,
+    severity: optionalSeverityQuery,
     page: optionalPositiveInt,
     pageSize: optionalLimit,
     limit: optionalLimit,
   })
+  .strict()
   .transform(listPaginationTransform);
 
+/** Live OpenAPI GET /compliance/cases: status only (+ page/limit). */
 export const listComplianceCasesQuerySchema = z
   .object({
     status: optionalStatusQuery(complianceCaseStatusSchema),
-    organizationId: optionalSearchQuery,
     page: optionalPositiveInt,
     pageSize: optionalLimit,
     limit: optionalLimit,
   })
+  .strict()
   .transform(listPaginationTransform);
 
+/** Live OpenAPI GET /compliance/officer/cases: status (+ page/limit). */
 export const listOfficerComplianceCasesQuerySchema = z
   .object({
+    status: optionalStatusQuery(complianceCaseStatusSchema),
     page: optionalPositiveInt,
     pageSize: optionalLimit,
     limit: optionalLimit,
@@ -185,6 +199,7 @@ export const listSuspiciousReportsQuerySchema = z
   })
   .transform(listPaginationTransform);
 
+export type ComplianceSeverityValue = z.infer<typeof complianceSeveritySchema>;
 export type ComplianceAlertStatusValue = z.infer<typeof complianceAlertStatusSchema>;
 export type ComplianceCaseStatusValue = z.infer<typeof complianceCaseStatusSchema>;
 export type SuspiciousReportListStatusValue = z.infer<
@@ -318,6 +333,18 @@ export function parseComplianceAlertListStatus(
   if (!status) return undefined;
   return ALERT_STATUS_SET.has(status)
     ? (status as ComplianceAlertStatusValue)
+    : undefined;
+}
+
+const SEVERITY_SET = new Set<string>(COMPLIANCE_SEVERITIES);
+
+export function parseComplianceSeverity(
+  value?: string | null,
+): ComplianceSeverityValue | undefined {
+  const severity = value?.trim().toUpperCase();
+  if (!severity) return undefined;
+  return SEVERITY_SET.has(severity)
+    ? (severity as ComplianceSeverityValue)
     : undefined;
 }
 

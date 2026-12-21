@@ -1,6 +1,20 @@
 import "server-only";
 import { apiListAll, apiRequest } from "@/lib/api/client";
-import type { InspectionTemplate } from "@/lib/api/types";
+import type { InspectionTemplate, InspectionType } from "@/lib/api/types";
+
+export type InspectionTemplateItemInput = {
+  code: string;
+  labelEn: string;
+  labelAm: string;
+  required: boolean;
+};
+
+export type InspectionTemplateStatusInput =
+  | "ACTIVE"
+  | "INACTIVE"
+  | "SUSPENDED"
+  | "ARCHIVED"
+  | "DELETED";
 
 export function listInspectionTemplates(token: string) {
   return apiListAll<InspectionTemplate>("/admin/inspection-templates", { token });
@@ -16,9 +30,9 @@ export function createInspectionTemplate(
     code: string;
     nameEn: string;
     nameAm: string;
-    inspectionType: string;
+    inspectionType: InspectionType;
+    checklist: InspectionTemplateItemInput[];
     isDefault?: boolean;
-    checklist?: InspectionTemplate["checklist"];
   },
 ) {
   return apiRequest<InspectionTemplate>("/admin/inspection-templates", {
@@ -34,10 +48,9 @@ export function updateInspectionTemplate(
   input: {
     nameEn?: string;
     nameAm?: string;
-    inspectionType?: string;
     isDefault?: boolean;
-    status?: string;
-    checklist?: InspectionTemplate["checklist"];
+    status?: InspectionTemplateStatusInput;
+    checklist?: InspectionTemplateItemInput[];
   },
 ) {
   return apiRequest<InspectionTemplate>(`/admin/inspection-templates/${id}`, {

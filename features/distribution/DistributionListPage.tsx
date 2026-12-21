@@ -210,11 +210,6 @@ export async function DistributionListPage({
           }
           rowIds={partners.map((item) => item.id)}
           mobilePrimaryColumnId="column-1"
-          searchValues={partners.map((item) =>
-            [item.code, item.nameEn, item.nameAm, item.type, item.status]
-              .filter(Boolean)
-              .join(" "),
-          )}
           columns={[
             t(locale, "common.code"),
             t(locale, "common.name"),

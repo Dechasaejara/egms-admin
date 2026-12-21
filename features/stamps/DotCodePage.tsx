@@ -1,7 +1,7 @@
 import "server-only";
 
 import Link from "next/link";
-import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
+import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import type { AuthUser } from "@/lib/api/types";
 import { canReadStamps, canReadUid } from "@/lib/auth/permissions";
 import { getUidBatchForFeature, listUidBatchMarksPage } from "@/features/stamps/api";
@@ -108,7 +108,7 @@ export async function DotCodePage({
               <>
                 <DataGrid
                   locale={locale}
-                  features={{ ...LIST_GRID_FEATURES, edit: false }}
+                  features={{ ...SERVER_LIST_GRID_FEATURES, edit: false }}
                   rowIds={marks.data.data.map((row, index) => row.uid ?? `mark-${index}`)}
                   columns={[
                     t(locale, "common.uid"),

@@ -1,14 +1,16 @@
 import Link from "next/link";
-import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
+import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { ListPagePanel, PageListShell } from "@/components/ui/PageListShell";
 import { PageFailure } from "@/components/ui/QueryState";
+import { ServerListToolbar } from "@/components/ui/ServerListToolbar";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { canCreateUid } from "@/lib/auth/permissions";
 import { formatDate, formatQty } from "@/lib/format";
 import type { IssuableStampBatch } from "@/lib/platform-lists";
 import { listStampBatchesForFeature } from "@/features/stamps/api";
+import { stampBatchStatusFacetOptions } from "@/features/stamps/list-query";
 import { t, type Locale } from "@/lib/i18n";
 import type { ListPaginationParams } from "@/lib/list-pagination";
 import { toServerPagination } from "@/lib/list-pagination";
@@ -66,64 +68,38 @@ export async function StampBatchesPageContent({
       <ListPagePanel>
         <DataGrid
           locale={locale}
-          features={{ ...LIST_GRID_FEATURES, edit: false }}
+          features={{ ...SERVER_LIST_GRID_FEATURES, edit: false }}
           serverPagination={serverPagination}
           initialPageSize={pagination.pageSize}
           exportFilename="egms-stamp-batches"
+          toolbar={
+            <ServerListToolbar
+              locale={locale}
+              facets={[
+                {
+                  value: status ?? "",
+                  options: stampBatchStatusFacetOptions(locale),
+                  placeholder: t(locale, "grid.allValues"),
+                  ariaLabel: t(locale, "common.status"),
+                },
+              ]}
+            />
+          }
           caption={t(locale, "nav.issueUids")}
           rowIds={rows.map((batch) => batch.id)}
           viewHref="/stamps/batches/{id}"
-          searchValues={rows.map((batch) => {
-            const row = batch as IssuableStampBatch;
-            const org = row.organizationId ? orgById.get(row.organizationId) : undefined;
-            return [
-              batch.batchNumber,
-              batch.id,
-              row.orderNumber,
-              row.stampOrderId,
-              batch.status,
-              row.organizationId,
-              org?.legalNameEn,
-              org?.legalNameAm,
-              row.productNameEn,
-              row.productNameAm,
-              row.markingNameEn,
-              row.markingNameAm,
-              batch.createdAt,
-              batch.expiresAt,
-            ]
-              .filter(Boolean)
-              .join(" ");
-          })}
-          sortValues={rows.map((batch) => {
-            const row = batch as IssuableStampBatch;
-            const org = row.organizationId ? orgById.get(row.organizationId) : undefined;
-            return {
-              batch: batch.batchNumber ?? batch.id,
-              order: row.orderNumber ?? row.stampOrderId ?? "",
-              organization: org?.legalNameEn ?? row.organizationId ?? "",
-              product: row.productNameEn ?? row.productId ?? "",
-              marking: row.markingNameEn ?? row.markingTypeId ?? "",
-              quantity: batch.quantity ?? 0,
-              issued: batch.issuedQuantity ?? 0,
-              remaining: remainingIssueQty(batch),
-              created: batch.createdAt ?? "",
-              expires: batch.expiresAt ?? "",
-              status: batch.status ?? "",
-            };
-          })}
           columns={[
             { id: "batch", label: t(locale, "common.batch") },
             { id: "order", label: t(locale, "stamps.order") },
-            { id: "organization", label: t(locale, "common.organization"), filterable: true },
-            { id: "product", label: t(locale, "common.product"), filterable: true },
-            { id: "marking", label: t(locale, "common.markingType"), filterable: true },
+            { id: "organization", label: t(locale, "common.organization") },
+            { id: "product", label: t(locale, "common.product") },
+            { id: "marking", label: t(locale, "common.markingType") },
             { id: "quantity", label: t(locale, "common.quantity"), align: "right" },
             { id: "issued", label: t(locale, "common.issuedQty"), align: "right" },
             { id: "remaining", label: t(locale, "common.remaining"), align: "right" },
             { id: "created", label: t(locale, "common.created") },
             { id: "expires", label: t(locale, "common.expires") },
-            { id: "status", label: t(locale, "common.status"), filterable: true },
+            { id: "status", label: t(locale, "common.status") },
           ]}
           empty={t(locale, "uid.batchesEmpty")}
           rows={rows.map((batch) => {

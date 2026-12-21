@@ -4,6 +4,7 @@ import { apiListAll, apiPage, apiRequest } from "@/lib/api/client";
 import type {
   Organization,
   OrganizationMember,
+  OrganizationMemberStatus,
   OrganizationType,
 } from "@/lib/api/types";
 
@@ -24,6 +25,26 @@ export type CreateOrganizationInput = {
   contactPhone?: string;
 };
 
+export type UpdateOrganizationInput = {
+  legalNameEn?: string;
+  legalNameAm?: string;
+  tradeNameEn?: string;
+  tradeNameAm?: string;
+  website?: string;
+  contactEmail?: string;
+  contactPhone?: string;
+};
+
+export type CreateOrganizationMemberInput = {
+  username: string;
+  firstName: string;
+  lastName: string;
+  roleCode: string;
+  email?: string;
+  phone?: string;
+  middleName?: string;
+};
+
 export function createOrganization(
   token: string,
   input: CreateOrganizationInput,
@@ -38,6 +59,7 @@ export function createOrganization(
 const NO_ORG_FILTERS: {
   search?: string;
   status?: string;
+  organizationType?: string;
   page?: number;
   pageSize?: number;
 } = {};
@@ -47,6 +69,7 @@ export const listOrganizations = cache(async function listOrganizations(
   filters: {
     search?: string;
     status?: string;
+    organizationType?: string;
     page?: number;
     pageSize?: number;
   } = NO_ORG_FILTERS,
@@ -80,6 +103,7 @@ export function listOrganizationsPage(
   filters: {
     search?: string;
     status?: string;
+    organizationType?: string;
     page?: number;
     pageSize?: number;
   } = {},
@@ -100,7 +124,7 @@ export const getOrganization = cache(async function getOrganization(
 export function updateOrganization(
   token: string,
   id: string,
-  input: Partial<CreateOrganizationInput>,
+  input: UpdateOrganizationInput,
 ) {
   return apiRequest<Organization>(`/organizations/${id}`, {
     method: "PUT",
@@ -154,15 +178,10 @@ export function approveOrganization(token: string, id: string) {
   });
 }
 
-export function suspendOrganization(
-  token: string,
-  id: string,
-  reason?: string,
-) {
+export function suspendOrganization(token: string, id: string) {
   return apiRequest<Organization>(`/organizations/${id}/suspend`, {
     method: "POST",
     token,
-    body: reason ? { reason } : undefined,
   });
 }
 
@@ -173,11 +192,10 @@ export function reactivateOrganization(token: string, id: string) {
   });
 }
 
-export function closeOrganization(token: string, id: string, reason?: string) {
+export function closeOrganization(token: string, id: string) {
   return apiRequest<Organization>(`/organizations/${id}/close`, {
     method: "POST",
     token,
-    body: reason ? { reason } : undefined,
   });
 }
 
@@ -217,7 +235,7 @@ export function getOrganizationTypes(token?: string) {
 export function inviteOrganizationMember(
   token: string,
   organizationId: string,
-  input: { userId: string; roleCode: string },
+  input: CreateOrganizationMemberInput,
 ) {
   return apiRequest<OrganizationMember>(
     `/organizations/${organizationId}/members`,
@@ -240,7 +258,7 @@ export function updateOrganizationMember(
   token: string,
   organizationId: string,
   membershipId: string,
-  input: { status?: string; roleCode?: string },
+  input: { status?: OrganizationMemberStatus; roleCode?: string },
 ) {
   return apiRequest<OrganizationMember>(
     `/organizations/${organizationId}/members/${membershipId}`,

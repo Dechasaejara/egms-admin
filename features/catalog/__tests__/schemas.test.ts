@@ -13,8 +13,6 @@ import {
 
 const CONTRACT_PRODUCT_STATUSES = [
   "DRAFT",
-  "SUBMITTED",
-  "UNDER_REVIEW",
   "PENDING_APPROVAL",
   "ACTIVE",
   "SUSPENDED",
@@ -23,6 +21,8 @@ const CONTRACT_PRODUCT_STATUSES = [
 ] as const;
 
 const STALE_PRODUCT_STATUSES = [
+  "SUBMITTED",
+  "UNDER_REVIEW",
   "APPLICATION",
   "PENDING_VERIFICATION",
   "CLOSED",
@@ -171,6 +171,7 @@ describe("listProductsQuerySchema", () => {
       search: undefined,
       status: undefined,
       goodsCategoryId: undefined,
+      variantStatus: undefined,
       page: 1,
       limit: 20,
       pageSize: 20,
@@ -183,6 +184,7 @@ describe("listProductsQuerySchema", () => {
         organizationId: "org_1",
         search: "  lager  ",
         status: "pending_approval",
+        variantStatus: "active",
         page: "2",
         limit: "50",
       }),
@@ -191,10 +193,20 @@ describe("listProductsQuerySchema", () => {
       search: "lager",
       status: "PENDING_APPROVAL",
       goodsCategoryId: undefined,
+      variantStatus: "ACTIVE",
       page: 2,
       limit: 50,
       pageSize: 50,
     });
+  });
+
+  it("forwards live OpenAPI variantStatus and rejects stale values", () => {
+    expect(
+      listProductsQuerySchema.parse({ variantStatus: "PENDING_APPROVAL" }),
+    ).toMatchObject({ variantStatus: "PENDING_APPROVAL" });
+    expect(
+      safeParseListProductsQuery({ variantStatus: "SUBMITTED" }).success,
+    ).toBe(false);
   });
 
   it("accepts pageSize as the UI alias for limit", () => {

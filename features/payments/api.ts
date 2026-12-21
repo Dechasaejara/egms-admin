@@ -45,29 +45,12 @@ function paginateRows<T>(rows: T[], page: number, pageSize: number): Paginated<T
   };
 }
 
-function filterPayments(
-  rows: PaymentIntent[],
-  query: ListPaymentsQuery,
-): PaymentIntent[] {
-  return rows.filter((row) => {
-    if (
-      query.organizationId &&
-      row.organizationId &&
-      row.organizationId !== query.organizationId
-    ) {
-      return false;
-    }
-    if (query.status && (row.status ?? "").toUpperCase() !== query.status) {
-      return false;
-    }
-    return true;
-  });
-}
-
 /**
  * National list: GET `/admin/payments` with `page` + `limit`.
  * Org list: GET `/organizations/{organizationId}/payments` with `page` + `limit`.
  * `pageSize` is the UI alias; the wire query uses `limit`.
+ * `status` and national `organizationId` are forwarded as query params and
+ * never re-filtered locally. Unpaged array payloads are sliced locally.
  */
 export async function listPaymentsForFeature(
   token: string,
@@ -94,12 +77,11 @@ export async function listPaymentsForFeature(
       limit: query.limit,
     },
   });
-  const rows = filterPayments(page.data, query);
   const sliced =
     page.pageInfo.totalItems === page.data.length &&
     page.data.length > query.limit
-      ? paginateRows(rows, query.page, query.limit)
-      : { ...page, data: rows };
+      ? paginateRows(page.data, query.page, query.limit)
+      : page;
   return {
     ...sliced,
     data: sliced.data.map((row) => keepPayment("payment list row", row)),

@@ -15,9 +15,9 @@ import {
   parseListSchedulesQuery,
   safeParseListSchedulesQuery,
 } from "@/features/schedules/schemas";
+import { scheduleStatusFacetOptions } from "@/features/schedules/list-query";
 import { ScheduleWindowForm } from "@/features/schedules/forms/ScheduleWindowForm";
 import { BilingualName } from "@/components/ui/Bilingual";
-import { ButtonLink } from "@/components/ui/Button";
 import { DataGrid } from "@/components/ui/DataGrid";
 import type { DataGridCreate } from "@/components/ui/data-grid/types";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
@@ -28,6 +28,7 @@ import {
   PageFailure,
   SectionFailure,
 } from "@/components/ui/QueryState";
+import { ServerListToolbar } from "@/components/ui/ServerListToolbar";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import {
   canReadCipWindows,
@@ -38,7 +39,7 @@ import {
 } from "@/lib/auth/permissions";
 import { formatDateTime } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
-import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
+import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query } from "@/lib/query";
 
@@ -78,16 +79,31 @@ function WindowTable({
   rows,
   create,
   viewHref,
+  status,
 }: {
   locale: Locale;
   rows: ScheduleWindow[];
   create?: DataGridCreate;
   viewHref: string;
+  status?: string;
 }) {
   return (
     <DataGrid
       locale={locale}
-      features={LIST_GRID_FEATURES}
+      features={SERVER_LIST_GRID_FEATURES}
+      toolbar={
+        <ServerListToolbar
+          locale={locale}
+          facets={[
+            {
+              value: status ?? "",
+              options: scheduleStatusFacetOptions(locale),
+              placeholder: t(locale, "platform.showUpcoming"),
+              ariaLabel: t(locale, "common.status"),
+            },
+          ]}
+        />
+      }
       viewHref={viewHref}
       create={create}
       rowIds={rows.map((row) => row.id)}
@@ -134,7 +150,6 @@ export async function SchedulesListPage({
     ? parsedQuery.data
     : parseListSchedulesQuery({});
   const organizationId = await resolveOrganizationScope(urlQuery.organizationId);
-  const upcoming = urlQuery.status !== "CANCELLED";
   const filters = { ...urlQuery, organizationId };
   const readCip = canReadCipWindows(actor);
   const readMaintenance = canReadMaintenanceWindows(actor);
@@ -187,15 +202,6 @@ export async function SchedulesListPage({
             ) : (
               <SectionFailure locale={locale} error={organizations.error} />
             )}
-            <ButtonLink
-              href={upcoming ? "/schedules?status=CANCELLED" : "/schedules"}
-              variant="secondary"
-              size="sm"
-            >
-              {upcoming
-                ? t(locale, "platform.showCancelled")
-                : t(locale, "platform.showUpcoming")}
-            </ButtonLink>
           </div>
         }
       />
@@ -208,6 +214,7 @@ export async function SchedulesListPage({
             <WindowTable
               locale={locale}
               rows={cipRows}
+              status={urlQuery.status}
               viewHref="/schedules/cip/{id}"
               create={
                 canFileCip && organizationId
@@ -235,6 +242,7 @@ export async function SchedulesListPage({
             <WindowTable
               locale={locale}
               rows={maintenanceRows}
+              status={urlQuery.status}
               viewHref="/schedules/maintenance/{id}"
               create={
                 canFileMaintenance && organizationId

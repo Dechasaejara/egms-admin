@@ -45,6 +45,7 @@ export function listAuditEventsPage(
     to?: string;
     resourceType?: string;
     action?: string;
+    actorUserId?: string;
     page?: number;
     pageSize?: number;
   },
@@ -57,6 +58,7 @@ export function listAuditEventsPage(
       to: filters.to,
       resourceType: filters.resourceType,
       action: filters.action,
+      actorUserId: filters.actorUserId,
       page: filters.page,
       limit: filters.pageSize,
     },

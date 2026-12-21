@@ -2096,6 +2096,7 @@ export const am: Messages = {
     PROVISIONING: "በዝግጅት",
     IN_TRANSIT: "በመንገድ",
     ARCHIVED: "በማህደር",
+    DELETED: "ተሰርዟል",
   },
   verification: {
     title: "ማረጋገጫ",

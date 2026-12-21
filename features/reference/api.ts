@@ -2,7 +2,6 @@ import "server-only";
 
 import {
   createAdminReference,
-  getAdminReference,
   listAdminReference,
   listAdminReferencePage,
   updateAdminReference,
@@ -82,18 +81,6 @@ export async function listAdminReferenceForFeature(
   return rows.map((row) => keep("collection row", row));
 }
 
-export async function getAdminReferenceForFeature(
-  token: string,
-  resource: AdminReferenceResource,
-  id: string,
-): Promise<AdminReferenceRow> {
-  const parsedResource = adminReferenceResourceSchema.parse(resource);
-  const row = await getAdminReference(token, parsedResource, id);
-  return parsedResource === CATEGORY_API_RESOURCE
-    ? keepCategoryRow("detail", row)
-    : keepReferenceRow("detail", row);
-}
-
 export async function findAdminReferenceRowForFeature(
   token: string,
   resource: AdminReferenceResource,
@@ -148,7 +135,6 @@ export function updateCategoryForFeature(
 
 export {
   createAdminReference,
-  getAdminReference,
   listAdminReference,
   listAdminReferencePage,
   updateAdminReference,
