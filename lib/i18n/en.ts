@@ -1545,6 +1545,10 @@ export const en = {
     title: "Products",
     description: "Catalog for {name}.",
     platformDescription: "Product catalog across all organizations.",
+    scopedDescription:
+      "Products are listed for one organization. Choose an organization to load the catalog.",
+    search: "Search by product name, brand, or manufacturer reference",
+    selectOrg: "Select an organization to view its product catalog.",
     register: "Register product",
     empty: "No products registered.",
     variants: "Variants",

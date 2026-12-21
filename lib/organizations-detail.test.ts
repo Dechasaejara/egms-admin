@@ -61,6 +61,15 @@ describe("organization detail and KPI contract", () => {
     }
   });
 
+  it("gates organization member detail on organization:read", () => {
+    const source = readSource(
+      "features/organizations/load-organization-member-detail.ts",
+    );
+    expect(source).toContain("canReadOrganization");
+    expect(source).toContain("canManageOrganizationMembers");
+    expect(source).toContain("listOrganizationMembers");
+  });
+
   it("gates organization detail on organization:read and uses queryRecord", () => {
     const source = readSource("features/organizations/load-organization-detail.ts");
     expect(source).toContain('import "server-only"');

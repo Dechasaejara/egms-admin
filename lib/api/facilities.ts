@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
-import { apiList, apiRequest } from "@/lib/api/client";
-import type { Facility, FacilityType } from "@/lib/api/types";
+import { apiList, apiPage, apiRequest } from "@/lib/api/client";
+import type { Facility, FacilityType, Paginated } from "@/lib/api/types";
 
 export type CreateFacilityInput = {
   organizationId: string;
@@ -47,6 +47,31 @@ const listFacilitiesCached = cache(
       query: { status: status || undefined, type: type || undefined },
     }),
 );
+
+/**
+ * Gateway list: GET `/facilities/organization/{organizationId}` with `page` + `limit`.
+ * `pageSize` is the UI alias; the wire query uses `limit`.
+ */
+export function listFacilitiesPage(
+  token: string,
+  organizationId: string,
+  filters: {
+    status?: string;
+    type?: string;
+    page?: number;
+    pageSize?: number;
+  } = {},
+): Promise<Paginated<Facility>> {
+  return apiPage<Facility>(`/facilities/organization/${organizationId}`, {
+    token,
+    query: {
+      status: filters.status,
+      type: filters.type,
+      page: filters.page ?? 1,
+      limit: filters.pageSize ?? 20,
+    },
+  });
+}
 
 export const getFacility = cache(async function getFacility(
   token: string,

@@ -1535,6 +1535,10 @@ export const am: Messages = {
     title: "ምርቶች",
     description: "የ {name} ካታሎግ።",
     platformDescription: "በሁሉም ድርጅቶች የምርት ካታሎግ።",
+    scopedDescription:
+      "ምርቶች ለአንድ ድርጅት ይዘረዘራሉ። ካታሎጉን ለመጫን ድርጅት ይምረጡ።",
+    search: "በምርት ስም፣ ብራንድ ወይም የሰሪ ማጣቀሻ ይፈልጉ",
+    selectOrg: "የምርት ካታሎጉን ለማየት ድርጅት ይምረጡ።",
     register: "ምርት መዝግብ",
     empty: "ምንም ምርት አልተመዘገበም።",
     variants: "ልዩነቶች",

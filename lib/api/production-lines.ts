@@ -1,8 +1,8 @@
 import "server-only";
 
 import { cache } from "react";
-import { apiList, apiRequest } from "@/lib/api/client";
-import type { ProductionLine } from "@/lib/api/types";
+import { apiList, apiPage, apiRequest } from "@/lib/api/client";
+import type { Paginated, ProductionLine } from "@/lib/api/types";
 
 export type CreateProductionLineInput = {
   lineCode: string;
@@ -30,6 +30,21 @@ const listProductionLinesCached = cache(
       query: { status: status || undefined },
     }),
 );
+
+export function listProductionLinesPage(
+  token: string,
+  facilityId: string,
+  filters: { status?: string; page?: number; pageSize?: number } = {},
+): Promise<Paginated<ProductionLine>> {
+  return apiPage<ProductionLine>(`/facilities/${facilityId}/production-lines`, {
+    token,
+    query: {
+      status: filters.status,
+      page: filters.page ?? 1,
+      limit: filters.pageSize ?? 20,
+    },
+  });
+}
 
 export const getProductionLine = cache(async function getProductionLine(
   token: string,

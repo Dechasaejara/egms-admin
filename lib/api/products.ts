@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
-import { apiList, apiRequest } from "@/lib/api/client";
-import type { Product } from "@/lib/api/types";
+import { apiList, apiPage, apiRequest } from "@/lib/api/client";
+import type { Paginated, Product } from "@/lib/api/types";
 
 export type CreateProductInput = {
   organizationId: string;
@@ -80,6 +80,29 @@ const listProductsCached = cache(
       },
     }),
 );
+
+export function listProductsPage(
+  token: string,
+  organizationId: string,
+  filters: {
+    status?: string;
+    goodsCategoryId?: string;
+    search?: string;
+    page?: number;
+    pageSize?: number;
+  } = {},
+): Promise<Paginated<Product>> {
+  return apiPage<Product>(`/products/organization/${organizationId}`, {
+    token,
+    query: {
+      status: filters.status,
+      goodsCategoryId: filters.goodsCategoryId,
+      search: filters.search,
+      page: filters.page,
+      pageSize: filters.pageSize,
+    },
+  });
+}
 
 export const getProduct = cache(async function getProduct(
   token: string,

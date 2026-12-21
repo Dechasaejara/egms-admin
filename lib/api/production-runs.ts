@@ -1,8 +1,12 @@
 import "server-only";
 
 import { cache } from "react";
-import { apiList, apiRequest } from "@/lib/api/client";
-import type { ProductionRun, ProductionRunReconciliation } from "@/lib/api/types";
+import { apiList, apiPage, apiRequest } from "@/lib/api/client";
+import type {
+  Paginated,
+  ProductionRun,
+  ProductionRunReconciliation,
+} from "@/lib/api/types";
 
 export type CreateProductionRunInput = {
   productId: string;
@@ -28,6 +32,24 @@ const listProductionRunsCached = cache(
       query: { status: status || undefined },
     }),
 );
+
+export function listProductionRunsPage(
+  token: string,
+  productionLineId: string,
+  filters: { status?: string; page?: number; pageSize?: number } = {},
+): Promise<Paginated<ProductionRun>> {
+  return apiPage<ProductionRun>(
+    `/production-lines/${productionLineId}/production-runs`,
+    {
+      token,
+      query: {
+        status: filters.status,
+        page: filters.page ?? 1,
+        limit: filters.pageSize ?? 20,
+      },
+    },
+  );
+}
 
 export const getProductionRun = cache(async function getProductionRun(
   token: string,

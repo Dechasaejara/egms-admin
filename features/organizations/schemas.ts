@@ -151,3 +151,26 @@ export function parseListOrganizationsQuery(input: unknown) {
 export function safeParseListOrganizationsQuery(input: unknown) {
   return listOrganizationsQuerySchema.safeParse(input);
 }
+
+export const organizationMemberSchema = z
+  .object({
+    id: z.string().min(1),
+    userId: z.string().min(1),
+    organizationId: optionalText,
+    roleCode: optionalText,
+    status: z.string().min(1).optional(),
+    user: z
+      .object({
+        id: z.string().optional(),
+        email: optionalText,
+        firstName: optionalText,
+        lastName: optionalText,
+      })
+      .passthrough()
+      .optional(),
+  })
+  .passthrough();
+
+export function safeParseOrganizationMember(input: unknown) {
+  return organizationMemberSchema.safeParse(input);
+}

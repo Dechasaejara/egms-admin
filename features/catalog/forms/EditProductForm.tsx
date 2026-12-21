@@ -1,6 +1,6 @@
 import { updateProductAction } from "@/lib/actions/products";
 import type { Product } from "@/lib/api/types";
-import { BilingualField, Field } from "@/components/ui/Bilingual";
+import { BilingualField } from "@/components/ui/Bilingual";
 import {
   FormGrid,
   FormGridItem,
@@ -8,6 +8,7 @@ import {
   formGridClass,
 } from "@/components/ui/FormGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
+import { TextField } from "@/components/ui/TextField";
 import { t, type Locale } from "@/lib/i18n";
 
 export function EditProductForm({
@@ -44,22 +45,18 @@ export function EditProductForm({
           />
         </FormGridRow>
         <FormGridItem span={6}>
-          <Field label={t(locale, "common.descriptionEn")}>
-            <input
-              className="field"
-              name="descriptionEn"
-              defaultValue={product.descriptionEn ?? ""}
-            />
-          </Field>
+          <TextField
+            label={t(locale, "common.descriptionEn")}
+            name="descriptionEn"
+            defaultValue={product.descriptionEn ?? ""}
+          />
         </FormGridItem>
         <FormGridItem span={6}>
-          <Field label={t(locale, "common.descriptionAm")}>
-            <input
-              className="field"
-              name="descriptionAm"
-              defaultValue={product.descriptionAm ?? ""}
-            />
-          </Field>
+          <TextField
+            label={t(locale, "common.descriptionAm")}
+            name="descriptionAm"
+            defaultValue={product.descriptionAm ?? ""}
+          />
         </FormGridItem>
         <FormGridRow className={modal ? "flex justify-end" : undefined}>
           <SubmitButton locale={locale} className={modal ? "sm:w-auto" : "sm:w-fit"}>

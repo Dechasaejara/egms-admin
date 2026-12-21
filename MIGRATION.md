@@ -38,17 +38,18 @@ Skill: `egms-admin-foundation` (upgrade + foundation alignment, not greenfield s
 
 - [~] `/organizations` list (paged) → `features/organizations` — Stitch/visual golden template (`features/README.md`)
 - [~] `/organizations/[id]` detail → `features/organizations` (permission gate, KPIs from real totals, contract statuses)
-- [ ] `/organizations/[id]/members/[memberId]`
-- [ ] `/facilities` list (bounded + org scope) → `features/facilities`
-- [ ] `/facilities/new`
-- [ ] `/facilities/[id]` detail
+- [~] `/organizations/[id]/members/[memberId]` → `features/organizations`
+- [~] `/facilities` list (bounded + org scope) → `features/facilities`
+- [~] `/facilities/new`
+- [~] `/facilities/[id]` detail
+- [~] `/facilities/[id]/production-lines/[lineId]` (+ runs nest) → `features/facilities`
 
 ---
 
 ## Wave 2 — Identity & access
 
 - [x] `/users` list / new / `[id]` (+ roles, sessions nests)
-- [~] `/field-officers` list (URL-driven page/status; create + status edit) → `features/field-officers`
+- [~] `/field-officers` list (URL-driven page/status; create + status edit; 5-part schemas/api/actions/tests) → `features/field-officers`
 - [x] `/roles` list / new / `[id]` (+ permissions nest; catalog tab)
 - [x] `/permissions` → redirect to `/roles?tab=permissions`
 - [x] `/account` + `/account/security`
@@ -57,9 +58,10 @@ Skill: `egms-admin-foundation` (upgrade + foundation alignment, not greenfield s
 
 ## Wave 3 — Catalog & reference
 
-- [ ] `/catalog` list / new / `[id]` (+ variants, packaging)
-- [ ] `/categories` list / `[id]`
-- [ ] `/reference` (+ `[resource]`, `[resource]/[id]`, categories)
+- [~] `/catalog` list / new / `[id]` (+ variants, packaging) → `features/catalog`
+- [~] `/categories` list / `[id]` → redirect to `/reference/categories*`
+- [~] `/reference` (+ `[resource]`, `[resource]/[id]`, categories) → `features/reference`
+- [~] `/excise-tariffs` list / `[id]` → `features/excise-tariffs`
 
 ---
 
@@ -77,7 +79,7 @@ Skill: `egms-admin-foundation` (upgrade + foundation alignment, not greenfield s
 
 - [ ] `/operations` list / `[lineId]`
 - [ ] `/production`
-- [ ] Facility production-lines / runs nests
+- [~] Facility production-lines / runs nests (shipped with Wave 1 facilities slice)
 - [ ] `/schedules` (+ changeover, cip, maintenance)
 - [ ] `/jobs`
 - [ ] `/inspection-templates`
