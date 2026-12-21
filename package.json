@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@dechasaejara/brand-egms": "^0.4.0",
-    "@dechasaejara/react": "^0.13.0",
+    "@dechasaejara/react": "^0.13.1",
     "@dechasaejara/themes": "^0.6.0",
     "leaflet": "^1.9.4",
     "next": "^16.5.3",
