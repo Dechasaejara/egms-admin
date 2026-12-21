@@ -24,11 +24,9 @@ import { TextArea, TextField } from "@/components/ui/TextField";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import { titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
+import { RECORD_STATUSES } from "@/lib/api/types";
 
-const STATUS_OPTIONS = [
-  { value: "ACTIVE", label: "ACTIVE" },
-  { value: "INACTIVE", label: "INACTIVE" },
-];
+const STATUS_OPTIONS = RECORD_STATUSES.map((value) => ({ value, label: value }));
 
 function TemplateFields({
   locale,

@@ -117,6 +117,18 @@ export type UserSessionInfo = {
   expiresAt?: string;
 };
 
+export const RECORD_STATUSES = [
+  "ACTIVE",
+  "INACTIVE",
+  "SUSPENDED",
+  "ARCHIVED",
+  "DELETED",
+] as const;
+export type RecordStatus = (typeof RECORD_STATUSES)[number];
+
+export const ORGANIZATION_MEMBER_STATUSES = ["ACTIVE", "SUSPENDED"] as const;
+export type OrganizationMemberStatus = (typeof ORGANIZATION_MEMBER_STATUSES)[number];
+
 export type OrganizationMember = {
   id: string;
   userId: string;

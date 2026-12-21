@@ -28,6 +28,7 @@ import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { formatDate } from "@/lib/format";
+import { edgeDeviceActions } from "@/lib/workflow";
 import { t, type Locale } from "@/lib/i18n";
 import { resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query, queryRecord, type FeatureResult } from "@/lib/query";
@@ -85,6 +86,7 @@ export async function EdgeDeviceDetailPage({
 
   const row = model.data;
   const canManage = canManageFactoryDevice(actor);
+  const deviceActions = edgeDeviceActions(row.status);
   const orgScope =
     one(params.organizationId) ?? actor.organizationId ?? row.organizationId ?? "";
   const listHref = edgeListHref({
@@ -173,22 +175,26 @@ export async function EdgeDeviceDetailPage({
                     {t(locale, "ops.rotateKey")}
                   </SubmitButton>
                 </MutationForm>
-                <MutationForm
-                  action={suspendDeviceAction.bind(null, row.id, "edge")}
-                  locale={locale}
-                >
-                  <SubmitButton locale={locale} variant="secondary">
-                    {t(locale, "ops.suspend")}
-                  </SubmitButton>
-                </MutationForm>
-                <MutationForm
-                  action={revokeDeviceAction.bind(null, row.id, "edge")}
-                  locale={locale}
-                >
-                  <SubmitButton locale={locale} variant="danger">
-                    {t(locale, "ops.revoke")}
-                  </SubmitButton>
-                </MutationForm>
+                {deviceActions.suspend ? (
+                  <MutationForm
+                    action={suspendDeviceAction.bind(null, row.id, "edge")}
+                    locale={locale}
+                  >
+                    <SubmitButton locale={locale} variant="secondary">
+                      {t(locale, "ops.suspend")}
+                    </SubmitButton>
+                  </MutationForm>
+                ) : null}
+                {deviceActions.revoke ? (
+                  <MutationForm
+                    action={revokeDeviceAction.bind(null, row.id, "edge")}
+                    locale={locale}
+                  >
+                    <SubmitButton locale={locale} variant="danger">
+                      {t(locale, "ops.revoke")}
+                    </SubmitButton>
+                  </MutationForm>
+                ) : null}
               </>
             ) : (
               <p className="text-sm text-ink-soft">{t(locale, "ops.taxReadOnly")}</p>

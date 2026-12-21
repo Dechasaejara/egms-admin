@@ -25,10 +25,6 @@ import {
   textField,
 } from "@/lib/validation/form-data";
 
-function reason(formData: FormData) {
-  return String(formData.get("reason") ?? "").trim();
-}
-
 async function gateProductionLineCreate(): Promise<ActionState | null> {
   const auth = await resolveActionUser();
   if (isActionState(auth)) return auth;
@@ -133,12 +129,12 @@ export async function suspendProductionLineAction(
   facilityId: string,
   lineId: string,
   _p: ActionState,
-  formData: FormData,
+  _formData: FormData,
 ) {
   const denied = await gateProductionLineUpdate();
   if (denied) return denied;
   return runMutation(facilityPaths(facilityId, lineId), (token) =>
-    suspendProductionLine(token, lineId, reason(formData) || undefined),
+    suspendProductionLine(token, lineId),
   { authorize: canUpdateProductionLine, okKey: "toast.productionLineSuspended" });
 }
 
@@ -170,11 +166,11 @@ export async function decommissionProductionLineAction(
   facilityId: string,
   lineId: string,
   _p: ActionState,
-  formData: FormData,
+  _formData: FormData,
 ) {
   const denied = await gateProductionLineUpdate();
   if (denied) return denied;
   return runMutation(facilityPaths(facilityId, lineId), (token) =>
-    decommissionProductionLine(token, lineId, reason(formData) || undefined),
+    decommissionProductionLine(token, lineId),
   { authorize: canUpdateProductionLine, okKey: "toast.productionLineDecommissioned" });
 }

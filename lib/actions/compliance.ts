@@ -10,6 +10,7 @@ import {
   updateSuspiciousReport,
 } from "@/lib/api/compliance";
 import { runMutation, type ActionState } from "@/lib/actions/state";
+import { SUSPICIOUS_REPORT_STATUSES } from "@/lib/workflow";
 import { requireAll, requireTextValue, textField } from "@/lib/validation/form-data";
 
 function reason(formData: FormData) {
@@ -89,9 +90,16 @@ export async function updateSuspiciousReportAction(
     { name: "status", errorKey: "verification.updateStatus" },
   ]);
   if (required) return required;
+  const status = textField(formData, "status");
+  if (!(SUSPICIOUS_REPORT_STATUSES as readonly string[]).includes(status)) {
+    return { errorKey: "verification.updateStatus" };
+  }
 
   return runMutation(
     ["/compliance/reports", `/compliance/reports/${id}`],
-    (token) => updateSuspiciousReport(token, id, { status: textField(formData, "status") }),
+    (token) =>
+      updateSuspiciousReport(token, id, {
+        status: status as (typeof SUSPICIOUS_REPORT_STATUSES)[number],
+      }),
     { authorize: canInspectCompliance, okKey: "toast.verificationReportComplete" });
 }

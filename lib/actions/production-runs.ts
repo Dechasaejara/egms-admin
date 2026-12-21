@@ -24,10 +24,6 @@ import {
   textField,
 } from "@/lib/validation/form-data";
 
-function reason(formData: FormData) {
-  return String(formData.get("reason") ?? "").trim();
-}
-
 async function gateProductionRunCreate(): Promise<ActionState | null> {
   const auth = await resolveActionUser();
   if (isActionState(auth)) return auth;
@@ -128,12 +124,12 @@ export async function pauseProductionRunAction(
   lineId: string,
   runId: string,
   _p: ActionState,
-  formData: FormData,
+  _formData: FormData,
 ) {
   const denied = await gateProductionRunUpdate();
   if (denied) return denied;
   return runMutation(runPaths(facilityId, lineId, runId), (token) =>
-    pauseProductionRun(token, runId, reason(formData) || undefined),
+    pauseProductionRun(token, runId),
   { authorize: canUpdateProductionRun, okKey: "toast.productionRunPaused" });
 }
 
@@ -177,11 +173,11 @@ export async function cancelProductionRunAction(
   lineId: string,
   runId: string,
   _p: ActionState,
-  formData: FormData,
+  _formData: FormData,
 ) {
   const denied = await gateProductionRunUpdate();
   if (denied) return denied;
   return runMutation(runPaths(facilityId, lineId, runId), (token) =>
-    cancelProductionRun(token, runId, reason(formData) || optionalTextField(formData, "reason")),
+    cancelProductionRun(token, runId),
   { authorize: canUpdateProductionRun, okKey: "toast.productionRunCancelled" });
 }

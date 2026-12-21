@@ -28,7 +28,9 @@ import {
   createDistributionPartner,
   setDistributionPartnerStatus,
   updateDistributionPartner,
+  type DistributionPartnerStatus,
 } from "@/lib/api/distribution";
+import { DISTRIBUTION_PARTNER_STATUSES } from "@/features/distribution/schemas";
 import { markPaymentPaid, runUsageInvoices } from "@/lib/api/payments";
 import {
   cancelProductionLineSwitch,
@@ -600,10 +602,13 @@ export async function updatePartnerAction(
 export async function setPartnerStatusAction(
   organizationId: string,
   id: string,
-  status: string,
+  status: DistributionPartnerStatus,
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
+  if (!(DISTRIBUTION_PARTNER_STATUSES as readonly string[]).includes(status)) {
+    return { errorKey: "validation.requiredStatus" };
+  }
   return runMutation(["/distribution", `/distribution/${id}`], (token) =>
     setDistributionPartnerStatus(token, organizationId, id, status),
   { authorize: canUpdateDistribution });

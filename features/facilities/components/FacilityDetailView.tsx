@@ -225,7 +225,7 @@ export function FacilityDetailView({
                 action={suspendFacilityAction.bind(null, facilityId)}
                 label={t(locale, "actions.suspend")}
                 variant="danger"
-                needsReason
+                reasonField={false}
               />
             ) : null}
             {actions.close && model.canApprove ? (
@@ -234,7 +234,7 @@ export function FacilityDetailView({
                 action={closeFacilityAction.bind(null, facilityId)}
                 label={t(locale, "actions.close")}
                 variant="danger"
-                needsReason
+                reasonField={false}
               />
             ) : null}
           </LifecycleAside>

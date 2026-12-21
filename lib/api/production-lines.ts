@@ -84,11 +84,10 @@ export function commissionProductionLine(token: string, id: string) {
   });
 }
 
-export function suspendProductionLine(token: string, id: string, reason?: string) {
+export function suspendProductionLine(token: string, id: string) {
   return apiRequest<ProductionLine>(`/production-lines/${id}/suspend`, {
     method: "POST",
     token,
-    body: reason ? { reason } : undefined,
   });
 }
 
@@ -99,10 +98,9 @@ export function reactivateProductionLine(token: string, id: string) {
   });
 }
 
-export function decommissionProductionLine(token: string, id: string, reason?: string) {
+export function decommissionProductionLine(token: string, id: string) {
   return apiRequest<ProductionLine>(`/production-lines/${id}/decommission`, {
     method: "POST",
     token,
-    body: reason ? { reason } : undefined,
   });
 }

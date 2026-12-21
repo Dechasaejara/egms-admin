@@ -1,7 +1,11 @@
 "use server";
 
 import { canApproveStamps, canManageStamps, canOrderStamps } from "@/lib/auth/permissions";
-import type { AuthUser } from "@/lib/api/types";
+import {
+  STAMP_RETURN_REASON_CODES,
+  type AuthUser,
+  type StampReturnReasonCode,
+} from "@/lib/api/types";
 import {
   activateStamps,
   affixStamps,
@@ -135,11 +139,11 @@ export async function submitStampOrderAction(
 export async function reviewStampOrderAction(
   id: string,
   _p: ActionState,
-  formData: FormData,
+  _formData: FormData,
 ) {
   return mutateStampOrder(
     id,
-    (token) => reviewStampOrder(token, id, reason(formData) || undefined),
+    (token) => reviewStampOrder(token, id),
     "toast.stampTransitionComplete",
     canApproveStamps,
   );
@@ -148,11 +152,11 @@ export async function reviewStampOrderAction(
 export async function approveStampOrderAction(
   id: string,
   _p: ActionState,
-  formData: FormData,
+  _formData: FormData,
 ) {
   return mutateStampOrder(
     id,
-    (token) => approveStampOrder(token, id, reason(formData) || undefined),
+    (token) => approveStampOrder(token, id),
     "toast.stampTransitionComplete",
     canApproveStamps,
   );
@@ -174,11 +178,11 @@ export async function rejectStampOrderAction(
 export async function cancelStampOrderAction(
   id: string,
   _p: ActionState,
-  formData: FormData,
+  _formData: FormData,
 ) {
   return mutateStampOrder(
     id,
-    (token) => cancelStampOrder(token, id, reason(formData) || undefined),
+    (token) => cancelStampOrder(token, id),
     "toast.stampTransitionComplete",
     canOrderStamps,
   );
@@ -263,6 +267,10 @@ export async function createStampReturnAction(
   if (!organizationId) {
     return { errorKey: "inventory.returnNeedOrg" };
   }
+  const reasonCode = textField(formData, "reasonCode");
+  if (!(STAMP_RETURN_REASON_CODES as readonly string[]).includes(reasonCode)) {
+    return { errorKey: "common.reasonCode" };
+  }
   const reasonText = requireTextValue(formData, "reason", "common.reason");
   if (typeof reasonText !== "string") return reasonText;
   return runMutation("/inventory", (token) =>
@@ -270,7 +278,7 @@ export async function createStampReturnAction(
       stampIds: ids,
       organizationId,
       facilityId: optionalTextField(formData, "facilityId"),
-      reasonCode: optionalTextField(formData, "reasonCode"),
+      reasonCode: reasonCode as StampReturnReasonCode,
       reason: reasonText,
     }),
   { authorize: canOrderStamps, okKey: "toast.inventoryTransitionComplete" });
@@ -288,11 +296,11 @@ async function mutateStampReturn(
 export async function cancelStampReturnAction(
   id: string,
   _prev: ActionState,
-  formData: FormData,
+  _formData: FormData,
 ): Promise<ActionState> {
   return mutateStampReturn(
     id,
-    (token) => cancelStampReturn(token, id, reason(formData) || undefined),
+    (token) => cancelStampReturn(token, id),
     "toast.inventoryTransitionComplete",
     canOrderStamps,
   );
@@ -303,9 +311,11 @@ export async function rejectStampReturnAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const rejectReason = requireTextValue(formData, "reason", "common.reason");
+  if (typeof rejectReason !== "string") return rejectReason;
   return mutateStampReturn(
     id,
-    (token) => rejectStampReturn(token, id, reason(formData) || undefined),
+    (token) => rejectStampReturn(token, id, rejectReason),
     "toast.inventoryTransitionComplete",
     canApproveStamps,
   );
@@ -314,11 +324,11 @@ export async function rejectStampReturnAction(
 export async function approveStampReturnAction(
   id: string,
   _prev: ActionState,
-  formData: FormData,
+  _formData: FormData,
 ): Promise<ActionState> {
   return mutateStampReturn(
     id,
-    (token) => approveStampReturn(token, id, reason(formData) || undefined),
+    (token) => approveStampReturn(token, id),
     "toast.inventoryReturnApproved",
     canApproveStamps,
   );
@@ -327,11 +337,11 @@ export async function approveStampReturnAction(
 export async function receiveStampReturnAction(
   id: string,
   _prev: ActionState,
-  formData: FormData,
+  _formData: FormData,
 ): Promise<ActionState> {
   return mutateStampReturn(
     id,
-    (token) => receiveStampReturn(token, id, reason(formData) || undefined),
+    (token) => receiveStampReturn(token, id),
     "toast.inventoryTransitionComplete",
     canApproveStamps,
   );
@@ -340,11 +350,11 @@ export async function receiveStampReturnAction(
 export async function verifyStampReturnAction(
   id: string,
   _prev: ActionState,
-  formData: FormData,
+  _formData: FormData,
 ): Promise<ActionState> {
   return mutateStampReturn(
     id,
-    (token) => verifyStampReturn(token, id, reason(formData) || undefined),
+    (token) => verifyStampReturn(token, id),
     "toast.inventoryTransitionComplete",
     canApproveStamps,
   );

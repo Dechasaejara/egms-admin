@@ -2,14 +2,12 @@ import { z } from "zod";
 import { PACKAGING_LEVELS } from "@/lib/api/types";
 
 /**
- * Product lifecycle values used by `productActions` plus discontinue/reject
- * outcomes. Sibling `egms-docs` was unavailable in this environment; these
- * values follow the live workflow and `lib/api/products.ts`.
+ * Product lifecycle values. Locked to the live OpenAPI
+ * `UpdateProductVariantDto.status` enum (products share the same lifecycle:
+ * submit -> PENDING_APPROVAL, approve -> ACTIVE, reject -> REJECTED).
  */
 export const PRODUCT_LIST_STATUSES = [
   "DRAFT",
-  "SUBMITTED",
-  "UNDER_REVIEW",
   "PENDING_APPROVAL",
   "ACTIVE",
   "SUSPENDED",

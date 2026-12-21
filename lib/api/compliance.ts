@@ -3,6 +3,7 @@ import "server-only";
 import { randomUUID } from "crypto";
 import { cache } from "react";
 import { apiListAll, apiPage, apiRequest } from "@/lib/api/client";
+import type { SuspiciousReportStatus } from "@/lib/workflow";
 import type {
   ComplianceAlert,
   ComplianceCase,
@@ -192,7 +193,7 @@ export const getSuspiciousReport = cache(async function getSuspiciousReport(
 export function updateSuspiciousReport(
   token: string,
   id: string,
-  input: { status: string },
+  input: { status: SuspiciousReportStatus },
 ) {
   return apiRequest<SuspiciousReport>(`/compliance/suspicious-reports/${id}`, {
     method: "PATCH",

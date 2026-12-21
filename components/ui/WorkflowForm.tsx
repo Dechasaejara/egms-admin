@@ -14,6 +14,7 @@ export function WorkflowForm({
   variant = "primary",
   appearance,
   needsReason = false,
+  reasonField = true,
   successMessage,
   pendingMessage,
   onSuccess,
@@ -24,6 +25,7 @@ export function WorkflowForm({
   variant?: ButtonVariant;
   appearance?: ButtonAppearance;
   needsReason?: boolean;
+  reasonField?: boolean;
   successMessage?: string;
   pendingMessage?: string;
   onSuccess?: () => void;
@@ -53,7 +55,7 @@ export function WorkflowForm({
       }}
     >
       <fieldset disabled={pending} className="contents">
-        {needsReason || confirming ? (
+        {reasonField && (needsReason || confirming) ? (
           <label>
             <span className="label">{t(locale, "common.reason")}</span>
             <input

@@ -1,6 +1,10 @@
 "use server";
 
 import { canManageFieldOfficers } from "@/lib/auth/permissions";
+import {
+  FIELD_OFFICER_LIST_STATUSES,
+  type FieldOfficerListStatus,
+} from "@/lib/field-officers-list-query";
 
 import { revalidatePath } from "next/cache";
 import {
@@ -89,6 +93,10 @@ export async function createFieldOfficerAction(
   }
 }
 
+function isFieldOfficerStatus(value: string): value is FieldOfficerListStatus {
+  return (FIELD_OFFICER_LIST_STATUSES as readonly string[]).includes(value);
+}
+
 export async function patchFieldOfficerStatusAction(
   id: string,
   _prev: ActionState,
@@ -97,8 +105,9 @@ export async function patchFieldOfficerStatusAction(
   const auth = await requireFieldOfficerManager();
   if (isActionState(auth)) return auth;
 
-  const status = textField(formData, "status").trim();
-  if (!status) return { errorKey: "validation.requiredStatus" };
+  const rawStatus = textField(formData, "status").trim();
+  if (!isFieldOfficerStatus(rawStatus)) return { errorKey: "validation.requiredStatus" };
+  const status = rawStatus;
 
   const reason = optionalTextField(formData, "reason");
   const needsReason =

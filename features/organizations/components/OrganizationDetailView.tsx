@@ -644,7 +644,7 @@ export function OrganizationDetailView({
                 label={t(locale, "orgs.suspend")}
                 variant="danger"
                 appearance="outline"
-                needsReason
+                reasonField={false}
               />
             ) : null}
             {canApprove && actions.reactivate ? (
@@ -661,7 +661,7 @@ export function OrganizationDetailView({
                 action={closeOrgAction.bind(null, id)}
                 label={t(locale, "orgs.close")}
                 variant="danger"
-                needsReason
+                reasonField={false}
               />
             ) : null}
           </LifecycleAside>

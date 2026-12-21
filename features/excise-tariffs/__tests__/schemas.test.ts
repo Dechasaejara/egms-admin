@@ -11,12 +11,10 @@ import {
   updateExciseTariffInputSchema,
 } from "@/features/excise-tariffs/schemas";
 
-const CONTRACT_EXCISE_TARIFF_STATUSES = ["ACTIVE", "INACTIVE"] as const;
+const CONTRACT_EXCISE_TARIFF_STATUSES = ["ACTIVE", "INACTIVE", "SUSPENDED", "ARCHIVED", "DELETED"] as const;
 const UNDOCUMENTED_EXCISE_TARIFF_STATUSES = [
   "DRAFT",
   "PENDING",
-  "DELETED",
-  "ARCHIVED",
   "ENABLED",
   "DISABLED",
 ] as const;

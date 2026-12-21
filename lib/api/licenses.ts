@@ -123,27 +123,17 @@ export function submitLicenseApplication(token: string, id: string) {
   });
 }
 
-export function reviewLicenseApplication(
-  token: string,
-  id: string,
-  reason?: string,
-) {
+export function reviewLicenseApplication(token: string, id: string) {
   return apiRequest<LicenseApplication>(`/license-applications/${id}/review`, {
     method: "POST",
     token,
-    body: asReasonBody(reason),
   });
 }
 
-export function approveLicenseApplication(
-  token: string,
-  id: string,
-  reason?: string,
-) {
+export function approveLicenseApplication(token: string, id: string) {
   return apiRequest<LicenseApplication>(`/license-applications/${id}/approve`, {
     method: "POST",
     token,
-    body: asReasonBody(reason),
   });
 }
 
@@ -159,14 +149,10 @@ export function rejectLicenseApplication(
   });
 }
 
-export function withdrawLicenseApplication(
-  token: string,
-  id: string,
-  reason?: string,
-) {
+export function withdrawLicenseApplication(token: string, id: string) {
   return apiRequest<LicenseApplication>(
     `/license-applications/${id}/withdraw`,
-    { method: "POST", token, body: asReasonBody(reason) },
+    { method: "POST", token },
   );
 }
 

@@ -295,7 +295,7 @@ export async function StampOrderHub({
                 locale={locale}
                 action={reviewStampOrderAction.bind(null, order.id)}
                 label={t(locale, "actions.review")}
-                needsReason
+                reasonField={false}
               />
             ) : null}
             {approver && actions.approve ? (
@@ -303,7 +303,7 @@ export async function StampOrderHub({
                 locale={locale}
                 action={approveStampOrderAction.bind(null, order.id)}
                 label={t(locale, "actions.approve")}
-                needsReason
+                reasonField={false}
               />
             ) : null}
             {approver && actions.reject ? (
@@ -321,7 +321,7 @@ export async function StampOrderHub({
                 action={cancelStampOrderAction.bind(null, order.id)}
                 label={t(locale, "actions.cancel")}
                 variant="danger"
-                needsReason
+                reasonField={false}
               />
             ) : null}
             {!approved && generator ? (

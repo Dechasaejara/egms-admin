@@ -28,6 +28,7 @@ import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { formatDate } from "@/lib/format";
+import { edgeGatewayActions } from "@/lib/workflow";
 import { t, type Locale } from "@/lib/i18n";
 import { resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query, queryRecord, type FeatureResult } from "@/lib/query";
@@ -87,6 +88,7 @@ export async function EdgeGatewayDetailPage({
 
   const row = model.data;
   const canManage = canManageFactoryDevice(actor);
+  const gatewayActions = edgeGatewayActions(row.status);
   const orgScope =
     one(params.organizationId) ?? actor.organizationId ?? row.organizationId ?? "";
   const listHref = edgeListHref({ organizationId: orgScope || undefined });
@@ -157,20 +159,24 @@ export async function EdgeGatewayDetailPage({
                     {t(locale, "ops.rotateKey")}
                   </SubmitButton>
                 </MutationForm>
-                <MutationForm
-                  action={suspendGatewayAction.bind(null, row.id)}
-                  locale={locale}
-                >
-                  <SubmitButton locale={locale} variant="secondary">
-                    {t(locale, "ops.suspend")}
-                  </SubmitButton>
-                </MutationForm>
-                <MutationForm
-                  action={activateGatewayAction.bind(null, row.id)}
-                  locale={locale}
-                >
-                  <SubmitButton locale={locale}>{t(locale, "ops.activate")}</SubmitButton>
-                </MutationForm>
+                {gatewayActions.suspend ? (
+                  <MutationForm
+                    action={suspendGatewayAction.bind(null, row.id)}
+                    locale={locale}
+                  >
+                    <SubmitButton locale={locale} variant="secondary">
+                      {t(locale, "ops.suspend")}
+                    </SubmitButton>
+                  </MutationForm>
+                ) : null}
+                {gatewayActions.activate ? (
+                  <MutationForm
+                    action={activateGatewayAction.bind(null, row.id)}
+                    locale={locale}
+                  >
+                    <SubmitButton locale={locale}>{t(locale, "ops.activate")}</SubmitButton>
+                  </MutationForm>
+                ) : null}
               </>
             ) : (
               <p className="text-sm text-ink-soft">{t(locale, "ops.taxReadOnly")}</p>

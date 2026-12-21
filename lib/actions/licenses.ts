@@ -86,20 +86,20 @@ export async function submitLicenseAction(
 export async function reviewLicenseAction(
   id: string,
   _p: ActionState,
-  formData: FormData,
+  _formData: FormData,
 ) {
   return runMutation(`/licenses/applications/${id}`, (token) =>
-    reviewLicenseApplication(token, id, reason(formData) || undefined),
+    reviewLicenseApplication(token, id),
   { authorize: canApproveLicense, okKey: "toast.licenseApplicationSubmitted" });
 }
 
 export async function approveLicenseAction(
   id: string,
   _p: ActionState,
-  formData: FormData,
+  _formData: FormData,
 ) {
   return runMutation(`/licenses/applications/${id}`, (token) =>
-    approveLicenseApplication(token, id, reason(formData) || undefined),
+    approveLicenseApplication(token, id),
   { authorize: canApproveLicense, okKey: "toast.licenseApplicationApproved" });
 }
 
@@ -116,10 +116,10 @@ export async function rejectLicenseAction(
 export async function withdrawLicenseAction(
   id: string,
   _p: ActionState,
-  formData: FormData,
+  _formData: FormData,
 ) {
   return runMutation(`/licenses/applications/${id}`, (token) =>
-    withdrawLicenseApplication(token, id, reason(formData) || undefined),
+    withdrawLicenseApplication(token, id),
   { authorize: canCreateLicense, okKey: "toast.licenseApplicationWithdrawn" });
 }
 

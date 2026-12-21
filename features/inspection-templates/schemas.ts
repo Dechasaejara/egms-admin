@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { INSPECTION_TYPES } from "@/lib/api/types";
+import { INSPECTION_TYPES, RECORD_STATUSES } from "@/lib/api/types";
 
 /**
  * Sibling `egms-docs` was unavailable in this environment. Values follow
@@ -10,7 +10,7 @@ export { INSPECTION_TYPES };
 export const INSPECTION_TEMPLATES_LIST_PAGE_DEFAULT = 1;
 export const INSPECTION_TEMPLATES_LIST_LIMIT_DEFAULT = 20;
 export const INSPECTION_TEMPLATES_LIST_LIMIT_MAX = 100;
-export const INSPECTION_TEMPLATE_STATUSES = ["ACTIVE", "INACTIVE"] as const;
+export const INSPECTION_TEMPLATE_STATUSES = RECORD_STATUSES;
 
 export const inspectionTypeSchema = z.enum(INSPECTION_TYPES);
 export const inspectionTemplateStatusSchema = z.enum(

@@ -12,15 +12,13 @@ import { SectionFailure } from "@/components/ui/QueryState";
 import { TextArea, TextField } from "@/components/ui/TextField";
 import type { QueryResult } from "@/lib/query";
 import { t, type Locale } from "@/lib/i18n";
+import { RECORD_STATUSES } from "@/lib/api/types";
 
 function languageLabel(item: AdminReferenceRow | ReferenceItem) {
   return item.nameEn || ("name" in item ? item.name : undefined) || item.code;
 }
 
-const STATUS_OPTIONS = [
-  { value: "ACTIVE", label: "ACTIVE" },
-  { value: "INACTIVE", label: "INACTIVE" },
-];
+const STATUS_OPTIONS = RECORD_STATUSES.map((value) => ({ value, label: value }));
 
 export function CreateTemplateForm({
   locale,

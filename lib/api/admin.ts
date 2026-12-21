@@ -140,7 +140,6 @@ export function createAdminReference(
     | "woredas"
     | "kebeles"
     | "goods-categories"
-    | "marking-types"
     | "units-of-measure"
     | "languages"
     | "ports",

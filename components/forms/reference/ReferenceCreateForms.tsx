@@ -5,7 +5,6 @@ import {
   ReferenceCategoryFields,
   ReferenceEffectiveFields,
   ReferenceLanguageFields,
-  ReferenceMarkingTypeFields,
   ReferenceRegionFields,
   ReferenceUnitFields,
 } from "@/components/forms/reference/ReferenceFieldGroups";
@@ -241,16 +240,3 @@ export function CreateUnitForm({ locale, modal = false }: { locale: Locale; moda
   );
 }
 
-export function CreateMarkingTypeForm({
-  locale,
-  modal = false,
-}: {
-  locale: Locale;
-  modal?: boolean;
-}) {
-  return (
-    <CreateFormShell locale={locale} resource="marking-types" modal={modal}>
-      <ReferenceMarkingTypeFields locale={locale} />
-    </CreateFormShell>
-  );
-}

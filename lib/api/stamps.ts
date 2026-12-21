@@ -7,6 +7,7 @@ import type {
   StampBatch,
   StampOrder,
   StampReturn,
+  StampReturnReasonCode,
 } from "@/lib/api/types";
 import { collectIssuableBatches } from "@/lib/uid-policy";
 import {
@@ -148,27 +149,24 @@ export function submitStampOrder(token: string, id: string) {
   });
 }
 
-export function cancelStampOrder(token: string, id: string, reason?: string) {
+export function cancelStampOrder(token: string, id: string) {
   return apiRequest<StampOrder>(`/stamp-orders/${id}/cancel`, {
     method: "POST",
     token,
-    body: asReasonBody(reason),
   });
 }
 
-export function reviewStampOrder(token: string, id: string, reason?: string) {
+export function reviewStampOrder(token: string, id: string) {
   return apiRequest<StampOrder>(`/stamp-orders/${id}/review`, {
     method: "POST",
     token,
-    body: asReasonBody(reason),
   });
 }
 
-export function approveStampOrder(token: string, id: string, reason?: string) {
+export function approveStampOrder(token: string, id: string) {
   return apiRequest<StampOrder>(`/stamp-orders/${id}/approve`, {
     method: "POST",
     token,
-    body: asReasonBody(reason),
   });
 }
 
@@ -451,7 +449,7 @@ export function createStampReturn(
     organizationId: string;
     facilityId?: string;
     reason: string;
-    reasonCode?: string;
+    reasonCode: StampReturnReasonCode;
   },
 ) {
   return apiRequest<StampReturn>("/stamp-returns", {
@@ -465,42 +463,38 @@ export function getStampReturn(token: string, id: string) {
   return apiRequest<StampReturn>(`/stamp-returns/${id}`, { token });
 }
 
-export function cancelStampReturn(token: string, id: string, reason?: string) {
+export function cancelStampReturn(token: string, id: string) {
   return apiRequest<StampReturn>(`/stamp-returns/${id}/cancel`, {
     method: "POST",
     token,
-    body: asReasonBody(reason),
   });
 }
 
-export function rejectStampReturn(token: string, id: string, reason?: string) {
+export function rejectStampReturn(token: string, id: string, reason: string) {
   return apiRequest<StampReturn>(`/stamp-returns/${id}/reject`, {
     method: "POST",
     token,
-    body: asReasonBody(reason),
+    body: { reason: reason.trim() },
   });
 }
 
-export function approveStampReturn(token: string, id: string, reason?: string) {
+export function approveStampReturn(token: string, id: string) {
   return apiRequest<StampReturn>(`/stamp-returns/${id}/approve`, {
     method: "POST",
     token,
-    body: asReasonBody(reason),
   });
 }
 
-export function receiveStampReturn(token: string, id: string, reason?: string) {
+export function receiveStampReturn(token: string, id: string) {
   return apiRequest<StampReturn>(`/stamp-returns/${id}/receive`, {
     method: "POST",
     token,
-    body: asReasonBody(reason),
   });
 }
 
-export function verifyStampReturn(token: string, id: string, reason?: string) {
+export function verifyStampReturn(token: string, id: string) {
   return apiRequest<StampReturn>(`/stamp-returns/${id}/verify`, {
     method: "POST",
     token,
-    body: asReasonBody(reason),
   });
 }
