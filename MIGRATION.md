@@ -90,20 +90,20 @@ Skill: `egms-admin-foundation` (upgrade + foundation alignment, not greenfield s
 
 ## Wave 6 — Stamps & UID
 
-- [ ] `/stamps` tree (orders, batches, jobs, dot-code, items)
-- [ ] `/uid-policies` list / new / `[id]` (+ components)
-- [ ] `/uid-batches` list / `[id]`
-- [ ] `/issuance`
-- [ ] `/stamp-reconciliations` list / `[id]`
+- [~] `/stamps` tree (orders, batches, jobs, dot-code, items) → `features/stamps`
+- [~] `/uid-policies` list / new / `[id]` (+ components) → `features/uid-policies`
+- [~] `/uid-batches` list / `[id]` → `features/uid-batches`
+- [~] `/issuance` → `features/issuance`
+- [~] `/stamp-reconciliations` list / `[id]` → `features/stamp-reconciliations`
 
 ---
 
 ## Wave 7 — Devices & edge
 
-- [ ] `/devices` list / `[id]`
-- [ ] `/officer-devices` list / `[id]`
-- [ ] `/edge` (+ devices, gateways)
-- [ ] `/integrations` list / `[id]`
+- [~] `/devices` list / `[id]` → `features/devices`
+- [~] `/officer-devices` list / `[id]` → `features/officer-devices`
+- [~] `/edge` (+ devices, gateways) → `features/edge`
+- [~] `/integrations` list / `[id]` → `features/integrations`
 - [ ] `/providers`
 
 ---
