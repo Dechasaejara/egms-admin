@@ -79,6 +79,7 @@ export const listAuditEventsQuerySchema = z
     to: optionalFilterText,
     resourceType: optionalFilterText,
     action: optionalFilterText,
+    actorUserId: optionalFilterText,
     page: optionalPositiveInt,
     pageSize: optionalLimit,
     limit: optionalLimit,

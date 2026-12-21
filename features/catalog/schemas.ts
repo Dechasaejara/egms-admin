@@ -17,6 +17,16 @@ export const PRODUCT_LIST_STATUSES = [
   "REJECTED",
 ] as const;
 
+/** OpenAPI UpdateProductVariantDto.status / GET products `variantStatus`. */
+export const PRODUCT_VARIANT_LIST_STATUSES = [
+  "DRAFT",
+  "PENDING_APPROVAL",
+  "ACTIVE",
+  "SUSPENDED",
+  "DISCONTINUED",
+  "REJECTED",
+] as const;
+
 export { PACKAGING_LEVELS };
 
 export const CATALOG_LIST_PAGE_DEFAULT = 1;
@@ -141,11 +151,19 @@ const optionalLimit = z.preprocess((value) => {
   return value;
 }, z.coerce.number().int().min(1).max(CATALOG_LIST_LIMIT_MAX).optional());
 
+const optionalVariantStatusQuery = z.preprocess((value) => {
+  if (value == null) return undefined;
+  if (typeof value === "string" && value.trim() === "") return undefined;
+  if (typeof value === "string") return value.trim().toUpperCase();
+  return value;
+}, z.enum(PRODUCT_VARIANT_LIST_STATUSES).optional());
+
 export const listProductsQuerySchema = z
   .object({
     organizationId: optionalSearchQuery,
     search: optionalSearchQuery,
     status: optionalStatusQuery,
+    variantStatus: optionalVariantStatusQuery,
     goodsCategoryId: optionalSearchQuery,
     page: optionalPositiveInt,
     pageSize: optionalLimit,
@@ -157,6 +175,7 @@ export const listProductsQuerySchema = z
       organizationId: query.organizationId,
       search: query.search,
       status: query.status,
+      variantStatus: query.variantStatus,
       goodsCategoryId: query.goodsCategoryId,
       page: query.page ?? CATALOG_LIST_PAGE_DEFAULT,
       limit,

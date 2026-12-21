@@ -14,6 +14,7 @@ export type AuditListUrlQuery = AuditDateRange & {
   organizationId?: string;
   resourceType?: string;
   action?: string;
+  actorUserId?: string;
   page: number;
   pageSize: number;
 };
@@ -37,6 +38,7 @@ export function parseAuditListUrlQuery(
     to: range.to,
     resourceType: one(searchParams.resourceType)?.trim() || undefined,
     action: one(searchParams.action)?.trim() || undefined,
+    actorUserId: one(searchParams.actorUserId)?.trim() || undefined,
     page: pagination.page,
     pageSize:
       pagination.pageSize || DEFAULT_PAGE_SIZE || AUDIT_LIST_LIMIT_DEFAULT,

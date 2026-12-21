@@ -86,6 +86,7 @@ export function listProductsPage(
   organizationId: string,
   filters: {
     status?: string;
+    variantStatus?: string;
     goodsCategoryId?: string;
     search?: string;
     page?: number;
@@ -96,6 +97,7 @@ export function listProductsPage(
     token,
     query: {
       status: filters.status,
+      variantStatus: filters.variantStatus,
       goodsCategoryId: filters.goodsCategoryId,
       search: filters.search,
       page: filters.page,

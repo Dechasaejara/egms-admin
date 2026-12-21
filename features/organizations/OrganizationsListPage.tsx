@@ -51,6 +51,7 @@ async function loadOrganizationsListModel(
     listOrganizationsPage(token, {
       search: urlQuery.search,
       status: urlQuery.status,
+      organizationType: urlQuery.organizationType,
       page: urlQuery.page,
       pageSize: urlQuery.pageSize,
     }),
@@ -59,7 +60,8 @@ async function loadOrganizationsListModel(
     return { kind: "error", error: organizations.error };
   }
 
-  const listIsUnfiltered = !urlQuery.search && !urlQuery.status;
+  const listIsUnfiltered =
+    !urlQuery.search && !urlQuery.status && !urlQuery.organizationType;
   const [active, suspended, pendingVerification, registry] = await Promise.all([
     query((token) =>
       listOrganizationsPage(token, {

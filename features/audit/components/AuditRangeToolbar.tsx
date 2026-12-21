@@ -10,12 +10,14 @@ export function AuditRangeToolbar({
   organizationScopeParam,
   resourceType,
   action,
+  actorUserId,
 }: {
   locale: Locale;
   range: AuditDateRange;
   organizationScopeParam?: string;
   resourceType?: string;
   action?: string;
+  actorUserId?: string;
 }) {
   return (
     <form method="get" className="mb-4 flex flex-wrap items-end gap-3">
@@ -41,6 +43,12 @@ export function AuditRangeToolbar({
         name="action"
         label={t(locale, "common.action")}
         defaultValue={action ?? ""}
+        maxLength={120}
+      />
+      <TextField
+        name="actorUserId"
+        label={t(locale, "common.actor")}
+        defaultValue={actorUserId ?? ""}
         maxLength={120}
       />
       <Button type="submit" variant="primary">

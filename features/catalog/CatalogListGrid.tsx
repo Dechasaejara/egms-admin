@@ -6,7 +6,10 @@ import type { Organization, Product } from "@/lib/api/types";
 import { CreateProductFormModal } from "@/features/catalog/forms/CreateProductFormModal";
 import { EditProductForm } from "@/features/catalog/forms/EditProductForm";
 import type { CatalogListUrlQuery } from "@/features/catalog/catalog-list-query";
-import { PRODUCT_LIST_STATUSES } from "@/features/catalog/schemas";
+import {
+  PRODUCT_LIST_STATUSES,
+  PRODUCT_VARIANT_LIST_STATUSES,
+} from "@/features/catalog/schemas";
 import { BilingualName } from "@/components/ui/Bilingual";
 import {
   DataGrid,
@@ -99,6 +102,16 @@ export function CatalogListGrid({
               })),
               placeholder: t(locale, "grid.allValues"),
               ariaLabel: t(locale, "common.status"),
+            },
+            {
+              param: "variantStatus",
+              value: listQuery.variantStatus ?? "",
+              options: PRODUCT_VARIANT_LIST_STATUSES.map((status) => ({
+                value: status,
+                label: statusLabel(locale, status),
+              })),
+              placeholder: t(locale, "grid.allValues"),
+              ariaLabel: t(locale, "catalog.variants"),
             },
           ]}
         />

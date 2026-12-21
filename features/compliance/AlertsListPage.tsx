@@ -9,7 +9,10 @@ import {
   parseComplianceAlertsListUrlQuery,
   type ComplianceAlertsListUrlQuery,
 } from "@/features/compliance/list-query";
-import { COMPLIANCE_ALERT_STATUSES } from "@/features/compliance/schemas";
+import {
+  COMPLIANCE_ALERT_STATUSES,
+  COMPLIANCE_SEVERITIES,
+} from "@/features/compliance/schemas";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
@@ -35,6 +38,7 @@ async function loadAlertsListModel(
   const alerts = await query((token) =>
     listComplianceAlertsForFeature(token, {
       status: urlQuery.status,
+      severity: urlQuery.severity,
       page: urlQuery.page,
       pageSize: urlQuery.pageSize,
     }),
@@ -102,6 +106,14 @@ export async function AlertsListPage({
             facetValue={listQuery.status}
             facetOptions={COMPLIANCE_ALERT_STATUSES}
             facetAriaLabel={t(locale, "common.status")}
+            extraFacets={[
+              {
+                param: "severity",
+                value: listQuery.severity,
+                options: COMPLIANCE_SEVERITIES,
+                ariaLabel: t(locale, "verification.severity"),
+              },
+            ]}
             exportFilename="egms-compliance-alerts"
             viewHref="/compliance/alerts/{id}"
             mobilePrimaryColumnId="column-3"

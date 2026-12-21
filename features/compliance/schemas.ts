@@ -118,13 +118,6 @@ const optionalStatusQuery = <T extends z.ZodTypeAny>(schema: T) =>
     return value;
   }, schema.optional());
 
-const optionalSearchQuery = z.preprocess((value) => {
-  if (value == null) return undefined;
-  if (typeof value === "string" && value.trim() === "") return undefined;
-  if (typeof value === "string") return value.trim();
-  return value;
-}, z.string().min(1).optional());
-
 const optionalPositiveInt = z.preprocess((value) => {
   if (value == null || value === "") return undefined;
   return value;
@@ -147,28 +140,38 @@ function listPaginationTransform<T extends { page?: number; pageSize?: number; l
   };
 }
 
+const optionalSeverityQuery = z.preprocess((value) => {
+  if (value == null) return undefined;
+  if (typeof value === "string" && value.trim() === "") return undefined;
+  if (typeof value === "string") return value.trim().toUpperCase();
+  return value;
+}, z.enum(COMPLIANCE_SEVERITIES).optional());
+
+/** Live OpenAPI GET /compliance/alerts: status, severity (+ page/limit via conventions). */
 export const listComplianceAlertsQuerySchema = z
   .object({
     status: optionalStatusQuery(complianceAlertStatusSchema),
-    organizationId: optionalSearchQuery,
+    severity: optionalSeverityQuery,
     page: optionalPositiveInt,
     pageSize: optionalLimit,
     limit: optionalLimit,
   })
   .transform(listPaginationTransform);
 
+/** Live OpenAPI GET /compliance/cases: status only (+ page/limit). */
 export const listComplianceCasesQuerySchema = z
   .object({
     status: optionalStatusQuery(complianceCaseStatusSchema),
-    organizationId: optionalSearchQuery,
     page: optionalPositiveInt,
     pageSize: optionalLimit,
     limit: optionalLimit,
   })
   .transform(listPaginationTransform);
 
+/** Live OpenAPI GET /compliance/officer/cases: status (+ page/limit). */
 export const listOfficerComplianceCasesQuerySchema = z
   .object({
+    status: optionalStatusQuery(complianceCaseStatusSchema),
     page: optionalPositiveInt,
     pageSize: optionalLimit,
     limit: optionalLimit,

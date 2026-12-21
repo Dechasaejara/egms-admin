@@ -66,6 +66,7 @@ async function loadCatalogListModel(
     listProductsForFeature(token, organizationId, {
       search: urlQuery.search,
       status: urlQuery.status,
+      variantStatus: urlQuery.variantStatus,
       goodsCategoryId: urlQuery.goodsCategoryId,
       page: urlQuery.page,
       pageSize: urlQuery.pageSize,

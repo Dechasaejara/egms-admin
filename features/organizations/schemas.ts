@@ -79,6 +79,13 @@ const optionalStatusQuery = z.preprocess((value) => {
   return value;
 }, organizationListStatusSchema.optional());
 
+const optionalOrganizationTypeQuery = z.preprocess((value) => {
+  if (value == null) return undefined;
+  if (typeof value === "string" && value.trim() === "") return undefined;
+  if (typeof value === "string") return value.trim().toUpperCase();
+  return value;
+}, organizationTypeSchema.optional());
+
 const optionalSearchQuery = z.preprocess((value) => {
   if (typeof value !== "string") return value ?? undefined;
   const trimmed = value.trim();
@@ -99,6 +106,7 @@ export const listOrganizationsQuerySchema = z
   .object({
     search: optionalSearchQuery,
     status: optionalStatusQuery,
+    organizationType: optionalOrganizationTypeQuery,
     page: optionalPositiveInt,
     pageSize: optionalLimit,
     limit: optionalLimit,
@@ -109,6 +117,7 @@ export const listOrganizationsQuerySchema = z
     return {
       search: query.search,
       status: query.status,
+      organizationType: query.organizationType,
       page: query.page ?? ORGANIZATION_LIST_PAGE_DEFAULT,
       limit,
       pageSize: limit,

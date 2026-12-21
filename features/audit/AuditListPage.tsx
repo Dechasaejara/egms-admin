@@ -38,6 +38,7 @@ type AuditListModel = {
   organizationParam?: string;
   resourceType?: string;
   action?: string;
+  actorUserId?: string;
   organizations:
     | { ok: true; data: Awaited<ReturnType<typeof listOrganizationsForScopePicker>> }
     | { ok: false; error: QueryFailure };
@@ -66,6 +67,7 @@ async function loadAuditListModel(
             to: urlQuery.to,
             resourceType: urlQuery.resourceType,
             action: urlQuery.action,
+            actorUserId: urlQuery.actorUserId,
             page: urlQuery.page,
             pageSize: urlQuery.pageSize,
           }),
@@ -94,6 +96,7 @@ async function loadAuditListModel(
       organizationParam,
       resourceType: urlQuery.resourceType,
       action: urlQuery.action,
+      actorUserId: urlQuery.actorUserId,
       organizations,
       serverPagination,
     },
@@ -125,6 +128,7 @@ export async function AuditListPage({
     organizationParam,
     resourceType,
     action,
+    actorUserId,
     organizations,
     serverPagination,
   } = model.data;
@@ -175,6 +179,7 @@ export async function AuditListPage({
           organizationScopeParam={organizationParam}
           resourceType={resourceType}
           action={action}
+          actorUserId={actorUserId}
         />
         <AuditExportForm
           locale={locale}

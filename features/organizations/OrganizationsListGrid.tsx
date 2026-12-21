@@ -18,6 +18,7 @@ import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import {
   organizationListColumns,
   organizationStatusFacetOptions,
+  organizationTypeFacetOptions,
   type OrganizationsListUrlQuery,
 } from "@/lib/organizations-list";
 
@@ -98,6 +99,13 @@ export function OrganizationsListGrid({
               placeholder: t(locale, "grid.allValues"),
               ariaLabel: t(locale, "common.status"),
             },
+            {
+              param: "organizationType",
+              value: listQuery.organizationType ?? "",
+              options: organizationTypeFacetOptions(locale),
+              placeholder: t(locale, "grid.allValues"),
+              ariaLabel: t(locale, "common.organizationType"),
+            },
           ]}
         />
       }
@@ -133,7 +141,7 @@ export function OrganizationsListGrid({
       viewHref="/organizations/{id}"
       columns={organizationListColumns(locale)}
       empty={
-        listQuery.search || listQuery.status
+        listQuery.search || listQuery.status || listQuery.organizationType
           ? t(locale, "grid.noResults")
           : t(locale, "orgs.empty")
       }

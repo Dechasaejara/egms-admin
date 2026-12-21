@@ -44,6 +44,7 @@ export function CompliancePagedGrid({
   facetValue,
   facetOptions,
   facetAriaLabel,
+  extraFacets = [],
   showFacet = true,
   facetLabels = "status",
   exportFilename,
@@ -62,6 +63,12 @@ export function CompliancePagedGrid({
   facetValue?: string;
   facetOptions: readonly string[];
   facetAriaLabel: string;
+  extraFacets?: Array<{
+    param: string;
+    value?: string;
+    options: readonly string[];
+    ariaLabel: string;
+  }>;
   showFacet?: boolean;
   facetLabels?: "status" | "raw";
   exportFilename: string;
@@ -119,6 +126,17 @@ export function CompliancePagedGrid({
                 placeholder: t(locale, "grid.allValues"),
                 ariaLabel: facetAriaLabel,
               },
+              ...extraFacets.map((facet) => ({
+                param: facet.param,
+                value: facet.value ?? "",
+                options: facet.options.map((value) => ({
+                  value,
+                  label:
+                    facetLabels === "raw" ? value : statusLabel(locale, value),
+                })),
+                placeholder: t(locale, "grid.allValues"),
+                ariaLabel: facet.ariaLabel,
+              })),
             ]}
           />
         ) : undefined

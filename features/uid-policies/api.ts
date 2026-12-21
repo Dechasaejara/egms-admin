@@ -38,13 +38,15 @@ export async function listUidPoliciesForFeature(
   const query = listUidPoliciesQuerySchema.parse(filters);
   const page = await listUidPoliciesPage(token, {
     status: query.status,
-    organizationId: query.organizationId,
     page: query.page,
     pageSize: query.pageSize,
   });
+  const rows = query.organizationId
+    ? page.data.filter((policy) => policy.organizationId === query.organizationId)
+    : page.data;
   return {
     ...page,
-    data: page.data.map((policy) => keepUidPolicy("list row", policy)),
+    data: rows.map((policy) => keepUidPolicy("list row", policy)),
   };
 }
 

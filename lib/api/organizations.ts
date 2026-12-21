@@ -38,6 +38,7 @@ export function createOrganization(
 const NO_ORG_FILTERS: {
   search?: string;
   status?: string;
+  organizationType?: string;
   page?: number;
   pageSize?: number;
 } = {};
@@ -47,6 +48,7 @@ export const listOrganizations = cache(async function listOrganizations(
   filters: {
     search?: string;
     status?: string;
+    organizationType?: string;
     page?: number;
     pageSize?: number;
   } = NO_ORG_FILTERS,
@@ -80,6 +82,7 @@ export function listOrganizationsPage(
   filters: {
     search?: string;
     status?: string;
+    organizationType?: string;
     page?: number;
     pageSize?: number;
   } = {},
