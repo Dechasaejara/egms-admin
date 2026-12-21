@@ -15,19 +15,18 @@
     "verify": "npm run check:ui && npm run check:lists && npm run build",
     "test": "vitest run",
     "test:auth": "vitest run lib/auth",
-    "doc:submit": "node scripts/doc-submit.mjs",
-    "docs:dev-handbook": "node scripts/build-dev-handbook.mjs"
+    "doc:submit": "node scripts/doc-submit.mjs"
   },
   "dependencies": {
     "@dechasaejara/brand-egms": "^0.3.0",
     "@dechasaejara/react": "^0.12.1",
     "@dechasaejara/themes": "^0.5.0",
     "leaflet": "^1.9.4",
-    "next": "16.3.2",
+    "next": "^16.5.3",
     "oidc-client-ts": "^3.5.0",
     "qrcode": "^1.5.4",
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "recharts": "^3.10.1"
   },
   "devDependencies": {
@@ -41,7 +40,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.3.2",
+    "eslint-config-next": "^16.5.3",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^3.2.7"

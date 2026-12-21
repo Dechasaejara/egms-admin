@@ -12,6 +12,7 @@ import {
 import { sanitizeUidComponentsForCreate } from "@/lib/validation/uid-components";
 import { t, type Locale } from "@/lib/i18n";
 import { systemConfigValueKind } from "@/lib/system-config";
+import { isValidEgmsUsername } from "@/lib/validation/username";
 
 function mergeResults(
   ...results: Array<ClientValidationResult | { ok: true }>
@@ -164,6 +165,13 @@ export function validateUserForm(
       message: fieldRequired(locale, t(locale, "common.userType")),
     },
   ]);
+  const username = formFieldValue(form, "username");
+  if (username && !isValidEgmsUsername(username)) {
+    return mergeResults(
+      required,
+      clientValidation([t(locale, "validation.invalidUsername")]),
+    );
+  }
   const email = formFieldValue(form, "email");
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return mergeResults(required, clientValidation([t(locale, "validation.invalidEmail")]));

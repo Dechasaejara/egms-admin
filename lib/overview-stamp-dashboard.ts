@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { ALL_ORGS_VALUE } from "@/lib/auth-cookies";
+import { loadAdminDashboard } from "@/lib/admin-dashboard-query";
 import {
   listStampOrdersPage,
   listStampReturnsPage,
@@ -10,16 +11,15 @@ import {
 import type { PageInfo } from "@/lib/api/types";
 import { ALL_ORGANIZATIONS, scopeOrganizationId } from "@/lib/organization-scope";
 import {
-  OVERVIEW_STAMP_ALL_ORGS_CAP,
   OVERVIEW_STAMP_DOMAINS,
   OVERVIEW_STAMP_FETCH_CONCURRENCY,
+  OVERVIEW_STAMP_ORG_MAX_JOBS,
   type OverviewStampDomain,
   type OverviewStampStatusCount,
-  overviewStampStatuses,
+  overviewStampRowsFromAdminInventory,
 } from "@/lib/overview-stamp-dashboard-params";
 import { query } from "@/lib/query";
 import { getSelectedOrganizationId } from "@/lib/session";
-import { loadStampScopeOrganizations } from "@/lib/stamps/scope-organizations";
 
 export type OverviewStampDashboardModel = {
   /** Scoped org id, or {@link ALL_ORGANIZATIONS} for the aggregate view. */
@@ -35,15 +35,17 @@ export type OverviewStampDashboardModel = {
   activeShare: number;
   nonZeroStatuses: number;
   orgCount: number;
-  /** False for all-orgs aggregate — status mix would explode request count. */
+  /** False when national orders/returns (no aggregate API) — domain CTAs only. */
   statusBreakdown: boolean;
 };
 
 export {
-  OVERVIEW_STAMP_ALL_ORGS_CAP,
   OVERVIEW_STAMP_DOMAINS,
   OVERVIEW_STAMP_FETCH_CONCURRENCY,
+  OVERVIEW_STAMP_ORG_MAX_JOBS,
   overviewStampListHref,
+  overviewStampOrgJobCount,
+  overviewStampRowsFromAdminInventory,
   overviewStampShare,
   overviewStampStatuses,
   parseOverviewStampDomain,
@@ -130,6 +132,11 @@ type CountJob = {
 };
 
 async function runCountJobs(jobs: readonly CountJob[]): Promise<number[]> {
+  if (jobs.length > OVERVIEW_STAMP_ORG_MAX_JOBS) {
+    throw new Error(
+      `Overview stamp fan-out exceeded cap (${jobs.length} > ${OVERVIEW_STAMP_ORG_MAX_JOBS})`,
+    );
+  }
   return mapPool(jobs, OVERVIEW_STAMP_FETCH_CONCURRENCY, (job) =>
     countForOrg(job.organizationId, job.domain, job.status),
   );
@@ -160,61 +167,113 @@ export const resolveOverviewStampOrganizationId = cache(
   },
 );
 
-async function resolveOrgIds(organizationId: string): Promise<string[]> {
-  if (organizationId !== ALL_ORGANIZATIONS) return [organizationId];
-  const orgs = await loadStampScopeOrganizations("");
-  return orgs.map((org) => org.id).slice(0, OVERVIEW_STAMP_ALL_ORGS_CAP);
-}
-
 function emptyDomainTotals(): Record<OverviewStampDomain, number> {
   return { inventory: 0, orders: 0, returns: 0 };
 }
 
-async function loadDomainTotals(
-  orgIds: readonly string[],
-): Promise<Record<OverviewStampDomain, number>> {
-  const jobs: CountJob[] = orgIds.flatMap((organizationId) =>
-    OVERVIEW_STAMP_DOMAINS.map((domain) => ({ organizationId, domain })),
-  );
+async function loadOrgScopedModel(input: {
+  organizationId: string;
+  domain: OverviewStampDomain;
+  selectedStatus?: string;
+}): Promise<OverviewStampDashboardModel> {
+  const jobs: CountJob[] = OVERVIEW_STAMP_DOMAINS.map((domain) => ({
+    organizationId: input.organizationId,
+    domain,
+  }));
+  if (input.selectedStatus) {
+    jobs.push({
+      organizationId: input.organizationId,
+      domain: input.domain,
+      status: input.selectedStatus,
+    });
+  }
+
   const counts = await runCountJobs(jobs);
-  const totals = emptyDomainTotals();
-  jobs.forEach((job, index) => {
-    totals[job.domain] += counts[index] ?? 0;
+  const domainTotals = emptyDomainTotals();
+  OVERVIEW_STAMP_DOMAINS.forEach((domain, index) => {
+    domainTotals[domain] = counts[index] ?? 0;
   });
-  return totals;
+
+  const domainTotal = domainTotals[input.domain] ?? 0;
+  const rows: OverviewStampStatusCount[] = input.selectedStatus
+    ? [
+        {
+          status: input.selectedStatus,
+          count: counts[OVERVIEW_STAMP_DOMAINS.length] ?? 0,
+        },
+      ]
+    : [];
+
+  const activeCount = input.selectedStatus ? (rows[0]?.count ?? 0) : domainTotal;
+  const denominator = domainTotal || 1;
+  const activeShare = Math.round((activeCount / denominator) * 1000) / 10;
+
+  return {
+    organizationId: input.organizationId,
+    domain: input.domain,
+    selectedStatus: input.selectedStatus,
+    rows,
+    total: rows.reduce((sum, row) => sum + row.count, 0),
+    domainTotal,
+    domainTotals,
+    activeShare,
+    nonZeroStatuses: rows.filter((row) => row.count > 0).length,
+    orgCount: 1,
+    statusBreakdown: true,
+  };
 }
 
-async function loadSingleOrgBreakdown(
-  organizationId: string,
-  domain: OverviewStampDomain,
-): Promise<{
-  rows: OverviewStampStatusCount[];
-  domainTotals: Record<OverviewStampDomain, number>;
-}> {
-  const statuses = overviewStampStatuses(domain);
-  const otherDomains = OVERVIEW_STAMP_DOMAINS.filter((item) => item !== domain);
-  const jobs: CountJob[] = [
-    ...statuses.map((status) => ({ organizationId, domain, status })),
-    { organizationId, domain },
-    ...otherDomains.map((other) => ({
-      organizationId,
-      domain: other,
-    })),
-  ];
-  const counts = await runCountJobs(jobs);
-  const statusCounts = statuses.map((status, index) => ({
-    status,
-    count: counts[index] ?? 0,
-  }));
-  const activeTotal = counts[statuses.length] ?? 0;
+async function loadNationalModel(input: {
+  domain: OverviewStampDomain;
+  selectedStatus?: string;
+}): Promise<OverviewStampDashboardModel> {
+  const dashboard = await loadAdminDashboard();
+  const inventoryRows = dashboard.ok
+    ? overviewStampRowsFromAdminInventory(dashboard.data)
+    : [];
+  const inventoryTotal = inventoryRows.reduce((sum, row) => sum + row.count, 0);
   const domainTotals = emptyDomainTotals();
-  domainTotals[domain] = activeTotal;
-  otherDomains.forEach((other, index) => {
-    domainTotals[other] = counts[statuses.length + 1 + index] ?? 0;
-  });
+  domainTotals.inventory = inventoryTotal;
+
+  if (input.domain !== "inventory") {
+    return {
+      organizationId: ALL_ORGANIZATIONS,
+      domain: input.domain,
+      selectedStatus: undefined,
+      rows: [],
+      total: 0,
+      domainTotal: 0,
+      domainTotals,
+      activeShare: 0,
+      nonZeroStatuses: 0,
+      orgCount: 0,
+      statusBreakdown: false,
+    };
+  }
+
+  const selectedStatus = input.selectedStatus;
+  const rows = selectedStatus
+    ? inventoryRows.filter((row) => row.status === selectedStatus)
+    : inventoryRows;
+  const domainTotal = inventoryTotal;
+  const activeCount = selectedStatus
+    ? (rows[0]?.count ?? 0)
+    : domainTotal;
+  const denominator = domainTotal || 1;
+  const activeShare = Math.round((activeCount / denominator) * 1000) / 10;
+
   return {
-    rows: [...statusCounts].sort((a, b) => b.count - a.count),
+    organizationId: ALL_ORGANIZATIONS,
+    domain: "inventory",
+    selectedStatus,
+    rows,
+    total: inventoryRows.reduce((sum, row) => sum + row.count, 0),
+    domainTotal,
     domainTotals,
+    activeShare,
+    nonZeroStatuses: inventoryRows.filter((row) => row.count > 0).length,
+    orgCount: 0,
+    statusBreakdown: true,
   };
 }
 
@@ -223,36 +282,16 @@ export async function loadOverviewStampDashboard(input: {
   domain: OverviewStampDomain;
   selectedStatus?: string;
 }): Promise<OverviewStampDashboardModel> {
-  const orgIds = await resolveOrgIds(input.organizationId);
-  const statusBreakdown = input.organizationId !== ALL_ORGANIZATIONS;
-  const selectedStatus = statusBreakdown ? input.selectedStatus : undefined;
+  if (input.organizationId === ALL_ORGANIZATIONS) {
+    return loadNationalModel({
+      domain: input.domain,
+      selectedStatus: input.selectedStatus,
+    });
+  }
 
-  const { rows, domainTotals } = statusBreakdown
-    ? await loadSingleOrgBreakdown(input.organizationId, input.domain)
-    : {
-        rows: [] as OverviewStampStatusCount[],
-        domainTotals: await loadDomainTotals(orgIds),
-      };
-
-  const total = rows.reduce((sum, row) => sum + row.count, 0);
-  const domainTotal = domainTotals[input.domain] ?? total;
-  const activeCount = selectedStatus
-    ? (rows.find((row) => row.status === selectedStatus)?.count ?? 0)
-    : domainTotal;
-  const denominator = domainTotal || total || 1;
-  const activeShare = Math.round((activeCount / denominator) * 1000) / 10;
-
-  return {
+  return loadOrgScopedModel({
     organizationId: input.organizationId,
     domain: input.domain,
-    selectedStatus,
-    rows,
-    total,
-    domainTotal,
-    domainTotals,
-    activeShare,
-    nonZeroStatuses: rows.filter((row) => row.count > 0).length,
-    orgCount: orgIds.length,
-    statusBreakdown,
-  };
+    selectedStatus: input.selectedStatus,
+  });
 }

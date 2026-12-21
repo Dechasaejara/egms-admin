@@ -59,6 +59,5 @@ export function deviceMonitorPresenceFacetOptions(locale: Locale) {
   return DEVICE_MONITOR_LIST_PRESENCES.map((presence) => ({
     value: presence,
     label: statusLabel(locale, presence),
-    searchText: [presence, statusLabel(locale, presence)].join(" "),
   }));
 }

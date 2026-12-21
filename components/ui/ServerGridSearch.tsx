@@ -43,11 +43,12 @@ function ServerGridSearchInner({
   }, [param, pathname, router, searchParams, value]);
 
   return (
-    <div className="data-grid-search">
+    <div className="agency-data-grid-search">
       <Input
         type="search"
+        size="sm"
         aria-label={label}
-        className="data-grid-search-input"
+        className="agency-data-grid-search-input"
         value={value}
         onChange={(event) => setValue(event.target.value)}
         placeholder={label}
@@ -55,7 +56,7 @@ function ServerGridSearchInner({
       {value ? (
         <button
           type="button"
-          className="data-grid-search-clear"
+          className="agency-data-grid-search-clear"
           onClick={() => setValue("")}
           aria-label={t(locale, "grid.clearSearch")}
         >

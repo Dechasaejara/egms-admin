@@ -1,60 +1,18 @@
-import { AuthLoginPanel } from "@/components/auth/AuthLoginPanel";
-import { LoginPanelFrame } from "@/components/auth/LoginPanelFrame";
-import { LoginStatusAlerts } from "@/components/auth/LoginStatusAlerts";
-import { getAuthMode, isLocalLoginEnabled, isOidcPrimary } from "@/lib/auth/mode";
-import { safeRedirectPath } from "@/lib/auth/access-token";
-import { sanitizeLoginErrorDetail } from "@/lib/auth/session-refresh-policy";
-import { t } from "@/lib/i18n";
+import { LoginPage, type LoginSearchParams } from "@/features/auth/LoginPage";
 import { getLocale } from "@/lib/i18n/server";
 
-export default async function LoginPage({
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
+export default async function LoginRoutePage({
   searchParams,
 }: {
-  searchParams: Promise<{
-    next?: string;
-    reset?: string;
-    signed_out?: string;
-    error?: string;
-    error_description?: string;
-  }>;
+  searchParams: Promise<LoginSearchParams>;
 }) {
   const locale = await getLocale();
-  const {
-    next,
-    reset,
-    signed_out: signedOut,
-    error,
-    error_description: errorDescriptionRaw,
-  } = await searchParams;
-  const signInRejected = error === "sign_in_rejected";
-  const accountInactive = error === "account_inactive";
-  const oidcConfigError = error === "invalid_redirect_uri" || error === "invalid_request";
-  const showActionableAlert = signInRejected || accountInactive || oidcConfigError;
-  const errorDescription = showActionableAlert
-    ? sanitizeLoginErrorDetail(errorDescriptionRaw)
-    : undefined;
-  void getAuthMode();
-  const oidcPrimary = isOidcPrimary();
-  const localLoginEnabled = isLocalLoginEnabled();
-  const name = t(locale, "app.name");
+  const params = await searchParams;
 
-  return (
-    <LoginPanelFrame locale={locale} name={name}>
-      <LoginStatusAlerts
-        locale={locale}
-        signInRejected={signInRejected}
-        accountInactive={accountInactive}
-        oidcConfigError={oidcConfigError}
-        errorDescription={errorDescription}
-      />
-
-      <AuthLoginPanel
-        locale={locale}
-        nextPath={safeRedirectPath(next)}
-        oidcPrimary={oidcPrimary}
-        localLoginEnabled={localLoginEnabled}
-        skipOidcResume={reset === "1" || signedOut === "1"}
-      />
-    </LoginPanelFrame>
-  );
+  return <LoginPage locale={locale} searchParams={params} />;
 }

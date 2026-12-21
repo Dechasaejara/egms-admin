@@ -2,7 +2,6 @@
 
 import { Suspense, useCallback } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Field } from "@/components/ui/Bilingual";
 import { Dropdown, type DropdownOption } from "@/components/ui/Dropdown";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -45,20 +44,18 @@ function ServerGridFacetSelectInner({
   );
 
   return (
-    <div className="data-grid-facet">
-      <Field label={fieldLabel}>
-        <Dropdown
-          locale={locale}
-          options={options}
-          value={value}
-          onValueChange={onValueChange}
-          placeholder={placeholder ?? t(locale, "grid.allValues")}
-          searchable
-          clearable
-          className="data-grid-facet-control"
-          aria-label={ariaLabel ?? fieldLabel}
-        />
-      </Field>
+    <div className="agency-data-grid-facet">
+      <Dropdown
+        locale={locale}
+        options={options}
+        value={value}
+        onValueChange={onValueChange}
+        placeholder={placeholder ?? fieldLabel}
+        searchable
+        clearable
+        className="agency-data-grid-facet-control"
+        aria-label={ariaLabel ?? fieldLabel}
+      />
     </div>
   );
 }

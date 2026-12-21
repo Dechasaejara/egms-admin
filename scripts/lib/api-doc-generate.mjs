@@ -387,7 +387,7 @@ export function renderApiMarkdown(meta, endpoints) {
     "",
     "> **Auto-generated** — do not edit by hand. Updated by `npm run check:api`.",
     ">",
-    "> Product + routes: [`DEV.md`](DEV.md) §7–8.",
+    "> Product contracts: sibling `egms-docs`. Agent entry: root `AGENTS.md`.",
     "",
     "| Field | Value |",
     "| --- | --- |",

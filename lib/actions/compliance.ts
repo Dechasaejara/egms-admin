@@ -1,5 +1,6 @@
 "use server";
 
+import { canInspectCompliance, canEnforceCompliance } from "@/lib/auth/permissions";
 import {
   acknowledgeComplianceAlert,
   assignComplianceCase,
@@ -26,7 +27,7 @@ export async function acknowledgeComplianceAlertAction(
 ) {
   return runMutation(compliancePaths([`/compliance/alerts/${id}`]), (token) =>
     acknowledgeComplianceAlert(token, id),
-  { okKey: "toast.complianceAlertAcknowledged" });
+  { authorize: canInspectCompliance, okKey: "toast.complianceAlertAcknowledged" });
 }
 
 export async function escalateComplianceAlertAction(
@@ -36,7 +37,7 @@ export async function escalateComplianceAlertAction(
 ) {
   return runMutation(compliancePaths([`/compliance/alerts/${id}`]), (token) =>
     escalateComplianceAlert(token, id),
-  { okKey: "toast.complianceAlertEscalated" });
+  { authorize: canInspectCompliance, okKey: "toast.complianceAlertEscalated" });
 }
 
 export async function assignComplianceCaseAction(
@@ -53,7 +54,7 @@ export async function assignComplianceCaseAction(
 
   return runMutation(compliancePaths([`/compliance/cases/${id}`]), (token) =>
     assignComplianceCase(token, id, { officerUserId }),
-  { okKey: "toast.complianceCaseAssigned" });
+  { authorize: canInspectCompliance, okKey: "toast.complianceCaseAssigned" });
 }
 
 export async function resolveComplianceCaseAction(
@@ -66,7 +67,7 @@ export async function resolveComplianceCaseAction(
 
   return runMutation(compliancePaths([`/compliance/cases/${id}`]), (token) =>
     resolveComplianceCase(token, id, { resolution }),
-  { okKey: "toast.complianceCaseResolved" });
+  { authorize: canInspectCompliance, okKey: "toast.complianceCaseResolved" });
 }
 
 export async function closeComplianceCaseAction(
@@ -76,7 +77,7 @@ export async function closeComplianceCaseAction(
 ) {
   return runMutation(compliancePaths([`/compliance/cases/${id}`]), (token) =>
     closeComplianceCase(token, id, reason(formData) || undefined),
-  { okKey: "toast.complianceCaseClosed" });
+  { authorize: canEnforceCompliance, okKey: "toast.complianceCaseClosed" });
 }
 
 export async function updateSuspiciousReportAction(
@@ -92,6 +93,5 @@ export async function updateSuspiciousReportAction(
   return runMutation(
     ["/compliance/reports", `/compliance/reports/${id}`],
     (token) => updateSuspiciousReport(token, id, { status: textField(formData, "status") }),
-    { okKey: "toast.verificationReportComplete" },
-  );
+    { authorize: canInspectCompliance, okKey: "toast.verificationReportComplete" });
 }

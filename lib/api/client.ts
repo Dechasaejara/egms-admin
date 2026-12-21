@@ -106,10 +106,23 @@ function readPayloadMessage(payload: unknown) {
   return "";
 }
 
+function normalizeGatewayQuery(query?: RequestOptions["query"]) {
+  if (!query) return query;
+  const { pageSize, limit, ...rest } = query;
+  const resolvedLimit = limit ?? pageSize;
+  return {
+    ...rest,
+    ...(resolvedLimit !== undefined && resolvedLimit !== null && resolvedLimit !== ""
+      ? { limit: resolvedLimit }
+      : {}),
+  };
+}
+
 function buildUrl(path: string, query?: RequestOptions["query"]) {
   const url = new URL(`${BASE_URL}${path}`);
-  if (query) {
-    for (const [key, value] of Object.entries(query)) {
+  const normalized = normalizeGatewayQuery(query);
+  if (normalized) {
+    for (const [key, value] of Object.entries(normalized)) {
       if (value !== undefined && value !== null && value !== "") {
         url.searchParams.set(key, String(value));
       }
@@ -452,4 +465,94 @@ export async function apiPage<T>(
 export function asReasonBody(reason?: string | null) {
   const trimmed = reason?.trim();
   return trimmed ? { reason: trimmed } : undefined;
+}
+
+export async function apiStream(
+  path: string,
+  options: RequestOptions & { accept?: string } = {},
+): Promise<Response> {
+  const { token, query, timeoutMs, accept = "text/event-stream" } = options;
+  const headers: Record<string, string> = { Accept: accept };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const url = buildUrl(path, query);
+  const response = await fetch(url, {
+    method: options.method ?? "GET",
+    headers,
+    cache: "no-store",
+    signal:
+      timeoutMs === 0
+        ? undefined
+        : AbortSignal.timeout(defaultFetchTimeoutMs(timeoutMs)),
+  });
+  if (!response.ok) {
+    const text = await response.text();
+    let payload: unknown = null;
+    if (text) {
+      try {
+        payload = JSON.parse(text);
+      } catch {
+        payload = null;
+      }
+    }
+    const failure = readApiFailure(payload);
+    throw new ApiError(
+      response.status,
+      failure?.error.code ?? "REQUEST_FAILED",
+      failure?.error.message || readPayloadMessage(payload) || response.statusText,
+      failure?.error.details,
+      failure?.error.traceId,
+      failure?.correlationId,
+      failure?.timestamp,
+    );
+  }
+  return response;
+}
+
+export async function apiDownload(
+  path: string,
+  options: RequestOptions = {},
+): Promise<{
+  blob: Blob;
+  contentType: string;
+  filename: string;
+}> {
+  const { token, query, timeoutMs } = options;
+  const headers: Record<string, string> = { Accept: "*/*" };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const url = buildUrl(path, query);
+  const response = await fetch(url, {
+    method: "GET",
+    headers,
+    cache: "no-store",
+    signal: AbortSignal.timeout(defaultFetchTimeoutMs(timeoutMs)),
+  });
+  if (!response.ok) {
+    const text = await response.text();
+    let payload: unknown = null;
+    if (text) {
+      try {
+        payload = JSON.parse(text);
+      } catch {
+        payload = null;
+      }
+    }
+    const failure = readApiFailure(payload);
+    throw new ApiError(
+      response.status,
+      failure?.error.code ?? "REQUEST_FAILED",
+      failure?.error.message || readPayloadMessage(payload) || response.statusText,
+      failure?.error.details,
+      failure?.error.traceId,
+      failure?.correlationId,
+      failure?.timestamp,
+    );
+  }
+  const filename =
+    response.headers.get("content-disposition")?.match(/filename="?([^";]+)"?/)?.[1] ??
+    "download";
+  return {
+    blob: await response.blob(),
+    contentType: response.headers.get("content-type") ?? "application/octet-stream",
+    filename,
+  };
 }

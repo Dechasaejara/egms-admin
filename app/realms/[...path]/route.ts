@@ -1,8 +1,6 @@
 import type { NextRequest } from "next/server";
 import { proxyKeycloakRequest } from "@/lib/keycloak-proxy";
 
-export const runtime = "nodejs";
-
 type Ctx = { params: Promise<{ path: string[] }> };
 
 async function handle(request: NextRequest, ctx: Ctx) {

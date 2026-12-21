@@ -49,7 +49,7 @@ export function ServerListToolbar({
           value={facet.value ?? ""}
           options={facet.options}
           label={facet.label ?? facet.ariaLabel}
-          placeholder={facet.placeholder}
+          placeholder={facet.label ?? facet.ariaLabel ?? facet.placeholder}
           ariaLabel={facet.ariaLabel}
           alsoClear={facet.alsoClear}
         />

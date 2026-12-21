@@ -9,7 +9,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { CHART_COLORS } from "@/components/overview/DashboardCharts";
+import { CHART_COLORS } from "@/features/overview/DashboardCharts";
 import { formatQty } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import type { NormalizedScanVolume } from "@/lib/verification-analytics-normalize";

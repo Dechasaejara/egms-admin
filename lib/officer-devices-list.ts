@@ -28,6 +28,5 @@ export function officerDeviceTrustFacetOptions(locale: Locale) {
   return OFFICER_DEVICE_TRUST_STATUSES.map((status) => ({
     value: status,
     label: statusLabel(locale, status),
-    searchText: [status, statusLabel(locale, status)].join(" "),
   }));
 }

@@ -1,5 +1,6 @@
 "use server";
 
+import { canSubmitCipWindows, canSubmitMaintenanceWindows, canManageBroadcasts } from "@/lib/auth/permissions";
 import {
   cancelBroadcast,
   cancelMaintenanceWindow,
@@ -108,7 +109,7 @@ export async function createCipWindowAction(
   if (isActionState(auth)) return auth;
   const denied = assertCipSubmit(auth);
   if (denied) return denied;
-  return runMutation("/schedules", (token) => createCipWindow(token, readWindow(formData)));
+  return runMutation("/schedules", (token) => createCipWindow(token, readWindow(formData)), { authorize: canSubmitCipWindows });
 }
 
 export async function cancelCipWindowAction(
@@ -120,7 +121,7 @@ export async function cancelCipWindowAction(
   if (isActionState(auth)) return auth;
   const denied = assertCipSubmit(auth);
   if (denied) return denied;
-  return runMutation(["/schedules", `/schedules/cip/${id}`], (token) => cancelCipWindow(token, id));
+  return runMutation(["/schedules", `/schedules/cip/${id}`], (token) => cancelCipWindow(token, id), { authorize: canSubmitCipWindows });
 }
 
 export async function setCipWindowRecurrenceAction(
@@ -134,7 +135,7 @@ export async function setCipWindowRecurrenceAction(
   if (denied) return denied;
   return runMutation(["/schedules", `/schedules/cip/${id}`], (token) =>
     setCipWindowRecurrence(token, id, readRecurrenceOnly(formData)),
-  );
+  { authorize: canSubmitCipWindows });
 }
 
 export async function createMaintenanceWindowAction(
@@ -147,7 +148,7 @@ export async function createMaintenanceWindowAction(
   if (denied) return denied;
   return runMutation("/schedules", (token) =>
     createMaintenanceWindow(token, readWindow(formData)),
-  );
+  { authorize: canSubmitMaintenanceWindows });
 }
 
 export async function cancelMaintenanceWindowAction(
@@ -161,7 +162,7 @@ export async function cancelMaintenanceWindowAction(
   if (denied) return denied;
   return runMutation(["/schedules", `/schedules/maintenance/${id}`], (token) =>
     cancelMaintenanceWindow(token, id),
-  );
+  { authorize: canSubmitMaintenanceWindows });
 }
 
 export async function setMaintenanceWindowRecurrenceAction(
@@ -175,7 +176,7 @@ export async function setMaintenanceWindowRecurrenceAction(
   if (denied) return denied;
   return runMutation(["/schedules", `/schedules/maintenance/${id}`], (token) =>
     setMaintenanceWindowRecurrence(token, id, readRecurrenceOnly(formData)),
-  );
+  { authorize: canSubmitMaintenanceWindows });
 }
 
 export async function createBroadcastAction(
@@ -188,7 +189,7 @@ export async function createBroadcastAction(
   if (denied) return denied;
   const parsed = readBroadcast(formData, true);
   if (!parsed.ok) return parsed.state;
-  return runMutation("/broadcasts", (token) => createBroadcast(token, parsed.input));
+  return runMutation("/broadcasts", (token) => createBroadcast(token, parsed.input), { authorize: canManageBroadcasts });
 }
 
 export async function updateBroadcastAction(
@@ -203,7 +204,7 @@ export async function updateBroadcastAction(
   const parsed = readBroadcast(formData, false);
   if (!parsed.ok) return parsed.state;
   const { publish: _publish, ...body } = parsed.input;
-  return runMutation(`/broadcasts/${id}`, (token) => updateBroadcast(token, id, body));
+  return runMutation(`/broadcasts/${id}`, (token) => updateBroadcast(token, id, body), { authorize: canManageBroadcasts });
 }
 
 export async function publishBroadcastAction(
@@ -215,7 +216,7 @@ export async function publishBroadcastAction(
   if (isActionState(auth)) return auth;
   const denied = assertBroadcastManage(auth);
   if (denied) return denied;
-  return runMutation(["/broadcasts", `/broadcasts/${id}`], (token) => publishBroadcast(token, id));
+  return runMutation(["/broadcasts", `/broadcasts/${id}`], (token) => publishBroadcast(token, id), { authorize: canManageBroadcasts });
 }
 
 export async function endBroadcastAction(
@@ -229,6 +230,8 @@ export async function endBroadcastAction(
   if (denied) return denied;
   return runMutation(["/broadcasts", `/broadcasts/${id}`], (token) => endBroadcast(token, id), {
     layout: true,
+    authorize: canManageBroadcasts,
+
   });
 }
 
@@ -243,5 +246,7 @@ export async function cancelBroadcastAction(
   if (denied) return denied;
   return runMutation(["/broadcasts", `/broadcasts/${id}`], (token) => cancelBroadcast(token, id), {
     layout: true,
+    authorize: canManageBroadcasts,
+
   });
 }

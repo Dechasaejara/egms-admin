@@ -1,7 +1,7 @@
 import type { PageInfo } from "@/lib/api/types";
 
-export const DEFAULT_PAGE_SIZE = 10;
-export const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const;
+export const DEFAULT_PAGE_SIZE = 20;
+export const PAGE_SIZE_OPTIONS = [10, 20, 50, 100] as const;
 
 export type ListPaginationParams = {
   page: number;

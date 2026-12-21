@@ -1,6 +1,6 @@
 import "server-only";
-import { apiListAll, apiPage, apiRequest } from "@/lib/api/client";
-import { getApiBaseUrl } from "@/lib/api/config";
+import { randomUUID } from "crypto";
+import { apiDownload, apiListAll, apiPage, apiRequest } from "@/lib/api/client";
 import type {
   ReportDefinition,
   ReportJob,
@@ -17,6 +17,7 @@ export function runReport(token: string, code: string, input: ReportRunInput) {
     method: "POST",
     token,
     body: input,
+    idempotencyKey: randomUUID(),
   });
 }
 
@@ -29,21 +30,11 @@ export function getReportJob(token: string, id: string) {
 }
 
 export async function downloadReportJob(token: string, id: string) {
-  const response = await fetch(
-    `${getApiBaseUrl()}/reports/jobs/${encodeURIComponent(id)}/download`,
-    {
-      headers: { Authorization: `Bearer ${token}`, Accept: "*/*" },
-      cache: "no-store",
-    },
-  );
-  if (!response.ok) {
-    throw new Error(`Download failed (${response.status})`);
-  }
+  const file = await apiDownload(`/reports/jobs/${encodeURIComponent(id)}/download`, {
+    token,
+  });
   return {
-    blob: await response.blob(),
-    contentType: response.headers.get("content-type") ?? "application/octet-stream",
-    filename:
-      response.headers.get("content-disposition")?.match(/filename="?([^";]+)"?/)?.[1] ??
-      `report-${id}.csv`,
+    ...file,
+    filename: file.filename === "download" ? `report-${id}.csv` : file.filename,
   };
 }

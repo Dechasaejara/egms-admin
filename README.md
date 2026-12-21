@@ -20,16 +20,14 @@ Sign in with a gateway user. Access and refresh tokens are stored in httpOnly co
 
 | Doc | Purpose |
 | --- | --- |
-| [docs/DEV.md](docs/DEV.md) | **Frontend / Next handbook** (~2.3k lines) — N1–N12, pipeline, feedback §22; regen scaffold: `npm run docs:dev-handbook` |
-| [docs/EGMS.md](docs/EGMS.md) | **This app** — P1–P5, gold routes, gates, §7 budgets, backlog — **fine-tune in QA** |
+| [AGENTS.md](./AGENTS.md) | Agent entry — skills, folder rules, Next blocks |
+| [GLOSSARY.md](./GLOSSARY.md) | Domain vocabulary |
+| [MIGRATION.md](./MIGRATION.md) | In-place refactor status map |
+| [Nextjs_engineering.md](./Nextjs_engineering.md) | Deep engineering (via skill `egms-admin-engineering`) |
 
-Endpoint catalog: `npm run check:api` (writes local `docs/API.md`, gitignored). SSOT in code: `lib/api/*`.
+API contracts: sibling `egms-docs`. Endpoint catalog: `npm run check:api` (local `docs/API.md`, often gitignored). SSOT in code: `lib/api/*`.
 
-New backend waves: update **EGMS.md** §8 backlog + §11 QA log.
-
-## UI checklist
-
-Before merging UI work, follow [docs/DEV.md](docs/DEV.md) + [docs/EGMS.md](docs/EGMS.md):
+## Verify
 
 ```bash
 npm run verify
@@ -48,11 +46,9 @@ The UI exposes all live workflows. The gateway still enforces permissions. Typic
 - License applications and issued licenses
 - Stamp orders, inventory transitions, UID lookup, returns
 - UID serialization policies (validate, preview, activate)
-
-Stamp order 404s, batch vs order ids, and UID generate: [docs/EGMS.md](docs/EGMS.md) §8 gaps.
-
-Remote deploy: [docs/EGMS.md](docs/EGMS.md) §13 — `source scripts/deploy-config.sh && ./scripts/deploy-remote.sh`
 - Users, roles, sessions
 - Audit events and reference data browsers
 
 Production-run and dedicated reporting APIs are not on the gateway yet; those pages use stamp transitions and list counts.
+
+Remote deploy: `source scripts/deploy-config.sh && ./scripts/deploy-remote.sh`

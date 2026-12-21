@@ -35,7 +35,6 @@ export function stampStatusFacetOptions(locale: Locale) {
   return STAMP_LIST_STATUSES.map((status) => ({
     value: status,
     label: statusLabel(locale, status),
-    searchText: [status, statusLabel(locale, status)].join(" "),
   }));
 }
 
@@ -65,6 +64,5 @@ export function stampReturnStatusFacetOptions(locale: Locale) {
   return STAMP_RETURN_LIST_STATUSES.map((status) => ({
     value: status,
     label: statusLabel(locale, status),
-    searchText: [status, statusLabel(locale, status)].join(" "),
   }));
 }

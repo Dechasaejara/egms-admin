@@ -1,5 +1,6 @@
 "use server";
 
+import { canManageUsers } from "@/lib/auth/permissions";
 import { revalidatePath } from "next/cache";
 import {
   activateUser,
@@ -37,6 +38,7 @@ import {
   requireAll,
   textField,
 } from "@/lib/validation/form-data";
+import { isValidEgmsUsername } from "@/lib/validation/username";
 
 async function requireUserManager(): Promise<AuthUser | ActionState> {
   const auth = await resolveActionUser();
@@ -86,13 +88,18 @@ export async function createUserAction(
   ]);
   if (required) return required;
 
+  const username = textField(formData, "username");
+  if (!isValidEgmsUsername(username)) {
+    return { errorKey: "validation.invalidUsername" };
+  }
+
   const email = textField(formData, "email");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { errorKey: "validation.invalidEmail" };
   }
 
   const input: CreateUserInput = {
-    username: textField(formData, "username"),
+    username,
     email,
     firstName: textField(formData, "firstName"),
     lastName: textField(formData, "lastName"),
@@ -116,6 +123,20 @@ export async function createUserAction(
     });
   } catch (error) {
     if (error instanceof ApiError && error.status === 502) {
+      const message = error.message.toLowerCase();
+      if (
+        error.code === "EXTERNAL_SERVICE_ERROR" &&
+        message.includes("keycloak") &&
+        /\b400\b/.test(message)
+      ) {
+        return { errorKey: "users.createKeycloakRejected" };
+      }
+      if (
+        error.code === "EXTERNAL_SERVICE_ERROR" &&
+        message.includes("keycloak")
+      ) {
+        return apiErrorState(error);
+      }
       return { errorKey: "users.createKeycloakUnreachable" };
     }
     return mutationError(error);
@@ -140,9 +161,8 @@ export async function updateUserAction(
         userType: String(formData.get("userType") ?? "") || undefined,
       }),
     formData.get("_modal") === "1"
-      ? { layout: true, okKey: "toast.userUpdated" }
-      : { okKey: "toast.userUpdated" },
-  );
+      ? { authorize: canManageUsers, layout: true, okKey: "toast.userUpdated" }
+      : { authorize: canManageUsers, okKey: "toast.userUpdated" });
 }
 
 export async function activateUserAction(
@@ -154,6 +174,8 @@ export async function activateUserAction(
   if (isActionState(auth)) return auth;
   return runMutation(`/users/${id}`, (token) => activateUser(token, id), {
     okKey: "toast.userActivated",
+    authorize: canManageUsers,
+
   });
 }
 
@@ -166,6 +188,8 @@ export async function suspendUserAction(
   if (isActionState(auth)) return auth;
   return runMutation(`/users/${id}`, (token) => suspendUser(token, id), {
     okKey: "toast.userSuspended",
+    authorize: canManageUsers,
+
   });
 }
 
@@ -213,7 +237,7 @@ export async function deleteUserAction(
   return runRedirect(async (token) => {
     await deleteUser(token, id);
     return "/users";
-  });
+  }, canManageUsers);
 }
 
 function roleIdsFromForm(formData: FormData) {
@@ -244,7 +268,7 @@ export async function assignRolesAction(
       roleIds,
       organizationId: String(formData.get("organizationId") ?? "").trim() || undefined,
     }),
-  { okKey: "toast.userRoleAssigned" });
+  { authorize: canManageUsers, okKey: "toast.userRoleAssigned" });
 }
 
 export async function replaceUserRoleAction(
@@ -267,7 +291,7 @@ export async function replaceUserRoleAction(
       await removeUserRole(token, id, previousRoleId);
     }
     return assignUserRoles(token, id, { roleIds, organizationId });
-  }, { okKey: "toast.userRoleUpdated" });
+  }, { authorize: canManageUsers, okKey: "toast.userRoleUpdated" });
 }
 
 export async function removeRoleAction(
@@ -280,7 +304,7 @@ export async function removeRoleAction(
   if (isActionState(auth)) return auth;
   return runMutation(`/users/${id}`, (token) =>
     removeUserRole(token, id, roleId),
-  { okKey: "toast.userRoleRemoved" });
+  { authorize: canManageUsers, okKey: "toast.userRoleRemoved" });
 }
 
 export async function revokeSessionsAction(
@@ -292,6 +316,8 @@ export async function revokeSessionsAction(
   if (isActionState(auth)) return auth;
   return runMutation(`/users/${id}`, (token) => revokeUserSessions(token, id), {
     okKey: "toast.sessionsRevoked",
+    authorize: canManageUsers,
+
   });
 }
 
@@ -304,6 +330,8 @@ export async function unlockUserLoginAction(
   if (isActionState(auth)) return auth;
   return runMutation(`/users/${id}`, (token) => unlockUserLogin(token, id), {
     okKey: "toast.userLoginUnlocked",
+    authorize: canManageUsers,
+
   });
 }
 

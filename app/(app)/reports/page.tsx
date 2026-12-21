@@ -16,6 +16,11 @@ import { t } from "@/lib/i18n";
 import { query } from "@/lib/query";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 function definitionName(definition: ReportDefinition) {
   return {
     en: definition.nameEn || definition.name || definition.code,

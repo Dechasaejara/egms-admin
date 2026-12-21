@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-  OVERVIEW_STAMP_ALL_ORGS_CAP,
   OVERVIEW_STAMP_FETCH_CONCURRENCY,
+  OVERVIEW_STAMP_ORG_MAX_JOBS,
   overviewStampListHref,
+  overviewStampOrgJobCount,
+  overviewStampRowsFromAdminInventory,
   overviewStampShare,
   overviewStampStatuses,
   parseOverviewStampDomain,
@@ -75,8 +77,39 @@ describe("overviewStampShare", () => {
 });
 
 describe("overview stamp fetch bounds", () => {
-  it("keeps all-org fan-out and concurrency capped", () => {
-    expect(OVERVIEW_STAMP_ALL_ORGS_CAP).toBeLessThanOrEqual(20);
+  it("caps org-scoped jobs at 3 domains plus optional status", () => {
+    expect(overviewStampOrgJobCount(false)).toBe(3);
+    expect(overviewStampOrgJobCount(true)).toBe(4);
+    expect(OVERVIEW_STAMP_ORG_MAX_JOBS).toBe(4);
     expect(OVERVIEW_STAMP_FETCH_CONCURRENCY).toBeLessThanOrEqual(3);
+  });
+});
+
+describe("overviewStampRowsFromAdminInventory", () => {
+  it("maps flat status counts", () => {
+    expect(
+      overviewStampRowsFromAdminInventory({
+        stampInventory: { ISSUED: 10, AFFIXED: 5, ACTIVATED: 0 },
+      }),
+    ).toEqual([
+      { status: "ISSUED", count: 10 },
+      { status: "AFFIXED", count: 5 },
+      { status: "ACTIVATED", count: 0 },
+    ]);
+  });
+
+  it("maps nested byStatus maps", () => {
+    expect(
+      overviewStampRowsFromAdminInventory({
+        stampInventory: { byStatus: { IN_MARKET: 3, RECALLED: 1 } },
+      }),
+    ).toEqual([
+      { status: "IN_MARKET", count: 3 },
+      { status: "RECALLED", count: 1 },
+    ]);
+  });
+
+  it("returns empty when inventory missing", () => {
+    expect(overviewStampRowsFromAdminInventory({})).toEqual([]);
   });
 });

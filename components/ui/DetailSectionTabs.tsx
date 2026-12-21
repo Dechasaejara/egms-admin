@@ -19,7 +19,7 @@ function readSections(main: HTMLElement): Section[] {
         ?.textContent?.trim();
     if (!label) return [];
     if (!panel.id) panel.id = `detail-section-${index + 1}`;
-    const total = panel.querySelector<HTMLElement>(".data-grid[data-total]")?.dataset.total;
+    const total = panel.querySelector<HTMLElement>(".agency-data-grid[data-total]")?.dataset.total;
     return [
       {
         id: panel.id,

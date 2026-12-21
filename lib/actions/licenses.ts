@@ -1,5 +1,7 @@
 "use server";
 
+import { canApproveLicense, canCreateLicense } from "@/lib/auth/permissions";
+
 import { getOrganization } from "@/lib/api/organizations";
 import {
   approveLicenseApplication,
@@ -14,6 +16,7 @@ import {
   withdrawLicenseApplication,
 } from "@/lib/api/licenses";
 import {
+  denyUnauthorizedMutation,
   runMutation,
   runRedirect,
   type ActionState,
@@ -33,6 +36,8 @@ export async function createLicenseApplicationAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const denied = await denyUnauthorizedMutation(canCreateLicense);
+  if (denied) return denied;
   const facilityIds = ids(formData, "facilityIds");
   const productIds = ids(formData, "productIds");
   const required = requireAll(formData, [
@@ -60,12 +65,12 @@ export async function createLicenseApplicationAction(
   if (formData.get("_modal") === "1") {
     return runMutation("/licenses", (token) =>
       createLicenseApplication(token, payload),
-    { okKey: "toast.licenseApplicationCreated" });
+    { authorize: canCreateLicense, okKey: "toast.licenseApplicationCreated" });
   }
   return runRedirect(async (token) => {
     const application = await createLicenseApplication(token, payload);
     return `/licenses/applications/${application.id}`;
-  });
+  }, canCreateLicense);
 }
 
 export async function submitLicenseAction(
@@ -75,7 +80,7 @@ export async function submitLicenseAction(
 ) {
   return runMutation(`/licenses/applications/${id}`, (token) =>
     submitLicenseApplication(token, id),
-  { okKey: "toast.licenseApplicationSubmitted" });
+  { authorize: canCreateLicense, okKey: "toast.licenseApplicationSubmitted" });
 }
 
 export async function reviewLicenseAction(
@@ -85,7 +90,7 @@ export async function reviewLicenseAction(
 ) {
   return runMutation(`/licenses/applications/${id}`, (token) =>
     reviewLicenseApplication(token, id, reason(formData) || undefined),
-  { okKey: "toast.licenseApplicationSubmitted" });
+  { authorize: canApproveLicense, okKey: "toast.licenseApplicationSubmitted" });
 }
 
 export async function approveLicenseAction(
@@ -95,7 +100,7 @@ export async function approveLicenseAction(
 ) {
   return runMutation(`/licenses/applications/${id}`, (token) =>
     approveLicenseApplication(token, id, reason(formData) || undefined),
-  { okKey: "toast.licenseApplicationApproved" });
+  { authorize: canApproveLicense, okKey: "toast.licenseApplicationApproved" });
 }
 
 export async function rejectLicenseAction(
@@ -105,7 +110,7 @@ export async function rejectLicenseAction(
 ) {
   return runMutation(`/licenses/applications/${id}`, (token) =>
     rejectLicenseApplication(token, id, reason(formData) || undefined),
-  { okKey: "toast.licenseApplicationRejected" });
+  { authorize: canApproveLicense, okKey: "toast.licenseApplicationRejected" });
 }
 
 export async function withdrawLicenseAction(
@@ -115,7 +120,7 @@ export async function withdrawLicenseAction(
 ) {
   return runMutation(`/licenses/applications/${id}`, (token) =>
     withdrawLicenseApplication(token, id, reason(formData) || undefined),
-  { okKey: "toast.licenseApplicationWithdrawn" });
+  { authorize: canCreateLicense, okKey: "toast.licenseApplicationWithdrawn" });
 }
 
 export async function suspendLicenseAction(
@@ -125,7 +130,7 @@ export async function suspendLicenseAction(
 ) {
   return runMutation(`/licenses/${id}`, (token) =>
     suspendLicense(token, id, reason(formData) || undefined),
-  { okKey: "toast.licenseSuspended" });
+  { authorize: canApproveLicense, okKey: "toast.licenseSuspended" });
 }
 
 export async function revokeLicenseAction(
@@ -135,7 +140,7 @@ export async function revokeLicenseAction(
 ) {
   return runMutation(`/licenses/${id}`, (token) =>
     revokeLicense(token, id, reason(formData) || undefined),
-  { okKey: "toast.licenseRevoked" });
+  { authorize: canApproveLicense, okKey: "toast.licenseRevoked" });
 }
 
 export async function renewLicenseAction(
@@ -146,7 +151,7 @@ export async function renewLicenseAction(
   return runRedirect(async (token) => {
     const application = await renewLicense(token, id);
     return `/licenses/applications/${application.id}`;
-  });
+  }, canCreateLicense);
 }
 
 export async function attachLicenseApplicationDocumentsAction(
@@ -165,6 +170,5 @@ export async function attachLicenseApplicationDocumentsAction(
       attachLicenseApplicationDocuments(token, applicationId, {
         documents: [{ objectId, documentType }],
       }),
-    { okKey: "licenses.documentAttached" },
-  );
+    { authorize: canCreateLicense, okKey: "licenses.documentAttached" });
 }

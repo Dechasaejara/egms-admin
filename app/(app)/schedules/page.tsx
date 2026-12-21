@@ -30,6 +30,11 @@ import { resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query } from "@/lib/query";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 function placeName(row: ScheduleWindow, locale: Locale) {
   if (row.productionLine?.nameEn || row.productionLine?.name) {
     return (
@@ -157,9 +162,13 @@ export default async function SchedulesPage({
             ) : (
               <SectionFailure locale={locale} error={organizations.error} />
             )}
-            <Link className="btn btn-secondary btn-sm" href={upcoming ? "/schedules?status=CANCELLED" : "/schedules"}>
+            <ButtonLink
+              href={upcoming ? "/schedules?status=CANCELLED" : "/schedules"}
+              variant="secondary"
+              size="sm"
+            >
               {upcoming ? t(locale, "platform.showCancelled") : t(locale, "platform.showUpcoming")}
-            </Link>
+            </ButtonLink>
           </div>
         }
       />

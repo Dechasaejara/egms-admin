@@ -1,20 +1,21 @@
 ---
-description: Design-system adapters + layout chrome — stable import surface for DS/Next upgrades
+description: Design-system usage + layout chrome — direct DS OK; wrappers only for real mapping
 globs: components/ui/**/*.{ts,tsx},components/layout/**/*.{ts,tsx}
 alwaysApply: false
 ---
 
-# components/ — DS adapters & chrome
+# components/ — DS & chrome
 
 | Path | Role |
 | --- | --- |
-| `ui/*` | Thin 1:1 adapters → `@dechasaejara/react` only |
-| `layout/*` | AppShell / headers — compose adapters |
+| `ui/*` | EGMS composites + real mapping wrappers → `@dechasaejara/*` |
+| `layout/*` | AppShell / headers — compose DS or wrappers |
 
 ## Import law
 
-- `features` / `app` / `layout` → `@/components/ui/*` only (target state)
-- Only `components/ui/*` imports `@dechasaejara/react` controls
+- Features/layout **may import `@dechasaejara/*` directly**
+- Put shared EGMS shells and real Crown→Mehbub maps in `components/ui/*`
+- No parallel UI kit; no local Button/Card forks that duplicate the DS
 
 ## DS gap
 
@@ -29,8 +30,7 @@ Won't: local fork
 
 ## Upgrades
 
-- DS/Next bumps: retarget adapters + providers first; keep features stable
+- DS still in flux: prefer direct package imports; retarget wrappers when mapping is required
 - One bump slice at a time; no redesign + feature + bump together
-- No deep DS internals; no copy-paste of DS source into this repo
 - Do not thicken Crown / bridge CSS; remove only in a dedicated cleanup slice
-- Motion: purposeful, DS-first, honor reduced-motion; no decorative noise
+- Motion: purposeful, DS-first, honor reduced-motion

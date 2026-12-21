@@ -6,5 +6,7 @@ export {
   type DataGridEdit,
   type DataGridFeatures,
   type DataGridProps,
+  type DataGridQuery,
   type DataGridServerPagination,
+  type DataGridSort,
 } from "./data-grid/DataGrid";

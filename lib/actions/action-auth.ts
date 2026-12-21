@@ -7,7 +7,9 @@ import {
   canCreateProductionRun,
   canCreateProduct,
   canManageFactoryDevice,
+  canCreateFieldOfficers,
   canCreateUsers,
+  canManageFieldOfficers,
   canManageUsers,
   canApproveStampReconciliation,
   canManageBroadcasts,
@@ -73,6 +75,14 @@ export function assertUserManage(user: AuthUser): ActionState | null {
 
 export function assertUserCreate(user: AuthUser): ActionState | null {
   return canCreateUsers(user) ? null : ACTION_FORBIDDEN;
+}
+
+export function assertFieldOfficerCreate(user: AuthUser): ActionState | null {
+  return canCreateFieldOfficers(user) ? null : ACTION_FORBIDDEN;
+}
+
+export function assertFieldOfficerManage(user: AuthUser): ActionState | null {
+  return canManageFieldOfficers(user) ? null : ACTION_FORBIDDEN;
 }
 
 export function assertFacilityCreate(user: AuthUser): ActionState | null {

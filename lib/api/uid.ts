@@ -1,4 +1,5 @@
 import "server-only";
+import { randomUUID } from "crypto";
 import { cache } from "react";
 import { apiListAll, apiPage, apiRequest } from "@/lib/api/client";
 import type { UidBatch, UidComponent, UidPolicy, UidValidationResult } from "@/lib/api/types";
@@ -147,7 +148,7 @@ export async function generateUidBatch(
     method: "POST",
     token,
     body: input,
-    idempotencyKey,
+    idempotencyKey: idempotencyKey ?? randomUUID(),
   });
   return normalizeUidBatch(raw);
 }

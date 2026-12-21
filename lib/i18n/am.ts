@@ -108,7 +108,7 @@ export const am: Messages = {
     compliance: "ተገዢነት",
     alerts: "ማንቂያዎች",
     cases: "ጉዳዮች",
-    roles: "ሚናዎች",
+    roles: "ሚናዎች እና ፈቃዶች",
     featureFlags: "ባንዲራዎች",
     exciseTariffs: "የኤክሳይዝ ተመኖች",
     complianceRules: "የተገዢነት ደንቦች",
@@ -143,6 +143,31 @@ export const am: Messages = {
     integrations: "ውህደቶች",
     issuance: "ስጦታ",
     officerReaders: "የመስክ አንባቢዎች",
+    fieldOfficers: "የመስክ መኮንኖች",
+  },
+  fieldOfficers: {
+    title: "የመስክ መኮንኖች",
+    description:
+      "ማህተሞችን በመስክ የሚያረጋግጡ እና የመስክ ስራዎችን የሚሰሩ በግብር ባለሥልጣን የተመዘገቡ ተጠቃሚዎች።",
+    create: "የመስክ መኮንን ያስመዝግቡ",
+    createHint:
+      "ንቁ የመስክ መኮንን ከ field_officer ሚና ጋር ይፈጥራል። የመጀመሪያ የይለፍ ቃል ከአገልጋይ ማዋቀር ይመጣል — ከመስመር ውጭ ያስረክቡ፤ ኤፒአይ አያመልክም።",
+    usernameHint: "የመግቢያ መለያ — ለምሳሌ officer.abebe (ክፍተት የለም)።",
+    phone: "ስልክ",
+    empty: "የመስክ መኮንን የለም።",
+    editTitle: "የመስክ መኮንን ሁኔታ ቀይር",
+    editBody:
+      "ትክክለኛ የሥራ ሁኔታ ሽግግሮች ብቻ። ለፈቃድ፣ እገዳ እና ማቋረጥ ምክንያት ያስፈልጋል።",
+    columnOfficer: "የመስክ መኮንን",
+    newStatus: "አዲስ ሁኔታ",
+    reason: "ምክንያት",
+    reasonHint: "ለፈቃድ፣ እገዳ እና ማቋረጥ ያስፈልጋል።",
+    reasonRequired: "ለዚህ ሁኔታ ለውጥ ምክንያት ያስገቡ።",
+    updateStatus: "ሁኔታ አዘምን",
+    deactivatedHint: "ይህ የመስክ መኮንን ተሰርዟል። የሁኔታ ለውጦች ተዘግተዋል።",
+    lockedHint:
+      "የጊዜያዊ የይለፍ ቃል ጊዜ ማብቂያ ይህን የመስክ መኮንን ቆልፏል። በዝርዝር ገጹ ላይ የይለፍ ቃል ዳግም ማስጀመር ይጠቀሙ — እዚህ የሥራ ሁኔታ አይቀይሩ።",
+    noStatusActions: "ለዚህ የመስክ መኮንን ምንም የሁኔታ ለውጥ የለም።",
   },
   officerDevices: {
     listTitle: "የመስክ መኮንን አንባቢዎች",
@@ -159,10 +184,6 @@ export const am: Messages = {
       "የመሣሪያ ኮድ ተያይዟል፤ ስልክ እስከሚመዘገብ ድረስ UNKNOWN ይቆያል። enrollment JSON `deviceId` ከዚህ ገጽ Device ID (record id) ጋር ተመሳሳይ ነው።",
     trustStepEnroll: "የስልክ ምዝገባ",
     trustStepEnrollBody: "መተግበሪያው ቶከኑን ይጠቀማል እና hardware backing ይረጋገጣል።",
-    factorySeparateHint:
-      "የመስክ ማንበቢዎች የፋብሪካ LINE/HANDHELD ማተሚያ አይደሉም — በ",
-    listBody:
-      "የእጅ ማስከበር አንባቢዎችን ይመዝግቡ እና ከACTIVE መስክ መኮንኖች ጋር ያገናኙ። ምዝገባ በስልክ ላይ ይከናወናል፣ በዚህ ኮንሶል ላይ አይደለም። መግቢያው ዝርዝር፣ ምዝገባ፣ enrollment token፣ enrollment reset እና reassign ይደግፋል — አሁን ያለ መዝገብ ላይ አርትዖት ወይም ሰረዝ የለም።",
     registerNeedsActiveOfficer:
       "መጀመሪያ ACTIVE መኮንን ይመዝግቡ፣ ከዚያ አንባቢ ለማገናኘት እዚህ ይመለሱ።",
     registerNeedsFieldOfficers:
@@ -451,6 +472,8 @@ export const am: Messages = {
     invalidJson: "ልክ ያልሆነ JSON።",
     invalidNumber: "ትክክለኛ ቁጥር ያስገቡ።",
     invalidEmail: "ትክክለኛ ኢሜይል ያስገቡ።",
+    invalidUsername:
+      "Username ከ2–64 ቁምፊ መሆን አለበት፡ ፊደሎች፣ ቁጥሮች፣ ነጥብ፣ underscore ወይም hyphen — ክፍተት የለም (ለምሳሌ eden.eshetu)።",
     minMaxLength: "ዝቅተኛ length ከከፍተኛ length መብለጥ አይችልም።",
     requiredKey: "Key ያስፈልጋል።",
     requiredValue: "Value ያስፈልጋል።",
@@ -479,6 +502,9 @@ export const am: Messages = {
     memberActivated: "አባሉ ነቅቷል።",
     memberRemoved: "አባሉ ተወግዷል።",
     userCreated: "የተጠቃሚ መለያ ተፈጥሯል። አንድ ጊዜ የሚያገለግለውን የይለፍ ቃል አሁን ይቅዱ።",
+    fieldOfficerCreated:
+      "የመስክ መኮንን ተመዝግቧል። የተዋቀረውን የመጀመሪያ የይለፍ ቃል ከመስመር ውጭ ያስረክቡ።",
+    fieldOfficerStatusUpdated: "የመስክ መኮንን ሁኔታ ተዘምኗል።",
     userUpdated: "የተጠቃሚ መገለጫ ተዘምኗል።",
     userActivated: "የተጠቃሚ መለያ ነቅቷል።",
     userSuspended: "የተጠቃሚ መለያ ታግዷል።",
@@ -942,6 +968,7 @@ export const am: Messages = {
     register: "ድርጅት መዝግብ",
     search: "በስም፣ ቲን ወይም የድርጅት ኮድ ፈልግ",
     empty: "ምንም ድርጅት አልተገኘም።",
+    kyc: "ኬዋይሲ",
     onboardTitle: "ድርጅት መዝግብ",
     onboardBody: "የመጀመሪያውን ድርጅት ይፍጠሩ፣ ከዚያ ለኬዋይሲ እና ማጽደቅ ያቅርቡ።",
     create: "ድርጅት ፍጠር",
@@ -1755,6 +1782,9 @@ export const am: Messages = {
       "የማንነት አቅራቢ አልተገኘም። የአካባቢ የይለፍ ቃል አልተቀየረም — እንደገና ይሞክሩ።",
     createKeycloakUnreachable:
       "የማንነት አቅራቢ አልተገኘም። ተጠቃሚ አልተፈጠረም — እንደገና ይሞክሩ።",
+    createKeycloakRejected:
+      "የማንነት አቅራቢ ይህን መለያ ውድቅ አድርጎታል። ክፍተት የሌለው username ይጠቀሙ (ለምሳሌ eden.eshetu) እና ልዩ ኢሜይል።",
+    usernameHint: "ለ Keycloak የመግቢያ መለያ — ለምሳሌ eden.eshetu (ክፍተት የለም)።",
     deactivatedHint: "ይህ መለያ ተሰርዟል። የሕይወት ዑደት እርምጃዎች ተዘግተዋል።",
     empty: "ተጠቃሚ የለም።",
     search: "ተጠቃሚዎችን ፈልግ",
@@ -1974,6 +2004,11 @@ export const am: Messages = {
       "ለጸደቁ የማህተም ቡድኖች ዩአይዲ ፍጠር።",
   },
   status: {
+    APPLICATION: "ማመልከቻ",
+    PENDING_VERIFICATION: "ማረጋገጫ በመጠባበቅ",
+    NOT_STARTED: "አልተጀመረም",
+    PENDING: "በመጠባበቅ",
+    VERIFIED: "ተረጋግጧል",
     DRAFT: "ረቂቅ",
     SUBMITTED: "ቀርቧል",
     UNDER_REVIEW: "በግምገማ ላይ",
@@ -1986,6 +2021,10 @@ export const am: Messages = {
     DISABLED: "ተሰናክሏል",
     ROLLOUT: "የተወሰነ ማሰራጨት",
     SUSPENDED: "ታግዷል",
+    ON_LEAVE: "በፈቃድ ላይ",
+    DEACTIVATED: "ተሰርዟል",
+    LOCKED: "ተቆልፏል",
+    INVITED: "ተጋብዟል",
     CLOSED: "ተዘግቷል",
     ISSUED: "ተሰጥቷል",
     REQUESTED: "ተጠይቋል",
@@ -2198,6 +2237,9 @@ export const am: Messages = {
     setStatus: "Set status",
   },
   admin: {
+    accessControlTitle: "ሚናዎች እና ፈቃዶች",
+    accessControlBody:
+      "ሚናዎችን ይግለጹ፣ ከዚያ ከካታሎጉ ፈቃዶችን ያያይዙ። የስርዓት ሚናዎች ሊሰረዙ አይችሉም፤ super_admin admin:system መያዝ አለበት።",
     rolesTitle: "ሚናዎች",
     rolesBody:
       "የተዘሩ እና ብጁ ሚናዎች። የስርዓት ሚናዎች ሊሰረዙ አይችሉም። ፈቃዶች በመግለጫ ይመረጣሉ፤ id ይላካል። super_admin admin:system መያዝ አለበት።",

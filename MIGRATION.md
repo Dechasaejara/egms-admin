@@ -1,8 +1,19 @@
 # EGMS Admin — In-place refactor waves
 
-Living checklist for upgrading and refactoring **this** repo toward `decissions.md`. Contracts: sibling `egms-docs`. Do not rebuild in a second app.
+Living **status map** for upgrading and refactoring **this** repo. Contracts: sibling `egms-docs`. Locks: skill `egms-admin-engineering` → `egms-locks.md`. Do not rebuild in a second app.
 
-Mark a wave **done** only after human accept. One route archetype per agent turn (`egms-admin-slice`).
+**Cross-cutting:** every page slice must respect **request thrift** (no junk/N+1/fan-out storms that trigger gateway `429` / `ThrottleException`).
+
+Mark a wave **done** only after human accept. Phase A locks shared list/detail/mutation/API grammar. After Phase A, loop one domain at a time (list + detail + mutations together). Organizations is the first domain. Human names the next slice — this file is not a forced gold-route order.
+
+## Phase A — Shared grammar
+
+- [x] Lists: URL `page`/`pageSize` (default 20); wire `page` + `limit`
+- [x] Mutations: `authorize` from `/auth/me` codes; hide 403 actions; no `isPlatformAdmin` action bypass
+- [x] Envelope client for JSON, download, refresh, SSE; audit export CSV
+- [x] `Idempotency-Key` on stamp lifecycle, UID generate, compliance case actions, report run
+- [x] `/users` list + `/users/[id]` detail grammar locked in `FEATURE-TEMPLATE.md`
+- [x] Human accept Phase A
 
 Status legend: `[ ]` pending · `[~]` in progress · `[x]` accepted
 
@@ -10,13 +21,13 @@ Status legend: `[ ]` pending · `[~]` in progress · `[x]` accepted
 
 ## Wave 0 — Platform alignment
 
-- [ ] Next.js / React bump to the agreed latest (isolated upgrade slice)
-- [ ] `features/` folder + first thin-page pattern proven on one route
-- [ ] `components/ui/*` adapters as the stable import surface (no new domain UI under `components/<domain>/`)
-- [ ] `lib/api` / `lib/auth` / `lib/dal` aligned with D4 (`server-only`, envelope, PKCE)
-- [ ] Auth routes still work: `/login`, callback, silent-renew
-- [ ] `cacheComponents` / `partialPrefetching` when supported by installed Next
-- [ ] `lint` + `build` (+ `npm run verify` when practical) PASS
+- [x] Next.js / React bump to the agreed latest (isolated upgrade slice) — Next `16.5.3`, React `19.3.1`
+- [~] `features/` folder + first thin-page pattern proven on one route — proven on `/login` → `features/auth` (awaiting human accept)
+- [~] `components/ui/*` for EGMS composites / real wrappers; direct `@dechasaejara/*` OK — stop growing domain UI under `components/<domain>/`
+- [~] `lib/api` / `lib/auth` / `lib/dal` aligned (`server-only`, envelope, PKCE) — present; tighten per slice
+- [~] Auth routes still work: `/login` thin-page migrated; callback/silent-renew import-retarget only — needs Manual QA
+- [x] `cacheComponents` / `partialPrefetching` when supported by installed Next — enabled; routes use `instant = false` until converted
+- [~] `lint` + `build` (+ `npm run verify` when practical) — `build` PASS after login slice; `lint` / `check:ui` FAIL (pre-existing Crown/hex + stricter eslint; not fixed in this slice)
 - [ ] Manual QA: Keycloak login → home → sign out
 
 Skill: `egms-admin-foundation` (upgrade + foundation alignment, not greenfield scaffold).
@@ -25,7 +36,7 @@ Skill: `egms-admin-foundation` (upgrade + foundation alignment, not greenfield s
 
 ## Wave 1 — Gold registry
 
-- [ ] `/organizations` list (paged) → `features/organizations`
+- [~] `/organizations` list (paged) → `features/organizations`
 - [ ] `/organizations/[id]` detail
 - [ ] `/organizations/[id]/members/[memberId]`
 - [ ] `/facilities` list (bounded + org scope) → `features/facilities`
@@ -36,10 +47,11 @@ Skill: `egms-admin-foundation` (upgrade + foundation alignment, not greenfield s
 
 ## Wave 2 — Identity & access
 
-- [ ] `/users` list / new / `[id]` (+ roles, sessions nests)
-- [ ] `/roles` list / new / `[id]` (+ permissions nest)
-- [ ] `/permissions`
-- [ ] `/account` + `/account/security`
+- [x] `/users` list / new / `[id]` (+ roles, sessions nests)
+- [~] `/field-officers` list (URL-driven page/status; create + status edit) → `features/field-officers`
+- [x] `/roles` list / new / `[id]` (+ permissions nest; catalog tab)
+- [x] `/permissions` → redirect to `/roles?tab=permissions`
+- [x] `/account` + `/account/security`
 
 ---
 

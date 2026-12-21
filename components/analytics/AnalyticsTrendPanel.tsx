@@ -11,7 +11,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { CHART_COLORS } from "@/components/overview/DashboardCharts";
+import { CHART_COLORS } from "@/features/overview/DashboardCharts";
 import { Card } from "@/components/ui/Card";
 import type { AnalyticsTrend } from "@/lib/api/types";
 import { formatQty } from "@/lib/format";

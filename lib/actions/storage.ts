@@ -5,7 +5,8 @@ import {
   initStorageUpload,
   type StorageResourceType,
 } from "@/lib/api/storage";
-import { mutationError, type ActionState } from "@/lib/actions/state";
+import { denyUnauthorizedMutation, mutationError, type ActionState } from "@/lib/actions/state";
+import { canAccessAdminPortal } from "@/lib/auth/permissions";
 import { withAccessToken } from "@/lib/dal";
 import { requireAll, textField } from "@/lib/validation/form-data";
 
@@ -17,6 +18,8 @@ export async function initStorageUploadAction(
     init?: Awaited<ReturnType<typeof initStorageUpload>>;
   }
 > {
+  const denied = await denyUnauthorizedMutation(canAccessAdminPortal);
+  if (denied) return denied;
   const required = requireAll(formData, [
     { name: "organizationId", errorKey: "common.selectOrganization" },
     { name: "resourceType", errorKey: "storage.resourceTypeRequired" },
@@ -54,6 +57,8 @@ export async function completeStorageUploadAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState & { objectId?: string }> {
+  const denied = await denyUnauthorizedMutation(canAccessAdminPortal);
+  if (denied) return denied;
   const objectId = textField(formData, "objectId");
   if (!objectId) return { errorKey: "storage.objectIdRequired" };
 

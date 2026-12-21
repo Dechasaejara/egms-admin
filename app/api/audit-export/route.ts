@@ -25,13 +25,13 @@ export async function GET(request: Request) {
   }
 
   try {
-    const payload = await withAccessToken((token) =>
+    const file = await withAccessToken((token) =>
       exportAuditEvents(token, { from, to, organizationId }),
     );
-    return new NextResponse(JSON.stringify(payload, null, 2), {
+    return new NextResponse(file.blob, {
       headers: {
-        "content-type": "application/json; charset=utf-8",
-        "content-disposition": "attachment; filename=audit-events.json",
+        "content-type": file.contentType,
+        "content-disposition": `attachment; filename="${file.filename}"`,
       },
     });
   } catch (error) {

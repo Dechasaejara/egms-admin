@@ -14,6 +14,8 @@ export type NavNode = {
   fieldOfficerExcluded?: boolean;
   /** docs/wave/25-officer-devices.md */
   officerDevicesOnly?: boolean;
+  /** egms-docs 07-field-officer-onboarding — tax/admin FO directory */
+  fieldOfficersOnly?: boolean;
   children?: NavNode[];
 };
 
@@ -24,6 +26,7 @@ export type NavAccess = {
   notificationOps?: boolean;
   fieldOfficer?: boolean;
   officerDevices?: boolean;
+  fieldOfficers?: boolean;
 };
 
 export const NAV_TREE = navData.items as NavNode[];
@@ -39,6 +42,7 @@ function navVisible(node: NavNode, access: NavAccess) {
   if (node.notifyOpsOnly && !access.notificationOps) return false;
   if (node.fieldOfficerExcluded && access.fieldOfficer) return false;
   if (node.officerDevicesOnly && !access.officerDevices) return false;
+  if (node.fieldOfficersOnly && !access.fieldOfficers) return false;
   return true;
 }
 

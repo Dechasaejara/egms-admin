@@ -1,27 +1,31 @@
 ---
-description: Feature modules — readable domain UI, URL state, a11y/responsive; import UI via adapters only
+description: Feature modules — fewer files, FeatureResult, direct DS or ui wrappers
 globs: features/**/*.{ts,tsx}
 alwaysApply: false
 ---
 
 # features/ — domain ownership
 
+**Template:** [`features/FEATURE-TEMPLATE.md`](../../features/FEATURE-TEMPLATE.md) — WIP, not locked. Sketch: `UsersListPage.tsx`.
+
 ```text
 features/<domain>/
-  components/   # List | Detail | Form | Filters
-  server/       # queries | mutations (server-only when privileged)
-  schemas/ types.ts
-  __tests__/
+  <Thing>ListPage.tsx   # load + UI (default)
+  forms/                # only when non-trivial
+  # split load/view only when the module is hard to read
 ```
 
-- One primary job per file; name for behavior (`OrganizationList`, `listOrganizations`)
+- Thin `app/` route: `loadPageBootstrap` → `<Thing>ListPage locale actor params />`
+- Feature page: `server-only` + private `load*Model` → `FeatureResult` via `query()`; permission gate first; kind branch inside the feature page
+- Lists: `PageHeader` + `PageListShell` + `DataGrid` when tabular
 - Never import `app/`; never park **new** domain UI under `components/<domain>/`
-- UI controls only from `@/components/ui/*` — DS gap → ask human to publish
+- After accept: delete the old `components/<domain>` path for this slice
+- UI: `@dechasaejara/*` direct **or** `@/components/ui/*` wrappers — DS gap → ask human to publish
+- Use `GLOSSARY.md` terms
 - State order: derived → local → URL → context → global (last resort; no Zustand by default)
-- Lists: server pagination + URL search params; hide actions user cannot succeed with
+- Thrift: no per-row EGMS fetches; no client poll storms
 - Forms: labels, server validate, pending/disable double-submit, field errors
-- Responsive: stack on narrow; table overflow scoped; ~44px targets; no hover-only essential actions
-- a11y: semantic HTML, focus visible, Escape closes overlays, `prefers-reduced-motion`
+- Responsive + a11y: stack on narrow; focus visible; `prefers-reduced-motion`
 - Clarity > clever one-liners; early returns; no casual `any`; no noisy comments
 
 Promote to `components/` only when a **second** feature needs the same piece.

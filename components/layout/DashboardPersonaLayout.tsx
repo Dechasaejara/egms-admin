@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { Inline, Stack } from "@dechasaejara/react";
+import { PageColAside, PageColMain, PageGrid } from "@/components/ui/LayoutGrid";
 
-/** Main + optional side rail using DS layout primitives. */
+/** Main + optional side rail on the 12-col design grid (stacks on mobile). */
 export function DashboardPersonaLayout({
   main,
   aside,
@@ -10,13 +10,15 @@ export function DashboardPersonaLayout({
   aside?: ReactNode;
 }) {
   if (!aside) {
-    return <Stack gap="lg">{main}</Stack>;
+    return <PageGrid gap="lg">{main}</PageGrid>;
   }
 
   return (
-    <Inline gap="lg" align="start" wrap className="egms-dashboard-persona">
-      <div className="mehbub-panel-grow">{main}</div>
-      <aside className="mehbub-panel-side">{aside}</aside>
-    </Inline>
+    <PageGrid gap="lg" className="egms-dashboard-persona">
+      <PageColMain className="mehbub-panel-grow">{main}</PageColMain>
+      <PageColAside as="aside" className="mehbub-panel-side">
+        {aside}
+      </PageColAside>
+    </PageGrid>
   );
 }

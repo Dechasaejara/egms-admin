@@ -1,5 +1,7 @@
 "use server";
 
+import { canApproveStamps, canManageStamps, canOrderStamps } from "@/lib/auth/permissions";
+import type { AuthUser } from "@/lib/api/types";
 import {
   activateStamps,
   affixStamps,
@@ -44,8 +46,9 @@ async function mutateStampOrder(
   id: string,
   fn: (token: string) => Promise<unknown>,
   okKey: string,
+  authorize: (user: AuthUser) => boolean,
 ) {
-  const result = await runMutation(`/stamps/${id}`, fn, { okKey });
+  const result = await runMutation(`/stamps/${id}`, fn, { authorize, okKey });
   if (result.ok) revalidateStampHierarchy({ orderId: id });
   return result;
 }
@@ -111,12 +114,14 @@ export async function createStampOrderAction(
   if (formData.get("_modal") === "1") {
     return runMutation("/stamps", (token) => createStampOrder(token, payload), {
       okKey: "toast.stampOrderCreated",
+      authorize: canOrderStamps,
+
     });
   }
   return runRedirect(async (token) => {
     const order = await createStampOrder(token, payload);
     return stampOrderPath(order.id);
-  });
+  }, canOrderStamps);
 }
 
 export async function submitStampOrderAction(
@@ -124,7 +129,7 @@ export async function submitStampOrderAction(
   _p: ActionState,
   _f: FormData,
 ) {
-  return mutateStampOrder(id, (token) => submitStampOrder(token, id), "toast.stampTransitionComplete");
+  return mutateStampOrder(id, (token) => submitStampOrder(token, id), "toast.stampTransitionComplete", canOrderStamps);
 }
 
 export async function reviewStampOrderAction(
@@ -136,6 +141,7 @@ export async function reviewStampOrderAction(
     id,
     (token) => reviewStampOrder(token, id, reason(formData) || undefined),
     "toast.stampTransitionComplete",
+    canApproveStamps,
   );
 }
 
@@ -148,6 +154,7 @@ export async function approveStampOrderAction(
     id,
     (token) => approveStampOrder(token, id, reason(formData) || undefined),
     "toast.stampTransitionComplete",
+    canApproveStamps,
   );
 }
 
@@ -160,6 +167,7 @@ export async function rejectStampOrderAction(
     id,
     (token) => rejectStampOrder(token, id, reason(formData) || undefined),
     "toast.stampTransitionComplete",
+    canApproveStamps,
   );
 }
 
@@ -172,6 +180,7 @@ export async function cancelStampOrderAction(
     id,
     (token) => cancelStampOrder(token, id, reason(formData) || undefined),
     "toast.stampTransitionComplete",
+    canOrderStamps,
   );
 }
 
@@ -214,8 +223,7 @@ export async function transitionStampsAction(
   return runMutation(
     ["/inventory", ...ids.map((stampId) => `/inventory/${stampId}`)],
     (token) => fn(token, ids, note),
-    { layout: true, okKey: "toast.inventoryTransitionComplete" },
-  );
+    { authorize: canManageStamps, layout: true, okKey: "toast.inventoryTransitionComplete" });
 }
 
 export async function transitionStampAction(
@@ -265,15 +273,16 @@ export async function createStampReturnAction(
       reasonCode: optionalTextField(formData, "reasonCode"),
       reason: reasonText,
     }),
-  { okKey: "toast.inventoryTransitionComplete" });
+  { authorize: canOrderStamps, okKey: "toast.inventoryTransitionComplete" });
 }
 
 async function mutateStampReturn(
   id: string,
   fn: (token: string) => Promise<unknown>,
   okKey: string,
+  authorize: (user: AuthUser) => boolean,
 ) {
-  return runMutation("/inventory", (token) => fn(token), { okKey });
+  return runMutation("/inventory", (token) => fn(token), { authorize, okKey });
 }
 
 export async function cancelStampReturnAction(
@@ -285,6 +294,7 @@ export async function cancelStampReturnAction(
     id,
     (token) => cancelStampReturn(token, id, reason(formData) || undefined),
     "toast.inventoryTransitionComplete",
+    canOrderStamps,
   );
 }
 
@@ -297,6 +307,7 @@ export async function rejectStampReturnAction(
     id,
     (token) => rejectStampReturn(token, id, reason(formData) || undefined),
     "toast.inventoryTransitionComplete",
+    canApproveStamps,
   );
 }
 
@@ -309,6 +320,7 @@ export async function approveStampReturnAction(
     id,
     (token) => approveStampReturn(token, id, reason(formData) || undefined),
     "toast.inventoryReturnApproved",
+    canApproveStamps,
   );
 }
 
@@ -321,6 +333,7 @@ export async function receiveStampReturnAction(
     id,
     (token) => receiveStampReturn(token, id, reason(formData) || undefined),
     "toast.inventoryTransitionComplete",
+    canApproveStamps,
   );
 }
 
@@ -333,5 +346,6 @@ export async function verifyStampReturnAction(
     id,
     (token) => verifyStampReturn(token, id, reason(formData) || undefined),
     "toast.inventoryTransitionComplete",
+    canApproveStamps,
   );
 }

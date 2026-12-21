@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { FieldGroup } from "@/components/ui/FormGrid";
+import { FieldGroup, FormGrid, FormGridItem } from "@/components/ui/FormGrid";
 import { TextField } from "@/components/ui/TextField";
 import { localizedLabel } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
@@ -72,21 +72,25 @@ export function BilingualField({
         ? "common.brandAm"
         : "common.nameAm";
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      <TextField
-        label={t(locale, enKey)}
-        name={enName}
-        defaultValue={enDefault}
-        required={required}
-        dir="ltr"
-      />
-      <TextField
-        label={t(locale, amKey)}
-        name={amName}
-        defaultValue={amDefault}
-        required={required}
-        lang="am"
-      />
-    </div>
+    <FormGrid>
+      <FormGridItem span={6}>
+        <TextField
+          label={t(locale, enKey)}
+          name={enName}
+          defaultValue={enDefault}
+          required={required}
+          dir="ltr"
+        />
+      </FormGridItem>
+      <FormGridItem span={6}>
+        <TextField
+          label={t(locale, amKey)}
+          name={amName}
+          defaultValue={amDefault}
+          required={required}
+          lang="am"
+        />
+      </FormGridItem>
+    </FormGrid>
   );
 }

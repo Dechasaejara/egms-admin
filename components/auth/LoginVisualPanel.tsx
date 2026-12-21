@@ -1,4 +1,4 @@
-import { LoginFeatureIcon } from "@/components/auth/LoginIcons";
+import { LoginFeatureIcon } from "@/features/auth/components/LoginIcons";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { t, type Locale } from "@/lib/i18n";
 

@@ -27,7 +27,7 @@
   .app-global-search-panel,
   .ui-list-row,
   .page-stat,
-  .data-grid-shell
+  .agency-data-grid-shell
 ) {
   border-radius: var(--agency-radius-lg, var(--radius-card));
 }

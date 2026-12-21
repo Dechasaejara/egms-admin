@@ -4,7 +4,8 @@ import { PageCanvas, Stack } from "@dechasaejara/react";
 import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from "react";
 
 /**
- * Authenticated main column — Mehbub page canvas (replaces `.app-workspace` + `.page-shell`).
+ * Authenticated main column — Mehbub page canvas (width + gutters).
+ * Route bodies use the 12-col design grid via `RoutePage` / `PageGrid`.
  */
 export function AppMainLayout({ children }: { children: ReactNode }) {
   return (
@@ -16,7 +17,7 @@ export function AppMainLayout({ children }: { children: ReactNode }) {
   );
 }
 
-/** Standard vertical rhythm for route bodies, loading skeletons, and panels. */
+/** Vertical rhythm for loading skeletons and non-grid panels. */
 export function PageContentStack({
   children,
   className = "",

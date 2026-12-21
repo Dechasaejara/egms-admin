@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const proxyTarget = process.env.EGMS_API_PROXY_TARGET?.trim().replace(/\/$/, "");
 
 const nextConfig: NextConfig = {
+  cacheComponents: true,
+  partialPrefetching: true,
   experimental: {
     optimizePackageImports: ["recharts", "oidc-client-ts", "qrcode", "leaflet"],
   },

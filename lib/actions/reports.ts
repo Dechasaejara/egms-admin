@@ -1,5 +1,6 @@
 "use server";
 
+import { canCreateReports } from "@/lib/auth/permissions";
 import { runRedirect, type ActionState } from "@/lib/actions/state";
 import { runReport } from "@/lib/api/reports";
 import { requireAll, textField } from "@/lib/validation/form-data";
@@ -25,5 +26,5 @@ export async function runReportAction(
   return runRedirect(async (token) => {
     const result = await runReport(token, code, { format, parameters });
     return `/reports/jobs/${encodeURIComponent(result.jobId)}`;
-  });
+  }, canCreateReports);
 }

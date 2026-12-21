@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ApiError } from "@/lib/api/client";
 import { downloadReportJob } from "@/lib/api/reports";
 import { canReadReports } from "@/lib/auth/permissions";
 import { getSession, withAccessToken } from "@/lib/dal";
@@ -25,6 +26,9 @@ export async function GET(
       },
     });
   } catch (error) {
+    if (error instanceof ApiError) {
+      return NextResponse.json({ message: error.message }, { status: error.status });
+    }
     const message = error instanceof Error ? error.message : "Download failed";
     return NextResponse.json({ message }, { status: 502 });
   }

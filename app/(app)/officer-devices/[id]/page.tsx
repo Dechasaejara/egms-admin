@@ -37,6 +37,11 @@ import { resolveOfficerDeviceEnrollmentContext } from "@/lib/officer-device-enro
 import { query, queryRecord } from "@/lib/query";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 function shortId(value?: string | null) {
   if (!value) return "—";
   return value.length > 12 ? `${value.slice(0, 8)}…` : value;

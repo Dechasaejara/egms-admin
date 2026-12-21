@@ -14,8 +14,8 @@ import { ApiError } from "@/lib/api/client";
 import type { AuthUser } from "@/lib/api/types";
 import { canAccessAdminPortal, hasAdminSystem } from "@/lib/auth/permissions";
 import {
-  accessValidForGateway,
-  isAccessTokenExpired,
+  accessValidForGatewayAsync,
+  isAccessTokenExpiredAsync,
 } from "@/lib/auth/access-token";
 import { refreshSessionTokens } from "@/lib/auth/refresh-coordinator";
 import { normalizeTokens } from "@/lib/auth-tokens";
@@ -81,7 +81,7 @@ const ensureFreshAccessToken = cache(async (): Promise<string | null> => {
   let accessToken = await getAccessToken();
   const provider = resolveRefreshProvider(await getAuthProvider(), accessToken);
 
-  if (accessToken && accessValidForGateway(accessToken)) {
+  if (accessToken && (await accessValidForGatewayAsync(accessToken))) {
     return accessToken;
   }
 
@@ -127,7 +127,7 @@ const ensureFreshAccessToken = cache(async (): Promise<string | null> => {
   noteRefreshFailure(refreshed.reason, refreshed.message);
 
   accessToken = await getAccessToken();
-  if (accessToken && accessValidForGateway(accessToken)) {
+  if (accessToken && (await accessValidForGatewayAsync(accessToken))) {
     return accessToken;
   }
   if (refreshed.reason === "transient" && accessToken) {
@@ -140,11 +140,11 @@ async function resolveAccessToken(): Promise<string | undefined> {
   const existing = await getAccessToken();
   if (!existing) return (await ensureFreshAccessToken()) ?? undefined;
 
-  if (!accessValidForGateway(existing)) {
+  if (!(await accessValidForGatewayAsync(existing))) {
     return (await ensureFreshAccessToken()) ?? undefined;
   }
 
-  if (!isAccessTokenExpired(existing, ACCESS_REFRESH_LEEWAY_SECONDS)) {
+  if (!(await isAccessTokenExpiredAsync(existing, ACCESS_REFRESH_LEEWAY_SECONDS))) {
     return existing;
   }
 
@@ -249,7 +249,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
           const stickyRetry = stickyProfileForToken(token);
           if (stickyRetry) return { token, user: stickyRetry };
           const access = await getAccessToken();
-          if (access && accessValidForGateway(access)) {
+          if (access && (await accessValidForGatewayAsync(access))) {
             throw error;
           }
         }

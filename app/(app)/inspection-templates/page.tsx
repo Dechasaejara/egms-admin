@@ -16,6 +16,11 @@ import { t } from "@/lib/i18n";
 import { query } from "@/lib/query";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export default async function InspectionTemplatesPage() {
   const { locale } = await loadPageBootstrap();
   const { allowed } = await requireAdminPage();

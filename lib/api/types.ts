@@ -58,8 +58,9 @@ export type AuthUser = {
   updatedAt?: string;
   roles?: Array<string | { id: string; code?: string; name?: string }>;
   permissions?: string[];
-  organizationId?: string;
+  organizationId?: string | null;
   organizations?: { id: string; organizationId?: string; name?: string }[];
+  memberships?: AuthMembership[];
   preferredLanguageId?: string;
   mustChangePassword?: boolean;
   /** OIDC subject when linked to the organization identity provider (wave 8). */
@@ -744,17 +745,24 @@ export type LoginResult = {
   mfaToken?: string;
 };
 
-export const ORGANIZATION_TYPES = [
-  "MANUFACTURER",
-  "IMPORTER",
-  "DISTRIBUTOR",
-  "WHOLESALER",
-  "RETAILER",
-  "CUSTOMS_OPERATOR",
-  "GOVERNMENT_ENTITY",
-  "SERVICE_PROVIDER",
-  "OTHER",
-] as const;
+export type AuthMembership = {
+  organizationId: string;
+  roleCode?: string;
+  roles?: string[];
+  status?: string;
+  organization?: {
+    id: string;
+    organizationCode?: string;
+    organizationType?: string;
+    legalNameEn?: string;
+    legalNameAm?: string | null;
+    tradeNameEn?: string | null;
+    tradeNameAm?: string | null;
+    status?: string;
+  };
+};
+
+export const ORGANIZATION_TYPES = ["MANUFACTURER", "IMPORTER"] as const;
 export type OrganizationType = (typeof ORGANIZATION_TYPES)[number];
 
 export const FACILITY_TYPES = [
@@ -781,6 +789,7 @@ export type Organization = {
   tin: string;
   registrationNumber?: string;
   status?: string;
+  kycStatus?: string;
   website?: string;
   contactEmail?: string;
   contactPhone?: string;

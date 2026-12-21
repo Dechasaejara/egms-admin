@@ -21,6 +21,12 @@ export type QueryResult<T> =
   | { ok: true; data: T }
   | { ok: false; error: QueryFailure };
 
+/** Feature-page load outcome — prefer over ad-hoc `{ ok, forbidden }` unions. */
+export type FeatureResult<T> =
+  | { kind: "ok"; data: T }
+  | { kind: "forbidden" }
+  | { kind: "error"; error: QueryFailure };
+
 export function isNextControlFlow(error: unknown): boolean {
   if (typeof error !== "object" || error === null) return false;
   const digest = Reflect.get(error, "digest");

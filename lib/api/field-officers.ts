@@ -19,6 +19,7 @@ export type FieldOfficerStatusInput = {
 
 /**
  * Wave 10 / gateway: GET /field-officers uses `page` + `limit` (not `pageSize`).
+ * Documented filters: optional `status` only (egms-docs 07). No search/sort.
  * Bare GET works; `pageSize` (or dual pageSize+limit) → 400.
  */
 export function listAllFieldOfficers(token: string, filters: { status?: string } = {}) {

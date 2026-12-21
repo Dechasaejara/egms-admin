@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Avatar, Button } from "@dechasaejara/react";
+import { Avatar } from "@dechasaejara/react";
+import { Button } from "@/components/ui/Button";
 import { useState } from "react";
 import { signOutOfApp } from "@/components/auth/signOut";
 import {
@@ -37,19 +38,8 @@ export function HeaderProfileMenu({
 
   return (
     <HeaderChromeMenu className="header-chrome-menu-profile">
-      <HeaderChromeButton label={t(locale, "app.accountMenu")} profile>
+      <HeaderChromeButton label={t(locale, "app.accountMenu")}>
         <Avatar name={name} size="sm" decorative className="header-chrome-avatar" />
-        <span className="header-profile-copy" aria-hidden>
-          <span className="header-profile-name">{name}</span>
-          {role && role !== "—" ? (
-            <span className="header-profile-role">{role}</span>
-          ) : null}
-        </span>
-        <NavIcon name="chevronDown" className="header-chrome-chevron" />
-        <span className="sr-only">
-          {name}
-          {role && role !== "—" ? ` · ${role}` : ""}
-        </span>
       </HeaderChromeButton>
 
       <HeaderChromePanel ariaLabel={t(locale, "app.accountMenu")}>
@@ -62,6 +52,9 @@ export function HeaderProfileMenu({
           />
           <div className="min-w-0">
             <p className="header-chrome-profile-name">{name}</p>
+            {role && role !== "—" ? (
+              <p className="header-chrome-profile-role">{role}</p>
+            ) : null}
             <p className="header-chrome-profile-meta">
               {user.email || user.username}
             </p>
@@ -105,12 +98,13 @@ export function HeaderProfileMenu({
             <div className="header-chrome-signout-form">
               <Button
                 type="button"
-                variant="destructive"
+                variant="danger"
                 size="sm"
-                fullWidth
+                layout="full"
                 loading={signingOut}
-                loadingText={t(locale, "common.signOut")}
-                leadingIcon={<NavIcon name="signout" className="header-chrome-menu-icon" />}
+                loadingLabel={t(locale, "common.signOut")}
+                icon={<NavIcon name="signout" className="header-chrome-menu-icon" />}
+                iconPosition="start"
                 className="header-chrome-menu-item header-chrome-menu-item-danger"
                 onClick={() => {
                   setSigningOut(true);

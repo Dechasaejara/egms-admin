@@ -1,5 +1,6 @@
 "use server";
 
+import { canCreateProductionLine, canUpdateProductionLine } from "@/lib/auth/permissions";
 import {
   commissionProductionLine,
   createProductionLine,
@@ -65,7 +66,7 @@ export async function createBoardProductionLineAction(
       name: textField(formData, "name"),
       description: optionalTextField(formData, "description"),
     }),
-  { okKey: "toast.productionLineCreated" });
+  { authorize: canCreateProductionLine, okKey: "toast.productionLineCreated" });
 }
 
 export async function createProductionLineAction(
@@ -90,13 +91,13 @@ export async function createProductionLineAction(
   if (formData.get("_modal") === "1") {
     return runMutation(facilityPaths(facilityId), (token) =>
       createProductionLine(token, facilityId, input),
-    { okKey: "toast.productionLineCreated" });
+    { authorize: canCreateProductionLine, okKey: "toast.productionLineCreated" });
   }
 
   return runRedirect(async (token) => {
     const line = await createProductionLine(token, facilityId, input);
     return `/facilities/${facilityId}/production-lines/${line.id}`;
-  });
+  }, canCreateProductionLine);
 }
 
 export async function updateProductionLineAction(
@@ -112,7 +113,7 @@ export async function updateProductionLineAction(
       name: optionalTextField(formData, "name"),
       description: optionalTextField(formData, "description"),
     }),
-  { okKey: "toast.productionLineUpdated" });
+  { authorize: canUpdateProductionLine, okKey: "toast.productionLineUpdated" });
 }
 
 export async function commissionProductionLineAction(
@@ -125,7 +126,7 @@ export async function commissionProductionLineAction(
   if (denied) return denied;
   return runMutation(facilityPaths(facilityId, lineId), (token) =>
     commissionProductionLine(token, lineId),
-  { okKey: "toast.productionLineCommissioned" });
+  { authorize: canUpdateProductionLine, okKey: "toast.productionLineCommissioned" });
 }
 
 export async function suspendProductionLineAction(
@@ -138,7 +139,7 @@ export async function suspendProductionLineAction(
   if (denied) return denied;
   return runMutation(facilityPaths(facilityId, lineId), (token) =>
     suspendProductionLine(token, lineId, reason(formData) || undefined),
-  { okKey: "toast.productionLineSuspended" });
+  { authorize: canUpdateProductionLine, okKey: "toast.productionLineSuspended" });
 }
 
 export async function reactivateProductionLineAction(
@@ -151,7 +152,7 @@ export async function reactivateProductionLineAction(
   if (denied) return denied;
   return runMutation(facilityPaths(facilityId, lineId), (token) =>
     reactivateProductionLine(token, lineId),
-  { okKey: "toast.productionLineReactivated" });
+  { authorize: canUpdateProductionLine, okKey: "toast.productionLineReactivated" });
 }
 
 export async function loadActiveProductionLines(facilityId: string): Promise<ProductionLine[]> {
@@ -175,5 +176,5 @@ export async function decommissionProductionLineAction(
   if (denied) return denied;
   return runMutation(facilityPaths(facilityId, lineId), (token) =>
     decommissionProductionLine(token, lineId, reason(formData) || undefined),
-  { okKey: "toast.productionLineDecommissioned" });
+  { authorize: canUpdateProductionLine, okKey: "toast.productionLineDecommissioned" });
 }

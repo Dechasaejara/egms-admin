@@ -29,6 +29,11 @@ import {
   parseAnalyticsDays,
 } from "@/lib/verification-analytics-normalize";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 const DAY_OPTIONS = [7, 30, 90] as const;
 
 export default async function VerificationAnalyticsPage({

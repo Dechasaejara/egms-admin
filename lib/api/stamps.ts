@@ -1,4 +1,5 @@
 import "server-only";
+import { randomUUID } from "crypto";
 import { cache } from "react";
 import { apiListAll, apiPage, apiRequest, asReasonBody } from "@/lib/api/client";
 import type {
@@ -320,6 +321,7 @@ function transitionStamps(
     method: "POST",
     token,
     body: { stampIds, ...(reason ? { reason } : {}) },
+    idempotencyKey: randomUUID(),
   });
 }
 

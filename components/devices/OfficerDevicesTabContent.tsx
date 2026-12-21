@@ -82,9 +82,6 @@ export async function OfficerDevicesTabContent({
       {officers === null ? (
         <p className="mb-4 text-sm text-muted">{t(locale, "officerDevices.fieldOfficersForbidden")}</p>
       ) : null}
-      <p className="mb-4 max-w-3xl text-sm leading-relaxed text-ink-soft">
-        {t(locale, "officerDevices.listBody")}
-      </p>
       <DataGrid
         locale={locale}
         features={{ ...SERVER_LIST_GRID_FEATURES, edit: false }}

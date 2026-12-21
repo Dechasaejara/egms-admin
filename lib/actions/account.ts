@@ -1,5 +1,6 @@
 "use server";
 
+import { canAccessAdminPortal } from "@/lib/auth/permissions";
 import { patchProfile } from "@/lib/api/auth";
 import { resolveActionUser, isActionState } from "@/lib/actions/action-auth";
 import { runMutation, type ActionState } from "@/lib/actions/state";
@@ -24,6 +25,5 @@ export async function updateAccountProfileAction(
         middleName: middleName || undefined,
         preferredLanguageId: preferredLanguageId || undefined,
       }),
-    { layout: true, okKey: "account.profileSaved" },
-  );
+    { authorize: canAccessAdminPortal, layout: true, okKey: "account.profileSaved" });
 }

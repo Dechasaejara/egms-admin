@@ -3,13 +3,12 @@ import {
   DetailLayout as AgencyDetailLayout,
   DetailMeta as AgencyDetailMeta,
   DetailSummary as AgencyDetailSummary,
-  GridCol,
-  LayoutGrid,
   SectionTitle,
   CaptionText,
 } from "@dechasaejara/react";
 import { NavIcon } from "@/components/layout/NavIcon";
 import { DetailSectionTabs } from "@/components/ui/DetailSectionTabs";
+import { GridCol, LayoutGrid } from "@/components/ui/LayoutGrid";
 
 export function DetailLayout({
   main,

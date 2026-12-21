@@ -7,7 +7,12 @@ import {
   resetOfficerDeviceEnrollment,
 } from "@/lib/api/officer-devices";
 import { officerEnrollmentPayloadFromTokenResponse } from "@/lib/officer-enrollment-payload";
-import { mutationError, type ActionState } from "@/lib/actions/state";
+import { denyUnauthorizedMutation, mutationError, type ActionState } from "@/lib/actions/state";
+import {
+  canIssueOfficerEnrollmentToken,
+  canReassignOfficerDevice,
+  canRegisterOfficerDevice,
+} from "@/lib/auth/permissions";
 import { withAccessToken } from "@/lib/dal";
 import { revalidatePath } from "next/cache";
 
@@ -24,6 +29,8 @@ export async function registerOfficerDeviceAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const denied = await denyUnauthorizedMutation(canRegisterOfficerDevice);
+  if (denied) return denied;
   const officerId = text(formData, "officerId");
   const paths = ["/officer-devices", officerId ? `/users/${officerId}` : ""].filter(Boolean);
   try {
@@ -55,6 +62,8 @@ export async function issueOfficerDeviceEnrollmentTokenAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const denied = await denyUnauthorizedMutation(canIssueOfficerEnrollmentToken);
+  if (denied) return denied;
   const expiresRaw = optionalText(formData, "expiresInMinutes");
   const expiresInMinutes = expiresRaw ? Number(expiresRaw) : undefined;
   try {
@@ -80,6 +89,8 @@ export async function resetOfficerDeviceEnrollmentAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const denied = await denyUnauthorizedMutation(canReassignOfficerDevice);
+  if (denied) return denied;
   const reason = text(formData, "reason");
   if (reason.length < 10 || reason.length > 300) {
     return { ok: false, errorKey: "officerDevices.resetReasonInvalid" };
@@ -112,6 +123,8 @@ export async function reassignOfficerDeviceAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const denied = await denyUnauthorizedMutation(canReassignOfficerDevice);
+  if (denied) return denied;
   const officerId = text(formData, "officerId");
   try {
     const device = await withAccessToken(

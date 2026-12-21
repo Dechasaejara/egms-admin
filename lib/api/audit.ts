@@ -1,5 +1,5 @@
 import "server-only";
-import { apiRequest } from "@/lib/api/client";
+import { apiDownload, apiRequest } from "@/lib/api/client";
 import type { AuditEventsPage, AuditEvent, PageInfo } from "@/lib/api/types";
 
 const EMPTY_PAGE: PageInfo = {
@@ -58,17 +58,71 @@ export function listAuditEventsPage(
       resourceType: filters.resourceType,
       action: filters.action,
       page: filters.page,
-      pageSize: filters.pageSize,
+      limit: filters.pageSize,
     },
   }).then(normalizeAuditPage);
 }
 
-export function exportAuditEvents(
+function csvCell(value: unknown) {
+  const text = value == null ? "" : String(value);
+  if (/[",\n\r]/.test(text)) return `"${text.replaceAll('"', '""')}"`;
+  return text;
+}
+
+function rowsToCsv(rows: Record<string, unknown>[]) {
+  const keys = [...new Set(rows.flatMap((row) => Object.keys(row)))];
+  const header = keys.map(csvCell).join(",");
+  const body = rows.map((row) => keys.map((key) => csvCell(row[key])).join(","));
+  return [header, ...body].join("\n");
+}
+
+function exportRows(payload: unknown): Record<string, unknown>[] {
+  if (Array.isArray(payload)) {
+    return payload.filter((row): row is Record<string, unknown> => Boolean(row) && typeof row === "object");
+  }
+  if (payload && typeof payload === "object" && Array.isArray((payload as { data?: unknown }).data)) {
+    return ((payload as { data: unknown[] }).data).filter(
+      (row): row is Record<string, unknown> => Boolean(row) && typeof row === "object",
+    );
+  }
+  return [];
+}
+
+export async function exportAuditEvents(
   token: string,
   filters: { from: string; to: string; organizationId?: string },
 ) {
-  return apiRequest<unknown>("/admin/audit-events/export", {
+  const file = await apiDownload("/admin/audit-events/export", {
     token,
     query: filters,
   });
+  const contentType = file.contentType.toLowerCase();
+  if (contentType.includes("csv") || contentType.includes("text/plain")) {
+    return {
+      blob: file.blob,
+      contentType: "text/csv; charset=utf-8",
+      filename: file.filename.endsWith(".csv") ? file.filename : "audit-events.csv",
+    };
+  }
+  const text = await file.blob.text();
+  let payload: unknown = text;
+  try {
+    payload = JSON.parse(text);
+  } catch {
+    payload = text;
+  }
+  if (
+    payload &&
+    typeof payload === "object" &&
+    "success" in payload &&
+    "data" in payload
+  ) {
+    payload = (payload as { data: unknown }).data;
+  }
+  const csv = rowsToCsv(exportRows(payload));
+  return {
+    blob: new Blob([csv], { type: "text/csv; charset=utf-8" }),
+    contentType: "text/csv; charset=utf-8",
+    filename: "audit-events.csv",
+  };
 }

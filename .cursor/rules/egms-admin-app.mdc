@@ -1,5 +1,5 @@
 ---
-description: Thin App Router — compose features, RSC default, loading/error, no domain UI in app/
+description: Thin App Router — compose features, RSC default, thrifty fetches, no domain UI in app/
 globs: app/**/*.{ts,tsx}
 alwaysApply: false
 ---
@@ -9,11 +9,13 @@ alwaysApply: false
 - Compose: authorize/fetch via `lib/*` → render `features/<domain>/`
 - Keep `layout` / `loading` / `error` / `not-found` here; no domain forms/tables
 - RSC default; `"use client"` only on small interactive islands (never whole page for data)
-- Parallel independent reads with `Promise.all`; stream slow parts with `Suspense`
+- Fetch thrift: few EGMS calls per load; no N+1; no unbounded `Promise.all` fan-out (D4a)
+- Parallelize only a **small fixed** set of independent reads; stream slow parts with `Suspense`
+- Shared layouts: session/shell only — do not refetch domain lists for every child route
 - `params` / `searchParams` / `cookies` / `headers` — follow **installed** Next docs (often async)
 - Internal nav: `next/link`; images: `next/image`; fonts: `next/font`
 - Mutations: Server Actions preferred; `route.ts` only for real HTTP endpoints
-- No `router.push` + `router.refresh` for the same change; no skeleton→refresh loops
+- No `router.push` + `router.refresh` for the same change; no skeleton→refresh or poll storms
 
 ```tsx
 export default async function Page({ searchParams }: PageProps) {

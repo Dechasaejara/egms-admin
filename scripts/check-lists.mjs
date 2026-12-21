@@ -1,5 +1,5 @@
 /**
- * Enforces list + DAL protocols (DEV.md N3; EGMS.md P1–P2, §6).
+ * Enforces list + DAL protocols (server-first lists; contract-honest pagination).
  * Run via: npm run check:lists · merge gate: npm run verify
  */
 import fs from "node:fs";
@@ -91,7 +91,6 @@ walk(path.join(ROOT, "components"), (file) => {
 const LIST_PROTOCOL_DEFER = new Set([
   "app/(app)/catalog/page.tsx",
   "app/(app)/licenses/page.tsx",
-  "app/(app)/users/page.tsx",
   "app/(app)/roles/page.tsx",
   "app/(app)/audit/page.tsx",
   "app/(app)/integrations/page.tsx",

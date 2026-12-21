@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { OfficerDevicesTabContent } from "@/components/devices/OfficerDevicesTabContent";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";
@@ -8,6 +7,11 @@ import { parseOfficerDeviceTrustStatus } from "@/lib/officer-devices-list";
 import { t } from "@/lib/i18n";
 import { parseListPagination } from "@/lib/list-pagination";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
+
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
 
 export default async function OfficerDevicesPage({
   searchParams,
@@ -35,15 +39,8 @@ export default async function OfficerDevicesPage({
       <PageHeader
         locale={locale}
         title={t(locale, "officerDevices.listTitle")}
-        description={t(locale, "officerDevices.listBody")}
       />
       <PageListShell>
-        <p className="list-page-note">
-          {t(locale, "officerDevices.factorySeparateHint")}{" "}
-          <Link href="/devices" className="ui-link">
-            {t(locale, "nav.factoryMonitor")}
-          </Link>
-        </p>
         <OfficerDevicesTabContent
           locale={locale}
           user={user}

@@ -251,114 +251,106 @@ export function NotificationBell({ locale }: { locale: Locale }) {
       : t(locale, "notifications.open");
 
   return (
-    <HeaderChromeMenu>
-      <div className="app-notification-bell">
-        <HeaderChromeButton
-          label={bellLabel}
-          badge={badge}
-        >
-          <GridIcon name="bell" className="header-chrome-icon" />
-        </HeaderChromeButton>
+    <HeaderChromeMenu className="app-notification-bell">
+      <HeaderChromeButton label={bellLabel} badge={badge}>
+        <GridIcon name="bell" className="header-chrome-icon" />
+      </HeaderChromeButton>
 
-        <HeaderChromePanel
-          title={t(locale, "notifications.title")}
-          align="end"
-        >
-          <NotificationInboxOpenEffect
-            onOpen={onInboxPanelOpen}
-            onClose={onInboxPanelClose}
-          />
-            <div className="app-notification-panel-head">
-              {unreadCount > 0 ? (
-                <p className="app-notification-panel-meta">
-                  {t(locale, "notifications.unread", { count: unreadCount })}
-                </p>
-              ) : null}
-            </div>
-
-            {streamPaused ? (
-              <p className="app-notification-stream-note">
-                {t(locale, "notifications.streamError")}
-              </p>
-            ) : null}
-
-            {pending ? (
-              <div className="app-notification-loading">
-                <LoadingIndicator layout="compact" label={t(locale, "common.loading")} />
-              </div>
-            ) : null}
-            {error ? (
-              <p className="app-notification-meta app-notification-error">{error}</p>
-            ) : null}
-
-            {!pending && !error && items.length === 0 ? (
-              <p className="app-notification-meta">{t(locale, "notifications.empty")}</p>
-            ) : null}
-
-            {!pending && !error && items.length ? (
-              <ul className="app-notification-list">
-                {items.map((notification) => {
-                  const href = notificationHref(notification);
-                  const unread = isNotificationUnread(notification);
-                  const title = notificationTitle(notification);
-                  const preview = notificationPreview(notification);
-                  const content = (
-                    <>
-                      <span className="app-notification-item-title">{title}</span>
-                      {preview && preview !== title ? (
-                        <span className="app-notification-item-body">{preview}</span>
-                      ) : null}
-                      <span className="app-notification-item-meta">
-                        {formatDate(notification.createdAt, locale)}
-                      </span>
-                    </>
-                  );
-
-                  return (
-                    <li
-                      key={notification.id}
-                      className={[
-                        "app-notification-item",
-                        unread ? "is-unread" : "",
-                      ]
-                        .filter(Boolean)
-                        .join(" ")}
-                    >
-                      {href ? (
-                        <Link
-                          href={href}
-                          className="app-notification-item-link"
-                          onClick={() => {
-                            void handleMarkRead(notification);
-                            closeHeaderDropdown();
-                          }}
-                        >
-                          {content}
-                        </Link>
-                      ) : (
-                        <button
-                          type="button"
-                          className="app-notification-item-link"
-                          onClick={() => void handleMarkRead(notification)}
-                        >
-                          {content}
-                        </button>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : null}
+      <HeaderChromePanel title={t(locale, "notifications.title")} align="end">
+        <NotificationInboxOpenEffect
+          onOpen={onInboxPanelOpen}
+          onClose={onInboxPanelClose}
+        />
+        <div className="app-notification-panel-head">
+          {unreadCount > 0 ? (
             <p className="app-notification-panel-meta">
-              <Link
-                href="/notifications/preferences"
-                onClick={() => closeHeaderDropdown()}
-              >
-                {t(locale, "notifications.preferences")}
-              </Link>
+              {t(locale, "notifications.unread", { count: unreadCount })}
             </p>
-        </HeaderChromePanel>
-      </div>
+          ) : null}
+        </div>
+
+        {streamPaused ? (
+          <p className="app-notification-stream-note">
+            {t(locale, "notifications.streamError")}
+          </p>
+        ) : null}
+
+        {pending ? (
+          <div className="app-notification-loading">
+            <LoadingIndicator layout="compact" label={t(locale, "common.loading")} />
+          </div>
+        ) : null}
+        {error ? (
+          <p className="app-notification-meta app-notification-error">{error}</p>
+        ) : null}
+
+        {!pending && !error && items.length === 0 ? (
+          <p className="app-notification-meta">{t(locale, "notifications.empty")}</p>
+        ) : null}
+
+        {!pending && !error && items.length ? (
+          <ul className="app-notification-list">
+            {items.map((notification) => {
+              const href = notificationHref(notification);
+              const unread = isNotificationUnread(notification);
+              const title = notificationTitle(notification);
+              const preview = notificationPreview(notification);
+              const content = (
+                <>
+                  <span className="app-notification-item-title">{title}</span>
+                  {preview && preview !== title ? (
+                    <span className="app-notification-item-body">{preview}</span>
+                  ) : null}
+                  <span className="app-notification-item-meta">
+                    {formatDate(notification.createdAt, locale)}
+                  </span>
+                </>
+              );
+
+              return (
+                <li
+                  key={notification.id}
+                  className={[
+                    "app-notification-item",
+                    unread ? "is-unread" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                >
+                  {href ? (
+                    <Link
+                      href={href}
+                      className="app-notification-item-link"
+                      onClick={() => {
+                        void handleMarkRead(notification);
+                        closeHeaderDropdown();
+                      }}
+                    >
+                      {content}
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      className="app-notification-item-link"
+                      onClick={() => void handleMarkRead(notification)}
+                    >
+                      {content}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+        <p className="app-notification-panel-meta">
+          <Link
+            href="/notifications/preferences"
+            onClick={() => closeHeaderDropdown()}
+          >
+            {t(locale, "notifications.preferences")}
+          </Link>
+        </p>
+      </HeaderChromePanel>
     </HeaderChromeMenu>
   );
 }

@@ -6,6 +6,7 @@ import {
   canManageBroadcasts,
   canManageNotifications,
   canReadCompliance,
+  canReadFieldOfficers,
   canReadSchedules,
   hasAdminSystem,
   isPlatformAdmin,
@@ -30,6 +31,7 @@ export function navAccessForUser(user: AuthUser): NavAccess {
       !hasAdminSystem(user) &&
       !isPlatformAdmin(user),
     officerDevices: canAccessOfficerDevicesNav(user),
+    fieldOfficers: canReadFieldOfficers(user),
   };
 }
 

@@ -313,7 +313,7 @@
     },
     {
       "id": "access",
-      "labelKey": "nav.access",
+      "labelKey": "nav.identity",
       "icon": "users",
       "children": [
         {
@@ -323,11 +323,11 @@
           "icon": "users"
         },
         {
-          "id": "officerReaders",
-          "href": "/officer-devices",
-          "labelKey": "nav.officerReaders",
-          "icon": "line",
-          "officerDevicesOnly": true
+          "id": "fieldOfficers",
+          "href": "/field-officers",
+          "labelKey": "nav.fieldOfficers",
+          "icon": "users",
+          "fieldOfficersOnly": true
         },
         {
           "id": "roles",
@@ -337,11 +337,11 @@
           "adminOnly": true
         },
         {
-          "id": "permissions",
-          "href": "/permissions",
-          "labelKey": "nav.permissions",
-          "icon": "users",
-          "adminOnly": true
+          "id": "officerReaders",
+          "href": "/officer-devices",
+          "labelKey": "nav.officerReaders",
+          "icon": "line",
+          "officerDevicesOnly": true
         },
         {
           "id": "audit",

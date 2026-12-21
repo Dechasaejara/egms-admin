@@ -15,7 +15,7 @@ import { safeRedirectPath } from "@/lib/auth/access-token";
 import { sanitizeLoginErrorDetail } from "@/lib/auth/session-refresh-policy";
 import { Button } from "@dechasaejara/react";
 import { t, type Locale } from "@/lib/i18n";
-import { LoginShieldIcon } from "@/components/auth/LoginIcons";
+import { LoginShieldIcon } from "@/features/auth/components/LoginIcons";
 import Link from "next/link";
 
 const CALLBACK_TIMEOUT_MS = 45_000;

@@ -1,5 +1,7 @@
 "use server";
 
+import { canApproveOrganization, canCreateOrganization, canManageOrganizationMembers, canUpdateOrganization } from "@/lib/auth/permissions";
+
 import {
   activateOrganizationMember,
   approveOrganization,
@@ -42,6 +44,8 @@ export async function submitOrgAction(
   return runMutation(`/organizations/${id}`, (token) => submitOrganization(token, id), {
     layout: true,
     okKey: "toast.organizationSubmitted",
+    authorize: canUpdateOrganization,
+
   });
 }
 
@@ -52,7 +56,7 @@ export async function submitKycAction(
 ) {
   return runMutation(`/organizations/${id}`, (token) =>
     submitOrganizationKyc(token, id),
-  { okKey: "toast.organizationKycSubmitted" });
+  { authorize: canUpdateOrganization, okKey: "toast.organizationKycSubmitted" });
 }
 
 export async function verifyKycAction(
@@ -62,7 +66,7 @@ export async function verifyKycAction(
 ) {
   return runMutation(`/organizations/${id}`, (token) =>
     verifyOrganizationKyc(token, id, { notes: reason(formData) || undefined }),
-  { okKey: "toast.organizationKycVerified" });
+  { authorize: canApproveOrganization, okKey: "toast.organizationKycVerified" });
 }
 
 export async function rejectKycAction(
@@ -72,7 +76,7 @@ export async function rejectKycAction(
 ) {
   return runMutation(`/organizations/${id}`, (token) =>
     rejectOrganizationKyc(token, id, { notes: reason(formData) || undefined }),
-  { okKey: "toast.organizationKycRejected" });
+  { authorize: canApproveOrganization, okKey: "toast.organizationKycRejected" });
 }
 
 export async function approveOrgAction(
@@ -83,6 +87,8 @@ export async function approveOrgAction(
   return runMutation(`/organizations/${id}`, (token) => approveOrganization(token, id), {
     layout: true,
     okKey: "toast.organizationApproved",
+    authorize: canApproveOrganization,
+
   });
 }
 
@@ -93,7 +99,7 @@ export async function suspendOrgAction(
 ) {
   return runMutation(`/organizations/${id}`, (token) =>
     suspendOrganization(token, id, reason(formData) || undefined),
-  { okKey: "toast.organizationSuspended" });
+  { authorize: canApproveOrganization, okKey: "toast.organizationSuspended" });
 }
 
 export async function reactivateOrgAction(
@@ -103,7 +109,7 @@ export async function reactivateOrgAction(
 ) {
   return runMutation(`/organizations/${id}`, (token) =>
     reactivateOrganization(token, id),
-  { okKey: "toast.organizationReactivated" });
+  { authorize: canApproveOrganization, okKey: "toast.organizationReactivated" });
 }
 
 export async function closeOrgAction(
@@ -113,7 +119,7 @@ export async function closeOrgAction(
 ) {
   return runMutation(`/organizations/${id}`, (token) =>
     closeOrganization(token, id, reason(formData) || undefined),
-  { okKey: "toast.organizationClosed" });
+  { authorize: canApproveOrganization, okKey: "toast.organizationClosed" });
 }
 
 export async function inviteMemberAction(
@@ -131,7 +137,7 @@ export async function inviteMemberAction(
   const roleCode = textField(formData, "roleCode");
   return runMutation(`/organizations/${organizationId}`, (token) =>
     inviteOrganizationMember(token, organizationId, { userId, roleCode }),
-  { okKey: "toast.memberInvited" });
+  { authorize: canManageOrganizationMembers, okKey: "toast.memberInvited" });
 }
 
 export async function activateMemberAction(
@@ -146,8 +152,7 @@ export async function activateMemberAction(
       `/organizations/${organizationId}/members/${membershipId}`,
     ],
     (token) => activateOrganizationMember(token, organizationId, membershipId),
-    { okKey: "toast.memberActivated" },
-  );
+    { authorize: canManageOrganizationMembers, okKey: "toast.memberActivated" });
 }
 
 export async function removeMemberAction(
@@ -159,8 +164,7 @@ export async function removeMemberAction(
   return runMutation(
     [`/organizations/${organizationId}`, `/organizations/${organizationId}/members/${membershipId}`],
     (token) => removeOrganizationMember(token, organizationId, membershipId),
-    { okKey: "toast.memberRemoved" },
-  );
+    { authorize: canManageOrganizationMembers, okKey: "toast.memberRemoved" });
 }
 
 export async function createOrganizationAction(
@@ -180,12 +184,14 @@ export async function createOrganizationAction(
     return runMutation("/organizations", (token) => createOrganization(token, input), {
       layout: true,
       okKey: "toast.organizationCreated",
+      authorize: canCreateOrganization,
+
     });
   }
   return runRedirect(async (token) => {
     const organization = await createOrganization(token, input);
     return `/organizations/${organization.id}`;
-  });
+  }, canCreateOrganization);
 }
 
 function organizationInputFromForm(formData: FormData) {
@@ -220,9 +226,8 @@ export async function updateOrganizationAction(
     `/organizations/${id}`,
     (token) => updateOrganization(token, id, input),
     formData.get("_modal") === "1"
-      ? { layout: true, okKey: "toast.organizationUpdated" }
-      : { okKey: "toast.organizationUpdated" },
-  );
+      ? { authorize: canUpdateOrganization, layout: true, okKey: "toast.organizationUpdated" }
+      : { authorize: canUpdateOrganization, okKey: "toast.organizationUpdated" });
 }
 
 export async function setOrganizationAction(formData: FormData) {

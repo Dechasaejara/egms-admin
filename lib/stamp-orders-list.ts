@@ -29,6 +29,5 @@ export function stampOrderStatusFacetOptions(locale: Locale) {
   return STAMP_ORDER_LIST_STATUSES.map((status) => ({
     value: status,
     label: statusLabel(locale, status),
-    searchText: [status, statusLabel(locale, status)].join(" "),
   }));
 }

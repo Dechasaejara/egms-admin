@@ -1,16 +1,16 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { AppShell } from "@/components/layout/AppShell";
-import {
-  ShellLocaleSwitcher,
-  ShellPlatformBanner,
-  ShellPlatformModeNotifier,
-} from "@/components/layout/AppShellReference";
 import { LocaleSwitcher } from "@/components/layout/LocaleSwitcher";
 import { GatewayUnreachableScreen } from "@/components/layout/GatewayUnreachableScreen";
+import {
+  PlatformBanner,
+  PlatformModeStatePatch,
+} from "@/components/platform/PlatformMode";
 import { getApiBaseUrl } from "@/lib/api/config";
 import { ApiError } from "@/lib/api/client";
+import { loadAppShellData } from "@/lib/app-shell-data";
 import { isSignInCheckConflict } from "@/lib/auth/sign-in-check-conflict";
 import { isSessionRenewTransient } from "@/lib/auth/session-renew-error";
 import { serializeAuthUser } from "@/lib/auth/serialize-user";
@@ -18,11 +18,13 @@ import { requireAdminPortalSession } from "@/lib/dal";
 import { getLocale } from "@/lib/i18n/server";
 import { rethrowIfNext } from "@/lib/query";
 
-/** Session + shell — streamed inside layout Suspense so post-login navigation shows skeletons, not a blank document. */
+/** Session + shell chrome — one shell fetch, parallel with session. */
 export async function AppLayoutSession({ children }: { children: ReactNode }) {
   const locale = await getLocale();
   let user;
   let pathname: string;
+  let languages;
+  let platform;
   try {
     const [session, resolvedPathname] = await Promise.all([
       requireAdminPortalSession(),
@@ -30,6 +32,9 @@ export async function AppLayoutSession({ children }: { children: ReactNode }) {
     ]);
     ({ user } = session);
     pathname = resolvedPathname;
+    const shell = await loadAppShellData();
+    languages = shell.languages;
+    platform = shell.platform;
   } catch (error) {
     rethrowIfNext(error);
     if (error instanceof ApiError) {
@@ -68,22 +73,16 @@ export async function AppLayoutSession({ children }: { children: ReactNode }) {
       user={serializeAuthUser(user)}
       pathname={pathname}
       locale={locale}
-      languages={[]}
-      platform={null}
+      languages={languages}
+      platform={platform}
       localeSwitcher={
-        <Suspense fallback={<LocaleSwitcher locale={locale} languages={[]} />}>
-          <ShellLocaleSwitcher locale={locale} />
-        </Suspense>
+        <LocaleSwitcher locale={locale} languages={languages} />
       }
-      platformBanner={
-        <Suspense fallback={null}>
-          <ShellPlatformBanner locale={locale} />
-        </Suspense>
-      }
+      platformBanner={<PlatformBanner locale={locale} status={platform} />}
       platformModeSync={
-        <Suspense fallback={null}>
-          <ShellPlatformModeNotifier />
-        </Suspense>
+        <PlatformModeStatePatch
+          restrictsWrites={Boolean(platform?.restrictsWrites)}
+        />
       }
     >
       {children}

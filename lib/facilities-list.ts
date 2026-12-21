@@ -20,7 +20,6 @@ export function facilityStatusFacetOptions(locale: Locale) {
   return FACILITY_LIST_STATUSES.map((status) => ({
     value: status,
     label: statusLabel(locale, status),
-    searchText: [status, statusLabel(locale, status)].join(" "),
   }));
 }
 

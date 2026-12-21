@@ -16,9 +16,13 @@ export type DataGridCreate = {
   form: ReactNode;
 };
 
-/** EGMS per-row edit forms — mapped to DS `onEditRow` + FormModal. */
+/**
+ * EGMS row edit — prefer `renderForm(id)` (one form when opened).
+ * `forms` map kept for legacy lists; avoid prebuilding every row.
+ */
 export type DataGridEdit = {
   title: string;
   description?: string;
-  forms: Record<string, ReactNode>;
+  forms?: Record<string, ReactNode>;
+  renderForm?: (id: string) => ReactNode;
 };

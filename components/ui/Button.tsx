@@ -69,6 +69,8 @@ type SharedProps = {
   loadingLabel?: string;
   icon?: ReactNode;
   iconPosition?: "start" | "end";
+  iconOnly?: boolean;
+  asChild?: boolean;
   children?: ReactNode;
 };
 
@@ -85,7 +87,9 @@ export function Button({
   loading = false,
   loadingLabel,
   icon,
-  iconPosition = "start",
+  iconPosition = "end",
+  iconOnly = false,
+  asChild = false,
   children,
   className,
   disabled,
@@ -94,23 +98,25 @@ export function Button({
 }: ButtonProps) {
   const resolvedAppearance = resolveAppearance(variant, appearance);
   const agencyVariant = mapVariant(variant, resolvedAppearance);
-  const leading = iconPosition !== "end" ? icon : undefined;
-  const trailing = iconPosition === "end" ? icon : undefined;
+  const leading = !asChild && iconPosition !== "end" ? icon : undefined;
+  const trailing = !asChild && iconPosition === "end" ? icon : undefined;
 
   return (
     <AgencyButton
-      type={type}
+      type={asChild ? undefined : type}
       variant={agencyVariant}
       size={mapSize(size)}
       loading={loading}
       loadingText={loadingLabel}
       leadingIcon={leading}
       trailingIcon={trailing}
+      iconOnly={iconOnly}
       fullWidth={layout === "full"}
+      asChild={asChild}
       disabled={disabled}
       className={cx(
         variant === "create" && "create-btn",
-        variant === "create" && compact && "data-grid-create-btn",
+        variant === "create" && compact && "agency-data-grid-create-btn",
         tone === "inverse" && "btn-tone-inverse",
         className,
       )}
@@ -156,7 +162,7 @@ export function ButtonLink({
       asChild
       className={cx(
         variant === "create" && "create-btn",
-        variant === "create" && compact && "data-grid-create-btn",
+        variant === "create" && compact && "agency-data-grid-create-btn",
         tone === "inverse" && "btn-tone-inverse",
         className,
       )}

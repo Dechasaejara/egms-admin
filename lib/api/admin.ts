@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { apiListAll, apiPage, apiRequest } from "@/lib/api/client";
 import type {
   AdminPermission,
@@ -25,18 +26,21 @@ async function adminCollection<T>(token: string, path: string) {
   return result.data;
 }
 
-export function listAdminRoles(token: string) {
+export const listAdminRoles = cache(async function listAdminRoles(token: string) {
   return adminCollection<AdminRole>(token, "/admin/roles");
-}
+});
 
 /** @deprecated Prefer `listAdminRoles` — OpenAPI lists roles without pagination. */
 export async function listAdminRolesPage(token: string) {
   return apiPage<AdminRole>("/admin/roles", { token });
 }
 
-export function getAdminRole(token: string, id: string) {
+export const getAdminRole = cache(async function getAdminRole(
+  token: string,
+  id: string,
+) {
   return apiRequest<AdminRole>(`/admin/roles/${id}`, { token });
-}
+});
 
 export function createAdminRole(
   token: string,
@@ -76,9 +80,11 @@ export function deleteAdminRole(token: string, id: string) {
   return apiRequest<unknown>(`/admin/roles/${id}`, { method: "DELETE", token });
 }
 
-export function listAdminPermissions(token: string) {
+export const listAdminPermissions = cache(async function listAdminPermissions(
+  token: string,
+) {
   return adminCollection<AdminPermission>(token, "/admin/permissions");
-}
+});
 
 export function createAdminPermission(
   token: string,

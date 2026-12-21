@@ -16,6 +16,11 @@ import { t } from "@/lib/i18n";
 import { query } from "@/lib/query";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export default async function IntegrationRequestPage({
   params,
 }: {
@@ -45,9 +50,9 @@ export default async function IntegrationRequestPage({
         description={t(locale, "ops.integrationsBody")}
         breadcrumbLabels={{ [id]: row.operation ?? id.slice(0, 8) }}
         actions={
-          <Link href="/integrations" className="btn btn-ghost">
+          <ButtonLink href="/integrations" variant="ghost">
             {t(locale, "ops.integrationsBackToList")}
-          </Link>
+          </ButtonLink>
         }
       />
       <DetailLayout

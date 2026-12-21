@@ -1,10 +1,10 @@
 ---
-description: Server lib — API envelope, auth/DAL, permissions; no client credentials or duplicate endpoints
+description: Server lib — API thrift, envelope, auth/DAL; no fan-out storms or client credentials
 globs: lib/**/*.{ts,tsx}
 alwaysApply: false
 ---
 
-# lib/ — server boundary
+# lib/ — server boundary + request thrift
 
 - Mark privileged modules `server-only`; browser never holds service credentials
 - EGMS only via `lib/api/*` — envelope, `page`/`limit`, codes from `egms-docs`
@@ -13,8 +13,16 @@ alwaysApply: false
 - Every mutation path: authenticate → validate → authorize (`/auth/me` + ownership) → act → revalidate
 - UI hide ≠ authorization; Proxy redirects are not the permission system
 - No duplicate endpoint logic outside `lib/api/*`; no invented fields vs `egms-docs`
-- Cache only with documented freshness; never share user-specific data across users
 - Prefer DTOs/minimal fields; treat IDs and bodies as untrusted
+
+## Efficient communication (D4a)
+
+- Prefer one list/detail (or batched) call over per-row / per-card gateway hits
+- Never unbounded `Promise.all` over orgs/rows against EGMS — cap concurrency and total fan-out
+- Dedupe session, `/auth/me`, shell, and reference reads via existing helpers / `React.cache` / short durable cache
+- Cache only with documented freshness; never share user-specific data across users
+- On `429` / `ThrottleException` / `TOO_MANY_REQUESTS`: use `lib/api/rate-limit`, back off, no retry storms
+- Layout/shell helpers must stay thin — no heavy domain lists in shared chrome
 
 ```ts
 import "server-only";

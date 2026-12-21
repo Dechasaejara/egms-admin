@@ -1,5 +1,6 @@
 "use server";
 
+import { hasAdminSystem } from "@/lib/auth/permissions";
 import {
   setComplianceRuleEnabled,
   upsertComplianceRule,
@@ -37,13 +38,15 @@ export async function upsertComplianceRuleAction(
   if (formData.get("_modal") === "1") {
     return runMutation("/compliance-rules", (token) => upsertComplianceRule(token, input), {
       okKey: "toast.complianceRuleSaved",
+      authorize: hasAdminSystem,
+
     });
   }
 
   return runRedirect(async (token) => {
     await upsertComplianceRule(token, input);
     return `/compliance-rules/${encodeURIComponent(code)}`;
-  });
+  }, hasAdminSystem);
 }
 
 export async function setComplianceRuleEnabledAction(
@@ -55,6 +58,5 @@ export async function setComplianceRuleEnabledAction(
   return runMutation(
     [`/compliance-rules`, `/compliance-rules/${encodeURIComponent(code)}`],
     (token) => setComplianceRuleEnabled(token, code, enabled),
-    { okKey: "toast.complianceRuleSaved" },
-  );
+    { authorize: hasAdminSystem, okKey: "toast.complianceRuleSaved" });
 }

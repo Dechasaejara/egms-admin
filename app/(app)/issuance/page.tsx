@@ -16,6 +16,11 @@ import { query } from "@/lib/query";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { isDotcodeIssuanceEnabled, dotcodeIssuanceMode } from "@/lib/dotcode-issuance";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 function yesNo(locale: Locale, value?: boolean) {
   return value ? t(locale, "admin.enabled") : "—";
 }

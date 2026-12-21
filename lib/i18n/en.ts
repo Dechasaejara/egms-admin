@@ -111,7 +111,7 @@ export const en = {
     compliance: "Compliance",
     alerts: "Alerts",
     cases: "Cases",
-    roles: "Roles",
+    roles: "Roles & permissions",
     featureFlags: "Flags",
     exciseTariffs: "Excise rates",
     complianceRules: "Compliance rules",
@@ -146,6 +146,32 @@ export const en = {
     integrations: "Integrations",
     issuance: "Issuance",
     officerReaders: "Field readers",
+    fieldOfficers: "Field officers",
+  },
+  fieldOfficers: {
+    title: "Field officers",
+    description:
+      "Tax-onboarded enforcement users who verify stamps and work field assignments.",
+    create: "Onboard field officer",
+    createHint:
+      "Creates an ACTIVE field officer with the system field_officer role. The initial password comes from server configuration — hand it over out of band; it is never returned by the API.",
+    usernameHint: "Login id — e.g. officer.abebe (no spaces).",
+    phone: "Phone",
+    empty: "No field officers.",
+    editTitle: "Change field officer status",
+    editBody:
+      "Valid operational transitions only. Reason is required for leave, suspension, and deactivation.",
+    columnOfficer: "Field officer",
+    newStatus: "New status",
+    reason: "Reason",
+    reasonHint: "Required for on leave, suspended, and deactivated.",
+    reasonRequired: "Enter a reason for this status change.",
+    updateStatus: "Update status",
+    deactivatedHint:
+      "This field officer is deactivated. Status changes are closed.",
+    lockedHint:
+      "Temporary-password expiry locked this field officer. Use password reset on the detail page — do not change operational status here.",
+    noStatusActions: "No status changes are available for this field officer.",
   },
   officerDevices: {
     listTitle: "Field officer readers",
@@ -162,10 +188,6 @@ export const en = {
       "Device code is linked; trust stays UNKNOWN until the phone enrolls. Enrollment JSON `deviceId` matches Device ID (record id) on this page.",
     trustStepEnroll: "Phone enrollment",
     trustStepEnrollBody: "The enforcement app consumes the token and proves hardware backing.",
-    listBody:
-      "Register handheld enforcement readers and link them to active field officers. Enrollment happens on the phone, not in this console. The gateway supports list, register, enrollment tokens, enrollment reset, and reassign — not edit or delete on an existing reader record.",
-    factorySeparateHint:
-      "Enforcement handheld readers are not factory LINE/HANDHELD printers — those register under",
     registerNeedsActiveOfficer:
       "Register an ACTIVE field officer first, then return here to link a reader.",
     registerNeedsFieldOfficers:
@@ -454,6 +476,8 @@ export const en = {
     invalidJson: "Invalid JSON.",
     invalidNumber: "Enter a valid number.",
     invalidEmail: "Enter a valid email address.",
+    invalidUsername:
+      "Username must be 2–64 characters: letters, numbers, dots, underscores, or hyphens — no spaces (e.g. eden.eshetu).",
     minMaxLength: "Minimum length cannot exceed maximum length.",
     requiredKey: "Key is required.",
     requiredValue: "Value is required.",
@@ -482,6 +506,9 @@ export const en = {
     memberActivated: "Member activated.",
     memberRemoved: "Member removed.",
     userCreated: "User account created. Copy the one-time password now.",
+    fieldOfficerCreated:
+      "Field officer onboarded. Hand over the configured initial password out of band.",
+    fieldOfficerStatusUpdated: "Field officer status updated.",
     userUpdated: "User profile updated.",
     userActivated: "User account activated.",
     userSuspended: "User account suspended.",
@@ -950,6 +977,7 @@ export const en = {
     register: "Register organization",
     search: "Search by name, TIN, or organization code",
     empty: "No organizations found.",
+    kyc: "KYC",
     onboardTitle: "Register an organization",
     onboardBody:
       "Create the first organization record, then submit it for KYC and approval.",
@@ -1765,6 +1793,9 @@ export const en = {
       "Identity provider unreachable. The local password was not changed — try again.",
     createKeycloakUnreachable:
       "Identity provider unreachable. No user was created — try again.",
+    createKeycloakRejected:
+      "Identity provider rejected this account. Use a login username without spaces (e.g. eden.eshetu) and a unique email.",
+    usernameHint: "Login id for Keycloak — e.g. eden.eshetu (no spaces).",
     deactivatedHint: "This account is deactivated. Lifecycle actions are closed.",
     empty: "No users.",
     search: "Search users",
@@ -1994,6 +2025,11 @@ export const en = {
       "Generate UIDs for approved stamp batches. Only one active policy matches each batch.",
   },
   status: {
+    APPLICATION: "Application",
+    PENDING_VERIFICATION: "Pending verification",
+    NOT_STARTED: "Not started",
+    PENDING: "Pending",
+    VERIFIED: "Verified",
     DRAFT: "Draft",
     SUBMITTED: "Submitted",
     UNDER_REVIEW: "Under review",
@@ -2006,6 +2042,10 @@ export const en = {
     DISABLED: "Disabled",
     ROLLOUT: "Rollout",
     SUSPENDED: "Suspended",
+    ON_LEAVE: "On leave",
+    DEACTIVATED: "Deactivated",
+    LOCKED: "Locked",
+    INVITED: "Invited",
     CLOSED: "Closed",
     ISSUED: "Issued",
     REQUESTED: "Requested",
@@ -2218,6 +2258,9 @@ export const en = {
     setStatus: "Set status",
   },
   admin: {
+    accessControlTitle: "Roles & permissions",
+    accessControlBody:
+      "Define roles, then attach permissions from the catalog. System roles cannot be deleted; super_admin must keep admin:system.",
     rolesTitle: "Roles",
     rolesBody:
       "Seeded and custom roles. System roles cannot be deleted. Permissions are chosen by description; submit their ids. super_admin must keep admin:system.",

@@ -1,5 +1,7 @@
 "use server";
 
+import { canApproveProduct, canCreateProduct, canUpdateProduct } from "@/lib/auth/permissions";
+
 import {
   addProductPackaging,
   addProductVariant,
@@ -108,8 +110,7 @@ export async function createProductAction(
           ...input,
           organizationId,
         }),
-      { layout: true, okKey: "toast.productCreated" },
-    );
+      { authorize: canCreateProduct, layout: true, okKey: "toast.productCreated" });
   }
   return runRedirect(async (token) => {
     const product = await createProduct(token, {
@@ -117,7 +118,7 @@ export async function createProductAction(
       organizationId,
     });
     return `/catalog/${product.id}`;
-  });
+  }, canCreateProduct);
 }
 
 export async function updateProductAction(
@@ -142,9 +143,8 @@ export async function updateProductAction(
           : undefined,
       }),
     formData.get("_modal") === "1"
-      ? { layout: true, okKey: "toast.productUpdated" }
-      : { okKey: "toast.productUpdated" },
-  );
+      ? { authorize: canUpdateProduct, layout: true, okKey: "toast.productUpdated" }
+      : { authorize: canUpdateProduct, okKey: "toast.productUpdated" });
 }
 
 export async function submitProductAction(
@@ -156,6 +156,8 @@ export async function submitProductAction(
   if (isActionState(auth)) return auth;
   return runMutation(`/catalog/${id}`, (token) => submitProduct(token, id), {
     okKey: "toast.productSubmitted",
+    authorize: canCreateProduct,
+
   });
 }
 
@@ -168,7 +170,7 @@ export async function approveProductAction(
   if (isActionState(auth)) return auth;
   return runMutation(`/catalog/${id}`, (token) =>
     approveProduct(token, id, reason(formData) || undefined),
-  { okKey: "toast.productApproved" });
+  { authorize: canApproveProduct, okKey: "toast.productApproved" });
 }
 
 export async function rejectProductAction(
@@ -180,7 +182,7 @@ export async function rejectProductAction(
   if (isActionState(auth)) return auth;
   return runMutation(`/catalog/${id}`, (token) =>
     rejectProduct(token, id, reason(formData) || undefined),
-  { okKey: "toast.productRejected" });
+  { authorize: canApproveProduct, okKey: "toast.productRejected" });
 }
 
 export async function suspendProductAction(
@@ -192,7 +194,7 @@ export async function suspendProductAction(
   if (isActionState(auth)) return auth;
   return runMutation(`/catalog/${id}`, (token) =>
     suspendProduct(token, id, reason(formData) || undefined),
-  { okKey: "toast.productUpdated" });
+  { authorize: canApproveProduct, okKey: "toast.productUpdated" });
 }
 
 export async function discontinueProductAction(
@@ -204,6 +206,8 @@ export async function discontinueProductAction(
   if (isActionState(auth)) return auth;
   return runMutation(`/catalog/${id}`, (token) => discontinueProduct(token, id), {
     okKey: "toast.productDiscontinued",
+    authorize: canApproveProduct,
+
   });
 }
 
@@ -232,7 +236,7 @@ export async function addVariantAction(
   };
   return runMutation(`/catalog/${productId}`, (token) =>
     addProductVariant(token, productId, input),
-  { okKey: "toast.variantUpdated" });
+  { authorize: canUpdateProduct, okKey: "toast.variantUpdated" });
 }
 
 export async function addPackagingAction(
@@ -256,6 +260,6 @@ export async function addPackagingAction(
         ? Number(formData.get("unitsPerParent"))
         : undefined,
     }),
-  { okKey: "toast.packagingUpdated" });
+  { authorize: canUpdateProduct, okKey: "toast.packagingUpdated" });
 }
 

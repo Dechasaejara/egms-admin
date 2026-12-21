@@ -5,10 +5,12 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  Tooltip,
 } from "@dechasaejara/react";
 import { cx } from "@dechasaejara/utils";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { forwardRef } from "react";
+import { Button } from "@/components/ui/Button";
 
 /** Closes any open header DS dropdown (Escape is handled by `DropdownMenu`). */
 export function closeHeaderDropdown() {
@@ -52,37 +54,35 @@ export const HeaderChromeButton = forwardRef<
     badge?: string;
     children: ReactNode;
     className?: string;
-    /** Wider account chip (avatar + optional name). */
-    profile?: boolean;
-  } & Omit<ComponentPropsWithoutRef<"button">, "children">
+  } & Omit<ComponentPropsWithoutRef<"button">, "children" | "className">
 >(function HeaderChromeButton(
-  { label, badge, children, className = "", profile = false, ...props },
+  { label, badge, children, className = "", ...props },
   ref,
 ) {
   return (
-    <DropdownMenuTrigger
-      ref={ref}
-      className={cx(
-        "agency-dropdown-trigger agency-button agency-button--ghost agency-button--sm",
-        "header-chrome-btn header-chrome-btn-unified",
-        profile
-          ? "header-chrome-btn-profile egms-admin-header-account-trigger"
-          : "egms-admin-header-tool",
-        className,
-      )}
-      data-variant="ghost"
-      data-size="sm"
-      data-icon-only={profile ? undefined : ""}
-      aria-label={label}
-      {...props}
-    >
-      {children}
-      {badge ? (
-        <span className="header-chrome-badge" aria-hidden>
-          {badge}
-        </span>
-      ) : null}
-    </DropdownMenuTrigger>
+    <Tooltip content={label} side="bottom">
+      <Button
+        asChild
+        variant="ghost"
+        size="sm"
+        iconOnly
+        className={cx("egms-admin-header-control", className)}
+      >
+        <DropdownMenuTrigger
+          ref={ref}
+          className="header-chrome-btn header-chrome-btn-unified"
+          aria-label={label}
+          {...props}
+        >
+          {children}
+          {badge ? (
+            <span className="header-chrome-badge" aria-hidden>
+              {badge}
+            </span>
+          ) : null}
+        </DropdownMenuTrigger>
+      </Button>
+    </Tooltip>
   );
 });
 

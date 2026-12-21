@@ -77,6 +77,13 @@ const ICONS: Record<string, ReactNode> = {
   ),
   chevron: <path d="M9 6l6 6-6 6" />,
   chevronDown: <path d="M6 9l6 6 6-6" />,
+  menu: (
+    <>
+      <path d="M4 7h16" />
+      <path d="M4 12h16" />
+      <path d="M4 17h16" />
+    </>
+  ),
   collapse: (
     <>
       <path d="M15 6l-6 6 6 6" />

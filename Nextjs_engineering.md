@@ -1,9 +1,9 @@
 # Next.js Engineering Standards (EGMS deep reference)
 
 **Not an always-on Cursor rule.** Loaded on demand via skill `egms-admin-engineering`.  
-Everyday constraints live in `.cursor/rules/` (north star + `app` / `features` / `lib` / `ui` packs) and `decissions.md`.
+Everyday constraints: slim `AGENTS.md` + folder rules (`app` / `features` / `lib` / `ui`). Project locks: skill → `egms-locks.md`. Installed Next docs win on framework mechanics.
 
-**EGMS overrides:** no required `src/`; thin `app/` + `features/<domain>/`; UI only through `@/components/ui` adapters to `@dechasaejara/*` (DS gaps → human publishes); RSC + URL state before client caches/stores.
+**EGMS overrides:** no required `src/`; thin `app/` + `features/<domain>/`; direct `@dechasaejara/*` OK (`components/ui` = composites / real wrappers); DS gaps → human publishes; RSC + URL state before client caches/stores.
 
 ---
 

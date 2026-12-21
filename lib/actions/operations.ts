@@ -1,5 +1,6 @@
 "use server";
 
+import { hasAdminSystem, canManagePayments, canApproveStampReconciliation, canManageFactoryDevice, canOperateProductionLine, canRegisterFactoryDevice, canUpdateProductionLine, canManagePrintPool, canCreateTrace, canUpdateTrace, canCreateDistribution, canUpdateDistribution } from "@/lib/auth/permissions";
 import { revalidatePath } from "next/cache";
 import {
   activateEdgeGateway,
@@ -71,7 +72,7 @@ import {
   resolveActionUser,
   type DeviceLifecycleScope,
 } from "@/lib/actions/action-auth";
-import { mutationError, runMutation, type ActionState } from "@/lib/actions/state";
+import { denyUnauthorizedMutation, mutationError, runMutation, type ActionState } from "@/lib/actions/state";
 import { loadDeviceMonitorDetail } from "@/lib/api/device-monitor";
 import { withAccessToken } from "@/lib/dal";
 import { canShowPrinterRunControls } from "@/lib/monitor-device";
@@ -131,6 +132,8 @@ export async function runUsageInvoicesAction(
   if (denied) return denied;
   return runMutation("/payments", (token) => runUsageInvoices(token), {
     okKey: "ops.runInvoicesDone",
+    authorize: hasAdminSystem,
+
   });
 }
 
@@ -155,7 +158,7 @@ export async function markPaymentPaidAction(
       providerReference,
       notes: text(formData, "notes") || undefined,
     }),
-  );
+  { authorize: canManagePayments });
 }
 
 export async function runStampCloseAction(
@@ -168,7 +171,7 @@ export async function runStampCloseAction(
   if (denied) return denied;
   return runMutation("/stamp-reconciliations", (token) =>
     runStampReconciliations(token),
-  );
+  { authorize: hasAdminSystem });
 }
 
 export async function acknowledgeReconciliationAction(
@@ -182,7 +185,7 @@ export async function acknowledgeReconciliationAction(
   if (denied) return denied;
   return runMutation(["/stamp-reconciliations", `/stamp-reconciliations/${id}`], (token) =>
     acknowledgeStampReconciliation(token, id, text(formData, "notes") || undefined),
-  );
+  { authorize: canApproveStampReconciliation });
 }
 
 export async function resolveReconciliationAction(
@@ -198,7 +201,7 @@ export async function resolveReconciliationAction(
   if (typeof notes !== "string") return notes;
   return runMutation(["/stamp-reconciliations", `/stamp-reconciliations/${id}`], (token) =>
     resolveStampReconciliation(token, id, notes),
-  );
+  { authorize: canApproveStampReconciliation });
 }
 
 export async function provisionGatewayAction(
@@ -245,7 +248,7 @@ export async function suspendGatewayAction(
   if (isActionState(auth)) return auth;
   const denied = assertFactoryDeviceManage(auth);
   if (denied) return denied;
-  return runMutation(["/edge", `/edge/gateways/${id}`], (token) => suspendEdgeGateway(token, id));
+  return runMutation(["/edge", `/edge/gateways/${id}`], (token) => suspendEdgeGateway(token, id), { authorize: canManageFactoryDevice });
 }
 
 export async function activateGatewayAction(
@@ -257,7 +260,7 @@ export async function activateGatewayAction(
   if (isActionState(auth)) return auth;
   const denied = assertFactoryDeviceManage(auth);
   if (denied) return denied;
-  return runMutation(["/edge", `/edge/gateways/${id}`], (token) => activateEdgeGateway(token, id));
+  return runMutation(["/edge", `/edge/gateways/${id}`], (token) => activateEdgeGateway(token, id), { authorize: canManageFactoryDevice });
 }
 
 export async function registerEdgeDeviceAction(
@@ -311,7 +314,7 @@ export async function suspendDeviceAction(
   return runMutation(
     ["/devices", `/devices/${id}`, "/edge", `/edge/devices/${id}`],
     (token) => suspendEdgeDevice(token, id),
-  );
+  { authorize: canManageFactoryDevice });
 }
 
 export async function revokeDeviceAction(
@@ -326,7 +329,7 @@ export async function revokeDeviceAction(
   return runMutation(
     ["/devices", `/devices/${id}`, "/edge", `/edge/devices/${id}`],
     (token) => revokeEdgeDevice(token, id),
-  );
+  { authorize: canManageFactoryDevice });
 }
 
 export async function printerRunCommandAction(
@@ -348,8 +351,7 @@ export async function printerRunCommandAction(
   return runMutation(
     ["/devices", `/devices/${deviceId}`, "/operations"],
     (token) => postPrinterRunCommand(token, deviceId, command),
-    { okKey: command === "START" ? "devicesDetail.startPrintRunDone" : "devicesDetail.stopPrintRunDone" },
-  );
+    { authorize: canOperateProductionLine, okKey: command === "START" ? "devicesDetail.startPrintRunDone" : "devicesDetail.stopPrintRunDone" });
 }
 
 export async function registerPrinterAction(
@@ -402,7 +404,7 @@ export async function reclassifyPrinterAction(
   if (typeof printerClass !== "string") return printerClass;
   return runMutation(["/devices", `/devices/${id}`], (token) =>
     reclassifyFactoryDevice(token, id, printerClass),
-  );
+  { authorize: canRegisterFactoryDevice });
 }
 
 export async function setPrintConfirmationAction(
@@ -418,7 +420,7 @@ export async function setPrintConfirmationAction(
   const required = formData.get("required") === "1" || formData.get("required") === "true";
   return runMutation(`/devices/${id}`, (token) =>
     setPrintConfirmation(token, id, required),
-  );
+  { authorize: hasAdminSystem });
 }
 
 export async function approveProfileAction(
@@ -431,7 +433,7 @@ export async function approveProfileAction(
   if (denied) return denied;
   const id = requireTextValue(formData, "profileId", "ops.profileId");
   if (typeof id !== "string") return id;
-  return runMutation("/devices", (token) => approvePhysicalProfile(token, id));
+  return runMutation("/devices", (token) => approvePhysicalProfile(token, id), { authorize: canRegisterFactoryDevice });
 }
 
 function linePrinterPaths(facilityId: string, productionLineId: string) {
@@ -458,7 +460,7 @@ export async function attachLinePrinterAction(
   if (typeof deviceId !== "string") return deviceId;
   return runMutation(linePrinterPaths(facilityId, productionLineId), (token) =>
     attachLinePrinter(token, productionLineId, deviceId),
-  );
+  { authorize: canUpdateProductionLine });
 }
 
 export async function createLinePhysicalProfileAction(
@@ -483,7 +485,7 @@ export async function createLinePhysicalProfileAction(
       pitchMm,
       speedMPerMin,
     }),
-  );
+  { authorize: canManagePrintPool });
 }
 
 export async function openPrintPoolAction(
@@ -504,7 +506,7 @@ export async function openPrintPoolAction(
       productionLineId,
       quantity,
     }),
-  );
+  { authorize: canManagePrintPool });
 }
 
 export async function closePrintPoolAction(
@@ -520,7 +522,7 @@ export async function closePrintPoolAction(
   const batchId = text(formData, "stampBatchId");
   return runMutation(batchId ? `/stamps/batches/${batchId}` : "/stamps/batches", (token) =>
     closePrintPool(token, poolId),
-  );
+  { authorize: canManagePrintPool });
 }
 
 export async function movePrintRemainderAction(
@@ -545,7 +547,7 @@ export async function movePrintRemainderAction(
     : ["/stamps/batches", `/operations/${productionLineId}`];
   return runMutation(paths, (token) =>
     movePrintPoolRemainder(token, poolId, productionLineId),
-  );
+  { authorize: canManagePrintPool });
 }
 
 export async function createPartnerAction(
@@ -569,7 +571,7 @@ export async function createPartnerAction(
       longitude: optionalNumber(formData, "longitude"),
       distributionRadiusKm: optionalNumber(formData, "distributionRadiusKm"),
     }),
-  );
+  { authorize: canCreateDistribution });
 }
 
 export async function updatePartnerAction(
@@ -592,7 +594,7 @@ export async function updatePartnerAction(
       longitude: optionalNumber(formData, "longitude"),
       distributionRadiusKm: optionalNumber(formData, "distributionRadiusKm"),
     }),
-  );
+  { authorize: canUpdateDistribution });
 }
 
 export async function setPartnerStatusAction(
@@ -604,7 +606,7 @@ export async function setPartnerStatusAction(
 ): Promise<ActionState> {
   return runMutation(["/distribution", `/distribution/${id}`], (token) =>
     setDistributionPartnerStatus(token, organizationId, id, status),
-  );
+  { authorize: canUpdateDistribution });
 }
 
 function machineEvent(formData: FormData, eventType: string) {
@@ -630,7 +632,7 @@ export async function sendLineEventAction(
   const eventType = text(formData, "eventType") || "HEARTBEAT";
   return runMutation(`/operations/${productionLineId}`, (token) =>
     postProductionLineEvent(token, productionLineId, machineEvent(formData, eventType)),
-  );
+  { authorize: canOperateProductionLine });
 }
 
 export async function startLineAction(
@@ -654,7 +656,7 @@ export async function startLineAction(
       productPackagingId: text(formData, "productPackagingId") || undefined,
       reason: text(formData, "reason"),
     }),
-  );
+  { authorize: canOperateProductionLine });
 }
 
 export async function switchLineAction(
@@ -684,7 +686,7 @@ export async function switchLineAction(
       afterCount: afterCount || undefined,
       reason: text(formData, "reason"),
     }),
-  );
+  { authorize: canOperateProductionLine });
 }
 
 export async function cancelSwitchAction(
@@ -700,13 +702,15 @@ export async function cancelSwitchAction(
   if (typeof reason !== "string") return reason;
   return runMutation(`/operations/${productionLineId}`, (token) =>
     cancelProductionLineSwitch(token, productionLineId, reason),
-  );
+  { authorize: canOperateProductionLine });
 }
 
 export async function createTraceEntityAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const denied = await denyUnauthorizedMutation(canCreateTrace);
+  if (denied) return denied;
   const organizationId = requireTextValue(formData, "organizationId", "validation.requiredValue");
   if (typeof organizationId !== "string") return organizationId;
   const entityType = requireTextValue(formData, "entityType", "ops.entityType");
@@ -757,7 +761,7 @@ export async function packEntityAction(
       stampIds: stampIds.length ? stampIds : undefined,
       childEntityIds: childEntityIds.length ? childEntityIds : undefined,
     }),
-  );
+  { authorize: canUpdateTrace });
 }
 
 export async function sealEntityAction(
@@ -770,7 +774,7 @@ export async function sealEntityAction(
   if (typeof id !== "string") return id;
   return runMutation(["/shipments", `/shipments/entities/${id}`], (token) =>
     sealTraceEntity(token, organizationId, id),
-  );
+  { authorize: canUpdateTrace });
 }
 
 export async function unpackEntityAction(
@@ -788,13 +792,15 @@ export async function unpackEntityAction(
       stampIds: stampIds.length ? stampIds : undefined,
       childEntityIds: childEntityIds.length ? childEntityIds : undefined,
     }),
-  );
+  { authorize: canUpdateTrace });
 }
 
 export async function createShipmentAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const denied = await denyUnauthorizedMutation(canCreateTrace);
+  if (denied) return denied;
   const organizationId = requireTextValue(formData, "organizationId", "validation.requiredValue");
   if (typeof organizationId !== "string") return organizationId;
   try {
@@ -835,7 +841,7 @@ export async function allocateShipmentAction(
   if (!entityIds.length) return { errorKey: "validation.requiredValue" };
   return runMutation(["/shipments", `/shipments/loads/${id}`], (token) =>
     allocateShipment(token, organizationId, id, entityIds),
-  );
+  { authorize: canUpdateTrace });
 }
 
 export async function dispatchShipmentAction(
@@ -848,7 +854,7 @@ export async function dispatchShipmentAction(
   if (typeof id !== "string") return id;
   return runMutation(["/shipments", `/shipments/loads/${id}`], (token) =>
     dispatchShipment(token, organizationId, id),
-  );
+  { authorize: canUpdateTrace });
 }
 
 export async function receiveShipmentAction(
@@ -861,7 +867,7 @@ export async function receiveShipmentAction(
   if (typeof id !== "string") return id;
   return runMutation(["/shipments", `/shipments/loads/${id}`], (token) =>
     receiveShipment(token, organizationId, id),
-  );
+  { authorize: canUpdateTrace });
 }
 
 export async function dotcodeSelfTestAction(
@@ -870,6 +876,8 @@ export async function dotcodeSelfTestAction(
 ): Promise<ActionState> {
   return runMutation("/issuance", (token) => runDotcodeSelfTest(token), {
     okKey: "ops.selfTestOk",
+    authorize: hasAdminSystem,
+
   });
 }
 
@@ -879,5 +887,7 @@ export async function cleanupUploadsAction(
 ): Promise<ActionState> {
   return runMutation("/jobs", (token) => cleanupExpiredUploads(token), {
     okKey: "ops.cleanupDone",
+    authorize: hasAdminSystem,
+
   });
 }

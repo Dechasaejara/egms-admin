@@ -16,6 +16,11 @@ import { complianceRuleGridSummary } from "@/lib/stamp-grid";
 import { query } from "@/lib/query";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 const RULE_CATEGORIES = ["VERIFICATION", "LICENSING", "STAMPS", "GENERAL"] as const;
 
 function isRuleCategory(value: string | undefined) {
@@ -54,20 +59,22 @@ export default async function ComplianceRulesPage({
         description={t(locale, "admin.complianceRulesBody")}
         actions={
           <div className="flex flex-wrap gap-2">
-            <Link
+            <ButtonLink
               href="/compliance-rules"
-              className={`btn btn-sm ${category ? "btn-secondary" : "btn-primary"}`}
+              variant={category ? "secondary" : "primary"}
+              size="sm"
             >
               {t(locale, "common.all")}
-            </Link>
+            </ButtonLink>
             {RULE_CATEGORIES.map((item) => (
-              <Link
+              <ButtonLink
                 key={item}
                 href={`/compliance-rules?category=${item}`}
-                className={`btn btn-sm ${category === item ? "btn-primary" : "btn-secondary"}`}
+                variant={category === item ? "primary" : "secondary"}
+                size="sm"
               >
                 {item}
-              </Link>
+              </ButtonLink>
             ))}
           </div>
         }

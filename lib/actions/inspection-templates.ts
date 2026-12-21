@@ -1,5 +1,6 @@
 "use server";
 
+import { hasAdminSystem } from "@/lib/auth/permissions";
 import {
   createInspectionTemplate,
   deleteInspectionTemplate,
@@ -74,7 +75,7 @@ export async function createInspectionTemplateAction(
       isDefault: formData.get("isDefault") === "on",
       checklist: checklist.length ? checklist : undefined,
     }),
-  { okKey: "toast.inspectionTemplateSaved" });
+  { authorize: hasAdminSystem, okKey: "toast.inspectionTemplateSaved" });
 }
 
 export async function updateInspectionTemplateAction(
@@ -103,7 +104,7 @@ export async function updateInspectionTemplateAction(
 
   return runMutation("/inspection-templates", (token) =>
     updateInspectionTemplate(token, id, input),
-  { okKey: "toast.inspectionTemplateSaved" });
+  { authorize: hasAdminSystem, okKey: "toast.inspectionTemplateSaved" });
 }
 
 export async function deleteInspectionTemplateAction(
@@ -113,5 +114,5 @@ export async function deleteInspectionTemplateAction(
 ): Promise<ActionState> {
   return runMutation("/inspection-templates", (token) =>
     deleteInspectionTemplate(token, id),
-  { okKey: "toast.inspectionTemplateDeleted" });
+  { authorize: hasAdminSystem, okKey: "toast.inspectionTemplateDeleted" });
 }

@@ -1,5 +1,6 @@
 "use server";
 
+import { canApproveUid, canCreateUid, canReadUid } from "@/lib/auth/permissions";
 import { randomUUID } from "crypto";
 import {
   activateUidPolicy,
@@ -15,6 +16,7 @@ import {
   type CreateUidPolicyInput,
 } from "@/lib/api/uid";
 import {
+  denyUnauthorizedMutation,
   mutationError,
   runMutation,
   runRedirect,
@@ -96,14 +98,13 @@ export async function createUidPolicyAction(
     return runMutation(
       "/uid-policies",
       (token) => createUidPolicy(token, input),
-      { layout: true, okKey: "toast.uidPolicyCreated" },
-    );
+      { authorize: canCreateUid, layout: true, okKey: "toast.uidPolicyCreated" });
   }
   return runRedirect(async (token) => {
     const policy = await createUidPolicy(token, input);
     revalidatePath("/uid-policies");
     return `/uid-policies/${policy.id}`;
-  });
+  }, canCreateUid);
 }
 
 export async function validateUidAction(
@@ -111,6 +112,8 @@ export async function validateUidAction(
   _p: ActionState,
   _f: FormData,
 ) {
+  const denied = await denyUnauthorizedMutation(canCreateUid);
+  if (denied) return denied;
   try {
     const result = await withAccessToken(
       (token) => validateUidPolicy(token, id),
@@ -142,7 +145,7 @@ export async function submitUidAction(
 ) {
   return runMutation([`/uid-policies/${id}`, "/uid-policies"], (token) =>
     submitUidPolicy(token, id),
-  { okKey: "toast.uidPolicyUpdated" });
+  { authorize: canCreateUid, okKey: "toast.uidPolicyUpdated" });
 }
 
 export async function approveUidAction(
@@ -152,7 +155,7 @@ export async function approveUidAction(
 ) {
   return runMutation([`/uid-policies/${id}`, "/uid-policies"], (token) =>
     approveUidPolicy(token, id),
-  { okKey: "toast.uidPolicyApproved" });
+  { authorize: canApproveUid, okKey: "toast.uidPolicyApproved" });
 }
 
 export async function activateUidAction(
@@ -162,7 +165,7 @@ export async function activateUidAction(
 ) {
   return runMutation([`/uid-policies/${id}`, "/uid-policies"], (token) =>
     activateUidPolicy(token, id),
-  { okKey: "toast.uidPolicyUpdated" });
+  { authorize: canApproveUid, okKey: "toast.uidPolicyUpdated" });
 }
 
 export async function retireUidAction(
@@ -172,7 +175,7 @@ export async function retireUidAction(
 ) {
   return runMutation([`/uid-policies/${id}`, "/uid-policies"], (token) =>
     retireUidPolicy(token, id),
-  { okKey: "toast.uidPolicyArchived" });
+  { authorize: canApproveUid, okKey: "toast.uidPolicyArchived" });
 }
 
 export async function previewUidAction(
@@ -187,6 +190,9 @@ export async function previewUidAction(
     { name: "markingTypeCode", errorKey: "uid.markingCode" },
   ]);
   if (required) return required;
+
+  const denied = await denyUnauthorizedMutation(canReadUid);
+  if (denied) return denied;
 
   try {
     const preview = await withAccessToken(
@@ -210,6 +216,8 @@ export async function generateUidBatchAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  const denied = await denyUnauthorizedMutation(canCreateUid);
+  if (denied) return denied;
   const stampBatchId = requireTextValue(formData, "stampBatchId", "validation.requiredBatch");
   if (typeof stampBatchId !== "string") return stampBatchId;
 
@@ -283,6 +291,8 @@ export async function retryUidBatchAction(
   _prev: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
+  const denied = await denyUnauthorizedMutation(canCreateUid);
+  if (denied) return denied;
   try {
     const raw = await withAccessToken((token) => retryUidBatch(token, uidBatchId), {
       persist: true,

@@ -13,6 +13,7 @@ import { AdminAppHeader } from "@/components/layout/AdminAppHeader";
 import { AppMainLayout } from "@/components/layout/AppMainLayout";
 import { RoutePage } from "@/components/layout/RoutePage";
 import { GlobalSearch } from "@/components/layout/GlobalSearch";
+import { HeaderDesignStyleSelect } from "@/components/layout/HeaderDesignStyleSelect";
 import { HeaderProfileMenu } from "@/components/layout/HeaderProfileMenu";
 import { HeaderThemeToggle } from "@/components/layout/HeaderThemeToggle";
 import { LocaleSwitcher } from "@/components/layout/LocaleSwitcher";
@@ -89,6 +90,7 @@ export function AppShell({
                 <LocaleSwitcher locale={locale} languages={languages} />
               )
             }
+            designStyle={<HeaderDesignStyleSelect locale={locale} />}
             theme={<HeaderThemeToggle locale={locale} />}
             account={<HeaderProfileMenu locale={locale} user={user} />}
           />

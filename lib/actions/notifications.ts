@@ -1,5 +1,6 @@
 "use server";
 
+import { canAccessAdminPortal } from "@/lib/auth/permissions";
 import {
   createNotificationStreamTicket,
   listNotificationPreferences,
@@ -101,5 +102,5 @@ export async function saveNotificationPreferenceAction(
       quietHoursStart: start || null,
       quietHoursEnd: end || null,
     }),
-  );
+  { authorize: canAccessAdminPortal });
 }

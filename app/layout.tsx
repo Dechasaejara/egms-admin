@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, Inter, Source_Sans_3 } from "next/font/google";
 import type { ReactNode } from "react";
+import { WebVitals } from "@/components/WebVitals";
 import { AppProviders } from "@/components/ui/AppProviders";
 import { getLocale } from "@/lib/i18n/server";
 import { themeColorVars } from "@/lib/theme";
@@ -13,6 +14,11 @@ import {
   getThemePalette,
 } from "@/lib/theme-server";
 import "./globals.css";
+
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
 
 const sans = Inter({
   variable: "--font-inter",
@@ -76,6 +82,7 @@ export default async function RootLayout({
         />
       </head>
       <body className="flex min-h-full flex-col">
+        <WebVitals />
         <AppProviders
           locale={locale}
           theme={theme}

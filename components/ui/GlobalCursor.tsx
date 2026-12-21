@@ -8,7 +8,7 @@ function isModalDialogOpen() {
 }
 
 const INTERACTIVE =
-  "a,button,[role='button'],[role='link'],input,textarea,select,label,summary,[data-cursor='pointer'],.card-interactive,.agency-button,.create-btn,.data-grid-row";
+  "a,button,[role='button'],[role='link'],input,textarea,select,label,summary,[data-cursor='pointer'],.card-interactive,.agency-button,.create-btn,.agency-data-grid-row";
 
 const TEXT_TARGET =
   "input,textarea,select,[contenteditable='true'],[contenteditable=''],.ProseMirror";

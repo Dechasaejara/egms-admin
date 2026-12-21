@@ -1,5 +1,6 @@
 import "server-only";
 
+import { randomUUID } from "crypto";
 import { cache } from "react";
 import { apiListAll, apiRequest } from "@/lib/api/client";
 import type { ComplianceAlert, ComplianceCase, SuspiciousReport } from "@/lib/api/types";
@@ -71,6 +72,7 @@ export function assignComplianceCase(
     method: "POST",
     token,
     body: input,
+    idempotencyKey: randomUUID(),
   });
 }
 
@@ -83,6 +85,7 @@ export function resolveComplianceCase(
     method: "POST",
     token,
     body: input,
+    idempotencyKey: randomUUID(),
   });
 }
 
@@ -91,6 +94,7 @@ export function closeComplianceCase(token: string, id: string, reason?: string) 
     method: "POST",
     token,
     body: reason ? { reason } : undefined,
+    idempotencyKey: randomUUID(),
   });
 }
 

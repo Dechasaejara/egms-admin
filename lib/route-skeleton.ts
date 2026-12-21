@@ -39,6 +39,7 @@ const EXACT_LIST_PATHS = new Set([
   "/uid-batches",
   "/uid-policies",
   "/users",
+  "/field-officers",
   "/verification/analytics",
   "/workflows",
 ]);

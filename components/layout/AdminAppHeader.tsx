@@ -1,14 +1,31 @@
 "use client";
 
 /**
- * EGMS admin app chrome — not a design-system export.
- * Composes Mehbub UI primitives (Button, Tooltip, Input/search, Switch,
- * Avatar, DropdownMenu) into the product header.
+ * EGMS admin app chrome — single product header.
+ * Desktop: search + login-style selects + icon controls.
+ * Compact: icon controls only; search full-width on second row.
+ * Toggle sits in the left padding gutter; search/actions share the page content edge.
  */
 import type { ReactNode } from "react";
-import { Button, Tooltip } from "@dechasaejara/react";
+import { Tooltip } from "@dechasaejara/react";
+import { Button } from "@/components/ui/Button";
 import { NavIcon } from "@/components/layout/NavIcon";
 import { t, type Locale } from "@/lib/i18n";
+
+function HeaderAction({
+  children,
+  slot,
+}: {
+  children?: ReactNode;
+  slot: "notifications" | "locale" | "style" | "theme" | "account";
+}) {
+  if (!children) return null;
+  return (
+    <div className={`egms-admin-header-action egms-admin-header-action--${slot}`}>
+      {children}
+    </div>
+  );
+}
 
 export function AdminAppHeader({
   locale,
@@ -17,6 +34,7 @@ export function AdminAppHeader({
   search,
   notifications,
   localeSwitcher,
+  designStyle,
   theme,
   account,
 }: {
@@ -26,51 +44,51 @@ export function AdminAppHeader({
   search?: ReactNode;
   notifications?: ReactNode;
   localeSwitcher?: ReactNode;
+  designStyle?: ReactNode;
   theme?: ReactNode;
   account?: ReactNode;
 }) {
-  const hasTools = Boolean(notifications || localeSwitcher);
+  const toggleLabel = sidebarExpanded
+    ? t(locale, "app.closeMenu")
+    : t(locale, "app.menu");
 
   return (
     <header className="egms-admin-header" aria-label={t(locale, "app.name")}>
       <div className="egms-admin-header-inner">
-        <div className="egms-admin-header-start">
-          <Tooltip content={t(locale, "app.collapseSidebar")} side="bottom">
+        <div className="egms-admin-header-leading">
+          <Tooltip content={toggleLabel} side="bottom">
             <Button
               type="button"
               variant="ghost"
               size="sm"
               iconOnly
-              className="egms-admin-header-menu"
-              aria-label={t(locale, "app.collapseSidebar")}
+              className="egms-admin-header-control"
+              aria-label={toggleLabel}
               aria-expanded={sidebarExpanded}
-              leadingIcon={
-                <NavIcon name="collapse" className="egms-admin-header-menu-icon" />
+              icon={
+                <NavIcon
+                  name={sidebarExpanded ? "close" : "menu"}
+                  className="egms-admin-header-menu-icon"
+                />
               }
+              iconPosition="start"
               onClick={onToggleSidebar}
             />
           </Tooltip>
-
-          {search ? (
-            <div className="egms-admin-header-search">{search}</div>
-          ) : (
-            <div className="egms-admin-header-spacer" aria-hidden />
-          )}
         </div>
 
-        <div className="egms-admin-header-end">
-          {hasTools ? (
-            <div className="egms-admin-header-tools">
-              {notifications}
-              {localeSwitcher}
-            </div>
-          ) : null}
+        <div className="egms-admin-header-main">
+          <div className="egms-admin-header-search">
+            {search ?? <span className="egms-admin-header-spacer" aria-hidden />}
+          </div>
 
-          {theme ? <div className="egms-admin-header-theme">{theme}</div> : null}
-
-          {account ? (
-            <div className="egms-admin-header-account">{account}</div>
-          ) : null}
+          <div className="egms-admin-header-actions">
+            <HeaderAction slot="notifications">{notifications}</HeaderAction>
+            <HeaderAction slot="locale">{localeSwitcher}</HeaderAction>
+            <HeaderAction slot="style">{designStyle}</HeaderAction>
+            <HeaderAction slot="theme">{theme}</HeaderAction>
+            <HeaderAction slot="account">{account}</HeaderAction>
+          </div>
         </div>
       </div>
     </header>

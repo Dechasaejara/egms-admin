@@ -28,8 +28,8 @@ export function listUsers(token: string) {
 }
 
 /**
- * OpenAPI GET /users query: `page`, `limit`, `sortBy`, `sortOrder` only.
- * (Not `pageSize`, `search`, `status`, or `userType`.)
+ * GET /users — OpenAPI: `page`, `limit`, `sortBy`, `sortOrder` only.
+ * `search` / `status` / `userType` are not on the gateway and return 400.
  */
 const USERS_LIST_PAGE_SIZE = 20;
 
@@ -146,9 +146,12 @@ export function linkKeycloakUser(token: string, id: string) {
   });
 }
 
-export function listUserSessions(token: string, id: string) {
+export const listUserSessions = cache(async function listUserSessions(
+  token: string,
+  id: string,
+) {
   return apiListAll<UserSessionInfo>(`/users/${id}/sessions`, { token });
-}
+});
 
 export function revokeUserSessions(token: string, id: string) {
   return apiRequest<unknown>(`/users/${id}/sessions`, {

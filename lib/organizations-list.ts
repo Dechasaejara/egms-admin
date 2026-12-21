@@ -1,20 +1,15 @@
-import { statusLabel, type Locale } from "@/lib/i18n";
+import {
+  DEFAULT_PAGE_SIZE,
+  parseListPagination,
+} from "@/lib/list-pagination";
+import { statusLabel, t, type Locale } from "@/lib/i18n";
 
-/**
- * Lifecycle values accepted by GET /organizations `status`.
- * Must match gateway Prisma `OrganizationStatus` — invalid values 500 the list
- * (e.g. REGISTERED / PENDING / VERIFIED are not enum members).
- */
+/** Registration `status` values accepted by GET /organizations. */
 export const ORGANIZATION_LIST_STATUSES = [
-  "DRAFT",
-  "SUBMITTED",
-  "PENDING_KYC",
-  "KYC_SUBMITTED",
-  "KYC_VERIFIED",
-  "PENDING_APPROVAL",
+  "APPLICATION",
+  "PENDING_VERIFICATION",
   "ACTIVE",
   "SUSPENDED",
-  "REJECTED",
   "CLOSED",
 ] as const;
 
@@ -37,6 +32,84 @@ export function organizationStatusFacetOptions(locale: Locale) {
   return ORGANIZATION_LIST_STATUSES.map((status) => ({
     value: status,
     label: statusLabel(locale, status),
-    searchText: [status, statusLabel(locale, status)].join(" "),
   }));
+}
+
+/** KYC `kycStatus` values from egms-docs/02-organization-onboarding.md */
+export const ORGANIZATION_LIST_KYC_STATUSES = [
+  "NOT_STARTED",
+  "PENDING",
+  "VERIFIED",
+  "REJECTED",
+] as const;
+
+export type OrganizationListKycStatus =
+  (typeof ORGANIZATION_LIST_KYC_STATUSES)[number];
+
+export function organizationListColumns(locale: Locale) {
+  return [
+    {
+      id: "name",
+      label: t(locale, "common.name"),
+      width: "14rem",
+      minWidth: "14rem",
+    },
+    {
+      id: "code",
+      label: t(locale, "uid.orgCode"),
+      width: "12rem",
+      minWidth: "12rem",
+    },
+    {
+      id: "tin",
+      label: t(locale, "common.tin"),
+      width: "8.75rem",
+      minWidth: "8.75rem",
+    },
+    {
+      id: "type",
+      label: t(locale, "common.type"),
+      width: "9.5rem",
+      minWidth: "9.5rem",
+    },
+    {
+      id: "status",
+      label: t(locale, "common.status"),
+      width: "12.5rem",
+      minWidth: "12.5rem",
+    },
+    {
+      id: "kyc",
+      label: t(locale, "orgs.kyc"),
+      width: "9.5rem",
+      minWidth: "9.5rem",
+    },
+  ];
+}
+
+export type OrganizationsListUrlQuery = {
+  search?: string;
+  status?: OrganizationListStatus;
+  page: number;
+  pageSize: number;
+};
+
+function one(value: string | string[] | undefined): string | undefined {
+  if (Array.isArray(value)) return value[0];
+  return value;
+}
+
+export function parseOrganizationsListUrlQuery(
+  searchParams: Record<string, string | string[] | undefined> = {},
+): OrganizationsListUrlQuery {
+  const pagination = parseListPagination(searchParams);
+  const search = one(searchParams.q)?.trim() || undefined;
+  const status = parseOrganizationListStatus(one(searchParams.status));
+
+  return {
+    search,
+    status,
+    page: pagination.page,
+    pageSize: pagination.pageSize || DEFAULT_PAGE_SIZE,
+  };
 }

@@ -1,5 +1,6 @@
 "use server";
 
+import { hasAdminSystem } from "@/lib/auth/permissions";
 import {
   cancelReportJob,
   createAdminPermission,
@@ -91,12 +92,14 @@ export async function createRoleAction(
   if (formData.get("_modal") === "1") {
     return runMutation("/roles", (token) => createAdminRole(token, input), {
       okKey: "toast.roleCreated",
+      authorize: hasAdminSystem,
+
     });
   }
   return runRedirect(async (token) => {
     const role = await createAdminRole(token, input);
     return `/roles/${role.id}`;
-  });
+  }, hasAdminSystem);
 }
 
 export async function updateRoleAction(
@@ -120,9 +123,8 @@ export async function updateRoleAction(
         isOrganizational: code && !organizationalRoleAllowed(code) ? false : isOrganizational,
       }),
     formData.get("_modal") === "1"
-      ? { layout: true, okKey: "toast.roleUpdated" }
-      : { okKey: "toast.roleUpdated" },
-  );
+      ? { authorize: hasAdminSystem, layout: true, okKey: "toast.roleUpdated" }
+      : { authorize: hasAdminSystem, okKey: "toast.roleUpdated" });
 }
 
 export async function deleteRoleAction(
@@ -132,6 +134,8 @@ export async function deleteRoleAction(
 ): Promise<ActionState> {
   return runMutation("/roles", (token) => deleteAdminRole(token, id), {
     okKey: "toast.roleDeleted",
+    authorize: hasAdminSystem,
+
   });
 }
 
@@ -156,7 +160,7 @@ export async function createPermissionAction(
       description: optionalText(formData, "description"),
       isSensitive: formData.get("isSensitive") === "on",
     }),
-  { okKey: "toast.permissionCreated" });
+  { authorize: hasAdminSystem, okKey: "toast.permissionCreated" });
 }
 
 export async function createReferenceAction(
@@ -255,9 +259,8 @@ export async function createReferenceAction(
     paths,
     (token) => createAdminReference(token, resource, body),
     formData.get("_modal") === "1"
-      ? { layout: true, okKey: "toast.referenceSaved" }
-      : { okKey: "toast.referenceSaved" },
-  );
+      ? { authorize: hasAdminSystem, layout: true, okKey: "toast.referenceSaved" }
+      : { authorize: hasAdminSystem, okKey: "toast.referenceSaved" });
 }
 
 export async function updateReferenceAction(
@@ -302,9 +305,8 @@ export async function updateReferenceAction(
     paths,
     (token) => updateAdminReference(token, resource, id, body),
     formData.get("_modal") === "1"
-      ? { layout: true, okKey: "toast.referenceSaved" }
-      : { okKey: "toast.referenceSaved" },
-  );
+      ? { authorize: hasAdminSystem, layout: true, okKey: "toast.referenceSaved" }
+      : { authorize: hasAdminSystem, okKey: "toast.referenceSaved" });
 }
 
 export async function setRegionStatusAction(
@@ -318,7 +320,7 @@ export async function setRegionStatusAction(
       text(formData, "id") || id,
       text(formData, "status") || "INACTIVE",
     ),
-  { okKey: "toast.referenceSaved" });
+  { authorize: hasAdminSystem, okKey: "toast.referenceSaved" });
 }
 
 export async function setPortStatusAction(
@@ -332,7 +334,7 @@ export async function setPortStatusAction(
       text(formData, "id") || id,
       text(formData, "status") || "INACTIVE",
     ),
-  { okKey: "toast.referenceSaved" });
+  { authorize: hasAdminSystem, okKey: "toast.referenceSaved" });
 }
 
 export async function upsertFeatureFlagAction(
@@ -353,7 +355,7 @@ export async function upsertFeatureFlagAction(
       environment: optionalText(formData, "environment") ?? "default",
       targetingRules: buildFeatureFlagTargeting(formData),
     }),
-  { okKey: "toast.featureFlagUpdated" });
+  { authorize: hasAdminSystem, okKey: "toast.featureFlagUpdated" });
 }
 
 export async function setFeatureFlagStatusAction(
@@ -368,7 +370,7 @@ export async function setFeatureFlagStatusAction(
 
   return runMutation("/feature-flags", (token) =>
     setFeatureFlagStatus(token, id, text(formData, "status")),
-  { okKey: "toast.featureFlagUpdated" });
+  { authorize: hasAdminSystem, okKey: "toast.featureFlagUpdated" });
 }
 
 export async function importReferenceAction(
@@ -396,8 +398,8 @@ export async function importReferenceAction(
   return runMutation(paths, (token) =>
     importAdminReference(token, { resource, rows: [built.row] }),
   formData.get("_modal") === "1"
-    ? { layout: true, okKey: "toast.referenceImported" }
-    : { okKey: "toast.referenceImported" });
+    ? { authorize: hasAdminSystem, layout: true, okKey: "toast.referenceImported" }
+    : { authorize: hasAdminSystem, okKey: "toast.referenceImported" });
 }
 
 export async function updateStampAutoGenerateAction(
@@ -426,8 +428,7 @@ export async function updateStampAutoGenerateAction(
         value,
       });
     },
-    { okKey: "toast.systemConfigUpdated" },
-  );
+    { authorize: hasAdminSystem, okKey: "toast.systemConfigUpdated" });
 }
 
 export async function upsertConfigAction(
@@ -461,12 +462,14 @@ export async function upsertConfigAction(
     return runMutation("/system-config", (token) => upsertSystemConfig(token, input), {
       layout: true,
       okKey: "toast.systemConfigCreated",
+      authorize: hasAdminSystem,
+
     });
   }
 
   return runMutation(["/system-config", `/system-config/${key}`], (token) =>
     upsertSystemConfig(token, input),
-  { okKey: "toast.systemConfigUpdated" });
+  { authorize: hasAdminSystem, okKey: "toast.systemConfigUpdated" });
 }
 
 export async function rollbackConfigAction(
@@ -477,7 +480,7 @@ export async function rollbackConfigAction(
 ): Promise<ActionState> {
   return runMutation(["/system-config", `/system-config/${key}`], (token) =>
     rollbackSystemConfig(token, key, version),
-  { okKey: "toast.systemConfigUpdated" });
+  { authorize: hasAdminSystem, okKey: "toast.systemConfigUpdated" });
 }
 
 export async function upsertWorkflowAction(
@@ -499,7 +502,7 @@ export async function upsertWorkflowAction(
       definition: buildWorkflowDefinition(formData),
       isActive: formData.get("isActive") === "on",
     }),
-  { okKey: "toast.workflowSaved" });
+  { authorize: hasAdminSystem, okKey: "toast.workflowSaved" });
 }
 
 export async function upsertJobScheduleAction(
@@ -519,7 +522,7 @@ export async function upsertJobScheduleAction(
       timezone: optionalText(formData, "timezone") ?? "Africa/Addis_Ababa",
       enabled: formData.get("enabled") === "on",
     }),
-  { okKey: "toast.jobScheduled" });
+  { authorize: hasAdminSystem, okKey: "toast.jobScheduled" });
 }
 
 export async function cancelReportJobAction(
@@ -529,6 +532,8 @@ export async function cancelReportJobAction(
 ): Promise<ActionState> {
   return runMutation("/jobs", (token) => cancelReportJob(token, id), {
     okKey: "toast.jobCancelled",
+    authorize: hasAdminSystem,
+
   });
 }
 
@@ -553,7 +558,7 @@ export async function upsertProviderAction(
       timeoutMs: optionalNumber(formData, "timeoutMs"),
       maxRetries: optionalNumber(formData, "maxRetries"),
     }),
-  { okKey: "toast.providerSaved" });
+  { authorize: hasAdminSystem, okKey: "toast.providerSaved" });
 }
 
 export async function upsertProviderCredentialAction(
@@ -575,7 +580,7 @@ export async function upsertProviderCredentialAction(
       validFrom: optionalDate(formData, "validFrom"),
       validTo: optionalDate(formData, "validTo"),
     }),
-  { okKey: "toast.providerSaved" });
+  { authorize: hasAdminSystem, okKey: "toast.providerSaved" });
 }
 
 export async function upsertTemplateAction(
@@ -601,5 +606,5 @@ export async function upsertTemplateAction(
       body: text(formData, "body"),
       status: optionalText(formData, "status") ?? "ACTIVE",
     }),
-  { okKey: "toast.templateSaved" });
+  { authorize: hasAdminSystem, okKey: "toast.templateSaved" });
 }

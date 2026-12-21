@@ -1,0 +1,81 @@
+import { Suspense } from "react";
+import { DashboardLomeAdmin } from "@/features/overview/DashboardLomeAdmin";
+import { OverviewHeroTrendPanel } from "@/features/overview/OverviewHeroTrendPanel";
+import { PageFailure, SectionFailure, CardSkeleton } from "@/components/ui/QueryState";
+import { Surface } from "@/components/ui/Card";
+import {
+  adminDashboardExtras,
+  normalizeAdminDashboard,
+} from "@/lib/admin-dashboard";
+import { loadAdminDashboard } from "@/lib/admin-dashboard-query";
+import { canReadAnalytics } from "@/lib/auth/permissions";
+import type { AuthUser } from "@/lib/api/types";
+import { t, type Locale } from "@/lib/i18n";
+
+function AdminOverviewDashboard({
+  locale,
+  user,
+  dashboard,
+}: {
+  locale: Locale;
+  user: AuthUser;
+  dashboard: Awaited<ReturnType<typeof loadAdminDashboard>>;
+}) {
+  if (!dashboard.ok) {
+    return <PageFailure locale={locale} error={dashboard.error} />;
+  }
+
+  let model;
+  let extras;
+  try {
+    extras = adminDashboardExtras(dashboard.data);
+    model = normalizeAdminDashboard(dashboard.data);
+  } catch {
+    return <SectionFailure locale={locale} message={t(locale, "error.unavailable")} />;
+  }
+  const empty =
+    model.metrics.length === 0 &&
+    model.series.length === 0 &&
+    !model.healthStatus &&
+    model.healthItems.length === 0 &&
+    extras.activeSessions === undefined &&
+    !extras.auditEvents &&
+    (extras.failedBatches?.length ?? 0) === 0 &&
+    (extras.recentUidPolicies?.length ?? 0) === 0;
+
+  if (empty) {
+    return (
+      <Surface>
+        <p className="ui-section-desc">{t(locale, "overview.empty")}</p>
+      </Surface>
+    );
+  }
+
+  const showHeroTrend = canReadAnalytics(user);
+  const heroTrend = showHeroTrend ? (
+    <Suspense fallback={<CardSkeleton />}>
+      <OverviewHeroTrendPanel locale={locale} />
+    </Suspense>
+  ) : undefined;
+
+  return (
+    <DashboardLomeAdmin
+      locale={locale}
+      model={model}
+      extras={extras}
+      heroTrend={heroTrend}
+    />
+  );
+}
+
+/** Admin portal home — `GET /dashboard/admin` only (egms-docs/09-dashboards.md). */
+export async function OverviewDashboard({
+  locale,
+  user,
+}: {
+  locale: Locale;
+  user: AuthUser;
+}) {
+  const dashboard = await loadAdminDashboard();
+  return <AdminOverviewDashboard locale={locale} user={user} dashboard={dashboard} />;
+}

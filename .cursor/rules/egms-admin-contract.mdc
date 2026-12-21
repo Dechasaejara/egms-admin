@@ -1,0 +1,19 @@
+---
+description: Every EGMS Admin request must match the API contract and lock it with tests
+alwaysApply: true
+---
+
+# Contract alignment — every request
+
+Sibling `egms-docs` is API contract truth. The live gateway must accept what the UI sends. This applies to every domain and every request, including lists, details, filters, forms, mutations, and permission gates.
+
+For each request:
+
+1. Read the matching `egms-docs` contract before coding.
+2. Match endpoints, query params, request/response fields, enums, status values, pagination (`page`/`limit`), permissions, and error codes.
+3. Drive UI filters, badges, actions, and parsers from those documented values.
+4. Write or update tests that lock the documented values, including every filter/enum the UI can send and rejection of undocumented values.
+5. Run those tests and report PASS or FAIL. A request is incomplete without the tests.
+6. If the current UI disagrees with `egms-docs`, follow the contract and record the live mismatch.
+
+Expected test values come from `egms-docs`, independent of the current implementation.

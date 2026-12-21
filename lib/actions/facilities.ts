@@ -1,5 +1,7 @@
 "use server";
 
+import { canApproveFacility, canCreateFacility, canUpdateFacility } from "@/lib/auth/permissions";
+
 import {
   approveFacility,
   closeFacility,
@@ -92,8 +94,7 @@ export async function createFacilityAction(
           ...input,
           organizationId,
         }),
-      { layout: true, okKey: "toast.facilityCreated" },
-    );
+      { authorize: canCreateFacility, layout: true, okKey: "toast.facilityCreated" });
   }
   return runRedirect(async (token) => {
     const facility = await createFacility(token, {
@@ -101,7 +102,7 @@ export async function createFacilityAction(
       organizationId,
     });
     return `/facilities/${facility.id}`;
-  });
+  }, canCreateFacility);
 }
 
 export async function updateFacilityAction(
@@ -120,9 +121,8 @@ export async function updateFacilityAction(
         addressLine1: String(formData.get("addressLine1") ?? "") || undefined,
       }),
     formData.get("_modal") === "1"
-      ? { layout: true, okKey: "toast.facilityUpdated" }
-      : { okKey: "toast.facilityUpdated" },
-  );
+      ? { authorize: canUpdateFacility, layout: true, okKey: "toast.facilityUpdated" }
+      : { authorize: canUpdateFacility, okKey: "toast.facilityUpdated" });
 }
 
 export async function approveFacilityAction(
@@ -134,6 +134,8 @@ export async function approveFacilityAction(
   if (isActionState(auth)) return auth;
   return runMutation(`/facilities/${id}`, (token) => approveFacility(token, id), {
     okKey: "toast.facilityApproved",
+    authorize: canApproveFacility,
+
   });
 }
 
@@ -146,7 +148,7 @@ export async function suspendFacilityAction(
   if (isActionState(auth)) return auth;
   return runMutation(`/facilities/${id}`, (token) =>
     suspendFacility(token, id, reason(formData) || undefined),
-  { okKey: "toast.facilitySuspended" });
+  { authorize: canApproveFacility, okKey: "toast.facilitySuspended" });
 }
 
 export async function closeFacilityAction(
@@ -158,6 +160,6 @@ export async function closeFacilityAction(
   if (isActionState(auth)) return auth;
   return runMutation(`/facilities/${id}`, (token) =>
     closeFacility(token, id, reason(formData) || undefined),
-  { okKey: "toast.facilityClosed" });
+  { authorize: canApproveFacility, okKey: "toast.facilityClosed" });
 }
 

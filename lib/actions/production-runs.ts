@@ -1,5 +1,6 @@
 "use server";
 
+import { canCreateProductionRun, canUpdateProductionRun } from "@/lib/auth/permissions";
 import {
   cancelProductionRun,
   completeProductionRun,
@@ -78,13 +79,13 @@ export async function createProductionRunAction(
   if (formData.get("_modal") === "1") {
     return runMutation(runPaths(facilityId, lineId), (token) =>
       createProductionRun(token, lineId, input),
-    { okKey: "toast.productionRunCreated" });
+    { authorize: canCreateProductionRun, okKey: "toast.productionRunCreated" });
   }
 
   return runRedirect(async (token) => {
     const run = await createProductionRun(token, lineId, input);
     return `/facilities/${facilityId}/production-lines/${lineId}/runs/${run.id}`;
-  });
+  }, canCreateProductionRun);
 }
 
 export async function updateProductionRunAction(
@@ -105,7 +106,7 @@ export async function updateProductionRunAction(
 
   return runMutation(runPaths(facilityId, lineId, runId), (token) =>
     updateProductionRun(token, runId, { plannedQuantity }),
-  { okKey: "toast.productionRunUpdated" });
+  { authorize: canUpdateProductionRun, okKey: "toast.productionRunUpdated" });
 }
 
 export async function startProductionRunAction(
@@ -119,7 +120,7 @@ export async function startProductionRunAction(
   if (denied) return denied;
   return runMutation(runPaths(facilityId, lineId, runId), (token) =>
     startProductionRun(token, runId),
-  { okKey: "toast.productionRunStarted" });
+  { authorize: canUpdateProductionRun, okKey: "toast.productionRunStarted" });
 }
 
 export async function pauseProductionRunAction(
@@ -133,7 +134,7 @@ export async function pauseProductionRunAction(
   if (denied) return denied;
   return runMutation(runPaths(facilityId, lineId, runId), (token) =>
     pauseProductionRun(token, runId, reason(formData) || undefined),
-  { okKey: "toast.productionRunPaused" });
+  { authorize: canUpdateProductionRun, okKey: "toast.productionRunPaused" });
 }
 
 export async function resumeProductionRunAction(
@@ -147,7 +148,7 @@ export async function resumeProductionRunAction(
   if (denied) return denied;
   return runMutation(runPaths(facilityId, lineId, runId), (token) =>
     resumeProductionRun(token, runId),
-  { okKey: "toast.productionRunResumed" });
+  { authorize: canUpdateProductionRun, okKey: "toast.productionRunResumed" });
 }
 
 export async function completeProductionRunAction(
@@ -168,7 +169,7 @@ export async function completeProductionRunAction(
 
   return runMutation(runPaths(facilityId, lineId, runId), (token) =>
     completeProductionRun(token, runId, { actualQuantity }),
-  { okKey: "toast.productionRunCompleted" });
+  { authorize: canUpdateProductionRun, okKey: "toast.productionRunCompleted" });
 }
 
 export async function cancelProductionRunAction(
@@ -182,5 +183,5 @@ export async function cancelProductionRunAction(
   if (denied) return denied;
   return runMutation(runPaths(facilityId, lineId, runId), (token) =>
     cancelProductionRun(token, runId, reason(formData) || optionalTextField(formData, "reason")),
-  { okKey: "toast.productionRunCancelled" });
+  { authorize: canUpdateProductionRun, okKey: "toast.productionRunCancelled" });
 }

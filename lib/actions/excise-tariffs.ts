@@ -1,5 +1,6 @@
 "use server";
 
+import { hasAdminSystem } from "@/lib/auth/permissions";
 import {
   createExciseTariff,
   updateExciseTariff,
@@ -44,13 +45,15 @@ export async function createExciseTariffAction(
   if (formData.get("_modal") === "1") {
     return runMutation("/excise-tariffs", (token) => createExciseTariff(token, input), {
       okKey: "toast.exciseTariffCreated",
+      authorize: hasAdminSystem,
+
     });
   }
 
   return runRedirect(async (token) => {
     const tariff = await createExciseTariff(token, input);
     return `/excise-tariffs/${tariff.id}`;
-  });
+  }, hasAdminSystem);
 }
 
 export async function updateExciseTariffAction(
@@ -73,7 +76,6 @@ export async function updateExciseTariffAction(
     [`/excise-tariffs`, `/excise-tariffs/${id}`],
     (token) => updateExciseTariff(token, id, input),
     formData.get("_modal") === "1"
-      ? { layout: true, okKey: "toast.exciseTariffUpdated" }
-      : { okKey: "toast.exciseTariffUpdated" },
-  );
+      ? { authorize: hasAdminSystem, layout: true, okKey: "toast.exciseTariffUpdated" }
+      : { authorize: hasAdminSystem, okKey: "toast.exciseTariffUpdated" });
 }

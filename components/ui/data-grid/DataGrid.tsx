@@ -11,9 +11,16 @@ import {
 } from "@dechasaejara/react";
 import { CreateModal, FormModal } from "@/components/ui/CreateModal";
 import type { Locale } from "@/lib/i18n";
+import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from "@/lib/list-pagination";
 import type { DataGridCreate, DataGridEdit } from "./types";
 
-export type { DataGridColumn, DataGridFeatures, DataGridServerPagination };
+export type {
+  DataGridColumn,
+  DataGridFeatures,
+  DataGridQuery,
+  DataGridServerPagination,
+  DataGridSort,
+} from "./types";
 export type { DataGridCreate, DataGridEdit } from "./types";
 
 export type DataGridProps = {
@@ -55,13 +62,15 @@ export function DataGrid({
   edit,
   onEditRow,
   createAction: createActionProp,
+  initialPageSize = DEFAULT_PAGE_SIZE,
+  pageSizeOptions = [...PAGE_SIZE_OPTIONS],
   ...props
 }: DataGridProps & { createAction?: ReactNode }) {
   const [editId, setEditId] = useState<string | null>(null);
 
   const handleEditRow = useCallback(
     (id: string) => {
-      if (edit?.forms[id]) {
+      if (edit?.renderForm || edit?.forms?.[id]) {
         setEditId(id);
         return;
       }
@@ -73,26 +82,33 @@ export function DataGrid({
   const createAction =
     createActionProp ??
     (create ? (
-                <CreateModal
-                  locale={locale}
-                  label={create.label}
-                  title={create.title}
-                  description={create.description}
-                  compact
-                >
-                  {create.form}
-                </CreateModal>
+      <CreateModal
+        locale={locale}
+        label={create.label}
+        title={create.title}
+        description={create.description}
+        compact
+      >
+        {create.form}
+      </CreateModal>
     ) : undefined);
 
-                            return (
+  const editForm =
+    edit && editId
+      ? (edit.renderForm?.(editId) ?? edit.forms?.[editId] ?? null)
+      : null;
+
+  return (
     <>
       <AgencyDataGrid
         {...props}
+        initialPageSize={initialPageSize}
+        pageSizeOptions={pageSizeOptions}
         createAction={createAction}
         onEditRow={edit || onEditRow ? handleEditRow : undefined}
         linkComponent={Link}
       />
-      {edit && editId ? (
+      {edit && editId && editForm ? (
         <FormModal
           locale={locale}
           open={Boolean(editId)}
@@ -101,7 +117,7 @@ export function DataGrid({
           description={edit.description}
           size="lg"
         >
-          {edit.forms[editId]}
+          {editForm}
         </FormModal>
       ) : null}
     </>
