@@ -1,25 +1,17 @@
 "use client";
 
 import { useMemo } from "react";
-import { Select, type SelectOption } from "@dechasaejara/react";
+import { Select } from "@dechasaejara/react";
 import { Field } from "@/components/ui/Bilingual";
+import {
+  dropdownOptionsFrom,
+  toSelectOptions,
+  type DropdownOption,
+} from "@/lib/dropdown-options";
 import { t, type Locale } from "@/lib/i18n";
 
-export type DropdownOption = {
-  value: string;
-  label: string;
-  disabled?: boolean;
-  searchText?: string;
-};
-
-function toSelectOptions(options: DropdownOption[]): SelectOption[] {
-  return options.map((option) => ({
-    value: option.value,
-    label: option.label,
-    disabled: option.disabled,
-    description: option.searchText,
-  }));
-}
+export type { DropdownOption };
+export { dropdownOptionsFrom, toSelectOptions };
 
 export function Dropdown({
   name,
@@ -93,13 +85,4 @@ export function DropdownField({
       <Dropdown {...props} />
     </Field>
   );
-}
-
-export function dropdownOptionsFrom<T>(
-  items: T[],
-  map: (item: T) => DropdownOption | null | undefined,
-) {
-  return items
-    .map(map)
-    .filter((option): option is DropdownOption => Boolean(option?.value !== undefined));
 }
