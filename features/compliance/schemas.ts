@@ -156,6 +156,7 @@ export const listComplianceAlertsQuerySchema = z
     pageSize: optionalLimit,
     limit: optionalLimit,
   })
+  .strict()
   .transform(listPaginationTransform);
 
 /** Live OpenAPI GET /compliance/cases: status only (+ page/limit). */
@@ -166,6 +167,7 @@ export const listComplianceCasesQuerySchema = z
     pageSize: optionalLimit,
     limit: optionalLimit,
   })
+  .strict()
   .transform(listPaginationTransform);
 
 /** Live OpenAPI GET /compliance/officer/cases: status (+ page/limit). */

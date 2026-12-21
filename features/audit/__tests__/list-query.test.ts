@@ -70,6 +70,7 @@ describe("audit list query", () => {
     expect(Object.keys(query).sort()).toEqual(
       [
         "action",
+        "actorUserId",
         "from",
         "organizationId",
         "page",
@@ -78,5 +79,11 @@ describe("audit list query", () => {
         "to",
       ].sort(),
     );
+  });
+
+  it("parses live OpenAPI actorUserId", () => {
+    expect(
+      parseAuditListUrlQuery({ actorUserId: " user_1 " }).actorUserId,
+    ).toBe("user_1");
   });
 });

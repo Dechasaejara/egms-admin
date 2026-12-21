@@ -244,7 +244,7 @@ describe("listComplianceAlertsQuerySchema", () => {
   it("defaults page to 1 and limit/pageSize to 20", () => {
     expect(parseListComplianceAlertsQuery({})).toEqual({
       status: undefined,
-      organizationId: undefined,
+      severity: undefined,
       page: 1,
       limit: 20,
       pageSize: 20,
@@ -255,15 +255,23 @@ describe("listComplianceAlertsQuerySchema", () => {
     expect(
       listComplianceAlertsQuerySchema.parse({
         status: "open",
+        severity: "high",
         page: "2",
         limit: "50",
       }),
     ).toMatchObject({
       status: "OPEN",
+      severity: "HIGH",
       page: 2,
       limit: 50,
       pageSize: 50,
     });
+  });
+
+  it("rejects unsupported organizationId on alerts (not in live OpenAPI)", () => {
+    expect(
+      safeParseListComplianceAlertsQuery({ organizationId: "org_1" }).success,
+    ).toBe(false);
   });
 
   it.each(CONTRACT_ALERT_STATUSES)(
@@ -319,19 +327,25 @@ describe("listComplianceCasesQuerySchema", () => {
 });
 
 describe("listOfficerComplianceCasesQuerySchema", () => {
-  it("accepts page and limit only", () => {
+  it("accepts page, limit, and live OpenAPI status", () => {
     expect(
-      listOfficerComplianceCasesQuerySchema.parse({ page: 2, limit: 10 }),
+      listOfficerComplianceCasesQuerySchema.parse({
+        status: "assigned",
+        page: 2,
+        limit: 10,
+      }),
     ).toEqual({
+      status: "ASSIGNED",
       page: 2,
       limit: 10,
       pageSize: 10,
     });
   });
 
-  it("rejects undocumented officer list status because GET /compliance/officer/cases is unfiltered", () => {
+  it("rejects undocumented officer list filters", () => {
     expect(
-      safeParseListOfficerComplianceCasesQuery({ status: "ASSIGNED" }).success,
+      safeParseListOfficerComplianceCasesQuery({ organizationId: "org_1" })
+        .success,
     ).toBe(false);
   });
 });
