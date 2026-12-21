@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/Button";
 import { DateField } from "@/components/ui/DateField";
+import { TextField } from "@/components/ui/TextField";
 import { t, type Locale } from "@/lib/i18n";
 import type { AuditDateRange } from "@/lib/audit-query";
 
@@ -7,10 +8,14 @@ export function AuditRangeToolbar({
   locale,
   range,
   organizationScopeParam,
+  resourceType,
+  action,
 }: {
   locale: Locale;
   range: AuditDateRange;
   organizationScopeParam?: string;
+  resourceType?: string;
+  action?: string;
 }) {
   return (
     <form method="get" className="mb-4 flex flex-wrap items-end gap-3">
@@ -26,6 +31,18 @@ export function AuditRangeToolbar({
         <span>{t(locale, "ops.auditTo")}</span>
         <DateField locale={locale} name="to" defaultValue={range.to} required />
       </label>
+      <TextField
+        name="resourceType"
+        label={t(locale, "common.resourceType")}
+        defaultValue={resourceType ?? ""}
+        maxLength={120}
+      />
+      <TextField
+        name="action"
+        label={t(locale, "common.action")}
+        defaultValue={action ?? ""}
+        maxLength={120}
+      />
       <Button type="submit" variant="primary">
         {t(locale, "audit.applyRange")}
       </Button>

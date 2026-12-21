@@ -209,21 +209,6 @@ export async function PaymentsListPage({
           }
           rowIds={payments.map((item) => item.id)}
           viewHref="/payments/{id}"
-          searchValues={payments.map((item) => {
-            const org = item.organizationId
-              ? orgById.get(item.organizationId)
-              : undefined;
-            return [
-              item.metadata?.periodKey,
-              item.status,
-              item.amount,
-              item.currency,
-              org?.legalNameEn,
-              org?.legalNameAm,
-            ]
-              .filter(Boolean)
-              .join(" ");
-          })}
           mobilePrimaryColumnId="column-1"
           columns={[
             t(locale, "ops.period"),

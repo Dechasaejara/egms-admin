@@ -2,11 +2,13 @@ import {
   DEFAULT_PAGE_SIZE,
   parseListPagination,
 } from "@/lib/list-pagination";
+import { statusLabel, type Locale } from "@/lib/i18n";
 import {
   parseDotCodeQuery,
   parseStampBatchListStatus,
   parseStampOrderListStatus,
   STAMP_BATCH_LIST_DEFAULT_STATUS,
+  STAMP_BATCH_LIST_STATUSES,
   type DotCodeQuery,
   type StampBatchListStatusValue,
   type StampOrderListStatusValue,
@@ -41,6 +43,13 @@ export function parseStampOrdersListUrlQuery(
     page: pagination.page,
     pageSize: pagination.pageSize || DEFAULT_PAGE_SIZE,
   };
+}
+
+export function stampBatchStatusFacetOptions(locale: Locale) {
+  return STAMP_BATCH_LIST_STATUSES.map((status) => ({
+    value: status,
+    label: statusLabel(locale, status),
+  }));
 }
 
 export function parseStampBatchesListUrlQuery(

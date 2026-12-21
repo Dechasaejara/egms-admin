@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { AuthUser } from "@/lib/api/types";
-import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
+import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import {
   getScanAnalyticsVolumeForFeature,
   getVerificationAnalyticsForFeature,
@@ -146,7 +146,7 @@ export async function VerificationAnalyticsPage({
           <ScanChannelChart locale={locale} rows={data.channels} />
           <DataGrid
             locale={locale}
-            features={{ ...LIST_GRID_FEATURES, edit: false }}
+            features={{ ...SERVER_LIST_GRID_FEATURES, edit: false }}
             exportFilename="egms-verification-channels"
             columns={[t(locale, "verification.channel"), t(locale, "verification.count")]}
             rowIds={data.channels.map((row) => row.channel)}
@@ -179,7 +179,7 @@ export async function VerificationAnalyticsPage({
           />
           <DataGrid
             locale={locale}
-            features={{ ...LIST_GRID_FEATURES, edit: false }}
+            features={{ ...SERVER_LIST_GRID_FEATURES, edit: false }}
             exportFilename="egms-verification-recent-scans"
             viewHref={`/verification/analytics/scans/{id}?days=${days}`}
             mobilePrimaryColumnId="column-3"

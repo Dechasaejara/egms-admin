@@ -9,15 +9,19 @@ import {
   listBroadcastsForFeature,
 } from "@/features/broadcasts/api";
 import { BroadcastForm } from "@/features/broadcasts/forms/BroadcastForm";
-import { parseBroadcastsListUrlQuery } from "@/features/broadcasts/list-query";
+import {
+  broadcastStatusFacetOptions,
+  parseBroadcastsListUrlQuery,
+} from "@/features/broadcasts/list-query";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
+import { ServerListToolbar } from "@/components/ui/ServerListToolbar";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { formatDateTime } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
-import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
+import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { toServerPagination } from "@/lib/list-pagination";
 import { query, type FeatureResult, type QueryResult } from "@/lib/query";
 import type { BroadcastOptions } from "@/lib/api/types";
@@ -27,6 +31,7 @@ type BroadcastsListModel = {
   options: QueryResult<BroadcastOptions>;
   organizations: Organization[];
   serverPagination: ReturnType<typeof toServerPagination>;
+  status?: string;
 };
 
 async function loadBroadcastsListModel(
@@ -55,6 +60,7 @@ async function loadBroadcastsListModel(
       rows: rows.data.data,
       options,
       organizations: organizations.ok ? organizations.data : [],
+      status: urlQuery.status,
       serverPagination: toServerPagination(
         rows.data.pageInfo,
         urlQuery.pageSize,
@@ -79,7 +85,7 @@ export async function BroadcastsListPage({
     return <PageFailure locale={locale} error={model.error} />;
   }
 
-  const { rows, options, organizations, serverPagination } = model.data;
+  const { rows, options, organizations, serverPagination, status } = model.data;
 
   return (
     <>
@@ -99,10 +105,23 @@ export async function BroadcastsListPage({
         ) : null}
         <DataGrid
           locale={locale}
-          features={{ ...LIST_GRID_FEATURES, edit: false }}
+          features={{ ...SERVER_LIST_GRID_FEATURES, edit: false }}
           exportFilename="egms-broadcasts"
           viewHref="/broadcasts/{id}"
           serverPagination={serverPagination}
+          toolbar={
+            <ServerListToolbar
+              locale={locale}
+              facets={[
+                {
+                  value: status ?? "",
+                  options: broadcastStatusFacetOptions(locale),
+                  placeholder: t(locale, "grid.allValues"),
+                  ariaLabel: t(locale, "common.status"),
+                },
+              ]}
+            />
+          }
           create={
             options.ok
               ? {
@@ -123,11 +142,6 @@ export async function BroadcastsListPage({
               : undefined
           }
           rowIds={rows.map((row) => row.id)}
-          searchValues={rows.map((row) =>
-            [row.title, row.mode, row.audience, row.status, row.message]
-              .filter(Boolean)
-              .join(" "),
-          )}
           columns={[
             t(locale, "common.name"),
             t(locale, "platform.mode"),
@@ -135,7 +149,11 @@ export async function BroadcastsListPage({
             t(locale, "platform.startsAt"),
             t(locale, "common.status"),
           ]}
-          empty={t(locale, "platform.emptyBroadcasts")}
+          empty={
+            status
+              ? t(locale, "grid.noResults")
+              : t(locale, "platform.emptyBroadcasts")
+          }
           rows={rows.map((row) => [
             row.title,
             row.mode,

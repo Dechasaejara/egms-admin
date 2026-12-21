@@ -7,6 +7,7 @@ import {
   DEFAULT_PAGE_SIZE,
   parseListPagination,
 } from "@/lib/list-pagination";
+import { statusLabel, type Locale } from "@/lib/i18n";
 
 export type BroadcastsListUrlQuery = {
   status?: BroadcastStatusValue;
@@ -27,6 +28,13 @@ export function parseBroadcastStatus(
   const status = value?.trim().toUpperCase();
   if (!status) return undefined;
   return STATUS_SET.has(status) ? (status as BroadcastStatusValue) : undefined;
+}
+
+export function broadcastStatusFacetOptions(locale: Locale) {
+  return BROADCAST_STATUSES.map((status) => ({
+    value: status,
+    label: statusLabel(locale, status),
+  }));
 }
 
 export function parseBroadcastsListUrlQuery(

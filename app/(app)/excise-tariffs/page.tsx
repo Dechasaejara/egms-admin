@@ -6,7 +6,20 @@ import { loadPageBootstrap } from "@/lib/page-bootstrap";
 // See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
 export const instant = false;
 
-export default async function ExciseTariffsPage() {
-  const { locale, session } = await loadPageBootstrap();
-  return <ExciseTariffsListPage locale={locale} actor={session.user} />;
+export default async function ExciseTariffsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [params, { locale, session }] = await Promise.all([
+    searchParams,
+    loadPageBootstrap(),
+  ]);
+  return (
+    <ExciseTariffsListPage
+      locale={locale}
+      actor={session.user}
+      params={params}
+    />
+  );
 }

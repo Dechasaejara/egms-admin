@@ -18,7 +18,7 @@ import {
 } from "@/lib/audit-query";
 import { formatDate } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
-import { LIST_GRID_FEATURES } from "@/lib/nested-grid";
+import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { toServerPagination } from "@/lib/list-pagination";
 import {
   organizationScopeParam,
@@ -36,6 +36,8 @@ type AuditListModel = {
   offsetAllowed: boolean;
   organizationId?: string;
   organizationParam?: string;
+  resourceType?: string;
+  action?: string;
   organizations:
     | { ok: true; data: Awaited<ReturnType<typeof listOrganizationsForScopePicker>> }
     | { ok: false; error: QueryFailure };
@@ -90,6 +92,8 @@ async function loadAuditListModel(
       offsetAllowed,
       organizationId,
       organizationParam,
+      resourceType: urlQuery.resourceType,
+      action: urlQuery.action,
       organizations,
       serverPagination,
     },
@@ -119,6 +123,8 @@ export async function AuditListPage({
     offsetAllowed,
     organizationId,
     organizationParam,
+    resourceType,
+    action,
     organizations,
     serverPagination,
   } = model.data;
@@ -167,6 +173,8 @@ export async function AuditListPage({
           locale={locale}
           range={range}
           organizationScopeParam={organizationParam}
+          resourceType={resourceType}
+          action={action}
         />
         <AuditExportForm
           locale={locale}
@@ -181,26 +189,10 @@ export async function AuditListPage({
         ) : serverPagination ? (
           <DataGrid
             locale={locale}
-            features={{ ...LIST_GRID_FEATURES, edit: false }}
+            features={{ ...SERVER_LIST_GRID_FEATURES, edit: false }}
             exportFilename="egms-audit-events"
             serverPagination={serverPagination}
             rowIds={rows.map((event) => event.id)}
-            searchValues={rows.map((event) =>
-              [
-                event.action,
-                event.resourceType,
-                event.resourceId,
-                event.actorUserId,
-                event.actorType,
-                event.outcome,
-                event.message,
-                event.ipAddress,
-                event.userAgent,
-                event.correlationId,
-              ]
-                .filter(Boolean)
-                .join(" "),
-            )}
             mobilePrimaryColumnId="column-3"
             columns={[
               t(locale, "common.when"),
