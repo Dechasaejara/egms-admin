@@ -139,7 +139,7 @@ describe("suspicious report status schemas", () => {
     ]);
   });
 
-  it("locks PATCH /compliance/suspicious-reports/:id statuses from the update form", () => {
+  it("locks PATCH /compliance/suspicious-reports/:id statuses from UpdateSuspiciousReportDto", () => {
     expect(suspiciousReportUpdateStatusSchema.options).toEqual([
       ...CONTRACT_REPORT_UPDATE_STATUSES,
     ]);

@@ -17,7 +17,11 @@ import {
   type CreateUserInput,
 } from "@/lib/api/users";
 import { ApiError } from "@/lib/api/client";
-import type { AuthUser, TemporaryPasswordResult } from "@/lib/api/types";
+import {
+  USER_TYPES,
+  type AuthUser,
+  type TemporaryPasswordResult,
+} from "@/lib/api/types";
 import {
   assertUserCreate,
   assertUserManage,
@@ -88,6 +92,11 @@ export async function createUserAction(
   ]);
   if (required) return required;
 
+  const userType = textField(formData, "userType");
+  if (!(USER_TYPES as readonly string[]).includes(userType)) {
+    return { errorKey: "validation.requiredType" };
+  }
+
   const username = textField(formData, "username");
   if (!isValidEgmsUsername(username)) {
     return { errorKey: "validation.invalidUsername" };
@@ -103,7 +112,7 @@ export async function createUserAction(
     email,
     firstName: textField(formData, "firstName"),
     lastName: textField(formData, "lastName"),
-    userType: textField(formData, "userType"),
+    userType,
     phone: optionalTextField(formData, "phone"),
     middleName: optionalTextField(formData, "middleName"),
     organizationId: optionalTextField(formData, "organizationId"),
@@ -150,6 +159,10 @@ export async function updateUserAction(
 ): Promise<ActionState> {
   const auth = await requireUserManager();
   if (isActionState(auth)) return auth;
+  const userType = String(formData.get("userType") ?? "").trim();
+  if (userType && !(USER_TYPES as readonly string[]).includes(userType)) {
+    return { errorKey: "validation.requiredType" };
+  }
   return runMutation(
     `/users/${id}`,
     (token) =>
@@ -158,7 +171,7 @@ export async function updateUserAction(
         firstName: String(formData.get("firstName") ?? "") || undefined,
         lastName: String(formData.get("lastName") ?? "") || undefined,
         phone: String(formData.get("phone") ?? "") || undefined,
-        userType: String(formData.get("userType") ?? "") || undefined,
+        userType: userType || undefined,
       }),
     formData.get("_modal") === "1"
       ? { authorize: canManageUsers, layout: true, okKey: "toast.userUpdated" }

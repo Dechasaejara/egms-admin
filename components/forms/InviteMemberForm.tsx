@@ -42,10 +42,53 @@ export function InviteMemberForm({
       <FormGrid className={PAGE_FORM_GRID_CLASS}>
         <FormGridItem span={6}>
           <TextField
-            label={t(locale, "orgs.userId")}
-            name="userId"
+            label={t(locale, "common.username")}
+            name="username"
             required
-            className="font-mono"
+            autoComplete="off"
+            spellCheck={false}
+            pattern="[a-zA-Z0-9][a-zA-Z0-9._-]{1,63}"
+            title={t(locale, "validation.invalidUsername")}
+            hint={t(locale, "users.usernameHint")}
+          />
+        </FormGridItem>
+        <FormGridItem span={6}>
+          <TextField
+            label={t(locale, "common.email")}
+            name="email"
+            type="email"
+            autoComplete="off"
+          />
+        </FormGridItem>
+        <FormGridItem span={4}>
+          <TextField
+            label={t(locale, "common.firstName")}
+            name="firstName"
+            required
+            autoComplete="off"
+          />
+        </FormGridItem>
+        <FormGridItem span={4}>
+          <TextField
+            label={t(locale, "account.middleName")}
+            name="middleName"
+            autoComplete="off"
+          />
+        </FormGridItem>
+        <FormGridItem span={4}>
+          <TextField
+            label={t(locale, "common.lastName")}
+            name="lastName"
+            required
+            autoComplete="off"
+          />
+        </FormGridItem>
+        <FormGridItem span={6}>
+          <TextField
+            label={t(locale, "common.phone")}
+            name="phone"
+            type="tel"
+            autoComplete="off"
           />
         </FormGridItem>
         {rolesError ? (

@@ -268,6 +268,7 @@ export async function createStampReturnAction(
     return { errorKey: "inventory.returnNeedOrg" };
   }
   const reasonCode = textField(formData, "reasonCode");
+  if (!reasonCode) return { errorKey: "common.reasonCode" };
   if (!(STAMP_RETURN_REASON_CODES as readonly string[]).includes(reasonCode)) {
     return { errorKey: "common.reasonCode" };
   }

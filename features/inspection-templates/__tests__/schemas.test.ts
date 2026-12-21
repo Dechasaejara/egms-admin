@@ -15,19 +15,26 @@ import {
 
 const CONTRACT_INSPECTION_TYPES = [
   "ROUTINE",
+  "COMPLIANCE_FOLLOW_UP",
+  "SUSPICIOUS_MARKING",
+  "FACILITY_AUDIT",
+] as const;
+const UNDOCUMENTED_INSPECTION_TYPES = [
+  "AUDIT",
+  "RANDOM",
   "FOLLOW_UP",
   "ENFORCEMENT",
   "COMPLIANCE",
   "PRE_LICENSE",
   "SPECIAL",
 ] as const;
-const UNDOCUMENTED_INSPECTION_TYPES = [
-  "AUDIT",
-  "RANDOM",
-  "SURPRISE",
-  "FIELD",
+const CONTRACT_TEMPLATE_STATUSES = [
+  "ACTIVE",
+  "INACTIVE",
+  "SUSPENDED",
+  "ARCHIVED",
+  "DELETED",
 ] as const;
-const CONTRACT_TEMPLATE_STATUSES = ["ACTIVE", "INACTIVE", "SUSPENDED", "ARCHIVED", "DELETED"] as const;
 const UNDOCUMENTED_TEMPLATE_STATUSES = ["DRAFT", "PENDING", "RETIRED"] as const;
 
 describe("inspection type schema", () => {
@@ -74,6 +81,9 @@ describe("inspection template payloads", () => {
     nameEn: "Routine",
     nameAm: "መደበኛ",
     inspectionType: "ROUTINE",
+    checklist: [
+      { code: "LABEL", labelEn: "Label intact", labelAm: "መለያ", required: true },
+    ],
   };
 
   it("accepts documented create fields", () => {
@@ -88,6 +98,7 @@ describe("inspection template payloads", () => {
         code: "ROUTINE_DEFAULT",
         nameEn: "Routine",
         inspectionType: "ROUTINE",
+        checklist: [],
       }).success,
     ).toBe(false);
   });
@@ -95,6 +106,25 @@ describe("inspection template payloads", () => {
   it("rejects undocumented update status", () => {
     expect(
       safeParseUpdateInspectionTemplateInput({ status: "DRAFT" }).success,
+    ).toBe(false);
+  });
+
+  it("accepts every documented update status", () => {
+    for (const status of CONTRACT_TEMPLATE_STATUSES) {
+      expect(safeParseUpdateInspectionTemplateInput({ status }).success).toBe(true);
+    }
+  });
+
+  it("rejects inspectionType on update because UpdateInspectionTemplateDto does not define it", () => {
+    expect(
+      safeParseUpdateInspectionTemplateInput({ inspectionType: "ROUTINE" }).success,
+    ).toBe(false);
+  });
+
+  it("requires checklist on create", () => {
+    const { checklist: _checklist, ...withoutChecklist } = created;
+    expect(
+      safeParseCreateInspectionTemplateInput(withoutChecklist).success,
     ).toBe(false);
   });
 

@@ -72,6 +72,50 @@ export const createOrganizationInputSchema = z.object({
   contactPhone: optionalText,
 });
 
+export const updateOrganizationInputSchema = z
+  .object({
+    legalNameEn: optionalText,
+    legalNameAm: optionalText,
+    tradeNameEn: optionalText,
+    tradeNameAm: optionalText,
+    website: optionalText,
+    contactEmail: optionalText,
+    contactPhone: optionalText,
+  })
+  .strict();
+
+export const reviewOrganizationKycInputSchema = z
+  .object({
+    notes: optionalText,
+    provider: optionalText,
+    documentObjectIds: z.array(z.string().min(1)).optional(),
+  })
+  .strict();
+
+export const ORGANIZATION_MEMBER_STATUSES = ["ACTIVE", "SUSPENDED"] as const;
+export const organizationMemberStatusSchema = z.enum(
+  ORGANIZATION_MEMBER_STATUSES,
+);
+
+export const createOrganizationMemberInputSchema = z
+  .object({
+    username: z.string().min(1),
+    firstName: z.string().min(1),
+    lastName: z.string().min(1),
+    roleCode: z.string().min(1),
+    email: optionalText,
+    phone: optionalText,
+    middleName: optionalText,
+  })
+  .strict();
+
+export const updateOrganizationMemberInputSchema = z
+  .object({
+    status: organizationMemberStatusSchema.optional(),
+    roleCode: optionalText,
+  })
+  .strict();
+
 const optionalStatusQuery = z.preprocess((value) => {
   if (value == null) return undefined;
   if (typeof value === "string" && value.trim() === "") return undefined;
@@ -134,6 +178,12 @@ export type OrganizationTypeValue = z.infer<typeof organizationTypeSchema>;
 export type OrganizationRecord = z.infer<typeof organizationSchema>;
 export type CreateOrganizationInputValue = z.infer<
   typeof createOrganizationInputSchema
+>;
+export type UpdateOrganizationInputValue = z.infer<
+  typeof updateOrganizationInputSchema
+>;
+export type CreateOrganizationMemberInputValue = z.infer<
+  typeof createOrganizationMemberInputSchema
 >;
 export type ListOrganizationsQuery = z.infer<typeof listOrganizationsQuerySchema>;
 

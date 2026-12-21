@@ -2,8 +2,8 @@ import { z } from "zod";
 import { INSPECTION_TYPES, RECORD_STATUSES } from "@/lib/api/types";
 
 /**
- * Sibling `egms-docs` was unavailable in this environment. Values follow
- * `lib/api/inspection-templates.ts` and `lib/api/types.ts` (`INSPECTION_TYPES`).
+ * Values follow live OpenAPI `CreateInspectionTemplateDto`,
+ * `UpdateInspectionTemplateDto`, and `InspectionTemplateItemDto`.
  */
 export { INSPECTION_TYPES };
 
@@ -44,23 +44,35 @@ export const inspectionTemplateSchema = z
   })
   .passthrough();
 
-export const createInspectionTemplateInputSchema = z.object({
-  code: z.string().min(1),
-  nameEn: z.string().min(1),
-  nameAm: z.string().min(1),
-  inspectionType: inspectionTypeSchema,
-  isDefault: z.boolean().optional(),
-  checklist: z.array(inspectionChecklistItemSchema).optional(),
-});
+export const inspectionTemplateItemInputSchema = z
+  .object({
+    code: z.string().min(1),
+    labelEn: z.string().min(1),
+    labelAm: z.string().min(1),
+    required: z.boolean(),
+  })
+  .strict();
 
-export const updateInspectionTemplateInputSchema = z.object({
-  nameEn: z.string().min(1).optional(),
-  nameAm: z.string().min(1).optional(),
-  inspectionType: inspectionTypeSchema.optional(),
-  isDefault: z.boolean().optional(),
-  status: inspectionTemplateStatusSchema.optional(),
-  checklist: z.array(inspectionChecklistItemSchema).optional(),
-});
+export const createInspectionTemplateInputSchema = z
+  .object({
+    code: z.string().min(1),
+    nameEn: z.string().min(1),
+    nameAm: z.string().min(1),
+    inspectionType: inspectionTypeSchema,
+    checklist: z.array(inspectionTemplateItemInputSchema),
+    isDefault: z.boolean().optional(),
+  })
+  .strict();
+
+export const updateInspectionTemplateInputSchema = z
+  .object({
+    nameEn: z.string().min(1).optional(),
+    nameAm: z.string().min(1).optional(),
+    checklist: z.array(inspectionTemplateItemInputSchema).optional(),
+    isDefault: z.boolean().optional(),
+    status: inspectionTemplateStatusSchema.optional(),
+  })
+  .strict();
 
 const optionalPositiveInt = z.preprocess((value) => {
   if (value == null || value === "") return undefined;
@@ -93,6 +105,9 @@ export const listInspectionTemplatesQuerySchema = z
     };
   });
 
+export type InspectionTemplateStatusValue = z.infer<
+  typeof inspectionTemplateStatusSchema
+>;
 export type ListInspectionTemplatesQuery = z.infer<
   typeof listInspectionTemplatesQuerySchema
 >;

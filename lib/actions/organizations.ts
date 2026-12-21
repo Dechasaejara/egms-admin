@@ -128,15 +128,24 @@ export async function inviteMemberAction(
   formData: FormData,
 ) {
   const required = requireAll(formData, [
-    { name: "userId", errorKey: "validation.requiredUserId" },
+    { name: "username", errorKey: "validation.requiredUsername" },
+    { name: "firstName", errorKey: "validation.requiredFirstName" },
+    { name: "lastName", errorKey: "validation.requiredLastName" },
     { name: "roleCode", errorKey: "validation.requiredRoleCode" },
   ]);
   if (required) return required;
 
-  const userId = textField(formData, "userId");
-  const roleCode = textField(formData, "roleCode");
+  const input = {
+    username: textField(formData, "username"),
+    firstName: textField(formData, "firstName"),
+    lastName: textField(formData, "lastName"),
+    roleCode: textField(formData, "roleCode"),
+    email: optionalTextField(formData, "email"),
+    phone: optionalTextField(formData, "phone"),
+    middleName: optionalTextField(formData, "middleName"),
+  };
   return runMutation(`/organizations/${organizationId}`, (token) =>
-    inviteOrganizationMember(token, organizationId, { userId, roleCode }),
+    inviteOrganizationMember(token, organizationId, input),
   { authorize: canManageOrganizationMembers, okKey: "toast.memberInvited" });
 }
 
@@ -220,8 +229,15 @@ export async function updateOrganizationAction(
   _prev: ActionState,
   formData: FormData,
 ) {
-  const raw = organizationInputFromForm(formData);
-  const { tin: _tin, ...input } = raw;
+  const input = {
+    legalNameEn: optionalTextField(formData, "legalNameEn"),
+    legalNameAm: optionalTextField(formData, "legalNameAm"),
+    tradeNameEn: optionalTextField(formData, "tradeNameEn"),
+    tradeNameAm: optionalTextField(formData, "tradeNameAm"),
+    website: optionalTextField(formData, "website"),
+    contactEmail: optionalTextField(formData, "contactEmail"),
+    contactPhone: optionalTextField(formData, "contactPhone"),
+  };
   return runMutation(
     `/organizations/${id}`,
     (token) => updateOrganization(token, id, input),

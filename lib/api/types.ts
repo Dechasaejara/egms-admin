@@ -1093,11 +1093,9 @@ export type ComplianceRule = {
 
 export const INSPECTION_TYPES = [
   "ROUTINE",
-  "FOLLOW_UP",
-  "ENFORCEMENT",
-  "COMPLIANCE",
-  "PRE_LICENSE",
-  "SPECIAL",
+  "COMPLIANCE_FOLLOW_UP",
+  "SUSPICIOUS_MARKING",
+  "FACILITY_AUDIT",
 ] as const;
 export type InspectionType = (typeof INSPECTION_TYPES)[number];
 
