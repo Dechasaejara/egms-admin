@@ -2,8 +2,13 @@ import "server-only";
 
 import { randomUUID } from "crypto";
 import { cache } from "react";
-import { apiListAll, apiRequest } from "@/lib/api/client";
-import type { ComplianceAlert, ComplianceCase, SuspiciousReport } from "@/lib/api/types";
+import { apiListAll, apiPage, apiRequest } from "@/lib/api/client";
+import type {
+  ComplianceAlert,
+  ComplianceCase,
+  Paginated,
+  SuspiciousReport,
+} from "@/lib/api/types";
 
 export function listComplianceAlerts(
   token: string,
@@ -14,6 +19,26 @@ export function listComplianceAlerts(
     query: {
       status: filters.status || undefined,
       organizationId: filters.organizationId || undefined,
+    },
+  });
+}
+
+export function listComplianceAlertsPage(
+  token: string,
+  filters: {
+    status?: string;
+    organizationId?: string;
+    page?: number;
+    pageSize?: number;
+  } = {},
+): Promise<Paginated<ComplianceAlert>> {
+  return apiPage<ComplianceAlert>("/compliance/alerts", {
+    token,
+    query: {
+      status: filters.status || undefined,
+      organizationId: filters.organizationId || undefined,
+      page: filters.page,
+      limit: filters.pageSize,
     },
   });
 }
@@ -52,8 +77,41 @@ export function listComplianceCases(
   });
 }
 
+export function listComplianceCasesPage(
+  token: string,
+  filters: {
+    status?: string;
+    organizationId?: string;
+    page?: number;
+    pageSize?: number;
+  } = {},
+): Promise<Paginated<ComplianceCase>> {
+  return apiPage<ComplianceCase>("/compliance/cases", {
+    token,
+    query: {
+      status: filters.status || undefined,
+      organizationId: filters.organizationId || undefined,
+      page: filters.page,
+      limit: filters.pageSize,
+    },
+  });
+}
+
 export function listOfficerComplianceCases(token: string) {
   return apiListAll<ComplianceCase>("/compliance/officer/cases", { token });
+}
+
+export function listOfficerComplianceCasesPage(
+  token: string,
+  filters: { page?: number; pageSize?: number } = {},
+): Promise<Paginated<ComplianceCase>> {
+  return apiPage<ComplianceCase>("/compliance/officer/cases", {
+    token,
+    query: {
+      page: filters.page,
+      limit: filters.pageSize,
+    },
+  });
 }
 
 export const getComplianceCase = cache(async function getComplianceCase(
@@ -105,6 +163,20 @@ export function listSuspiciousReports(
   return apiListAll<SuspiciousReport>("/compliance/suspicious-reports", {
     token,
     query: { status: filters.status || undefined },
+  });
+}
+
+export function listSuspiciousReportsPage(
+  token: string,
+  filters: { status?: string; page?: number; pageSize?: number } = {},
+): Promise<Paginated<SuspiciousReport>> {
+  return apiPage<SuspiciousReport>("/compliance/suspicious-reports", {
+    token,
+    query: {
+      status: filters.status || undefined,
+      page: filters.page,
+      limit: filters.pageSize,
+    },
   });
 }
 

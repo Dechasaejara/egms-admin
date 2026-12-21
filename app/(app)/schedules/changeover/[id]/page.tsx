@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { loadPageBootstrap } from "@/lib/page-bootstrap";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -10,6 +11,6 @@ export default async function LegacyChangeoverWindowPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
+  const [{ id }] = await Promise.all([params, loadPageBootstrap()]);
   redirect(`/schedules/maintenance/${id}`);
 }

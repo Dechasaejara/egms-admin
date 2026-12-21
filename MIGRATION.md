@@ -67,22 +67,24 @@ Skill: `egms-admin-foundation` (upgrade + foundation alignment, not greenfield s
 
 ## Wave 4 — Licensing & compliance
 
-- [ ] `/licenses` list / `[id]` / applications
-- [ ] `/compliance/alerts` list / `[id]`
-- [ ] `/compliance/cases` list / `[id]`
-- [ ] `/compliance/reports` list / `[id]`
-- [ ] `/compliance-rules` list / `[code]`
+- [~] `/licenses` list / `[id]` / applications → `features/licenses`
+- [~] `/compliance/alerts` list / `[id]` → `features/compliance`
+- [~] `/compliance/cases` list / `[id]` → `features/compliance`
+- [~] `/compliance/reports` list / `[id]` → `features/compliance`
+- [~] `/compliance-rules` list / `[code]` → `features/compliance-rules`
+- [~] `/verification/analytics` (+ scans) / `/verification/risk` → `features/verification`
 
 ---
 
 ## Wave 5 — Production & operations
 
-- [ ] `/operations` list / `[lineId]`
-- [ ] `/production`
+- [~] `/operations` list / `[lineId]` → `features/operations`
+- [~] `/production` → `features/production`
 - [~] Facility production-lines / runs nests (shipped with Wave 1 facilities slice)
-- [ ] `/schedules` (+ changeover, cip, maintenance)
-- [ ] `/jobs`
-- [ ] `/inspection-templates`
+- [~] `/schedules` (+ changeover, cip, maintenance) → `features/schedules`
+- [~] `/jobs` → `features/jobs`
+- [~] `/inspection-templates` → `features/inspection-templates`
+- [~] `/designer` → `features/designer` (studio UI remains under `components/designer`)
 
 ---
 
@@ -120,7 +122,7 @@ Skill: `egms-admin-foundation` (upgrade + foundation alignment, not greenfield s
 - [ ] `/` home dashboard
 - [ ] `/analytics`
 - [ ] `/audit`
-- [ ] `/verification/analytics` (+ scans) / `/verification/risk`
+- [~] `/verification/analytics` (+ scans) / `/verification/risk` (shipped with Wave 4 Batch 3)
 - [ ] `/reports` (+ jobs)
 - [ ] `/notifications/ops` / `preferences`
 - [ ] `/broadcasts` list / `[id]`
@@ -133,7 +135,7 @@ Skill: `egms-admin-foundation` (upgrade + foundation alignment, not greenfield s
 - [ ] `/feature-flags` list / `[id]`
 - [ ] `/templates`
 - [ ] `/workflows`
-- [ ] `/designer`
+- [~] `/designer` (shipped with Wave 5 Batch 3)
 - [ ] `/onboarding`
 - [ ] Retire leftover `components/<domain>/` after all consumers moved
 - [ ] Thin or remove Crown / bridge CSS (dedicated DS cleanup slice)
