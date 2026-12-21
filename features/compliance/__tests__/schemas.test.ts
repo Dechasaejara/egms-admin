@@ -311,13 +311,13 @@ describe("listComplianceAlertsQuerySchema severity", () => {
     },
   );
 
-  it("rejects undocumented severity and organizationId-less contract", () => {
+  it("rejects undocumented severity and organizationId", () => {
     expect(
       safeParseListComplianceAlertsQuery({ severity: "URGENT" }).success,
     ).toBe(false);
     expect(
-      listComplianceAlertsQuerySchema.parse({ organizationId: "org_1" }),
-    ).not.toHaveProperty("organizationId");
+      safeParseListComplianceAlertsQuery({ organizationId: "org_1" }).success,
+    ).toBe(false);
   });
 });
 
