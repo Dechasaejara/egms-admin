@@ -13,6 +13,7 @@
 @import "./egms-design-style-bridge.css";
 @import "./egms-mehbub-dashboard.css";
 @import "../components/ds-next/tokens.css";
+@import "../components/ds-next/detail-pages.css";
 :root {
   /* Brand — logo blue, silver, and gold */
   --primary: #016bc4;

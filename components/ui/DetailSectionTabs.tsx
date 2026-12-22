@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { DETAIL_TAB_EVENT } from "@/components/ds-next/select-detail-tab";
 import { TabRail } from "@/components/ui/TabRail";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -78,7 +79,22 @@ export function DetailSectionTabs() {
       attributes: true,
       attributeFilter: ["data-total"],
     });
-    return () => mutations.disconnect();
+
+    const onSelect = (event: Event) => {
+      const tabId = (event as CustomEvent<{ tabId?: string }>).detail?.tabId;
+      if (!tabId) return;
+      const next = readSections(main);
+      const match =
+        next.find((section) => section.id === tabId) ??
+        next.find((section) => section.label === tabId);
+      if (match) setActive(match.id);
+    };
+    window.addEventListener(DETAIL_TAB_EVENT, onSelect);
+
+    return () => {
+      mutations.disconnect();
+      window.removeEventListener(DETAIL_TAB_EVENT, onSelect);
+    };
   }, []);
 
   useEffect(() => {
