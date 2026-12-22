@@ -804,6 +804,10 @@ export const en = {
   },
   overview: {
     title: "Dashboard",
+    commandCenterTitle: "EGMS Command Center",
+    commandCenterSubtitle:
+      "Platform health, registry totals, trends, and review queues. {date} · {weekday}",
+    newStampOrder: "New Stamp Order",
     greeting: "Good morning, {name}",
     greetingSub: "{date} · {summary}",
     taxTitle: "Tax dashboard",
