@@ -1,55 +1,56 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 import { LoginChrome } from "@/features/auth/components/LoginChrome";
-import { AppLogo } from "@/components/ui/AppLogo";
 import { t, type Locale } from "@/lib/i18n";
 
 export function LoginPanelFrame({
   locale,
-  name,
   children,
+  pageHeading,
+  showTagline = true,
 }: {
   locale: Locale;
-  name?: string;
   children: ReactNode;
+  pageHeading?: ReactNode;
+  showTagline?: boolean;
 }) {
-  const appName = name ?? t(locale, "app.name");
+  const product = t(locale, "app.product");
+  const ministry = t(locale, "login.ministryEyebrow");
+  const republic = t(locale, "login.republic");
+  const brandTitle = `${product} — ${ministry} — ${republic}`;
 
   return (
-    <div className="login-shell login-shell--minimal">
-      <div className="login-atmosphere" aria-hidden>
-        <span className="login-atmosphere-orb login-atmosphere-orb--a" />
-        <span className="login-atmosphere-orb login-atmosphere-orb--b" />
-        <span className="login-atmosphere-wave" />
+    <div className="login-shell login-shell--stitch">
+      <div className="login-backdrop" aria-hidden>
+        <Image
+          src="/images/egms-login-backdrop.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="login-backdrop-image"
+        />
       </div>
+      <div className="login-scrim" aria-hidden />
 
       <LoginChrome locale={locale} />
 
-      <div className="login-stage">
-        <div className="login-glass-card">
-          <main className="login-glass-card-body" id="login-main">
-            <div className="login-glass-brand">
-              <AppLogo
-                alt={appName}
-                size="lg"
-                priority
-                className="login-glass-logo"
-              />
-              <p className="login-glass-eyebrow">
-                {t(locale, "login.ministryEyebrow")}
-              </p>
-              <h1 className="login-glass-title">
-                {t(locale, "login.panelTitle")}
-              </h1>
-            </div>
+      <main className="login-stage" id="login-main">
+        <section
+          className="login-sso-card"
+          aria-label={t(locale, "login.ssoCardLabel")}
+        >
+          {pageHeading ?? <h1 className="sr-only">{brandTitle}</h1>}
+          {children}
+          {showTagline ? (
+            <p className="login-sso-tagline">{t(locale, "login.tagline")}</p>
+          ) : null}
+        </section>
+      </main>
 
-            {children}
-
-            <p className="login-glass-values">
-              {t(locale, "login.visualFooter")}
-            </p>
-          </main>
-        </div>
-      </div>
+      <footer className="login-footer">
+        {t(locale, "login.copyright")}
+      </footer>
     </div>
   );
 }

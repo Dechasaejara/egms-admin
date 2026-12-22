@@ -1,6 +1,6 @@
 import { LoginPanelFrame } from "@/features/auth/components/LoginPanelFrame";
-import { LoginKeyIcon } from "@/features/auth/components/LoginIcons";
-import { Button } from "@/components/ui/Button";
+import { LoginArrowForwardIcon } from "@/features/auth/components/LoginIcons";
+import { Button } from "@dechasaejara/react";
 import { t, type Locale } from "@/lib/i18n";
 
 export function LoginLoading({ locale }: { locale: Locale }) {
@@ -17,13 +17,13 @@ export function LoginLoading({ locale }: { locale: Locale }) {
             <Button
               type="button"
               variant="primary"
-              layout="full"
+              fullWidth
               size="lg"
               className="login-oidc-signin"
-              icon={<LoginKeyIcon />}
+              trailingIcon={<LoginArrowForwardIcon />}
               disabled
               loading
-              loadingLabel={t(locale, "common.signingIn")}
+              loadingText={t(locale, "common.signingIn")}
               aria-busy
             >
               {t(locale, "login.oidcSignIn")}

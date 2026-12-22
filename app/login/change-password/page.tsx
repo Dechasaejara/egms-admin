@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { ChangePasswordForm } from "@/components/forms/ChangePasswordForm";
-import { AppLogo } from "@/components/ui/AppLogo";
+import { LoginPanelFrame } from "@/features/auth/components/LoginPanelFrame";
 import { getSession } from "@/lib/dal";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
@@ -18,25 +18,17 @@ export default async function ChangePasswordPage() {
     redirect("/");
   }
 
-  const name = t(locale, "app.name");
-
   return (
-    <div className="login-shell login-shell-minimal">
-      <div className="login-panel">
-        <div className="login-panel-inner">
-          <div className="login-form-card">
-            <div className="login-form-card-body">
-              <div className="login-panel-brand mb-4">
-                <AppLogo alt={name} size="md" />
-              </div>
-              <header className="login-form-head">
-                <h1 className="login-form-title">{t(locale, "login.changePasswordTitle")}</h1>
-              </header>
-              <ChangePasswordForm locale={locale} />
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <LoginPanelFrame
+      locale={locale}
+      showTagline={false}
+      pageHeading={
+        <h1 className="login-change-password-title">
+          {t(locale, "login.changePasswordTitle")}
+        </h1>
+      }
+    >
+      <ChangePasswordForm locale={locale} />
+    </LoginPanelFrame>
   );
 }

@@ -3,7 +3,6 @@ import { LoginLanguageSelect } from "@/features/auth/components/LoginLanguageSel
 import { LoginThemeToggle } from "@/features/auth/components/LoginThemeToggle";
 import { t, type Locale } from "@/lib/i18n";
 
-/** Top bar: brand + language + design style + theme toggle. */
 export function LoginChrome({ locale }: { locale: Locale }) {
   return (
     <header className="login-topbar">
