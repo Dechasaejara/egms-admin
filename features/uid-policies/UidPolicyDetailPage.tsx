@@ -7,9 +7,15 @@ import {
   getUidPolicyForFeature,
   listUidPoliciesAllForFeature,
 } from "@/features/uid-policies/api";
-import { PageHeader } from "@/components/ui/PageHeader";
+import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailSummaryStrip,
+} from "@/components/ds-next";
+import { BilingualName } from "@/components/ui/Bilingual";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
-import { type Locale } from "@/lib/i18n";
+import { formatDate } from "@/lib/format";
+import { t, type Locale } from "@/lib/i18n";
 import { query, queryRecord, type FeatureResult } from "@/lib/query";
 import { pickUidPolicy, uidPoliciesForScope } from "@/lib/uid-policy";
 import { normalizeStatus } from "@/lib/workflow";
@@ -67,21 +73,100 @@ export async function UidPolicyDetailPage({
   }
 
   const { policy, livePolicyId, canCreate, canApprove } = model.data;
+  const title =
+    locale === "am" ? policy.nameAm || policy.nameEn : policy.nameEn || policy.nameAm;
+  const componentCount = policy.components?.length ?? 0;
+  const active = normalizeStatus(policy.status) === "ACTIVE";
 
   return (
     <>
-      <PageHeader
-        locale={locale}
-        titleEn={policy.nameEn}
-        titleAm={policy.nameAm}
-        status={policy.status}
-        meta={
-          <span className="font-mono">
-            {policy.code}
-            {policy.template ? ` · ${policy.template}` : ""}
-          </span>
-        }
+      <DetailBreadcrumbBar
+        backHref="/uid-policies"
+        parentLabel={t(locale, "uid.title")}
+        currentLabel={title}
+        entityCode={policy.code}
+        ariaLabel={t(locale, "common.breadcrumb")}
       />
+
+      <DetailHeroCard
+        locale={locale}
+        icon="shield"
+        ariaLabel={t(locale, "common.entitySummary")}
+        title={
+          <BilingualName en={policy.nameEn} am={policy.nameAm} locale={locale} />
+        }
+        subtitle={
+          policy.template ? (
+            <span className="font-mono">{policy.template}</span>
+          ) : undefined
+        }
+        verified={active}
+        verifiedLabel={t(locale, "common.verified")}
+        status={policy.status}
+        meta={[
+          {
+            id: "code",
+            label: t(locale, "common.code"),
+            value: policy.code,
+            icon: "uid",
+            mono: true,
+          },
+          {
+            id: "template",
+            label: t(locale, "common.template"),
+            value: policy.template,
+            icon: "record",
+            mono: true,
+          },
+          {
+            id: "priority",
+            label: t(locale, "common.priority"),
+            value: policy.priority != null ? String(policy.priority) : undefined,
+            icon: "audit",
+          },
+          {
+            id: "components",
+            label: t(locale, "uid.components"),
+            value: String(componentCount),
+            icon: "shield",
+          },
+        ]}
+      />
+
+      <DetailSummaryStrip
+        ariaLabel={t(locale, "common.keyMetrics")}
+        metrics={[
+          {
+            id: "components",
+            label: t(locale, "uid.components"),
+            value: componentCount,
+            tone: "primary",
+            icon: "shield",
+          },
+          {
+            id: "priority",
+            label: t(locale, "common.priority"),
+            value: policy.priority != null ? String(policy.priority) : "—",
+            tone: "blue",
+            icon: "audit",
+          },
+          {
+            id: "approved",
+            label: t(locale, "uid.approvedAt"),
+            value: formatDate(policy.approvedAt, locale) || "—",
+            tone: "gold",
+            icon: "calendar",
+          },
+          {
+            id: "created",
+            label: t(locale, "common.created"),
+            value: formatDate(policy.createdAt, locale) || "—",
+            tone: "teal",
+            icon: "check",
+          },
+        ]}
+      />
+
       <UidPolicyWizard
         locale={locale}
         policy={policy}

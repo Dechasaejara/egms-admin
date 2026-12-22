@@ -7,12 +7,17 @@ import { canReadUid } from "@/lib/auth/permissions";
 import { getUidPolicyForFeature } from "@/features/uid-policies/api";
 import { UID_COMPONENT_TYPES } from "@/features/uid-policies/schemas";
 import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailOverviewCard,
+} from "@/components/ds-next";
+import { BilingualName } from "@/components/ui/Bilingual";
+import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { localizedLabel } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
@@ -78,68 +83,123 @@ export async function UidPolicyComponentPage({
     TYPE_KEYS[component.type as (typeof UID_COMPONENT_TYPES)[number]] ??
     "common.type";
   const typeLabel = t(locale, typeKey as "uid.typeFixed");
+  const currentLabel = `${typeLabel} #${component.position}`;
+  const policyTitle = localizedLabel(
+    locale,
+    policy.nameEn,
+    policy.nameAm,
+    policy.code,
+  );
 
   return (
     <>
-      <PageHeader
+      <DetailBreadcrumbBar
+        backHref={`/uid-policies/${policyId}`}
+        parentLabel={policyTitle}
+        currentLabel={currentLabel}
+        entityCode={policy.code}
+        ariaLabel={t(locale, "common.breadcrumb")}
+      />
+
+      <DetailHeroCard
         locale={locale}
-        title={`${typeLabel} #${component.position}`}
-        description={policy.code}
-        breadcrumbLabels={{
-          [policyId]: localizedLabel(
-            locale,
-            policy.nameEn,
-            policy.nameAm,
-            policy.code,
-          ),
-        }}
-        meta={<span className="font-mono">{policy.template ?? policy.code}</span>}
+        icon="uid"
+        ariaLabel={t(locale, "common.entitySummary")}
+        title={currentLabel}
+        subtitle={
+          <Link href={`/uid-policies/${policyId}`} className="ui-link">
+            <BilingualName en={policy.nameEn} am={policy.nameAm} locale={locale} />
+          </Link>
+        }
+        meta={[
+          {
+            id: "policy",
+            label: t(locale, "common.policy"),
+            value: policy.code,
+            icon: "shield",
+            mono: true,
+          },
+          {
+            id: "type",
+            label: t(locale, "common.type"),
+            value: typeLabel,
+            icon: "record",
+          },
+          {
+            id: "position",
+            label: t(locale, "uid.position"),
+            value: String(component.position),
+            icon: "audit",
+          },
+          {
+            id: "width",
+            label: t(locale, "uid.width"),
+            value: component.width != null ? String(component.width) : undefined,
+            icon: "uid",
+          },
+        ]}
       />
 
       <DetailLayout
         main={
-          <DetailPanel title={t(locale, "detail.profile")}>
-            <DetailFieldGrid>
-              <DetailField
-                label={t(locale, "common.number")}
-                value={String(component.position)}
-              />
-              <DetailField label={t(locale, "common.type")} value={typeLabel} />
-              <DetailField
-                label={t(locale, "uid.typeFixed")}
-                value={component.literalValue}
-                mono
-              />
-              <DetailField
-                label={t(locale, "uid.typeSequence")}
-                value={component.sequenceKey}
-                mono
-              />
-              <DetailField
-                label={t(locale, "uid.typeDate")}
-                value={component.dateFormat}
-                mono
-              />
-              <DetailField
-                label={t(locale, "uid.typeCheck")}
-                value={component.checksumAlgorithm}
-                mono
-              />
-              <DetailField
-                label={t(locale, "uid.width")}
-                value={
-                  component.width != null ? String(component.width) : undefined
-                }
-              />
-              <DetailField
-                label={t(locale, "common.policy")}
-                value={
-                  <Link href={`/uid-policies/${policyId}`} className="ui-link">
-                    {policy.code}
-                  </Link>
-                }
-              />
-            </DetailFieldGrid>
+          <DetailPanel
+            id="uid-policy-component-overview"
+            title={t(locale, "uid.components")}
+            tabLabel={t(locale, "detail.overview")}
+            tabIcon="overview"
+          >
+            <DetailOverviewCard
+              title={t(locale, "uid.components")}
+              description={t(locale, "uid.componentsHint")}
+              icon="shield"
+            >
+              <DetailFieldGrid>
+                <DetailField
+                  icon="audit"
+                  label={t(locale, "common.number")}
+                  value={String(component.position)}
+                />
+                <DetailField icon="record" label={t(locale, "common.type")} value={typeLabel} />
+                <DetailField
+                  icon="uid"
+                  label={t(locale, "uid.typeFixed")}
+                  value={component.literalValue}
+                  mono
+                />
+                <DetailField
+                  icon="refresh"
+                  label={t(locale, "uid.typeSequence")}
+                  value={component.sequenceKey}
+                  mono
+                />
+                <DetailField
+                  icon="calendar"
+                  label={t(locale, "uid.typeDate")}
+                  value={component.dateFormat}
+                  mono
+                />
+                <DetailField
+                  icon="check"
+                  label={t(locale, "uid.typeCheck")}
+                  value={component.checksumAlgorithm}
+                  mono
+                />
+                <DetailField
+                  icon="record"
+                  label={t(locale, "uid.width")}
+                  value={component.width != null ? String(component.width) : undefined}
+                />
+                <DetailField
+                  icon="shield"
+                  label={t(locale, "common.policy")}
+                  value={
+                    <Link href={`/uid-policies/${policyId}`} className="ui-link">
+                      {policy.code}
+                    </Link>
+                  }
+                />
+              </DetailFieldGrid>
+            </DetailOverviewCard>
           </DetailPanel>
         }
       />

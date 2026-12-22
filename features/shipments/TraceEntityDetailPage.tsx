@@ -6,14 +6,20 @@ import { PackEntityForms } from "@/features/shipments/components/ShipmentForms";
 import type { AuthUser, TraceEntity } from "@/lib/api/types";
 import { canReadTrace, canUpdateTrace } from "@/lib/auth/permissions";
 import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+} from "@/components/ds-next";
+import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { LifecycleAside } from "@/components/ui/LifecycleAside";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
+import { titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { queryRecord, type FeatureResult } from "@/lib/query";
@@ -68,42 +74,112 @@ export async function TraceEntityDetailPage({
   }
 
   const row = model.data.entity;
+  const title = row.externalIdentifier ?? entityId.slice(0, 8);
+  const entityCode = row.externalIdentifier ?? entityId.slice(0, 8);
+
   return (
     <>
-      <PageHeader
-        locale={locale}
-        title={row.externalIdentifier ?? entityId.slice(0, 8)}
-        status={row.status}
-        description={t(locale, "ops.shipmentsBody")}
+      <DetailBreadcrumbBar
+        backHref="/shipments"
+        parentLabel={t(locale, "nav.shipments")}
+        currentLabel={title}
+        entityCode={entityCode}
+        ariaLabel={t(locale, "common.breadcrumb")}
       />
+
+      <DetailHeroCard
+        locale={locale}
+        icon="inventory"
+        ariaLabel={t(locale, "common.entitySummary")}
+        title={title}
+        subtitle={
+          row.entityType ? titleCase(row.entityType) : t(locale, "ops.pack")
+        }
+        status={row.status}
+        meta={[
+          {
+            id: "external",
+            label: t(locale, "ops.externalId"),
+            value: row.externalIdentifier,
+            icon: "uid",
+            mono: true,
+          },
+          {
+            id: "type",
+            label: t(locale, "ops.entityType"),
+            value: row.entityType ? titleCase(row.entityType) : undefined,
+            icon: "inventory",
+          },
+          {
+            id: "facility",
+            label: t(locale, "common.facility"),
+            value: row.facilityId,
+            icon: "facility",
+            mono: true,
+          },
+        ]}
+      />
+
       <DetailLayout
         main={
-          <DetailPanel title={t(locale, "detail.profile")}>
-            <DetailFieldGrid>
-              <DetailField
-                label={t(locale, "ops.externalId")}
-                value={row.externalIdentifier}
-                mono
-              />
-              <DetailField label={t(locale, "ops.entityType")} value={row.entityType} />
-              <DetailField
-                label={t(locale, "common.facility")}
-                value={row.facilityId}
-                mono
-              />
-            </DetailFieldGrid>
+          <DetailPanel
+            id="trace-entity-overview"
+            title={t(locale, "ops.traceEntityOverviewTitle")}
+            tabLabel={t(locale, "detail.overview")}
+            tabIcon="overview"
+          >
+            <DetailOverviewSplit
+              overview={
+                <DetailOverviewCard
+                  title={t(locale, "ops.traceEntityOverviewTitle")}
+                  description={t(locale, "ops.traceEntityOverviewHint")}
+                  icon="inventory"
+                >
+                  <DetailFieldGrid>
+                    <DetailField
+                      icon="uid"
+                      label={t(locale, "ops.externalId")}
+                      value={row.externalIdentifier}
+                      mono
+                    />
+                    <DetailField
+                      icon="inventory"
+                      label={t(locale, "ops.entityType")}
+                      value={row.entityType ? titleCase(row.entityType) : undefined}
+                    />
+                    <DetailField
+                      icon="facility"
+                      label={t(locale, "common.facility")}
+                      value={row.facilityId}
+                      mono
+                    />
+                  </DetailFieldGrid>
+                </DetailOverviewCard>
+              }
+              lifecycle={
+                <DetailLifecyclePanel
+                  locale={locale}
+                  title={t(locale, "ops.traceEntityLifecycle")}
+                  description={t(locale, "ops.traceEntityLifecycleHint")}
+                  status={row.status}
+                  statusMessage={
+                    <>
+                      {t(locale, "ops.traceEntityStatusCurrently")}{" "}
+                      <strong>{titleCase(row.status ?? "")}</strong>
+                    </>
+                  }
+                >
+                  {model.data.canUpdate ? (
+                    <PackEntityForms
+                      locale={locale}
+                      organizationId={model.data.organizationId}
+                      entityId={row.id}
+                    />
+                  ) : null}
+                </DetailLifecyclePanel>
+              }
+            />
           </DetailPanel>
-        }
-        aside={
-          <LifecycleAside locale={locale} title={t(locale, "ops.pack")}>
-            {model.data.canUpdate ? (
-              <PackEntityForms
-                locale={locale}
-                organizationId={model.data.organizationId}
-                entityId={row.id}
-              />
-            ) : null}
-          </LifecycleAside>
         }
       />
     </>

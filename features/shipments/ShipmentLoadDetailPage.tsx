@@ -6,14 +6,20 @@ import { ShipmentLoadForms } from "@/features/shipments/components/ShipmentForms
 import type { AuthUser, Shipment } from "@/lib/api/types";
 import { canReadTrace, canUpdateTrace } from "@/lib/auth/permissions";
 import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+} from "@/components/ds-next";
+import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { LifecycleAside } from "@/components/ui/LifecycleAside";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
+import { titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { queryRecord, type FeatureResult } from "@/lib/query";
@@ -72,41 +78,99 @@ export async function ShipmentLoadDetailPage({
   }
 
   const row = model.data.shipment;
+  const title = row.reference ?? shipmentId.slice(0, 8);
+  const entityCode = row.reference ?? shipmentId.slice(0, 8);
+
   return (
     <>
-      <PageHeader
-        locale={locale}
-        title={row.reference ?? shipmentId.slice(0, 8)}
-        status={row.status}
-        description={t(locale, "ops.shipmentsBody")}
+      <DetailBreadcrumbBar
+        backHref="/shipments"
+        parentLabel={t(locale, "nav.shipments")}
+        currentLabel={title}
+        entityCode={entityCode}
+        ariaLabel={t(locale, "common.breadcrumb")}
       />
+
+      <DetailHeroCard
+        locale={locale}
+        icon="inventory"
+        ariaLabel={t(locale, "common.entitySummary")}
+        title={title}
+        subtitle={t(locale, "ops.shipmentsBody")}
+        status={row.status}
+        meta={[
+          {
+            id: "source",
+            label: t(locale, "ops.source"),
+            value: row.sourceFacilityId,
+            icon: "facility",
+            mono: true,
+          },
+          {
+            id: "destination",
+            label: t(locale, "ops.destination"),
+            value: row.destinationFacilityId,
+            icon: "pin",
+            mono: true,
+          },
+        ]}
+      />
+
       <DetailLayout
         main={
-          <DetailPanel title={t(locale, "detail.profile")}>
-            <DetailFieldGrid>
-              <DetailField
-                label={t(locale, "ops.source")}
-                value={row.sourceFacilityId}
-                mono
-              />
-              <DetailField
-                label={t(locale, "ops.destination")}
-                value={row.destinationFacilityId}
-                mono
-              />
-            </DetailFieldGrid>
+          <DetailPanel
+            id="shipment-overview"
+            title={t(locale, "ops.shipmentOverviewTitle")}
+            tabLabel={t(locale, "detail.overview")}
+            tabIcon="overview"
+          >
+            <DetailOverviewSplit
+              overview={
+                <DetailOverviewCard
+                  title={t(locale, "ops.shipmentOverviewTitle")}
+                  description={t(locale, "ops.shipmentOverviewHint")}
+                  icon="inventory"
+                >
+                  <DetailFieldGrid>
+                    <DetailField
+                      icon="facility"
+                      label={t(locale, "ops.source")}
+                      value={row.sourceFacilityId}
+                      mono
+                    />
+                    <DetailField
+                      icon="pin"
+                      label={t(locale, "ops.destination")}
+                      value={row.destinationFacilityId}
+                      mono
+                    />
+                  </DetailFieldGrid>
+                </DetailOverviewCard>
+              }
+              lifecycle={
+                <DetailLifecyclePanel
+                  locale={locale}
+                  title={t(locale, "ops.shipmentLifecycle")}
+                  description={t(locale, "ops.shipmentLifecycleHint")}
+                  status={row.status}
+                  statusMessage={
+                    <>
+                      {t(locale, "ops.shipmentStatusCurrently")}{" "}
+                      <strong>{titleCase(row.status ?? "")}</strong>
+                    </>
+                  }
+                >
+                  {model.data.canUpdate ? (
+                    <ShipmentLoadForms
+                      locale={locale}
+                      organizationId={model.data.organizationId}
+                      shipmentId={row.id}
+                    />
+                  ) : null}
+                </DetailLifecyclePanel>
+              }
+            />
           </DetailPanel>
-        }
-        aside={
-          <LifecycleAside locale={locale} title={t(locale, "ops.allocateEntities")}>
-            {model.data.canUpdate ? (
-              <ShipmentLoadForms
-                locale={locale}
-                organizationId={model.data.organizationId}
-                shipmentId={row.id}
-              />
-            ) : null}
-          </LifecycleAside>
         }
       />
     </>

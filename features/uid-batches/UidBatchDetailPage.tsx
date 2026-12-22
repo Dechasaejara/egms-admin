@@ -12,6 +12,15 @@ import {
   listUidBatchMarksForFeature,
 } from "@/features/uid-batches/api";
 import { parseListUidBatchMarksQuery } from "@/features/uid-batches/schemas";
+import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+  DetailSummaryStrip,
+  DetailTabTableCard,
+} from "@/components/ds-next";
 import { ButtonLink } from "@/components/ui/Button";
 import { DataGrid } from "@/components/ui/DataGrid";
 import {
@@ -20,11 +29,9 @@ import {
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { LifecycleAside, LifecycleNextStep } from "@/components/ui/LifecycleAside";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { formatDate, formatQty } from "@/lib/format";
+import { formatDate, formatQty, titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import { query, type FeatureResult, type QueryResult } from "@/lib/query";
@@ -112,15 +119,27 @@ export async function UidBatchDetailPage({
   const status = (batch.status ?? "").toUpperCase();
   const signing = uidBatchSigningActive(status);
   const generated = status === "GENERATED";
+  const failed = status === "FAILED";
+  const entityCode = batch.id.slice(0, 8);
+  const markRows = marks?.ok ? marks.data.data : [];
+  const quantityLabel = formatQty(batch.quantity ?? batch.generatedCount, locale);
 
   return (
     <>
-      <PageHeader
+      <DetailBreadcrumbBar
+        backHref="/uid-batches"
+        parentLabel={t(locale, "nav.uidBatches")}
+        currentLabel={t(locale, "uid.generationJob")}
+        entityCode={entityCode}
+        ariaLabel={t(locale, "common.breadcrumb")}
+      />
+
+      <DetailHeroCard
         locale={locale}
+        icon="uid"
+        ariaLabel={t(locale, "common.entitySummary")}
         title={t(locale, "uid.generationJob")}
-        description={t(locale, "uid.batchDetails")}
-        status={batch.status}
-        meta={
+        subtitle={
           <span className="font-mono">
             {batch.id}
             {batch.createdAt
@@ -128,136 +147,246 @@ export async function UidBatchDetailPage({
               : ""}
           </span>
         }
+        verified={generated}
+        verifiedLabel={t(locale, "common.verified")}
+        status={batch.status}
+        meta={[
+          {
+            id: "qty",
+            label: t(locale, "common.quantity"),
+            value: quantityLabel,
+            icon: "record",
+          },
+          {
+            id: "marks",
+            label: t(locale, "ops.marksReady"),
+            value: batch.marksReady != null ? String(batch.marksReady) : undefined,
+            icon: "stamp",
+          },
+          {
+            id: "policy",
+            label: t(locale, "common.policy"),
+            value: batch.serializationRuleId ? (
+              policy?.ok ? (
+                <Link
+                  href={`/uid-policies/${policy.data.id}`}
+                  className="ui-link font-mono"
+                >
+                  {policy.data.code}
+                </Link>
+              ) : (
+                batch.serializationRuleId
+              )
+            ) : undefined,
+            icon: "shield",
+            mono: !policy?.ok,
+          },
+          {
+            id: "stamp-batch",
+            label: t(locale, "common.batch"),
+            value: batch.stampBatchId ? (
+              <Link href={stampBatchPath(batch.stampBatchId)} className="ui-link font-mono">
+                {batch.stampBatchId.slice(0, 8)}
+              </Link>
+            ) : undefined,
+            icon: "inventory",
+            mono: true,
+          },
+        ]}
+      />
+
+      <DetailSummaryStrip
+        ariaLabel={t(locale, "common.keyMetrics")}
+        metrics={[
+          {
+            id: "quantity",
+            label: t(locale, "common.quantity"),
+            value: quantityLabel,
+            tone: "primary",
+            icon: "record",
+            tabId: "uid-batch-overview",
+          },
+          {
+            id: "marks-ready",
+            label: t(locale, "ops.marksReady"),
+            value: batch.marksReady != null ? String(batch.marksReady) : "—",
+            tone: "blue",
+            icon: "stamp",
+            tabId: "uid-batch-marks",
+          },
+          {
+            id: "marks-listed",
+            label: t(locale, "ops.printMarks"),
+            value: marks?.ok ? String(markRows.length) : generated ? "0" : "—",
+            tone: "gold",
+            icon: "uid",
+            tabId: "uid-batch-marks",
+          },
+        ]}
       />
 
       <DetailLayout
         main={
           <>
-            <DetailPanel title={t(locale, "detail.profile")}>
-              <DetailFieldGrid>
-                <DetailField
-                  label={t(locale, "common.quantity")}
-                  value={formatQty(batch.quantity ?? batch.generatedCount, locale)}
-                />
-                <DetailField
-                  label={t(locale, "common.status")}
-                  value={<StatusBadge status={batch.status} locale={locale} />}
-                />
-                <DetailField
-                  label={t(locale, "ops.marksReady")}
-                  value={
-                    batch.marksReady != null ? String(batch.marksReady) : undefined
-                  }
-                />
-                {batch.failureReason ? (
-                  <DetailField
-                    label={t(locale, "ops.marksFailed")}
-                    value={batch.failureReason}
-                  />
-                ) : null}
-                {batch.stampBatchId ? (
-                  <DetailField
-                    label={t(locale, "common.batch")}
-                    value={
-                      <Link
-                        href={stampBatchPath(batch.stampBatchId)}
-                        className="page-crumb-link font-mono"
-                      >
-                        {batch.stampBatchId}
-                      </Link>
+            <DetailPanel
+              id="uid-batch-overview"
+              title={t(locale, "stamps.jobOverviewTitle")}
+              tabLabel={t(locale, "detail.overview")}
+              tabIcon="overview"
+            >
+              <DetailOverviewSplit
+                overview={
+                  <DetailOverviewCard
+                    title={t(locale, "stamps.jobOverviewTitle")}
+                    description={t(locale, "stamps.jobOverviewHint")}
+                    icon="uid"
+                  >
+                    <DetailFieldGrid>
+                      <DetailField
+                        icon="record"
+                        label={t(locale, "common.quantity")}
+                        value={quantityLabel}
+                      />
+                      <DetailField
+                        icon="refresh"
+                        label={t(locale, "common.status")}
+                        value={<StatusBadge status={batch.status} locale={locale} />}
+                      />
+                      <DetailField
+                        icon="stamp"
+                        label={t(locale, "ops.marksReady")}
+                        value={
+                          batch.marksReady != null ? String(batch.marksReady) : undefined
+                        }
+                      />
+                      {batch.failureReason ? (
+                        <DetailField
+                          icon="audit"
+                          label={t(locale, "ops.marksFailed")}
+                          value={batch.failureReason}
+                        />
+                      ) : null}
+                      {batch.stampBatchId ? (
+                        <DetailField
+                          icon="inventory"
+                          label={t(locale, "common.batch")}
+                          value={
+                            <Link
+                              href={stampBatchPath(batch.stampBatchId)}
+                              className="ui-link font-mono"
+                            >
+                              {batch.stampBatchId}
+                            </Link>
+                          }
+                        />
+                      ) : null}
+                      {batch.serializationRuleId ? (
+                        <DetailField
+                          icon="shield"
+                          label={t(locale, "common.policy")}
+                          value={
+                            policy?.ok ? (
+                              <Link
+                                href={`/uid-policies/${policy.data.id}`}
+                                className="ui-link"
+                              >
+                                {policy.data.code}
+                              </Link>
+                            ) : (
+                              batch.serializationRuleId
+                            )
+                          }
+                          mono={!policy?.ok}
+                        />
+                      ) : null}
+                      <DetailField
+                        icon="calendar"
+                        label={t(locale, "common.created")}
+                        value={formatDate(batch.createdAt, locale)}
+                      />
+                    </DetailFieldGrid>
+                  </DetailOverviewCard>
+                }
+                lifecycle={
+                  <DetailLifecyclePanel
+                    locale={locale}
+                    title={t(locale, "uid.workflowTitle")}
+                    description={t(locale, "uid.batchNextStep")}
+                    status={batch.status}
+                    statusMessage={
+                      <>
+                        {t(locale, "stamps.jobStatusCurrently")}{" "}
+                        <strong>{titleCase(batch.status ?? "")}</strong>
+                      </>
                     }
-                  />
-                ) : null}
-                {batch.serializationRuleId ? (
-                  <DetailField
-                    label={t(locale, "common.policy")}
-                    value={
-                      policy?.ok ? (
-                        <Link
-                          href={`/uid-policies/${policy.data.id}`}
-                          className="ui-link"
+                  >
+                    {signing ? (
+                      <p className="text-sm text-ink-soft">
+                        {t(locale, "ops.signingMarks")}
+                      </p>
+                    ) : null}
+                    {failed ? (
+                      <p className="text-sm text-bad">{t(locale, "ops.marksFailed")}</p>
+                    ) : null}
+                    {canRetry ? (
+                      <UidBatchRetryForm locale={locale} uidBatchId={batch.id} />
+                    ) : null}
+                    <div className="flex flex-wrap gap-3">
+                      {batch.stampBatchId ? (
+                        <ButtonLink
+                          href={stampBatchPath(batch.stampBatchId)}
+                          variant="ghost"
                         >
-                          {policy.data.code}
-                        </Link>
-                      ) : (
-                        batch.serializationRuleId
-                      )
-                    }
-                    mono={!policy?.ok}
-                  />
-                ) : null}
-              </DetailFieldGrid>
+                          {t(locale, "common.batch")}
+                        </ButtonLink>
+                      ) : null}
+                      <ButtonLink href={stampJobPath(batch.id)} variant="ghost">
+                        {t(locale, "uid.generationJob")}
+                      </ButtonLink>
+                      {generated ? (
+                        <ButtonLink
+                          href={`/stamps/dot-code?job=${batch.id}`}
+                          variant="primary"
+                        >
+                          {t(locale, "nav.dotCode")}
+                        </ButtonLink>
+                      ) : null}
+                    </div>
+                  </DetailLifecyclePanel>
+                }
+              />
             </DetailPanel>
 
-            {signing ? (
-              <p className="text-sm text-ink-soft">{t(locale, "ops.signingMarks")}</p>
-            ) : null}
-            {status === "FAILED" ? (
-              <>
-                <p className="text-sm text-bad">{t(locale, "ops.marksFailed")}</p>
-                {canRetry ? (
-                  <DetailPanel title={t(locale, "uid.retryGeneration")}>
-                    <UidBatchRetryForm locale={locale} uidBatchId={batch.id} />
-                  </DetailPanel>
-                ) : null}
-              </>
-            ) : null}
-            {marks?.ok && marks.data.data.length ? (
-              <DetailPanel title={t(locale, "ops.printMarks")}>
+            {markRows.length ? (
+              <DetailTabTableCard
+                id="uid-batch-marks"
+                title={t(locale, "ops.printMarks")}
+                tabIcon="uid"
+                recordsLabel={t(locale, "common.recordsShown", {
+                  count: String(markRows.length),
+                })}
+              >
                 <DataGrid
                   locale={locale}
                   features={NESTED_GRID_FEATURES}
-                  rowIds={marks.data.data.map(
-                    (row, index) => row.uid ?? `mark-${index}`,
-                  )}
+                  rowIds={markRows.map((row, index) => row.uid ?? `mark-${index}`)}
                   columns={[
                     t(locale, "common.uid"),
                     t(locale, "ops.dotCodePitch"),
                   ]}
                   empty={t(locale, "ops.noMarksYet")}
-                  rows={marks.data.data.map((row) => [
+                  rows={markRows.map((row) => [
                     <span key={row.uid ?? row.qrPayload} className="font-mono">
                       {row.uid ?? "—"}
                     </span>,
                     row.pitchMm != null ? String(row.pitchMm) : "—",
                   ])}
                 />
-              </DetailPanel>
+              </DetailTabTableCard>
             ) : generated ? (
-              <p className="text-sm text-ink-soft">{t(locale, "ops.noMarksYet")}</p>
+              <p className="px-6 text-sm text-ink-soft">{t(locale, "ops.noMarksYet")}</p>
             ) : null}
           </>
-        }
-        aside={
-          <LifecycleAside
-            locale={locale}
-            title={t(locale, "uid.workflowTitle")}
-            description={t(locale, "uid.batchNextStep")}
-          >
-            <LifecycleNextStep>
-              <div className="flex flex-wrap gap-3">
-                {batch.stampBatchId ? (
-                  <ButtonLink
-                    href={stampBatchPath(batch.stampBatchId)}
-                    variant="ghost"
-                  >
-                    {t(locale, "common.batch")}
-                  </ButtonLink>
-                ) : null}
-                <ButtonLink href={stampJobPath(batch.id)} variant="ghost">
-                  {t(locale, "uid.generationJob")}
-                </ButtonLink>
-                {generated ? (
-                  <ButtonLink
-                    href={`/stamps/dot-code?job=${batch.id}`}
-                    variant="primary"
-                  >
-                    {t(locale, "nav.dotCode")}
-                  </ButtonLink>
-                ) : null}
-              </div>
-            </LifecycleNextStep>
-          </LifecycleAside>
         }
       />
     </>

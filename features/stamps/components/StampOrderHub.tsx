@@ -16,10 +16,16 @@ import {
 import { UidAutoGeneratePanel } from "@/components/uid/UidAutoGeneratePanel";
 import { UidBatchCard } from "@/components/uid/UidBatchGenerateForm";
 import { listUidPolicies } from "@/lib/api/uid";
+import { StampHierarchyRail } from "@/features/stamps/components/StampHierarchyRail";
 import {
-  StampBreadcrumb,
-  StampHierarchyRail,
-} from "@/features/stamps/components/StampHierarchyRail";
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+  DetailSummaryStrip,
+  DetailTabTableCard,
+} from "@/components/ds-next";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { ButtonLink } from "@/components/ui/Button";
 import {
@@ -28,8 +34,7 @@ import {
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { LifecycleAside, LifecycleNextStep } from "@/components/ui/LifecycleAside";
-import { HeaderFact, PageHeader } from "@/components/ui/PageHeader";
+import { LifecycleNextStep } from "@/components/ui/LifecycleAside";
 import { SectionFailure } from "@/components/ui/QueryState";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import {
@@ -39,12 +44,17 @@ import {
   hasAdminSystem,
 } from "@/lib/auth/permissions";
 import type { AuthUser } from "@/lib/api/types";
-import { formatDate, formatQty } from "@/lib/format";
+import { formatDate, formatQty, titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import type { ListPaginationParams } from "@/lib/list-pagination";
 import { query, queryRecord } from "@/lib/query";
 import { inventoryListHref } from "@/components/inventory/InventoryListTabNav";
-import { stampBatchesListPath, stampHierarchyCrumbs, stampOrderPath } from "@/lib/stamp-nav";
+import {
+  stampBatchesListPath,
+  stampHierarchyCrumbs,
+  stampOrderPath,
+  stampOrdersListPath,
+} from "@/lib/stamp-nav";
 import { findStampOrderLineForBatch } from "@/lib/stamp-order";
 import type { IssuableStampBatch } from "@/lib/platform-lists";
 import { batchesFromStampOrder, enrichStampBatchForMatching } from "@/lib/uid-batch";
@@ -99,135 +109,349 @@ export async function StampOrderHub({
   });
   const crumbs = stampHierarchyCrumbs(locale, { order, focus: "order" });
 
+  const entityCode = order.orderNumber ?? order.id.slice(0, 8);
+  const orgSubtitle = organization?.ok ? (
+    <Link href={`/organizations/${order.organizationId}`} className="ui-link">
+      <BilingualName
+        en={organization.data.legalNameEn}
+        am={organization.data.legalNameAm}
+        locale={locale}
+      />
+    </Link>
+  ) : (
+    <span className="font-mono">{order.organizationId.slice(0, 8)}</span>
+  );
+
   return (
     <>
-      <StampBreadcrumb locale={locale} crumbs={crumbs} />
-      <PageHeader
+      <DetailBreadcrumbBar
+        backHref={stampOrdersListPath()}
+        parentLabel={t(locale, "stamps.title")}
+        currentLabel={entityCode}
+        entityCode={entityCode}
+        ariaLabel={t(locale, "common.breadcrumb")}
+      />
+      <DetailHeroCard
         locale={locale}
+        icon="stamp"
+        ariaLabel={t(locale, "common.entitySummary")}
         title={order.orderNumber ?? t(locale, "stamps.order")}
-        description={order.notes}
+        subtitle={order.notes || orgSubtitle}
+        verified={approved}
+        verifiedLabel={t(locale, "common.verified")}
         status={order.status}
-        breadcrumb={false}
-        meta={
-          <>
-            <HeaderFact label={t(locale, "common.organization")}>
-              {organization?.ok ? (
-                <Link href={`/organizations/${order.organizationId}`} className="ui-link">
-                  <BilingualName
-                    en={organization.data.legalNameEn}
-                    am={organization.data.legalNameAm}
-                    locale={locale}
-                  />
-                </Link>
-              ) : (
-                <span className="font-mono">{order.organizationId.slice(0, 8)}</span>
-              )}
-            </HeaderFact>
-            {order.facility || order.facilityId ? (
-              <HeaderFact label={t(locale, "common.facility")}>
-                {order.facility ? (
-                  <Link href={`/facilities/${order.facilityId}`} className="ui-link">
-                    <BilingualName
-                      en={order.facility.nameEn}
-                      am={order.facility.nameAm}
-                      locale={locale}
-                    />
-                  </Link>
-                ) : (
-                  <span className="font-mono">{order.facilityId?.slice(0, 8)}</span>
-                )}
-              </HeaderFact>
-            ) : null}
-            <StampGenerationHeaderSlot
-              locale={locale}
-              batches={headerBatches}
-              approved={approved}
-              preferredBatchId={stampBatchId}
-            />
-          </>
-        }
+        meta={[
+          {
+            id: "org",
+            label: t(locale, "common.organization"),
+            value: orgSubtitle,
+            icon: "org",
+          },
+          {
+            id: "facility",
+            label: t(locale, "common.facility"),
+            value: order.facility ? (
+              <Link href={`/facilities/${order.facilityId}`} className="ui-link">
+                <BilingualName
+                  en={order.facility.nameEn}
+                  am={order.facility.nameAm}
+                  locale={locale}
+                />
+              </Link>
+            ) : (
+              order.facilityId?.slice(0, 8)
+            ),
+            icon: "facility",
+            mono: !order.facility,
+          },
+          {
+            id: "delivery",
+            label: t(locale, "common.requestedDelivery"),
+            value: formatDate(order.requestedDeliveryDate, locale),
+            icon: "calendar",
+          },
+          {
+            id: "created",
+            label: t(locale, "common.created"),
+            value: formatDate(order.createdAt, locale),
+            icon: "audit",
+          },
+        ]}
+      />
+      <DetailSummaryStrip
+        ariaLabel={t(locale, "common.keyMetrics")}
+        metrics={[
+          {
+            id: "items",
+            label: t(locale, "stamps.items"),
+            value: items.length,
+            tone: "primary",
+            icon: "record",
+            tabId: "stamp-order-items",
+          },
+          {
+            id: "batches",
+            label: t(locale, "stamps.batches"),
+            value: batches.length,
+            tone: "blue",
+            icon: "inventory",
+            tabId: "stamp-order-batches",
+          },
+          {
+            id: "issued",
+            label: t(locale, "common.issuedQty"),
+            value: formatQty(issuedTotal, locale),
+            tone: "gold",
+            icon: "check",
+            tabId: "stamp-order-inventory",
+          },
+          {
+            id: "remaining",
+            label: t(locale, "common.remaining"),
+            value: formatQty(remainingTotal, locale),
+            tone: "teal",
+            icon: "uid",
+            tabId: "stamp-order-batches",
+          },
+        ]}
+      />
+      <StampGenerationHeaderSlot
+        locale={locale}
+        batches={headerBatches}
+        approved={approved}
+        preferredBatchId={stampBatchId}
       />
       <StampHierarchyRail locale={locale} crumbs={crumbs} />
 
       <DetailLayout
         main={
           <>
-            <DetailPanel title={t(locale, "detail.profile")}>
-              <DetailFieldGrid>
-                <DetailField
-                  label={t(locale, "common.organization")}
-                  value={
-                    organization?.ok ? (
-                      <Link href={`/organizations/${order.organizationId}`} className="ui-link">
-                        <BilingualName
-                          en={organization.data.legalNameEn}
-                          am={organization.data.legalNameAm}
-                          locale={locale}
-                        />
-                      </Link>
-                    ) : (
-                      order.organizationId
-                    )
-                  }
-                  mono={!organization?.ok}
-                />
-                <DetailField
-                  label={t(locale, "common.facility")}
-                  value={
-                    order.facility ? (
-                      <Link href={`/facilities/${order.facilityId}`} className="ui-link">
-                        <BilingualName
-                          en={order.facility.nameEn}
-                          am={order.facility.nameAm}
-                          locale={locale}
-                        />
-                      </Link>
-                    ) : (
-                      order.facilityId
-                    )
-                  }
-                  mono={!order.facility}
-                />
-                <DetailField
-                  label={t(locale, "common.requestedDelivery")}
-                  value={formatDate(order.requestedDeliveryDate, locale)}
-                />
-                <DetailField label={t(locale, "common.created")} value={formatDate(order.createdAt, locale)} />
-                <DetailField label={t(locale, "common.updated")} value={formatDate(order.updatedAt, locale)} />
-                <DetailField
-                  label={t(locale, "inventory.title")}
-                  value={formatQty(issuedTotal, locale)}
-                />
-                <DetailField label={t(locale, "stamps.batches")} value={String(batches.length)} />
-                <DetailField
-                  label={t(locale, "common.issuedQty")}
-                  value={formatQty(issuedTotal, locale)}
-                />
-                <DetailField
-                  label={t(locale, "common.remaining")}
-                  value={formatQty(remainingTotal, locale)}
-                />
-              </DetailFieldGrid>
+            <DetailPanel
+              id="stamp-order-overview"
+              title={t(locale, "stamps.overviewTitle")}
+              tabLabel={t(locale, "detail.overview")}
+              tabIcon="overview"
+            >
+              <DetailOverviewSplit
+                overview={
+                  <DetailOverviewCard
+                    title={t(locale, "stamps.overviewTitle")}
+                    description={t(locale, "stamps.overviewHint")}
+                    icon="stamp"
+                  >
+                    <DetailFieldGrid>
+                      <DetailField
+                        icon="org"
+                        label={t(locale, "common.organization")}
+                        value={
+                          organization?.ok ? (
+                            <Link
+                              href={`/organizations/${order.organizationId}`}
+                              className="ui-link"
+                            >
+                              <BilingualName
+                                en={organization.data.legalNameEn}
+                                am={organization.data.legalNameAm}
+                                locale={locale}
+                              />
+                            </Link>
+                          ) : (
+                            order.organizationId
+                          )
+                        }
+                        mono={!organization?.ok}
+                      />
+                      <DetailField
+                        icon="facility"
+                        label={t(locale, "common.facility")}
+                        value={
+                          order.facility ? (
+                            <Link
+                              href={`/facilities/${order.facilityId}`}
+                              className="ui-link"
+                            >
+                              <BilingualName
+                                en={order.facility.nameEn}
+                                am={order.facility.nameAm}
+                                locale={locale}
+                              />
+                            </Link>
+                          ) : (
+                            order.facilityId
+                          )
+                        }
+                        mono={!order.facility}
+                      />
+                      <DetailField
+                        icon="calendar"
+                        label={t(locale, "common.requestedDelivery")}
+                        value={formatDate(order.requestedDeliveryDate, locale)}
+                      />
+                      <DetailField
+                        icon="audit"
+                        label={t(locale, "common.created")}
+                        value={formatDate(order.createdAt, locale)}
+                      />
+                      <DetailField
+                        icon="refresh"
+                        label={t(locale, "common.updated")}
+                        value={formatDate(order.updatedAt, locale)}
+                      />
+                      <DetailField
+                        icon="inventory"
+                        label={t(locale, "common.issuedQty")}
+                        value={formatQty(issuedTotal, locale)}
+                      />
+                      <DetailField
+                        icon="uid"
+                        label={t(locale, "common.remaining")}
+                        value={formatQty(remainingTotal, locale)}
+                      />
+                      <DetailField
+                        icon="record"
+                        label={t(locale, "stamps.batches")}
+                        value={String(batches.length)}
+                      />
+                    </DetailFieldGrid>
+                  </DetailOverviewCard>
+                }
+                lifecycle={
+                  <DetailLifecyclePanel
+                    locale={locale}
+                    title={t(locale, "stamps.lifecycle")}
+                    description={t(locale, "stamps.workflowAside")}
+                    steps={[
+                      {
+                        id: "created",
+                        label: t(locale, "common.created"),
+                        at: order.createdAt,
+                      },
+                      {
+                        id: "updated",
+                        label: t(locale, "common.updated"),
+                        at: order.updatedAt,
+                      },
+                    ]}
+                    status={order.status}
+                    statusMessage={
+                      <>
+                        {t(locale, "stamps.statusCurrently")}{" "}
+                        <strong>{titleCase(order.status ?? "")}</strong>
+                      </>
+                    }
+                  >
+                    {orderer && actions.submit ? (
+                      <WorkflowForm
+                        locale={locale}
+                        action={submitStampOrderAction.bind(null, order.id)}
+                        label={t(locale, "actions.submit")}
+                        variant="ghost"
+                      />
+                    ) : null}
+                    {approver && actions.review ? (
+                      <WorkflowForm
+                        locale={locale}
+                        action={reviewStampOrderAction.bind(null, order.id)}
+                        label={t(locale, "actions.review")}
+                        reasonField={false}
+                      />
+                    ) : null}
+                    {approver && actions.approve ? (
+                      <WorkflowForm
+                        locale={locale}
+                        action={approveStampOrderAction.bind(null, order.id)}
+                        label={t(locale, "actions.approve")}
+                        reasonField={false}
+                      />
+                    ) : null}
+                    {approver && actions.reject ? (
+                      <WorkflowForm
+                        locale={locale}
+                        action={rejectStampOrderAction.bind(null, order.id)}
+                        label={t(locale, "actions.reject")}
+                        variant="danger"
+                        needsReason
+                      />
+                    ) : null}
+                    {orderer && actions.cancel ? (
+                      <WorkflowForm
+                        locale={locale}
+                        action={cancelStampOrderAction.bind(null, order.id)}
+                        label={t(locale, "actions.cancel")}
+                        variant="danger"
+                        reasonField={false}
+                      />
+                    ) : null}
+                    {!approved && generator ? (
+                      <LifecycleNextStep>
+                        <p className="text-sm text-ink-soft">
+                          {t(locale, "stamps.generateAfterApprove")}
+                        </p>
+                      </LifecycleNextStep>
+                    ) : null}
+                    {approved && generator && issuableBatches.length > 0 ? (
+                      <LifecycleNextStep>
+                        <p className="text-sm text-ink-soft">
+                          {t(locale, "uid.batchesGenerateHint")}
+                        </p>
+                      </LifecycleNextStep>
+                    ) : null}
+                    {approved && remainingTotal <= 0 && batches.length > 0 ? (
+                      <LifecycleNextStep>
+                        <p className="text-sm text-ink-soft">
+                          {t(locale, "stamps.allBatchesIssued")}
+                        </p>
+                        <div className="flex flex-wrap gap-3">
+                          <ButtonLink
+                            href={inventoryListHref("stamps", {
+                              organizationId: order.organizationId,
+                              batchId: stampBatchId || batches[0]?.id,
+                            })}
+                            variant="primary"
+                          >
+                            {t(locale, "nav.inventory")}
+                          </ButtonLink>
+                          <ButtonLink href={stampBatchesListPath()} variant="ghost">
+                            {t(locale, "nav.issueUids")}
+                          </ButtonLink>
+                        </div>
+                      </LifecycleNextStep>
+                    ) : null}
+                  </DetailLifecyclePanel>
+                }
+              />
             </DetailPanel>
 
-            <DetailPanel
+            <DetailTabTableCard
+              id="stamp-order-items"
               title={t(locale, "stamps.items")}
               description={t(locale, "stamps.itemsHint")}
+              tabIcon="record"
+              recordsLabel={t(locale, "common.recordsShown", {
+                count: String(items.length),
+              })}
             >
               <StampOrderItemsGrid locale={locale} items={items} />
-            </DetailPanel>
+            </DetailTabTableCard>
 
             <StampOrderAutoGenerationPanel locale={locale} order={order} />
 
-            <DetailPanel
+            <DetailTabTableCard
+              id="stamp-order-batches"
               title={t(locale, "stamps.batches")}
               description={t(locale, "stamps.childGridHint")}
+              tabIcon="inventory"
+              recordsLabel={t(locale, "common.recordsShown", {
+                count: String(batches.length),
+              })}
             >
               {approved && batches.length === 0 ? (
-                <p className="text-sm text-ink-soft">{t(locale, "stamps.batchesPending")}</p>
+                <p className="px-6 py-4 text-sm text-ink-soft">
+                  {t(locale, "stamps.batchesPending")}
+                </p>
               ) : null}
               <StampOrderAllBatchesGrid locale={locale} order={order} batches={batches} />
-            </DetailPanel>
+            </DetailTabTableCard>
 
             {approved && generator && hasAdminSystem(user) ? (
               <UidAutoGeneratePanel locale={locale} />
@@ -262,9 +486,11 @@ export async function StampOrderHub({
               </DetailPanel>
             ) : null}
 
-            <DetailPanel
+            <DetailTabTableCard
+              id="stamp-order-inventory"
               title={t(locale, "inventory.title")}
               description={t(locale, "stamps.orderInventoryHint")}
+              tabIcon="inventory"
             >
               <StampOrderInventoryPanel
                 locale={locale}
@@ -272,88 +498,8 @@ export async function StampOrderHub({
                 pagination={pagination}
                 stampBatchId={stampBatchId}
               />
-            </DetailPanel>
-
+            </DetailTabTableCard>
           </>
-        }
-        aside={
-          <LifecycleAside
-            locale={locale}
-            title={t(locale, "stamps.lifecycle")}
-            description={t(locale, "stamps.workflowAside")}
-          >
-            {orderer && actions.submit ? (
-              <WorkflowForm
-                locale={locale}
-                action={submitStampOrderAction.bind(null, order.id)}
-                label={t(locale, "actions.submit")}
-                variant="ghost"
-              />
-            ) : null}
-            {approver && actions.review ? (
-              <WorkflowForm
-                locale={locale}
-                action={reviewStampOrderAction.bind(null, order.id)}
-                label={t(locale, "actions.review")}
-                reasonField={false}
-              />
-            ) : null}
-            {approver && actions.approve ? (
-              <WorkflowForm
-                locale={locale}
-                action={approveStampOrderAction.bind(null, order.id)}
-                label={t(locale, "actions.approve")}
-                reasonField={false}
-              />
-            ) : null}
-            {approver && actions.reject ? (
-              <WorkflowForm
-                locale={locale}
-                action={rejectStampOrderAction.bind(null, order.id)}
-                label={t(locale, "actions.reject")}
-                variant="danger"
-                needsReason
-              />
-            ) : null}
-            {orderer && actions.cancel ? (
-              <WorkflowForm
-                locale={locale}
-                action={cancelStampOrderAction.bind(null, order.id)}
-                label={t(locale, "actions.cancel")}
-                variant="danger"
-                reasonField={false}
-              />
-            ) : null}
-            {!approved && generator ? (
-              <LifecycleNextStep>
-                <p className="text-sm text-ink-soft">{t(locale, "stamps.generateAfterApprove")}</p>
-              </LifecycleNextStep>
-            ) : null}
-            {approved && generator && issuableBatches.length > 0 ? (
-              <LifecycleNextStep>
-                <p className="text-sm text-ink-soft">{t(locale, "uid.batchesGenerateHint")}</p>
-              </LifecycleNextStep>
-            ) : null}
-            {approved && remainingTotal <= 0 && batches.length > 0 ? (
-              <LifecycleNextStep>
-                <p className="text-sm text-ink-soft">{t(locale, "stamps.allBatchesIssued")}</p>
-                <div className="flex flex-wrap gap-3">
-                  <ButtonLink
-                    href={inventoryListHref("stamps", {
-                      organizationId: order.organizationId,
-                      batchId: stampBatchId || batches[0]?.id,
-                    })}
-                    variant="primary"
-                  >
-                    {t(locale, "nav.inventory")}
-                  </ButtonLink>
-                  <ButtonLink href={stampBatchesListPath()} variant="ghost">
-                    {t(locale, "nav.issueUids")}
-                  </ButtonLink>
-                </div>
-              </LifecycleNextStep>
-            ) : null}
-          </LifecycleAside>
         }
       />
     </>

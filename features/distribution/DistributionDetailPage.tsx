@@ -12,18 +12,26 @@ import {
   canUpdateDistribution,
 } from "@/lib/auth/permissions";
 import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+} from "@/components/ds-next";
+import { BilingualName } from "@/components/ui/Bilingual";
+import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { LifecycleAside } from "@/components/ui/LifecycleAside";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
+import { titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query, queryRecord, type FeatureResult } from "@/lib/query";
+import { normalizeStatus } from "@/lib/workflow";
 
 type DistributionDetailModel = {
   organizationId: string;
@@ -87,34 +95,155 @@ export async function DistributionDetailPage({
   const nextStatuses = DISTRIBUTION_PARTNER_STATUSES.filter(
     (status) => status !== (row.status ?? "").toUpperCase(),
   );
+  const title =
+    locale === "am" ? row.nameAm || row.nameEn : row.nameEn || row.nameAm;
+  const entityCode = row.code ?? partnerId.slice(0, 8);
+  const active = normalizeStatus(row.status) === "ACTIVE";
 
   return (
     <>
-      <PageHeader
-        locale={locale}
-        titleEn={row.nameEn}
-        titleAm={row.nameAm}
-        status={row.status}
-        description={t(locale, "ops.distributionBody")}
+      <DetailBreadcrumbBar
+        backHref="/distribution"
+        parentLabel={t(locale, "nav.distribution")}
+        currentLabel={title}
+        entityCode={entityCode}
+        ariaLabel={t(locale, "common.breadcrumb")}
       />
+
+      <DetailHeroCard
+        locale={locale}
+        icon="org"
+        ariaLabel={t(locale, "common.entitySummary")}
+        title={<BilingualName en={row.nameEn} am={row.nameAm} locale={locale} />}
+        subtitle={row.type ? titleCase(row.type) : undefined}
+        verified={active}
+        verifiedLabel={t(locale, "common.verified")}
+        status={row.status}
+        meta={[
+          {
+            id: "code",
+            label: t(locale, "common.code"),
+            value: row.code,
+            icon: "uid",
+            mono: true,
+          },
+          {
+            id: "type",
+            label: t(locale, "ops.partnerType"),
+            value: row.type ? titleCase(row.type) : undefined,
+            icon: "org",
+          },
+          {
+            id: "radius",
+            label: t(locale, "ops.radiusKm"),
+            value: row.distributionRadiusKm ?? undefined,
+            icon: "pin",
+          },
+          {
+            id: "address",
+            label: t(locale, "common.address"),
+            value: row.addressLine1,
+            icon: "pin",
+          },
+        ]}
+      />
+
       <DetailLayout
         main={
           <>
-            <DetailPanel title={t(locale, "detail.profile")}>
-              <DetailFieldGrid>
-                <DetailField label={t(locale, "common.code")} value={row.code} mono />
-                <DetailField label={t(locale, "ops.partnerType")} value={row.type} />
-                <DetailField label={t(locale, "ops.latitude")} value={row.latitude ?? "—"} />
-                <DetailField label={t(locale, "ops.longitude")} value={row.longitude ?? "—"} />
-                <DetailField
-                  label={t(locale, "ops.radiusKm")}
-                  value={row.distributionRadiusKm ?? "—"}
-                />
-                <DetailField label={t(locale, "common.address")} value={row.addressLine1} />
-              </DetailFieldGrid>
+            <DetailPanel
+              id="distribution-overview"
+              title={t(locale, "ops.distributionOverviewTitle")}
+              tabLabel={t(locale, "detail.overview")}
+              tabIcon="overview"
+            >
+              <DetailOverviewSplit
+                overview={
+                  <DetailOverviewCard
+                    title={t(locale, "ops.distributionOverviewTitle")}
+                    description={t(locale, "ops.distributionOverviewHint")}
+                    icon="org"
+                  >
+                    <DetailFieldGrid>
+                      <DetailField
+                        icon="uid"
+                        label={t(locale, "common.code")}
+                        value={row.code}
+                        mono
+                      />
+                      <DetailField
+                        icon="org"
+                        label={t(locale, "ops.partnerType")}
+                        value={row.type ? titleCase(row.type) : undefined}
+                      />
+                      <DetailField
+                        icon="pin"
+                        label={t(locale, "ops.latitude")}
+                        value={row.latitude ?? "—"}
+                      />
+                      <DetailField
+                        icon="pin"
+                        label={t(locale, "ops.longitude")}
+                        value={row.longitude ?? "—"}
+                      />
+                      <DetailField
+                        icon="pin"
+                        label={t(locale, "ops.radiusKm")}
+                        value={row.distributionRadiusKm ?? "—"}
+                      />
+                      <DetailField
+                        icon="pin"
+                        label={t(locale, "common.address")}
+                        value={row.addressLine1}
+                      />
+                    </DetailFieldGrid>
+                  </DetailOverviewCard>
+                }
+                lifecycle={
+                  <DetailLifecyclePanel
+                    locale={locale}
+                    title={t(locale, "ops.distributionLifecycle")}
+                    description={t(locale, "ops.distributionLifecycleHint")}
+                    status={row.status}
+                    statusMessage={
+                      <>
+                        {t(locale, "ops.distributionStatusCurrently")}{" "}
+                        <strong>{titleCase(row.status ?? "")}</strong>
+                      </>
+                    }
+                  >
+                    {model.data.canUpdate
+                      ? nextStatuses.map((status) => (
+                          <MutationForm
+                            key={status}
+                            action={setPartnerStatusAction.bind(
+                              null,
+                              model.data.organizationId,
+                              row.id,
+                              status,
+                            )}
+                            locale={locale}
+                          >
+                            <SubmitButton
+                              locale={locale}
+                              variant={status === "ARCHIVED" ? "danger" : "secondary"}
+                            >
+                              {t(locale, `status.${status}`)}
+                            </SubmitButton>
+                          </MutationForm>
+                        ))
+                      : null}
+                  </DetailLifecyclePanel>
+                }
+              />
             </DetailPanel>
             {model.data.canUpdate ? (
-              <DetailPanel title={t(locale, "grid.edit")}>
+              <DetailPanel
+                id="distribution-edit"
+                title={t(locale, "ops.distributionEditAction")}
+                tabLabel={t(locale, "grid.edit")}
+                tabIcon="record"
+              >
                 <EditDistributionPartnerForm
                   locale={locale}
                   organizationId={model.data.organizationId}
@@ -124,31 +253,6 @@ export async function DistributionDetailPage({
               </DetailPanel>
             ) : null}
           </>
-        }
-        aside={
-          <LifecycleAside locale={locale} title={t(locale, "common.status")}>
-            {model.data.canUpdate
-              ? nextStatuses.map((status) => (
-                  <MutationForm
-                    key={status}
-                    action={setPartnerStatusAction.bind(
-                      null,
-                      model.data.organizationId,
-                      row.id,
-                      status,
-                    )}
-                    locale={locale}
-                  >
-                    <SubmitButton
-                      locale={locale}
-                      variant={status === "ARCHIVED" ? "danger" : "secondary"}
-                    >
-                      {t(locale, `status.${status}`)}
-                    </SubmitButton>
-                  </MutationForm>
-                ))
-              : null}
-          </LifecycleAside>
         }
       />
     </>
