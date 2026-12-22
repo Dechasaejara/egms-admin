@@ -61,17 +61,17 @@
   height: 0.5rem;
   flex-shrink: 0;
   border-radius: 999px;
-  background: var(--success, var(--agency-color-success, #16a34a));
+  background: var(--success, var(--agency-color-success));
   box-shadow: 0 0 0 3px
-    color-mix(in srgb, var(--success, #16a34a) 22%, transparent);
+    color-mix(in srgb, var(--success) 22%, transparent);
 }
 
 .egms-dashboard-status-dot[data-status="DOWN"],
 .egms-dashboard-status-dot[data-status="ERROR"],
 .egms-dashboard-status-dot[data-status="FAILED"] {
-  background: var(--error, var(--agency-color-danger, #dc2626));
+  background: var(--error, var(--agency-color-danger));
   box-shadow: 0 0 0 3px
-    color-mix(in srgb, var(--error, #dc2626) 22%, transparent);
+    color-mix(in srgb, var(--error) 22%, transparent);
 }
 
 .egms-dashboard-status-name {

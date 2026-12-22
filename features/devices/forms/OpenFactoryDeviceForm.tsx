@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Field } from "@/components/ui/Bilingual";
-import { Button } from "@/components/ui/Button";
 import { t, type Locale } from "@/lib/i18n";
 
 export function OpenFactoryDeviceForm({ locale }: { locale: Locale }) {

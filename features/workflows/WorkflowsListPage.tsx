@@ -100,7 +100,9 @@ export async function WorkflowsListPage({
           <WorkflowsListGrid locale={locale} model={gridModel} />
           {instancesError ? (
             <>
-              <ListSection title={t(locale, "admin.instances")}> // pragma: allowlist secret
+              <ListSection
+                title={t(locale, "admin.instances")} // pragma: allowlist secret
+              >
                 <SectionFailure locale={locale} error={instancesError} />
               </ListSection>
             </>

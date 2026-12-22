@@ -47,7 +47,14 @@ function walk(dir) {
 function check(file) {
   const rel = path.relative(ROOT, file).replaceAll("\\", "/");
   const text = fs.readFileSync(file, "utf8");
-  if (rel === "app/globals.css" || rel === "app/agency-bridge.css") return;
+  // Token definition sources may declare raw hex; component/app CSS must use vars.
+  if (
+    rel === "app/globals.css" ||
+    rel === "app/agency-bridge.css" ||
+    rel === "components/ds-next/tokens.css"
+  ) {
+    return;
+  }
   if (HEX.test(text) && !rel.startsWith("lib/i18n/")) {
     errors.push(`${rel}: raw hex color — use tokens in app/globals.css`);
   }

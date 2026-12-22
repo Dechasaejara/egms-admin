@@ -63,7 +63,7 @@ export function GeoCascade({
     return () => {
       cancelled = true;
     };
-  }, [regionId]);
+  }, [regionId, locale]);
 
   useEffect(() => {
     setWoredaId("");
@@ -89,7 +89,7 @@ export function GeoCascade({
     return () => {
       cancelled = true;
     };
-  }, [zoneId]);
+  }, [zoneId, locale]);
 
   useEffect(() => {
     setKebeleId("");
@@ -113,7 +113,7 @@ export function GeoCascade({
     return () => {
       cancelled = true;
     };
-  }, [woredaId]);
+  }, [woredaId, locale]);
 
   return (
     <FormGrid className={MODAL_FORM_GRID_CLASS}>

@@ -39,5 +39,7 @@ export async function signOutOfApp() {
       await clearOidcBrowserState();
     }
   }
+  // Hard navigation after logout clears client auth state; soft router.push would leave stale OIDC caches.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- intentional full reload
   window.location.assign(LOGIN_AFTER_SIGN_OUT);
 }

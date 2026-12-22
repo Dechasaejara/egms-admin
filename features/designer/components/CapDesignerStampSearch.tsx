@@ -167,6 +167,7 @@ export function CapDesignerStampSearch({
                       type="button"
                       className="cap-designer-stamp-search-item"
                       role="option"
+                      aria-selected={false}
                       onClick={() => selectHit(hit)}
                     >
                       <span className="cap-designer-stamp-search-item-title">
