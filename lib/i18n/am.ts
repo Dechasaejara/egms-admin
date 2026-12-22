@@ -801,8 +801,13 @@ export const am: Messages = {
     commandCenterTitle: "የ EGMS ትእዛዝ ማዕከል",
     commandCenterSubtitle:
       "የመድረክ ጤና፣ የመዝገብ ጠቅላላ መረጃ፣ አዝማሚያዎች እና የግምገማ መስመሮች። {date} · {weekday}",
+    liveBadge: "ቀጥታ",
+    kpiLiveBadge: "ቀጥታ",
     newStampOrder: "አዲስ የማህተም ትዕዛዝ",
     greeting: "እንደምን አደሩ፣ {name}",
+    stampOpsTitle: "የስታምፕ ስራዎች",
+    stampOpsDescription: "ከቀጥታ መድረክ ቅጽበታዊ እይታ የክምችት፣ ትዕዛዞች እና ተመላሾች።",
+    stampOpsTotal: "ጠቅላላ መዝገቦች",
     greetingSub: "{date} · {summary}",
     taxTitle: "የታክስ ዳሽቦርድ",
     orgTitle: "የድርጅት ዳሽቦርድ",

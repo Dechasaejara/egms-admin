@@ -1,11 +1,12 @@
 import { Suspense } from "react";
-import { Stack } from "@dechasaejara/react";
+import { Badge, Button, Inline, Stack } from "@dechasaejara/react";
+import Link from "next/link";
 import { OverviewDashboard } from "@/features/overview/OverviewPanels";
 import { OverviewStampDashboard } from "@/features/overview/stamp/OverviewStampDashboard";
 import { PageColFull, PageGrid } from "@/components/ui/LayoutGrid";
-import { ButtonLink } from "@/components/ui/Button";
 import { CardSkeleton, MetricsSkeleton, SectionFailure } from "@/components/ui/QueryState";
 import { parseOverviewUrlQuery } from "@/features/overview/schemas";
+import { resolveOverviewStampOrganizationId } from "@/features/overview/overview-stamp-dashboard";
 import type { AuthUser } from "@/lib/api/types";
 import { canManageStamps, displayName } from "@/lib/auth/permissions";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
@@ -19,11 +20,11 @@ function OverviewDashboardSkeleton() {
     <Stack gap="lg" aria-busy="true" aria-live="polite">
       <CardSkeleton />
       <MetricsSkeleton />
-      <div className="mehbub-dashboard-charts">
-        <div className="mehbub-panel-grow">
+      <div className="egms-overview-analytics">
+        <div className="egms-overview-analytics-main">
           <CardSkeleton />
         </div>
-        <div className="mehbub-panel-side">
+        <div className="egms-overview-analytics-side">
           <CardSkeleton />
         </div>
       </div>
@@ -35,12 +36,14 @@ function OverviewDashboardSkeleton() {
 async function OverviewDashboardSafe({
   locale,
   user,
+  organizationId,
 }: {
   locale: Locale;
   user: AuthUser;
+  organizationId: string;
 }) {
   try {
-    return await OverviewDashboard({ locale, user });
+    return await OverviewDashboard({ locale, user, organizationId });
   } catch (error) {
     rethrowIfNext(error);
     return <SectionFailure locale={locale} message={t(locale, "error.unavailable")} />;
@@ -63,6 +66,9 @@ export async function OverviewPage({
     loadPageBootstrap(true),
   ]);
   const params = parseOverviewUrlQuery(rawParams);
+  const organizationId = await resolveOverviewStampOrganizationId({
+    organizationId: params.organizationId,
+  });
   const { user } = session;
   const name = displayName(user);
   const now = new Date();
@@ -74,9 +80,17 @@ export async function OverviewPage({
     <div className="egms-overview-page">
       <header className="egms-overview-head">
         <div className="egms-overview-head-copy">
-          <h1 className="egms-overview-title">
-            {t(locale, "overview.commandCenterTitle")}
-          </h1>
+          <Inline gap="sm" align="center" wrap>
+            <h1 className="egms-overview-title">
+              {t(locale, "overview.commandCenterTitle")}
+            </h1>
+            <Badge
+              size="sm"
+              tone="success"
+              variant="subtle"
+              value={t(locale, "overview.liveBadge")}
+            />
+          </Inline>
           <p className="egms-overview-subtitle">
             {t(locale, "overview.commandCenterSubtitle", {
               date: today,
@@ -90,9 +104,11 @@ export async function OverviewPage({
         <div className="egms-overview-head-meta">
           <span className="egms-overview-chip">{today}</span>
           {canCreateStampOrder ? (
-            <ButtonLink href={stampOrdersListPath()} variant="primary" size="sm">
-              {t(locale, "overview.newStampOrder")}
-            </ButtonLink>
+            <Button asChild variant="primary" size="sm">
+              <Link href={stampOrdersListPath()}>
+                {t(locale, "overview.newStampOrder")}
+              </Link>
+            </Button>
           ) : null}
         </div>
       </header>
@@ -100,7 +116,11 @@ export async function OverviewPage({
       <PageGrid gap="lg">
         <PageColFull>
           <Suspense fallback={<OverviewDashboardSkeleton />}>
-            <OverviewDashboardSafe locale={locale} user={user} />
+            <OverviewDashboardSafe
+              locale={locale}
+              user={user}
+              organizationId={organizationId}
+            />
           </Suspense>
         </PageColFull>
         <PageColFull>
