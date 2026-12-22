@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { GeneratedStampsGrid } from "@/features/stamps/components/GeneratedStampsGrid";
-import { inventoryListHref } from "@/components/inventory/InventoryListTabNav";
+import { inventoryListHref } from "@/features/inventory/components/InventoryListTabNav";
 import { SectionFailure } from "@/components/ui/QueryState";
 import type { StampOrder } from "@/lib/api/types";
 import { t, type Locale } from "@/lib/i18n";

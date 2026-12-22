@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/FormGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { TextField } from "@/components/ui/TextField";
-import { featureFlagTargetingDefaults } from "@/lib/feature-flag-form";
+import { featureFlagTargetingDefaults } from "@/features/feature-flags/feature-flag-form";
 import { t, type Locale } from "@/lib/i18n";
 
 export function CreateFeatureFlagForm({

@@ -2,7 +2,7 @@ import "server-only";
 
 import Link from "next/link";
 import type { AuthUser, ComplianceCase } from "@/lib/api/types";
-import { closeComplianceCaseAction } from "@/lib/actions/compliance";
+import { closeComplianceCaseAction } from "@/features/compliance/actions";
 import { getComplianceCaseForFeature } from "@/features/compliance/api";
 import { AssignComplianceCaseForm } from "@/features/compliance/forms/AssignComplianceCaseForm";
 import { ResolveComplianceCaseForm } from "@/features/compliance/forms/ResolveComplianceCaseForm";
@@ -30,7 +30,7 @@ import {
 import { formatDate, titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { queryRecord, type FeatureResult } from "@/lib/query";
-import { complianceCaseActions } from "@/lib/workflow";
+import { complianceCaseActions } from "@/features/workflows/workflow";
 
 async function loadCaseDetailModel(
   actor: AuthUser,

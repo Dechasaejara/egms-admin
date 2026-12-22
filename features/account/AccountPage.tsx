@@ -9,7 +9,7 @@ import {
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";
 import { ButtonLink } from "@/components/ui/Button";
-import { userAccountProvider } from "@/lib/user-account";
+import { userAccountProvider } from "@/features/account/user-account";
 import { displayName } from "@/lib/auth/permissions";
 import { t, type Locale } from "@/lib/i18n";
 

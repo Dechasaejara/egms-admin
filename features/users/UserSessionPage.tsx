@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getUser, listUserSessions } from "@/lib/api/users";
+import { getUser, listUserSessions } from "@/features/users/api";
 import { displayName } from "@/lib/auth/permissions";
 import {
   DetailBreadcrumbBar,

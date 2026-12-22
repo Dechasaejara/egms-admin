@@ -1,11 +1,11 @@
 import "server-only";
 
 import Link from "next/link";
-import { DeviceMonitorLiveRefresh } from "@/components/ops/DeviceMonitorLiveRefresh";
-import { DeviceMonitorOverviewPanel } from "@/components/ops/DeviceMonitorOverviewPanel";
-import { DeviceMonitorPrintingPanel } from "@/components/ops/DeviceMonitorPrintingPanel";
-import { DeviceMonitorProductionLinesPanel } from "@/components/ops/DeviceMonitorProductionLinesPanel";
-import { DeviceMonitorTelemetryPanel } from "@/components/ops/DeviceMonitorTelemetryPanel";
+import { DeviceMonitorLiveRefresh } from "@/features/devices/components/DeviceMonitorLiveRefresh";
+import { DeviceMonitorOverviewPanel } from "@/features/devices/components/DeviceMonitorOverviewPanel";
+import { DeviceMonitorPrintingPanel } from "@/features/devices/components/DeviceMonitorPrintingPanel";
+import { DeviceMonitorProductionLinesPanel } from "@/features/devices/components/DeviceMonitorProductionLinesPanel";
+import { DeviceMonitorTelemetryPanel } from "@/features/devices/components/DeviceMonitorTelemetryPanel";
 import {
   revokeDeviceAction,
   rotateDeviceKeyAction,
@@ -39,7 +39,7 @@ import {
   isStoredLifecycleStatus,
   monitorDeviceHeaderStatus,
   monitorDeviceLabel,
-} from "@/lib/monitor-device";
+} from "@/features/devices/monitor-device";
 import { t, type Locale } from "@/lib/i18n";
 import { queryRecord, type FeatureResult } from "@/lib/query";
 

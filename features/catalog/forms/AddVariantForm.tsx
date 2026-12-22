@@ -1,4 +1,4 @@
-import { addVariantAction } from "@/lib/actions/products";
+import { addVariantAction } from "@/features/catalog/actions";
 import { BilingualField } from "@/components/ui/Bilingual";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { TextField } from "@/components/ui/TextField";

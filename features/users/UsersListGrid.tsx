@@ -18,8 +18,8 @@ import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import {
   usersListSortToApi,
   type UsersListUrlQuery,
-} from "@/lib/users-list-query";
-import { isUserLoginLocked, userAccountProvider } from "@/lib/user-account";
+} from "@/features/users/users-list-query";
+import { isUserLoginLocked, userAccountProvider } from "@/features/account/user-account";
 
 export type UsersListGridModel = {
   rows: AuthUser[];

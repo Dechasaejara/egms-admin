@@ -1,5 +1,4 @@
 import "server-only";
-
 import { ApiError, apiPage } from "@/lib/api/client";
 import {
   allocateShipment,
@@ -16,13 +15,13 @@ import {
   unpackTraceEntity,
   type TraceCollectionResult,
 } from "@/lib/api/trace";
-import type { Paginated, Shipment, TraceEntity } from "@/lib/api/types";
 import {
   listShipmentsQuerySchema,
   shipmentSchema,
   traceEntitySchema,
   type ListShipmentsQuery,
 } from "@/features/shipments/schemas";
+import type { Paginated, Shipment, TraceEntity } from "@/lib/api/types";
 
 export type ShipmentsFeatureList<T> = Paginated<T> & {
   listUnavailable?: boolean;

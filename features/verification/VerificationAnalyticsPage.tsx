@@ -35,7 +35,7 @@ import {
   normalizeVerificationAnalytics,
   type NormalizedScanVolume,
   type NormalizedVerificationAnalytics,
-} from "@/lib/verification-analytics-normalize";
+} from "@/features/verification/verification-analytics-normalize";
 
 type VerificationAnalyticsModel = {
   days: number;

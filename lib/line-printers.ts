@@ -1,5 +1,5 @@
 import "server-only";
-import { listDeviceMonitorPage } from "@/lib/api/device-monitor";
+import { listDeviceMonitorPage } from "@/features/devices/api";
 import type { DeviceMonitorRow } from "@/lib/api/types";
 
 export function printerOnLine(row: DeviceMonitorRow, productionLineId: string) {

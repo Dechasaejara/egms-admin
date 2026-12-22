@@ -41,10 +41,10 @@ import {
 } from "@/lib/auth/permissions";
 import { formatDate } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
-import { resolveOfficerDeviceEnrollmentContext } from "@/lib/officer-device-enrollment-context";
+import { resolveOfficerDeviceEnrollmentContext } from "@/features/officer-devices/officer-device-enrollment-context";
 import { query, queryRecord, type FeatureResult } from "@/lib/query";
 import type { AuthUser } from "@/lib/api/types";
-import type { OfficerDeviceDetail } from "@/lib/api/officer-devices";
+import type { OfficerDeviceDetail } from "@/features/officer-devices/api";
 
 function shortId(value?: string | null) {
   if (!value) return "—";

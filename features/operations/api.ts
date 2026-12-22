@@ -1,18 +1,10 @@
 import "server-only";
-
 import { listFacilities } from "@/lib/api/facilities";
 import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import { getProductionLine } from "@/lib/api/production-lines";
-import {
-  getProductionLineOperations,
-  listProductionLineOperations,
-} from "@/lib/api/production-operations";
+import { getProductionLineOperations, listProductionLineOperations } from "@/lib/api/production-operations";
+import { listOperationsQuerySchema, productionLineBoardRowSchema, type ListOperationsQuery } from "@/features/operations/schemas";
 import type { Facility, Paginated, ProductionLineBoardRow } from "@/lib/api/types";
-import {
-  listOperationsQuerySchema,
-  productionLineBoardRowSchema,
-  type ListOperationsQuery,
-} from "@/features/operations/schemas";
 
 function logOperationsParseFailure(scope: string, error: unknown) {
   console.error(`Operations ${scope} failed schema parse`, error);

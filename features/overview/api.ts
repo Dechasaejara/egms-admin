@@ -1,21 +1,8 @@
 import "server-only";
-
 import { loadAdminDashboard } from "@/lib/admin-dashboard-query";
 import { getAnalyticsTrendsForAdmin } from "@/lib/api/analytics";
 import { getAdminDashboard } from "@/lib/api/dashboard";
-import {
-  listStampOrdersPage,
-  listStampReturnsPage,
-  listStampsPage,
-} from "@/lib/api/stamps";
-import type {
-  AdminDashboardPayload,
-  AnalyticsTrend,
-  Paginated,
-  Stamp,
-  StampOrder,
-  StampReturn,
-} from "@/lib/api/types";
+import { listStampOrdersPage, listStampReturnsPage, listStampsPage } from "@/lib/api/stamps";
 import {
   adminDashboardPayloadSchema,
   analyticsTrendSchema,
@@ -24,6 +11,14 @@ import {
   type OverviewHeroTrendQuery,
   type OverviewStampCountQuery,
 } from "@/features/overview/schemas";
+import type {
+  AdminDashboardPayload,
+  AnalyticsTrend,
+  Paginated,
+  Stamp,
+  StampOrder,
+  StampReturn,
+} from "@/lib/api/types";
 
 function logOverviewParseFailure(scope: string, error: unknown) {
   console.error(`Overview ${scope} failed schema parse`, error);

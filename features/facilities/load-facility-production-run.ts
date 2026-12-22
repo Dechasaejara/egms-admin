@@ -22,7 +22,7 @@ import {
   canUpdateProductionRun,
 } from "@/lib/auth/permissions";
 import { query, queryRecord, type FeatureResult, type QueryResult } from "@/lib/query";
-import { normalizeStatus } from "@/lib/workflow";
+import { normalizeStatus } from "@/features/workflows/workflow";
 
 export type FacilityProductionRunModel = {
   facility: Facility;

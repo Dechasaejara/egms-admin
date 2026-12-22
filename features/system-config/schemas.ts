@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { KNOWN_SYSTEM_CONFIG_KEYS } from "@/lib/system-config";
+import { KNOWN_SYSTEM_CONFIG_KEYS } from "@/features/system-config/system-config";
 
 /**
  * Sibling `egms-docs` was unavailable. Values follow live `lib/api/admin.ts`

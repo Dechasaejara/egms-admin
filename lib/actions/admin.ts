@@ -29,14 +29,14 @@ import {
   apiResourceToSlug,
   referenceDetailPath,
   referenceRevalidatePaths,
-} from "@/lib/reference-resources";
-import { buildFeatureFlagTargeting } from "@/lib/feature-flag-form";
-import { buildReferenceImportRow } from "@/lib/reference-form";
-import { buildWorkflowDefinition } from "@/lib/workflow-form";
+} from "@/features/reference/reference-resources";
+import { buildFeatureFlagTargeting } from "@/features/feature-flags/feature-flag-form";
+import { buildReferenceImportRow } from "@/features/reference/reference-form";
+import { buildWorkflowDefinition } from "@/features/workflows/workflow-form";
 import { requireAll } from "@/lib/validation/form-data";
 import { organizationalRoleAllowed } from "@/lib/admin-roles";
 import { parseSystemConfigValueFromForm } from "@/lib/validation/system-config";
-import { businessStampOrderValueForPut } from "@/lib/system-config";
+import { businessStampOrderValueForPut } from "@/features/system-config/system-config";
 
 function isRecordStatus(value: string): value is (typeof RECORD_STATUSES)[number] {
   return (RECORD_STATUSES as readonly string[]).includes(value);

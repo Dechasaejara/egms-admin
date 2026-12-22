@@ -8,7 +8,7 @@ import type {
   Product,
   ReferenceItem,
 } from "@/lib/api/types";
-import { UidPolicyForm } from "@/components/forms/UidPolicyForm";
+import { UidPolicyForm } from "@/features/uid-policies/forms/UidPolicyForm";
 import { canCreateUid, canReadUid } from "@/lib/auth/permissions";
 import { listActiveUidPoliciesForFeature } from "@/features/uid-policies/api";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -23,7 +23,7 @@ import {
   pickUidPolicy,
   uidPoliciesForScope,
 } from "@/lib/uid-policy";
-import type { UidPolicyFormValues } from "@/components/forms/UidPolicyForm";
+import type { UidPolicyFormValues } from "@/features/uid-policies/forms/UidPolicyForm";
 
 type UidPolicyNewModel = {
   values: UidPolicyFormValues;

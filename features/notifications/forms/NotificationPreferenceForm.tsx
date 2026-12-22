@@ -1,4 +1,4 @@
-import { saveNotificationPreferenceAction } from "@/lib/actions/notifications";
+import { saveNotificationPreferenceAction } from "@/features/notifications/actions";
 import type { NotificationPreference } from "@/lib/api/types";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { SwitchField } from "@/components/ui/SwitchField";

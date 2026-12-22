@@ -15,7 +15,7 @@ import {
   getUnreadNotificationCountAction,
   listNotificationsAction,
   markNotificationReadAction,
-} from "@/lib/actions/notifications";
+} from "@/features/notifications/actions";
 import type { Notification, NotificationStreamPayload } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
 import { t, queryFailureMessage, type Locale } from "@/lib/i18n";

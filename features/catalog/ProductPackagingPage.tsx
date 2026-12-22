@@ -20,7 +20,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { localizedLabel } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { packLevelLabel } from "@/lib/product-packaging";
-import { normalizeStatus } from "@/lib/workflow";
+import { normalizeStatus } from "@/features/workflows/workflow";
 
 export async function ProductPackagingPage({
   locale,

@@ -27,7 +27,7 @@ import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { formatDate } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { query, queryRecord, type FeatureResult } from "@/lib/query";
-import { formatConfigValue } from "@/lib/system-config";
+import { formatConfigValue } from "@/features/system-config/system-config";
 
 type SystemConfigRevisionModel = {
   config: SystemConfig;

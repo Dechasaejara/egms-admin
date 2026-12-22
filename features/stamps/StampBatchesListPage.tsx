@@ -13,7 +13,7 @@ import {
   ListGridSkeleton,
   SectionFailure,
 } from "@/components/ui/QueryState";
-import { UidAutoGeneratePanel } from "@/components/uid/UidAutoGeneratePanel";
+import { UidAutoGeneratePanel } from "@/features/stamps/components/UidAutoGeneratePanel";
 import { t, type Locale } from "@/lib/i18n";
 import { queryStampScopeOrganizations } from "@/lib/stamps/scope-organizations";
 import {

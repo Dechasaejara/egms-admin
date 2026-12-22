@@ -39,12 +39,12 @@ vi.mock("@/lib/api/stamps", () => ({
   createStampReturn: mocks.createStampReturn,
   rejectStampReturn: mocks.rejectStampReturn,
 }));
-vi.mock("@/lib/api/inspection-templates", () => ({
+vi.mock("@/features/inspection-templates/api", () => ({
   createInspectionTemplate: mocks.createInspectionTemplate,
   updateInspectionTemplate: mocks.updateInspectionTemplate,
   deleteInspectionTemplate: vi.fn(),
 }));
-vi.mock("@/lib/api/field-officers", () => ({
+vi.mock("@/features/field-officers/api", () => ({
   patchFieldOfficerStatus: mocks.patchFieldOfficerStatus,
   createFieldOfficer: vi.fn(),
 }));
@@ -52,7 +52,7 @@ vi.mock("@/lib/api/field-officers", () => ({
 import {
   inviteMemberAction,
   updateOrganizationAction,
-} from "@/lib/actions/organizations";
+} from "@/features/organizations/actions";
 import {
   createStampReturnAction,
   rejectStampReturnAction,
@@ -60,8 +60,8 @@ import {
 import {
   createInspectionTemplateAction,
   updateInspectionTemplateAction,
-} from "@/lib/actions/inspection-templates";
-import { patchFieldOfficerStatusAction } from "@/lib/actions/field-officers";
+} from "@/features/inspection-templates/actions";
+import { patchFieldOfficerStatusAction } from "@/features/field-officers/actions";
 import { OPENAPI_DTOS } from "@/lib/test/openapi-contract";
 import { expectPayloadWithinDto, formDataOf } from "@/lib/test/openapi-helpers";
 

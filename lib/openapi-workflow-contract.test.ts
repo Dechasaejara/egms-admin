@@ -19,7 +19,7 @@ vi.mock("@/lib/api/client", () => ({
 }));
 
 import * as facilities from "@/lib/api/facilities";
-import * as licenses from "@/lib/api/licenses";
+import * as licenses from "@/features/licenses/api";
 import * as organizations from "@/lib/api/organizations";
 import * as productionLines from "@/lib/api/production-lines";
 import * as productionRuns from "@/lib/api/production-runs";
@@ -33,11 +33,11 @@ import {
 import { PRODUCT_LIST_STATUSES } from "@/features/catalog/schemas";
 import { STAMP_RECONCILIATION_STATUSES } from "@/features/stamp-reconciliations/schemas";
 import { STAMP_TRANSITION_KINDS } from "@/features/stamps/schemas";
-import { FIELD_OFFICER_LIST_STATUSES } from "@/lib/field-officers-list-query";
+import { FIELD_OFFICER_LIST_STATUSES } from "@/features/field-officers/field-officers-list-query";
 import { DISTRIBUTION_PARTNER_STATUSES } from "@/features/distribution/schemas";
 import { BROADCAST_STATUSES } from "@/features/broadcasts/schemas";
 import { FEATURE_FLAG_STATUSES } from "@/lib/api/types";
-import { OFFICER_DEVICE_TRUST_STATUSES } from "@/lib/officer-devices-list";
+import { OFFICER_DEVICE_TRUST_STATUSES } from "@/features/officer-devices/officer-devices-list";
 import {
   SUSPICIOUS_REPORT_STATUSES,
   edgeDeviceActions,
@@ -45,7 +45,7 @@ import {
   legalStampTransitions,
   productActions,
   stampOrderActions,
-} from "@/lib/workflow";
+} from "@/features/workflows/workflow";
 
 /**
  * Expected values below are copied from the live OpenAPI document

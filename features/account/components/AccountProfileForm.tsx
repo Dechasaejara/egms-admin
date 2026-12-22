@@ -5,7 +5,7 @@ import type { ReferenceItem } from "@/lib/api/types";
 import { Field } from "@/components/ui/Bilingual";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { t, type Locale } from "@/lib/i18n";
-import { updateAccountProfileAction } from "@/lib/actions/account";
+import { updateAccountProfileAction } from "@/features/account/actions";
 
 export function AccountProfileForm({
   locale,

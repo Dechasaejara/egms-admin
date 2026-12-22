@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getStampBatch, getStampOrder } from "@/lib/api/stamps";
 import type { AuthUser, StampMarkRow, UidBatch, UidPolicy } from "@/lib/api/types";
-import { UidBatchRetryForm } from "@/components/stamps/UidBatchRetryForm";
+import { UidBatchRetryForm } from "@/features/stamps/components/UidBatchRetryForm";
 import { canCreateUid, canReadUid } from "@/lib/auth/permissions";
 import {
   getUidBatchForFeature,

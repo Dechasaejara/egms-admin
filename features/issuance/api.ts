@@ -1,8 +1,7 @@
 import "server-only";
-
 import { getDotcodeStatus, runDotcodeSelfTest } from "@/lib/api/dotcode";
-import type { DotcodeStatus } from "@/lib/api/types";
 import { dotcodeStatusSchema } from "@/features/issuance/schemas";
+import type { DotcodeStatus } from "@/lib/api/types";
 
 function keepStatus(status: DotcodeStatus): DotcodeStatus {
   const parsed = dotcodeStatusSchema.safeParse(status);

@@ -13,8 +13,8 @@ import {
   StampOrderAllBatchesGrid,
   StampOrderItemsGrid,
 } from "@/features/stamps/components/StampOrderGrids";
-import { UidAutoGeneratePanel } from "@/components/uid/UidAutoGeneratePanel";
-import { UidBatchCard } from "@/components/uid/UidBatchGenerateForm";
+import { UidAutoGeneratePanel } from "@/features/stamps/components/UidAutoGeneratePanel";
+import { UidBatchCard } from "@/features/stamps/components/UidBatchGenerateForm";
 import { listUidPolicies } from "@/lib/api/uid";
 import { StampHierarchyRail } from "@/features/stamps/components/StampHierarchyRail";
 import {
@@ -48,7 +48,7 @@ import { formatDate, formatQty, titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import type { ListPaginationParams } from "@/lib/list-pagination";
 import { query, queryRecord } from "@/lib/query";
-import { inventoryListHref } from "@/components/inventory/InventoryListTabNav";
+import { inventoryListHref } from "@/features/inventory/components/InventoryListTabNav";
 import {
   stampBatchesListPath,
   stampHierarchyCrumbs,
@@ -63,7 +63,7 @@ import {
   normalizeStatus,
   remainingIssueQty,
   stampOrderActions,
-} from "@/lib/workflow";
+} from "@/features/workflows/workflow";
 import { StampOrderAutoGenerationPanel } from "@/features/stamps/components/StampOrderAutoGenerationPanel";
 import { StampGenerationHeaderSlot } from "@/features/stamps/components/StampGenerationHeaderSlot";
 

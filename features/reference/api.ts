@@ -1,17 +1,11 @@
 import "server-only";
-
 import {
   createAdminReference,
   listAdminReference,
   listAdminReferencePage,
   updateAdminReference,
 } from "@/lib/api/admin";
-import type {
-  AdminReferenceResource,
-  AdminReferenceRow,
-  Paginated,
-} from "@/lib/api/types";
-import { findAdminReferenceRow } from "@/lib/reference-lookup";
+import { findAdminReferenceRow } from "@/features/reference/reference-lookup";
 import {
   adminReferenceResourceSchema,
   adminReferenceRowSchema,
@@ -24,6 +18,7 @@ import {
   type ListAdminReferenceQuery,
   type UpdateCategoryInputValue,
 } from "@/features/reference/schemas";
+import type { AdminReferenceResource, AdminReferenceRow, Paginated } from "@/lib/api/types";
 
 function logReferenceParseFailure(scope: string, error: unknown) {
   console.error(`Reference ${scope} failed schema parse`, error);

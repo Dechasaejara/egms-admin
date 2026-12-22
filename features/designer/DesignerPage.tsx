@@ -3,7 +3,7 @@ import "server-only";
 import type { AuthUser } from "@/lib/api/types";
 import { listOrganizationsForScopePicker } from "@/features/designer/api";
 import { parseDesignerUrlQuery } from "@/features/designer/schemas";
-import { CapDesignerStudio } from "@/components/designer/CapDesignerStudio";
+import { CapDesignerStudio } from "@/features/designer/components/CapDesignerStudio";
 import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { canReadStamps } from "@/lib/auth/permissions";

@@ -2,7 +2,7 @@ import type { StampBatch, StampOrder, UidPolicy } from "@/lib/api/types";
 import { batchesFromStampOrder } from "@/lib/uid-batch";
 import { sanitizeUidComponentsForCreate } from "@/lib/validation/uid-components";
 import { buildUidTemplateFromComponents } from "@/lib/validation/uid-policy";
-import { normalizeStatus, remainingIssueQty } from "@/lib/workflow";
+import { normalizeStatus, remainingIssueQty } from "@/features/workflows/workflow";
 import { t, type Locale } from "@/lib/i18n";
 export function platformUidPolicies(policies: UidPolicy[]) {
   return policies.filter((policy) => !policy.organizationId);

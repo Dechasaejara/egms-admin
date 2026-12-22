@@ -1,4 +1,4 @@
-import { updateOrganizationAction } from "@/lib/actions/organizations";
+import { updateOrganizationAction } from "@/features/organizations/actions";
 import type { Organization } from "@/lib/api/types";
 import { BilingualField } from "@/components/ui/Bilingual";
 import {

@@ -10,7 +10,7 @@ import {
   useTransition,
 } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { setOrganizationAction } from "@/lib/actions/organizations";
+import { setOrganizationAction } from "@/features/organizations/actions";
 import { NavIcon } from "@/components/layout/NavIcon";
 import { geoLabel } from "@/components/ui/Bilingual";
 import { Dropdown } from "@/components/ui/Dropdown";

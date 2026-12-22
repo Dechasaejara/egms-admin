@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { LoginMfaIcon, LoginPasswordVisibilityIcon } from "@/features/auth/components/LoginIcons";
-import { loginAction, mfaAction } from "@/lib/actions/auth";
+import { loginAction, mfaAction } from "@/features/auth/actions";
 import { completeLoginNavigation } from "@/lib/auth/complete-login-navigation";
 import { useActionToast } from "@/components/ui/useActionToast";
 import { Button } from "@/components/ui/Button";

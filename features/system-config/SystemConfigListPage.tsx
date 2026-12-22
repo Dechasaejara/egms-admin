@@ -14,7 +14,7 @@ import { t, type Locale } from "@/lib/i18n";
 import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { toServerPagination } from "@/lib/list-pagination";
 import { query, type FeatureResult } from "@/lib/query";
-import { formatConfigValue } from "@/lib/system-config";
+import { formatConfigValue } from "@/features/system-config/system-config";
 
 type SystemConfigListModel = {
   rows: SystemConfig[];

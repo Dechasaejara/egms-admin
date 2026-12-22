@@ -9,11 +9,11 @@ import {
   submitOrgAction,
   suspendOrgAction,
   verifyKycAction,
-} from "@/lib/actions/organizations";
+} from "@/features/organizations/actions";
 import type { AuthUser } from "@/lib/api/types";
 import { canManageOrganizationMembers } from "@/lib/auth/permissions";
-import { InviteMemberForm } from "@/components/forms/InviteMemberForm";
-import { OrgEditButton } from "@/components/forms/OrgEditButton";
+import { InviteMemberForm } from "@/features/organizations/forms/InviteMemberForm";
+import { OrgEditButton } from "@/features/organizations/forms/OrgEditButton";
 import type { OrganizationDetailModel } from "@/features/organizations/load-organization-detail";
 import {
   DetailBreadcrumbBar,
@@ -42,7 +42,7 @@ import { titleCase } from "@/lib/format";
 import { isManufacturerOrg } from "@/lib/org-type";
 import { t, type Locale } from "@/lib/i18n";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
-import { normalizeStatus, orgActions } from "@/lib/workflow";
+import { normalizeStatus, orgActions } from "@/features/workflows/workflow";
 
 function memberName(member: {
   user?: { firstName?: string; lastName?: string; email?: string };

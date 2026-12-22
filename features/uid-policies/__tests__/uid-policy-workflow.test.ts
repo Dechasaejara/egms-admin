@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { uidPolicyActions } from "@/lib/workflow";
+import { uidPolicyActions } from "@/features/workflows/workflow";
 
 describe("uidPolicyActions contract workflow", () => {
   it("lets DRAFT validate, preview, and submit", () => {

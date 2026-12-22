@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { createLicenseApplicationAction } from "@/lib/actions/licenses";
+import { createLicenseApplicationAction } from "@/features/licenses/actions";
 import type { Facility, LicenseType, Organization, Product } from "@/lib/api/types";
 import { geoLabel } from "@/components/ui/Bilingual";
 import { Surface } from "@/components/ui/Card";
@@ -17,7 +17,7 @@ import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { SectionFailure } from "@/components/ui/QueryState";
 import { licenseTypeValue } from "@/lib/format";
 import { isImporterOrg } from "@/lib/org-type";
-import { normalizeStatus } from "@/lib/workflow";
+import { normalizeStatus } from "@/features/workflows/workflow";
 import type { QueryResult } from "@/lib/query";
 import { licenseTypeLabel, t, type Locale } from "@/lib/i18n";
 

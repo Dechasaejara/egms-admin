@@ -4,7 +4,7 @@ import {
 import {
   parseAuditDateRange,
   type AuditDateRange,
-} from "@/lib/audit-query";
+} from "@/features/audit/audit-query";
 import {
   DEFAULT_PAGE_SIZE,
   parseListPagination,

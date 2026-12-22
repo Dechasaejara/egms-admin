@@ -2,7 +2,7 @@ import Link from "next/link";
 import {
   activateMemberAction,
   removeMemberAction,
-} from "@/lib/actions/organizations";
+} from "@/features/organizations/actions";
 import type { OrganizationMemberDetailModel } from "@/features/organizations/load-organization-member-detail";
 import {
   DetailBreadcrumbBar,
@@ -25,7 +25,7 @@ import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { localizedLabel, titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
-import { normalizeStatus } from "@/lib/workflow";
+import { normalizeStatus } from "@/features/workflows/workflow";
 
 export function OrganizationMemberDetailView({
   locale,

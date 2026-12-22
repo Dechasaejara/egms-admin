@@ -33,7 +33,7 @@ import {
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { formatDate, titleCase } from "@/lib/format";
-import { edgeGatewayActions } from "@/lib/workflow";
+import { edgeGatewayActions } from "@/features/workflows/workflow";
 import { t, type Locale } from "@/lib/i18n";
 import { resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query, queryRecord, type FeatureResult } from "@/lib/query";

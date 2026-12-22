@@ -3,7 +3,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
-import { getProfileForLogin, getProfileOnce } from "@/lib/api/auth";
+import { getProfileForLogin, getProfileOnce } from "@/features/auth/api";
 import { isPermanentAuthRejection } from "@/lib/auth/permanent-auth-rejection";
 import { rememberStickyProfile, stickyProfileForToken } from "@/lib/auth/sticky-profile";
 import type { AuthUser } from "@/lib/api/types";

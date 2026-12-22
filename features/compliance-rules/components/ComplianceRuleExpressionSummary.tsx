@@ -4,7 +4,7 @@ import {
 } from "@/components/ui/DetailLayout";
 import type { ComplianceRule } from "@/lib/api/types";
 import { t, type Locale } from "@/lib/i18n";
-import { verificationExpressionDefaults } from "@/lib/compliance-rule-form";
+import { verificationExpressionDefaults } from "@/features/compliance-rules/compliance-rule-form";
 
 export function ComplianceRuleExpressionSummary({
   locale,

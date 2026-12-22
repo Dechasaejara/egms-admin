@@ -11,7 +11,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { displayName } from "@/lib/auth/permissions";
 import { t, type Locale } from "@/lib/i18n";
 import type { AuthUser } from "@/lib/api/types";
-import type { OfficerDeviceDetail } from "@/lib/api/officer-devices";
+import type { OfficerDeviceDetail } from "@/features/officer-devices/api";
 import type { QueryResult } from "@/lib/query";
 
 export type OfficerDevicesListGridModel = {

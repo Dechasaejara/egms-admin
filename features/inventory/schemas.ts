@@ -2,7 +2,7 @@ import { z } from "zod";
 import {
   STAMP_LIST_STATUSES,
   STAMP_RETURN_LIST_STATUSES,
-} from "@/lib/inventory-list";
+} from "@/features/inventory/inventory-list";
 
 /**
  * Sibling `egms-docs` was unavailable. Values follow `lib/inventory-list.ts`,

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { User } from "oidc-client-ts";
-import { storeOidcSessionAction } from "@/lib/actions/auth";
+import { storeOidcSessionAction } from "@/features/auth/actions";
 import { assertEgmsBearerToken } from "@/lib/auth/oidc-access-token";
 import {
   markOidcResumeAttempt,

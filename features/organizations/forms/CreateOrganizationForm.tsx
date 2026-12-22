@@ -1,5 +1,5 @@
 import type { OrganizationType } from "@/lib/api/types";
-import { createOrganizationAction } from "@/lib/actions/organizations";
+import { createOrganizationAction } from "@/features/organizations/actions";
 import type { GeoNode } from "@/lib/api/types";
 import { GeoCascade } from "@/components/forms/GeoCascade";
 import { BilingualField } from "@/components/ui/Bilingual";

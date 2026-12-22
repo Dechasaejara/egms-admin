@@ -10,7 +10,7 @@ import {
   overviewStampStatuses,
   type OverviewStampDomain,
 } from "@/features/overview/schemas";
-import type { OverviewStampStatusCount } from "@/lib/overview-stamp-dashboard-params";
+import type { OverviewStampStatusCount } from "@/features/overview/overview-stamp-dashboard-params";
 
 function hrefFor(
   pathname: string,

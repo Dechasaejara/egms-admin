@@ -34,7 +34,7 @@ import {
 import {
   complianceAlertActions,
   complianceCaseActions,
-} from "@/lib/workflow";
+} from "@/features/workflows/workflow";
 
 const CONTRACT_ALERT_STATUSES = [
   "OPEN",

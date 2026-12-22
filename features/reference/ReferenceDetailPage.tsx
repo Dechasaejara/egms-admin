@@ -34,15 +34,15 @@ import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/Que
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { formatDate, localizedLabel } from "@/lib/format";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
-import { filterReferenceChildren } from "@/lib/reference-lookup";
+import { filterReferenceChildren } from "@/features/reference/reference-lookup";
 import {
   referenceConfigForSlug,
   referenceDetailPath,
   type ReferenceSlug,
-} from "@/lib/reference-resources";
+} from "@/features/reference/reference-resources";
 import { t, type Locale } from "@/lib/i18n";
 import { query, queryRecord, type FeatureResult, type QueryResult } from "@/lib/query";
-import { normalizeStatus } from "@/lib/workflow";
+import { normalizeStatus } from "@/features/workflows/workflow";
 
 type ReferenceDetailModel = {
   row: AdminReferenceRow;

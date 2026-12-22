@@ -7,7 +7,7 @@ import { stampOrderItemTitle } from "@/features/stamps/components/StampOrderGrid
 import { StampHierarchyRail } from "@/features/stamps/components/StampHierarchyRail";
 import { PrintPoolPanel } from "@/features/stamps/components/PrintPoolPanel";
 import { StampBatchGenerationPanel } from "@/features/stamps/components/StampBatchGenerationPanel";
-import { UidBatchGenerateForm } from "@/components/uid/UidBatchGenerateForm";
+import { UidBatchGenerateForm } from "@/features/stamps/components/UidBatchGenerateForm";
 import {
   DetailBreadcrumbBar,
   DetailHeroCard,
@@ -40,7 +40,7 @@ import { t, type Locale } from "@/lib/i18n";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import type { IssuableStampBatch } from "@/lib/platform-lists";
 import { query } from "@/lib/query";
-import { inventoryListHref } from "@/components/inventory/InventoryListTabNav";
+import { inventoryListHref } from "@/features/inventory/components/InventoryListTabNav";
 import {
   stampBatchPath,
   stampBatchesListPath,
@@ -54,7 +54,7 @@ import {
   type UidGenerationJobRef,
 } from "@/lib/uid-batch";
 import { matchingUidPolicies, pickUidPolicy } from "@/lib/uid-policy";
-import { normalizeStatus, remainingIssueQty } from "@/lib/workflow";
+import { normalizeStatus, remainingIssueQty } from "@/features/workflows/workflow";
 
 export async function StampBatchHub({
   locale,

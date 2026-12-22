@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { storeOidcSessionAction } from "@/lib/actions/auth";
+import { storeOidcSessionAction } from "@/features/auth/actions";
 import { assertEgmsBearerToken } from "@/lib/auth/oidc-access-token";
 import { getOidcUserManager } from "@/lib/auth/oidc-client";
 import {

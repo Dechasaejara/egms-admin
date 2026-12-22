@@ -27,7 +27,7 @@ import { formatDate } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import { query, queryRecord, type FeatureResult, type QueryResult } from "@/lib/query";
-import { formatConfigValue } from "@/lib/system-config";
+import { formatConfigValue } from "@/features/system-config/system-config";
 
 type SystemConfigDetailModel = {
   config: SystemConfig;

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { FACILITY_TYPES } from "@/lib/api/types";
-import { FACILITY_LIST_STATUSES } from "@/lib/facilities-list";
+import { FACILITY_LIST_STATUSES } from "@/features/facilities/facilities-list";
 
 export { FACILITY_LIST_STATUSES, FACILITY_TYPES };
 

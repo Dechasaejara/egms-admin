@@ -1,17 +1,12 @@
 import "server-only";
-
 import { listWorkflowInstances, listWorkflows } from "@/lib/api/admin";
-import type {
-  Paginated,
-  WorkflowDefinition,
-  WorkflowInstance,
-} from "@/lib/api/types";
 import {
   listWorkflowsQuerySchema,
   workflowDefinitionSchema,
   workflowInstanceSchema,
   type ListWorkflowsQuery,
 } from "@/features/workflows/schemas";
+import type { Paginated, WorkflowDefinition, WorkflowInstance } from "@/lib/api/types";
 
 function logWorkflowParseFailure(scope: string, error: unknown) {
   console.error(`Workflow ${scope} failed schema parse`, error);

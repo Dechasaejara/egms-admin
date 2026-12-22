@@ -16,7 +16,7 @@ import { ServerListToolbar } from "@/components/ui/ServerListToolbar";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { formatDate } from "@/lib/format";
 import { licenseTypeLabel, t, type Locale } from "@/lib/i18n";
-import { linkedRecordCount } from "@/lib/licenses-grid";
+import { linkedRecordCount } from "@/features/licenses/licenses-grid";
 import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import type { QueryResult } from "@/lib/query";
 

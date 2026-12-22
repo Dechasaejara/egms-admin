@@ -21,7 +21,7 @@ import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { formatDate } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { queryRecord, type FeatureResult } from "@/lib/query";
-import { normalizeStatus } from "@/lib/workflow";
+import { normalizeStatus } from "@/features/workflows/workflow";
 
 async function loadExciseTariffDetailModel(
   actor: AuthUser,

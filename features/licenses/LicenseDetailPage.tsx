@@ -5,7 +5,7 @@ import {
   renewLicenseAction,
   revokeLicenseAction,
   suspendLicenseAction,
-} from "@/lib/actions/licenses";
+} from "@/features/licenses/actions";
 import { getOrganization } from "@/lib/api/organizations";
 import type { AuthUser, IssuedLicense, Organization } from "@/lib/api/types";
 import {
@@ -36,7 +36,7 @@ import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import { formatDate, titleCase } from "@/lib/format";
 import { licenseTypeLabel, t, type Locale } from "@/lib/i18n";
 import { queryRecord, type FeatureResult, type QueryResult } from "@/lib/query";
-import { issuedLicenseActions, normalizeStatus } from "@/lib/workflow";
+import { issuedLicenseActions, normalizeStatus } from "@/features/workflows/workflow";
 
 type LicenseDetailModel = {
   license: IssuedLicense;

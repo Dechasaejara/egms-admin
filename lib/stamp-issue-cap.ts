@@ -7,7 +7,7 @@ import {
   businessStampOrderFromValue,
   type BusinessStampOrderValue,
   type MaxIssueQuantity,
-} from "@/lib/system-config";
+} from "@/features/system-config/system-config";
 
 export const loadBusinessStampOrderConfig = cache(
   async (): Promise<BusinessStampOrderValue | null> => {

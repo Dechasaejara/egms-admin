@@ -6,7 +6,7 @@ import { lifecycleFormClass } from "@/components/ui/LifecycleAside";
 import { Field } from "@/components/ui/Bilingual";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { t, type Locale } from "@/lib/i18n";
-import type { StampTransitionKind } from "@/lib/workflow";
+import type { StampTransitionKind } from "@/features/workflows/workflow";
 
 const LABELS: Record<StampTransitionKind, string> = {
   allocate: "inventory.allocate",

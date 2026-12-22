@@ -6,7 +6,7 @@ import {
   type BillingCadence,
   type ProductUnitPrice,
   type ScalarValueType,
-} from "@/lib/system-config";
+} from "@/features/system-config/system-config";
 import {
   requirePositiveNumber,
   requireTextValue,

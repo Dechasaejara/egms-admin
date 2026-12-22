@@ -18,7 +18,7 @@ import {
   audienceAllowsOrganizations,
   findLinkedWindow,
   windowLinkValue,
-} from "@/lib/broadcast";
+} from "@/features/broadcasts/broadcast";
 import { addisLocalToIso, isoToAddisLocal } from "@/lib/datetime";
 import { formatDateTime, localizedLabel } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";

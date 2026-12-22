@@ -1,5 +1,4 @@
 import "server-only";
-
 import { listUidBatchMarksPage } from "@/lib/api/dotcode";
 import {
   generateUidBatch,
@@ -7,7 +6,6 @@ import {
   getUidPolicy,
   retryUidBatch,
 } from "@/lib/api/uid";
-import type { Paginated, StampMarkRow, UidBatch, UidPolicy } from "@/lib/api/types";
 import {
   generateUidBatchInputSchema,
   listUidBatchMarksQuerySchema,
@@ -15,6 +13,12 @@ import {
   type GenerateUidBatchInputValue,
   type ListUidBatchMarksQuery,
 } from "@/features/uid-batches/schemas";
+import type {
+  Paginated,
+  StampMarkRow,
+  UidBatch,
+  UidPolicy,
+} from "@/lib/api/types";
 
 function logUidBatchParseFailure(scope: string, error: unknown) {
   console.error(`UID batch ${scope} failed schema parse`, error);

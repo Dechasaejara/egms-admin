@@ -1,16 +1,5 @@
 import "server-only";
-
-import {
-  getAdminNotificationMetrics,
-  listAdminNotificationsPage,
-  listNotificationPreferences,
-} from "@/lib/api/notifications";
-import type {
-  AdminNotificationMetrics,
-  Notification,
-  NotificationPreference,
-  Paginated,
-} from "@/lib/api/types";
+import { apiPage, apiRequest } from "@/lib/api/client";
 import {
   adminNotificationMetricsSchema,
   adminNotificationSchema,
@@ -18,6 +7,94 @@ import {
   notificationPreferenceSchema,
   type ListAdminNotificationsQuery,
 } from "@/features/notifications/schemas";
+import type {
+  AdminNotificationMetrics,
+  Notification,
+  NotificationPreference,
+  NotificationStreamTicket,
+  Paginated,
+} from "@/lib/api/types";
+
+export type NotificationListFilters = {
+  page?: number;
+  limit?: number;
+  unreadOnly?: boolean;
+};
+
+export function listNotificationsPage(
+  token: string,
+  filters: NotificationListFilters = {},
+) {
+  const { page, limit, unreadOnly } = filters;
+  // Wave 9 §13: page + limit + optional unreadOnly — not pageSize / isRead.
+  return apiPage<Notification>("/notifications", {
+    token,
+    query: {
+      page,
+      limit,
+      unreadOnly: unreadOnly ? "true" : undefined,
+    },
+  });
+}
+
+export function markNotificationRead(token: string, id: string) {
+  return apiRequest<Notification>(`/notifications/${id}/read`, {
+    method: "PATCH",
+    token,
+  });
+}
+
+export function createNotificationStreamTicket(token: string) {
+  return apiRequest<NotificationStreamTicket>("/notifications/stream-ticket", {
+    method: "POST",
+    token,
+  });
+}
+
+export function listNotificationPreferences(token: string) {
+  return apiRequest<NotificationPreference[]>("/users/me/notification-preferences", {
+    token,
+  });
+}
+
+export function upsertNotificationPreference(
+  token: string,
+  input: NotificationPreference,
+) {
+  return apiRequest<NotificationPreference>("/users/me/notification-preferences", {
+    method: "PUT",
+    token,
+    body: input,
+  });
+}
+
+export function listAdminNotificationsPage(
+  token: string,
+  filters: {
+    page?: number;
+    limit?: number;
+    status?: string;
+    channel?: string;
+    from?: string;
+    to?: string;
+  } = {},
+) {
+  const { page, limit, ...rest } = filters;
+  return apiPage<Notification>("/admin/notifications", {
+    token,
+    query: {
+      page,
+      limit,
+      ...rest,
+    },
+  });
+}
+
+export function getAdminNotificationMetrics(token: string) {
+  return apiRequest<AdminNotificationMetrics>("/admin/notifications/metrics", {
+    token,
+  });
+}
 
 function logNotificationParseFailure(scope: string, error: unknown) {
   console.error(`Notification ${scope} failed schema parse`, error);
@@ -81,9 +158,3 @@ export async function listNotificationPreferencesForFeature(
   const list = Array.isArray(rows) ? rows : [];
   return list.map((row) => keepPreference("preference row", row));
 }
-
-export {
-  getAdminNotificationMetrics,
-  listAdminNotificationsPage,
-  listNotificationPreferences,
-};

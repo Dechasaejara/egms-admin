@@ -1,12 +1,7 @@
 import "server-only";
-
 import { listExternalSystems } from "@/lib/api/admin";
+import { listProvidersQuerySchema, providerSchema, type ListProvidersQuery } from "@/features/providers/schemas";
 import type { ExternalSystem, Paginated } from "@/lib/api/types";
-import {
-  listProvidersQuerySchema,
-  providerSchema,
-  type ListProvidersQuery,
-} from "@/features/providers/schemas";
 
 function logProviderParseFailure(scope: string, error: unknown) {
   console.error(`Provider ${scope} failed schema parse`, error);

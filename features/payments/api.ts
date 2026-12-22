@@ -1,19 +1,50 @@
 import "server-only";
+import { apiListAll, apiPage, apiRequest } from "@/lib/api/client";
+import { listPaymentsQuerySchema, paymentIntentSchema, type ListPaymentsQuery } from "@/features/payments/schemas";
+import type { Paginated, PaymentIntent, UsageInvoiceRun } from "@/lib/api/types";
 
-import { apiPage } from "@/lib/api/client";
-import {
-  getOrganizationPayment,
-  listAdminPayments,
-  listOrganizationPayments,
-  markPaymentPaid,
-  runUsageInvoices,
-} from "@/lib/api/payments";
-import type { Paginated, PaymentIntent } from "@/lib/api/types";
-import {
-  listPaymentsQuerySchema,
-  paymentIntentSchema,
-  type ListPaymentsQuery,
-} from "@/features/payments/schemas";
+export function listOrganizationPayments(token: string, organizationId: string) {
+  return apiListAll<PaymentIntent>(`/organizations/${organizationId}/payments`, {
+    token,
+  });
+}
+
+export function listAdminPayments(
+  token: string,
+  filters: { status?: string; organizationId?: string } = {},
+) {
+  return apiListAll<PaymentIntent>("/admin/payments", { token, query: filters });
+}
+
+export function getOrganizationPayment(
+  token: string,
+  organizationId: string,
+  id: string,
+) {
+  return apiRequest<PaymentIntent>(
+    `/organizations/${organizationId}/payments/${id}`,
+    { token },
+  );
+}
+
+export function runUsageInvoices(token: string) {
+  return apiRequest<UsageInvoiceRun>("/admin/payments/usage-invoices/run", {
+    method: "POST",
+    token,
+  });
+}
+
+export function markPaymentPaid(
+  token: string,
+  id: string,
+  input: { provider: string; providerReference: string; notes?: string },
+) {
+  return apiRequest<PaymentIntent>(`/admin/payments/${id}/mark-paid`, {
+    method: "POST",
+    token,
+    body: input,
+  });
+}
 
 function logPaymentParseFailure(scope: string, error: unknown) {
   console.error(`Payment ${scope} failed schema parse`, error);
@@ -113,10 +144,3 @@ export async function findAdminPaymentForFeature(
   return match ? keepPayment("admin payment detail", match) : undefined;
 }
 
-export {
-  getOrganizationPayment,
-  listAdminPayments,
-  listOrganizationPayments,
-  markPaymentPaid,
-  runUsageInvoices,
-};

@@ -1,6 +1,6 @@
 import type { DeviceMonitorRow } from "@/lib/api/types";
-import { monitorCodesInProgress, monitorRecentPulls } from "@/lib/monitor-print";
-import { isPendingPullJobStatus, recentPullRows } from "@/lib/monitor-pull";
+import { monitorCodesInProgress, monitorRecentPulls } from "@/features/devices/monitor-print";
+import { isPendingPullJobStatus, recentPullRows } from "@/features/devices/monitor-pull";
 
 /** True when monitor shows stamps in flight on this line's printers. */
 export function linePrintPullActive(printers: DeviceMonitorRow[]): boolean {

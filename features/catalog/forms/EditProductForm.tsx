@@ -1,4 +1,4 @@
-import { updateProductAction } from "@/lib/actions/products";
+import { updateProductAction } from "@/features/catalog/actions";
 import type { Product } from "@/lib/api/types";
 import { BilingualField } from "@/components/ui/Bilingual";
 import {

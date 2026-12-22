@@ -10,11 +10,11 @@ import { Field } from "@/components/ui/Bilingual";
 import { DetailPanel } from "@/components/ui/DetailLayout";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import Link from "next/link";
-import { PrintPoolPullCountdown } from "@/components/operations/PrintPoolPullCountdown";
+import { PrintPoolPullCountdown } from "@/features/operations/components/PrintPoolPullCountdown";
 import { PrintReconciliationLiveRefresh } from "@/features/stamps/components/PrintReconciliationLiveRefresh";
 import { SectionFailure } from "@/components/ui/QueryState";
 import { t, type Locale } from "@/lib/i18n";
-import { inventoryListHref } from "@/components/inventory/InventoryListTabNav";
+import { inventoryListHref } from "@/features/inventory/components/InventoryListTabNav";
 import { query } from "@/lib/query";
 
 function metric(value: number | string | undefined) {

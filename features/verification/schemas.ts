@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { parseAnalyticsDays } from "@/lib/verification-analytics-normalize";
+import { parseAnalyticsDays } from "@/features/verification/verification-analytics-normalize";
 
 export { parseAnalyticsDays };
 

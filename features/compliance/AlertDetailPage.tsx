@@ -5,7 +5,7 @@ import type { AuthUser, ComplianceAlert } from "@/lib/api/types";
 import {
   acknowledgeComplianceAlertAction,
   escalateComplianceAlertAction,
-} from "@/lib/actions/compliance";
+} from "@/features/compliance/actions";
 import { getComplianceAlertForFeature } from "@/features/compliance/api";
 import {
   DetailBreadcrumbBar,
@@ -27,7 +27,7 @@ import { canInspectCompliance, canReadCompliance } from "@/lib/auth/permissions"
 import { formatDate, titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { queryRecord, type FeatureResult } from "@/lib/query";
-import { complianceAlertActions } from "@/lib/workflow";
+import { complianceAlertActions } from "@/features/workflows/workflow";
 
 async function loadAlertDetailModel(
   actor: AuthUser,

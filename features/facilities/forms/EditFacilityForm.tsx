@@ -1,4 +1,4 @@
-import { updateFacilityAction } from "@/lib/actions/facilities";
+import { updateFacilityAction } from "@/features/facilities/actions";
 import type { Facility, Organization } from "@/lib/api/types";
 import { BilingualField, Field, geoLabel } from "@/components/ui/Bilingual";
 import {

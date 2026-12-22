@@ -8,8 +8,8 @@ import type {
   ReferenceItem,
   UidPolicy,
 } from "@/lib/api/types";
-import { UidPolicyForm } from "@/components/forms/UidPolicyForm";
-import { EditUidPolicyPanel } from "@/components/uid/EditUidPolicyPanel";
+import { UidPolicyForm } from "@/features/uid-policies/forms/UidPolicyForm";
+import { EditUidPolicyPanel } from "@/features/uid-policies/components/EditUidPolicyPanel";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid, type DataGridQuery } from "@/components/ui/DataGrid";
 import { ServerListToolbar } from "@/components/ui/ServerListToolbar";
@@ -18,7 +18,7 @@ import {
   uidPolicyStatusFacetOptions,
   type UidPoliciesListUrlQuery,
 } from "@/features/uid-policies/list-query";
-import type { UidPolicyFormValues } from "@/components/forms/UidPolicyForm";
+import type { UidPolicyFormValues } from "@/features/uid-policies/forms/UidPolicyForm";
 import { t, type Locale } from "@/lib/i18n";
 import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import type { QueryResult } from "@/lib/query";

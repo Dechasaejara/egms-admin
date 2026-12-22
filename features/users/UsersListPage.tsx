@@ -2,7 +2,7 @@ import "server-only";
 
 import { Suspense } from "react";
 import type { AuthUser } from "@/lib/api/types";
-import { listUsersPage } from "@/lib/api/users";
+import { listUsersPage } from "@/features/users/api";
 import {
   canCreateUsers,
   canManageUsers,
@@ -22,7 +22,7 @@ import { query, type FeatureResult } from "@/lib/query";
 import {
   parseUsersListUrlQuery,
   type UsersListUrlQuery,
-} from "@/lib/users-list-query";
+} from "@/features/users/users-list-query";
 
 async function loadUsersListModel(
   actor: AuthUser,

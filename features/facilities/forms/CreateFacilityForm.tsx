@@ -1,5 +1,5 @@
 import { FACILITY_TYPES } from "@/lib/api/types";
-import { createFacilityAction } from "@/lib/actions/facilities";
+import { createFacilityAction } from "@/features/facilities/actions";
 import type { GeoNode, Organization } from "@/lib/api/types";
 import { GeoCascade } from "@/components/forms/GeoCascade";
 import { BilingualField, geoLabel } from "@/components/ui/Bilingual";

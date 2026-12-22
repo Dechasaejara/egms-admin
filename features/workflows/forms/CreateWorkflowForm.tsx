@@ -9,7 +9,7 @@ import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { SwitchField } from "@/components/ui/SwitchField";
 import { TextArea, TextField } from "@/components/ui/TextField";
 import { t, type Locale } from "@/lib/i18n";
-import { workflowDefinitionDefaults } from "@/lib/workflow-form";
+import { workflowDefinitionDefaults } from "@/features/workflows/workflow-form";
 import type { WorkflowDefinition } from "@/lib/api/types";
 
 export function CreateWorkflowForm({

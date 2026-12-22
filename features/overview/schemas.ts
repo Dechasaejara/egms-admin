@@ -3,7 +3,7 @@ import { ANALYTICS_METRIC_CODES } from "@/lib/api/types";
 import {
   STAMP_LIST_STATUSES,
   STAMP_RETURN_LIST_STATUSES,
-} from "@/lib/inventory-list";
+} from "@/features/inventory/inventory-list";
 import { ALL_ORGANIZATIONS } from "@/lib/organization-scope";
 import { STAMP_ORDER_LIST_STATUSES } from "@/lib/stamp-orders-list";
 

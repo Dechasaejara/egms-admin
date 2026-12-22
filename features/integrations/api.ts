@@ -1,15 +1,7 @@
 import "server-only";
-
-import {
-  listIntegrationRequests,
-  listIntegrationRequestsPage,
-} from "@/lib/api/edge";
+import { listIntegrationRequests, listIntegrationRequestsPage } from "@/features/edge/api";
+import { integrationRequestSchema, listIntegrationRequestsQuerySchema, type ListIntegrationRequestsQuery } from "@/features/integrations/schemas";
 import type { IntegrationRequest, Paginated } from "@/lib/api/types";
-import {
-  integrationRequestSchema,
-  listIntegrationRequestsQuerySchema,
-  type ListIntegrationRequestsQuery,
-} from "@/features/integrations/schemas";
 
 function logIntegrationParseFailure(scope: string, error: unknown) {
   console.error(`Integration ${scope} failed schema parse`, error);
@@ -51,4 +43,4 @@ export async function listIntegrationRequestsLookupForFeature(
 export {
   listIntegrationRequests,
   listIntegrationRequestsPage,
-} from "@/lib/api/edge";
+} from "@/features/edge/api";

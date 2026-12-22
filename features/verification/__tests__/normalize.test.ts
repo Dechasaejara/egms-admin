@@ -4,7 +4,7 @@ import {
   normalizeScanVolume,
   normalizeVerificationAnalytics,
   parseAnalyticsDays,
-} from "@/lib/verification-analytics-normalize";
+} from "@/features/verification/verification-analytics-normalize";
 import {
   parseNormalizedScanVolume,
   parseNormalizedVerificationAnalytics,

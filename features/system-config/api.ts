@@ -1,14 +1,13 @@
 import "server-only";
-
 import { apiPage } from "@/lib/api/client";
 import { getSystemConfig, listConfigRevisions } from "@/lib/api/admin";
-import type { ConfigRevision, Paginated, SystemConfig } from "@/lib/api/types";
 import {
   configRevisionSchema,
   listSystemConfigQuerySchema,
   systemConfigSchema,
   type ListSystemConfigQuery,
 } from "@/features/system-config/schemas";
+import type { ConfigRevision, Paginated, SystemConfig } from "@/lib/api/types";
 
 function logSystemConfigParseFailure(scope: string, error: unknown) {
   console.error(`System config ${scope} failed schema parse`, error);

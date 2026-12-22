@@ -1,5 +1,5 @@
 import { DashboardHeroTrendChart } from "@/features/overview/DashboardHeroTrendChart";
-import { loadOverviewHeroTrend } from "@/lib/overview-analytics";
+import { loadOverviewHeroTrend } from "@/features/overview/overview-analytics";
 import type { Locale } from "@/lib/i18n";
 
 export async function OverviewHeroTrendPanel({ locale }: { locale: Locale }) {

@@ -1,6 +1,6 @@
 import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
-import { DeviceMonitorLiveRefresh } from "@/components/ops/DeviceMonitorLiveRefresh";
-import { PhysicalProfilePendingPanel } from "@/components/ops/PhysicalProfilePendingPanel";
+import { DeviceMonitorLiveRefresh } from "@/features/devices/components/DeviceMonitorLiveRefresh";
+import { PhysicalProfilePendingPanel } from "@/features/devices/components/PhysicalProfilePendingPanel";
 import { OpenFactoryDeviceForm } from "@/features/devices/forms/OpenFactoryDeviceForm";
 import { RegisterPrinterForm } from "@/features/devices/forms/RegisterPrinterForm";
 import { ReclassifyPrinterForm } from "@/features/devices/forms/ReclassifyPrinterForm";
@@ -20,13 +20,13 @@ import {
   deviceHasOpenPull,
   activeDevicePull,
   pullJobStatusLabel,
-} from "@/lib/monitor-pull";
-import { monitorCodesInProgress } from "@/lib/monitor-print";
+} from "@/features/devices/monitor-pull";
+import { monitorCodesInProgress } from "@/features/devices/monitor-print";
 import {
   isMonitorPrinter,
   isStoredLifecycleStatus,
   shortEntityId,
-} from "@/lib/monitor-device";
+} from "@/features/devices/monitor-device";
 import type { DeviceMonitorRow, Facility } from "@/lib/api/types";
 import type { QueryResult } from "@/lib/query";
 

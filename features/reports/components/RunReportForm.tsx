@@ -5,7 +5,7 @@ import { DateField } from "@/components/ui/DateField";
 import { DropdownField } from "@/components/ui/Dropdown";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { TextField } from "@/components/ui/TextField";
-import { runReportAction } from "@/lib/actions/reports";
+import { runReportAction } from "@/features/reports/actions";
 import type { ReportDefinition } from "@/lib/api/types";
 import { REPORT_FORMATS } from "@/features/reports/schemas";
 import { t, type Locale } from "@/lib/i18n";

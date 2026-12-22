@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { AuthUser, UidPolicy } from "@/lib/api/types";
-import { UidPolicyWizard } from "@/components/uid/UidPolicyWizard";
+import { UidPolicyWizard } from "@/features/uid-policies/components/UidPolicyWizard";
 import { canApproveUid, canCreateUid, canReadUid } from "@/lib/auth/permissions";
 import {
   getUidPolicyForFeature,
@@ -18,7 +18,7 @@ import { formatDate } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { query, queryRecord, type FeatureResult } from "@/lib/query";
 import { pickUidPolicy, uidPoliciesForScope } from "@/lib/uid-policy";
-import { normalizeStatus } from "@/lib/workflow";
+import { normalizeStatus } from "@/features/workflows/workflow";
 
 type UidPolicyDetailModel = {
   policy: UidPolicy;

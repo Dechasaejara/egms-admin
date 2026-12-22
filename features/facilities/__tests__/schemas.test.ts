@@ -14,8 +14,8 @@ import {
   parseFacilitiesListUrlQuery,
   parseFacilityListStatus,
   parseFacilityListType,
-} from "@/lib/facilities-list";
-import { facilityActions } from "@/lib/workflow";
+} from "@/features/facilities/facilities-list";
+import { facilityActions } from "@/features/workflows/workflow";
 
 const CONTRACT_FACILITY_STATUSES = [
   "APPLICATION",

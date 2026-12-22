@@ -1,13 +1,8 @@
 import "server-only";
-
 import { apiPage } from "@/lib/api/client";
 import { getBroadcast, getBroadcastOptions } from "@/lib/api/platform";
+import { broadcastSchema, listBroadcastsQuerySchema, type ListBroadcastsQuery } from "@/features/broadcasts/schemas";
 import type { Broadcast, BroadcastOptions, Paginated } from "@/lib/api/types";
-import {
-  broadcastSchema,
-  listBroadcastsQuerySchema,
-  type ListBroadcastsQuery,
-} from "@/features/broadcasts/schemas";
 
 function logBroadcastParseFailure(scope: string, error: unknown) {
   console.error(`Broadcast ${scope} failed schema parse`, error);

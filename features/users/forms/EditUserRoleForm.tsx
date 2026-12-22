@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { removeRoleAction, replaceUserRoleAction } from "@/lib/actions/users";
+import { removeRoleAction, replaceUserRoleAction } from "@/features/users/actions";
 import type { AdminPermission, Organization } from "@/lib/api/types";
 import type { UserRoleOption } from "@/features/users/forms/AssignUserRoleForm";
 import { geoLabel } from "@/components/ui/Bilingual";

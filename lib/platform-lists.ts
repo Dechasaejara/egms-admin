@@ -22,7 +22,7 @@ import type {
   StampBatch,
   StampOrder,
 } from "@/lib/api/types";
-import { listLicenseApplications, listLicenses } from "@/lib/api/licenses";
+import { listLicenseApplications, listLicenses } from "@/features/licenses/api";
 import { listProducts } from "@/lib/api/products";
 import { collectIssuableBatches, collectStampBatches } from "@/lib/uid-policy";
 import {

@@ -37,8 +37,8 @@ import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import { formatDate, formatQty, localizedLabel, titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
-import { LinePrintersPanel } from "@/components/operations/LinePrintersPanel";
-import { normalizeStatus, productionLineActions } from "@/lib/workflow";
+import { LinePrintersPanel } from "@/features/operations/components/LinePrintersPanel";
+import { normalizeStatus, productionLineActions } from "@/features/workflows/workflow";
 
 export async function FacilityProductionLinePage({
   locale,

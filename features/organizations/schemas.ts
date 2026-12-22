@@ -3,7 +3,7 @@ import { ORGANIZATION_TYPES } from "@/lib/api/types";
 import {
   ORGANIZATION_LIST_KYC_STATUSES,
   ORGANIZATION_LIST_STATUSES,
-} from "@/lib/organizations-list";
+} from "@/features/organizations/organizations-list";
 
 export {
   ORGANIZATION_LIST_KYC_STATUSES,

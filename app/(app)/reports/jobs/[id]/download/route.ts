@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { ApiError } from "@/lib/api/client";
-import { downloadReportJob } from "@/lib/api/reports";
+import { downloadReportJob } from "@/features/reports/api";
 import { canReadReports } from "@/lib/auth/permissions";
 import { getSession, withAccessToken } from "@/lib/dal";
 

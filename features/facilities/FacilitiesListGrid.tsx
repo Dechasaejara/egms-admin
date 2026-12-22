@@ -17,7 +17,7 @@ import {
   facilityStatusFacetOptions,
   facilityTypeFacetOptions,
   type FacilitiesListUrlQuery,
-} from "@/lib/facilities-list";
+} from "@/features/facilities/facilities-list";
 import { t, type Locale } from "@/lib/i18n";
 import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import type { QueryResult } from "@/lib/query";

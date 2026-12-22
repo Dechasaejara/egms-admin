@@ -12,7 +12,7 @@ import {
 import { CHART_COLORS } from "@/features/overview/DashboardCharts";
 import { formatQty } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
-import type { NormalizedScanVolume } from "@/lib/verification-analytics-normalize";
+import type { NormalizedScanVolume } from "@/features/verification/verification-analytics-normalize";
 
 function ChartTooltip({
   locale,

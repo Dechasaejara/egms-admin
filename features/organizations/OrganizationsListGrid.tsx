@@ -20,7 +20,7 @@ import {
   organizationStatusFacetOptions,
   organizationTypeFacetOptions,
   type OrganizationsListUrlQuery,
-} from "@/lib/organizations-list";
+} from "@/features/organizations/organizations-list";
 
 export type OrganizationsListGridModel = {
   rows: Organization[];
