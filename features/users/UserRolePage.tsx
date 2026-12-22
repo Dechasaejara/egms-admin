@@ -6,14 +6,20 @@ import type { AuthUser } from "@/lib/api/types";
 import { getUser } from "@/lib/api/users";
 import { displayName, hasAdminSystem } from "@/lib/auth/permissions";
 import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+} from "@/components/ds-next";
+import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { LifecycleAside, lifecycleFormClass } from "@/components/ui/LifecycleAside";
+import { lifecycleFormClass } from "@/components/ui/LifecycleAside";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
 import { t, type Locale } from "@/lib/i18n";
 import { query, queryRecord } from "@/lib/query";
@@ -48,59 +54,121 @@ export async function UserRolePage({
     notFound();
   }
 
+  const userName = displayName(user.data);
+
   return (
     <>
-      <PageHeader
+      <DetailBreadcrumbBar
+        backHref={`/users/${id}`}
+        parentLabel={userName}
+        currentLabel={role.name}
+        entityCode={role.code}
+        ariaLabel={t(locale, "common.breadcrumb")}
+      />
+
+      <DetailHeroCard
         locale={locale}
+        icon="shield"
+        ariaLabel={t(locale, "common.entitySummary")}
         title={role.name}
-        description={user.data.email}
-        breadcrumbLabels={{
-          [id]: displayName(user.data),
-        }}
-        meta={<span className="font-mono">{role.code}</span>}
+        subtitle={
+          <Link href={`/users/${id}`} className="ui-link">
+            {userName}
+          </Link>
+        }
+        meta={[
+          {
+            id: "code",
+            label: t(locale, "common.code"),
+            value: role.code,
+            icon: "uid",
+            mono: true,
+          },
+          {
+            id: "user",
+            label: t(locale, "common.user"),
+            value: (
+              <Link href={`/users/${id}`} className="ui-link">
+                {userName}
+              </Link>
+            ),
+            icon: "users",
+          },
+          {
+            id: "email",
+            label: t(locale, "common.email"),
+            value: user.data.email,
+            icon: "mail",
+          },
+        ]}
       />
 
       <DetailLayout
         main={
-          <DetailPanel title={t(locale, "detail.profile")}>
-            <DetailFieldGrid>
-              <DetailField label={t(locale, "common.code")} value={role.code} mono />
-              <DetailField label={t(locale, "common.name")} value={role.name} />
-              <DetailField
-                label={t(locale, "common.user")}
-                value={
-                  <Link href={`/users/${id}`} className="ui-link">
-                    {displayName(user.data)}
-                  </Link>
-                }
-              />
-              <DetailField
-                label={t(locale, "admin.rolesTitle")}
-                value={
-                  <Link href={`/roles/${role.id}`} className="ui-link">
-                    {role.name}
-                  </Link>
-                }
-              />
-            </DetailFieldGrid>
-          </DetailPanel>
-        }
-        aside={
-          <LifecycleAside
-            locale={locale}
-            title={t(locale, "users.roles")}
-            description={t(locale, "common.lifecycleHint")}
+          <DetailPanel
+            id="user-role-overview"
+            title={t(locale, "detail.profile")}
+            tabLabel={t(locale, "detail.overview")}
+            tabIcon="overview"
           >
-            <MutationForm
-              locale={locale}
-              action={removeRoleAction.bind(null, id, role.id)}
-              className={lifecycleFormClass}
-            >
-              <SubmitButton locale={locale} variant="danger">
-                {t(locale, "common.remove")}
-              </SubmitButton>
-            </MutationForm>
-          </LifecycleAside>
+            <DetailOverviewSplit
+              overview={
+                <DetailOverviewCard
+                  title={t(locale, "users.roles")}
+                  description={t(locale, "users.editRoleBody")}
+                  icon="shield"
+                >
+                  <DetailFieldGrid>
+                    <DetailField
+                      icon="uid"
+                      label={t(locale, "common.code")}
+                      value={role.code}
+                      mono
+                    />
+                    <DetailField
+                      label={t(locale, "common.name")}
+                      value={role.name}
+                    />
+                    <DetailField
+                      icon="users"
+                      label={t(locale, "common.user")}
+                      value={
+                        <Link href={`/users/${id}`} className="ui-link">
+                          {userName}
+                        </Link>
+                      }
+                    />
+                    <DetailField
+                      icon="shield"
+                      label={t(locale, "roles.rolesTitle")}
+                      value={
+                        <Link href={`/roles/${role.id}`} className="ui-link">
+                          {role.name}
+                        </Link>
+                      }
+                    />
+                  </DetailFieldGrid>
+                </DetailOverviewCard>
+              }
+              lifecycle={
+                <DetailLifecyclePanel
+                  locale={locale}
+                  title={t(locale, "users.roles")}
+                  description={t(locale, "common.lifecycleHint")}
+                >
+                  <MutationForm
+                    locale={locale}
+                    action={removeRoleAction.bind(null, id, role.id)}
+                    className={lifecycleFormClass}
+                  >
+                    <SubmitButton locale={locale} variant="danger">
+                      {t(locale, "common.remove")}
+                    </SubmitButton>
+                  </MutationForm>
+                </DetailLifecyclePanel>
+              }
+            />
+          </DetailPanel>
         }
       />
     </>

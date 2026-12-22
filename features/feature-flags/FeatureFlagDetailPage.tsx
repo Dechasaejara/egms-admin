@@ -5,18 +5,23 @@ import type { AuthUser, FeatureFlag } from "@/lib/api/types";
 import { hasAdminSystem } from "@/lib/auth/permissions";
 import { listFeatureFlagsLookupForFeature } from "@/features/feature-flags/api";
 import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailOverviewCard,
+  DetailSummaryStrip,
+} from "@/components/ds-next";
+import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
-import { StatusBadge } from "@/components/ui/StatusBadge";
 import { featureFlagEffectKey } from "@/lib/feature-flag-effects";
 import { featureFlagTargetingDefaults } from "@/lib/feature-flag-form";
 import { t, type Locale } from "@/lib/i18n";
 import { query, type FeatureResult } from "@/lib/query";
+import { normalizeStatus } from "@/lib/workflow";
 
 async function loadFeatureFlagDetailModel(
   actor: AuthUser,
@@ -50,51 +55,126 @@ export async function FeatureFlagDetailPage({
   const flag = model.data;
   const effectKey = featureFlagEffectKey(flag.key);
   const targeting = featureFlagTargetingDefaults(flag.targetingRules);
+  const active = normalizeStatus(flag.status) === "ACTIVE";
+  const rolloutLabel = String(flag.rolloutPercent ?? 0);
 
   return (
     <>
-      <PageHeader
-        locale={locale}
-        title={flag.key}
-        description={effectKey ? t(locale, effectKey) : t(locale, "admin.flagsBody")}
-        status={flag.status}
+      <DetailBreadcrumbBar
+        backHref="/feature-flags"
+        parentLabel={t(locale, "nav.featureFlags")}
+        currentLabel={flag.key}
+        entityCode={flag.key}
+        ariaLabel={t(locale, "common.breadcrumb")}
       />
+
+      <DetailHeroCard
+        locale={locale}
+        icon="record"
+        ariaLabel={t(locale, "common.entitySummary")}
+        title={flag.key}
+        subtitle={effectKey ? t(locale, effectKey) : undefined}
+        verified={active}
+        verifiedLabel={t(locale, "common.verified")}
+        status={flag.status}
+        meta={[
+          {
+            id: "rollout",
+            label: t(locale, "common.quantity"),
+            value: rolloutLabel,
+            icon: "record",
+          },
+          {
+            id: "environment",
+            label: t(locale, "ops.nodeEnv"),
+            value: flag.environment ?? "default",
+            icon: "org",
+          },
+          {
+            id: "effect",
+            label: t(locale, "common.description"),
+            value: effectKey ? t(locale, effectKey) : undefined,
+            icon: "uid",
+          },
+        ]}
+      />
+
+      <DetailSummaryStrip
+        ariaLabel={t(locale, "common.keyMetrics")}
+        metrics={[
+          {
+            id: "rollout",
+            label: t(locale, "common.quantity"),
+            value: `${rolloutLabel}%`,
+            tone: "primary",
+            icon: "record",
+            tabId: "flag-overview",
+          },
+          {
+            id: "environment",
+            label: t(locale, "ops.nodeEnv"),
+            value: flag.environment ?? "default",
+            tone: "blue",
+            icon: "org",
+            tabId: "flag-overview",
+          },
+        ]}
+      />
+
       <DetailLayout
         main={
-          <DetailPanel title={t(locale, "detail.profile")}>
-            <DetailFieldGrid>
-              <DetailField
-                label={t(locale, "admin.flagKey")}
-                value={flag.key}
-                mono
-              />
-              <DetailField
-                label={t(locale, "common.status")}
-                value={<StatusBadge status={flag.status} locale={locale} />}
-              />
-              <DetailField
-                label={t(locale, "admin.flagEffect")}
-                value={effectKey ? t(locale, effectKey) : undefined}
-              />
-              <DetailField
-                label={t(locale, "admin.rollout")}
-                value={String(flag.rolloutPercent ?? 0)}
-              />
-              <DetailField
-                label={t(locale, "admin.environment")}
-                value={flag.environment ?? "default"}
-              />
-              <DetailField
-                label={t(locale, "admin.targetOrganizationId")}
-                value={targeting.organizationId || undefined}
-                mono
-              />
-              <DetailField
-                label={t(locale, "admin.targetRegionId")}
-                value={targeting.regionId || undefined}
-                mono
-              />
-            </DetailFieldGrid>
+          <DetailPanel
+            id="flag-overview"
+            title={t(locale, "detail.overview")}
+            tabLabel={t(locale, "detail.overview")}
+            tabIcon="overview"
+          >
+            <DetailOverviewCard
+              title={t(locale, "nav.featureFlags")}
+              description={t(locale, "common.lifecycleHint")}
+              icon="record"
+            >
+              <DetailFieldGrid>
+                <DetailField
+                  icon="uid"
+                  label={t(locale, "common.code")}
+                  value={flag.key}
+                  mono
+                />
+                <DetailField
+                  icon="overview"
+                  label={t(locale, "common.status")}
+                  value={flag.status}
+                />
+                <DetailField
+                  icon="record"
+                  label={t(locale, "common.description")}
+                  value={effectKey ? t(locale, effectKey) : undefined}
+                />
+                <DetailField
+                  icon="record"
+                  label={t(locale, "common.quantity")}
+                  value={rolloutLabel}
+                />
+                <DetailField
+                  icon="org"
+                  label={t(locale, "ops.nodeEnv")}
+                  value={flag.environment ?? "default"}
+                />
+                <DetailField
+                  icon="org"
+                  label={t(locale, "common.organizationId")}
+                  value={targeting.organizationId || undefined}
+                  mono
+                />
+                <DetailField
+                  icon="pin"
+                  label={t(locale, "nav.regions")}
+                  value={targeting.regionId || undefined}
+                  mono
+                />
+              </DetailFieldGrid>
+            </DetailOverviewCard>
           </DetailPanel>
         }
       />

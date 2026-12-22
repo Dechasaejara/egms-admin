@@ -1,6 +1,15 @@
 import { deleteRoleAction } from "@/lib/actions/admin";
 import type { AdminPermission, AdminRole } from "@/lib/api/types";
 import { EditRoleForm } from "@/features/roles/forms/EditRoleForm";
+import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+  DetailSummaryStrip,
+  DetailTabTableCard,
+} from "@/components/ds-next";
 import { DataGrid } from "@/components/ui/DataGrid";
 import {
   DetailField,
@@ -8,14 +17,18 @@ import {
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { LifecycleAside, lifecycleFormClass } from "@/components/ui/LifecycleAside";
+import { lifecycleFormClass } from "@/components/ui/LifecycleAside";
 import { ConfirmForm } from "@/components/ui/ConfirmForm";
 import { Button } from "@/components/ui/Button";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionFailure } from "@/components/ui/QueryState";
+import { titleCase } from "@/lib/format";
 import type { QueryResult } from "@/lib/query";
 import { t, type Locale } from "@/lib/i18n";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
+
+function recordsLabel(locale: Locale, count: number) {
+  return t(locale, "common.recordsShown", { count: String(count) });
+}
 
 export function RoleDetailView({
   locale,
@@ -32,43 +45,147 @@ export function RoleDetailView({
 }) {
   return (
     <>
-      <PageHeader
+      <DetailBreadcrumbBar
+        backHref="/roles"
+        parentLabel={t(locale, "nav.roles")}
+        currentLabel={role.name}
+        entityCode={role.code}
+        ariaLabel={t(locale, "common.breadcrumb")}
+      />
+
+      <DetailHeroCard
         locale={locale}
+        icon="shield"
+        ariaLabel={t(locale, "common.entitySummary")}
         title={role.name}
-        description={role.description}
+        subtitle={role.description}
         status={role.status}
-        meta={<span className="font-mono">{role.code}</span>}
+        meta={[
+          {
+            id: "code",
+            label: t(locale, "common.code"),
+            value: role.code,
+            icon: "uid",
+            mono: true,
+          },
+          {
+            id: "name",
+            label: t(locale, "common.name"),
+            value: role.name,
+            icon: "shield",
+          },
+          {
+            id: "system",
+            label: t(locale, "roles.systemRole"),
+            value: role.isSystem ? t(locale, "roles.systemRole") : undefined,
+            icon: "audit",
+          },
+          {
+            id: "org",
+            label: t(locale, "roles.isOrganizational"),
+            value: role.isOrganizational
+              ? t(locale, "roles.organizationalYes")
+              : t(locale, "roles.organizationalNo"),
+            icon: "org",
+          },
+        ]}
+      />
+
+      <DetailSummaryStrip
+        ariaLabel={t(locale, "common.keyMetrics")}
+        metrics={[
+          {
+            id: "permissions",
+            label: t(locale, "roles.permissions"),
+            value: assigned.length,
+            tone: "primary",
+            icon: "shield",
+            tabId: "role-permissions",
+          },
+        ]}
       />
 
       <DetailLayout
         main={
           <>
-            <DetailPanel title={t(locale, "detail.profile")}>
-              <DetailFieldGrid>
-                <DetailField label={t(locale, "common.code")} value={role.code} mono />
-                <DetailField label={t(locale, "common.name")} value={role.name} />
-                <DetailField
-                  label={t(locale, "common.descriptionEn")}
-                  value={role.description}
-                />
-                <DetailField
-                  label={t(locale, "admin.systemRole")}
-                  value={role.isSystem ? t(locale, "admin.systemRole") : undefined}
-                />
-                <DetailField
-                  label={t(locale, "admin.isOrganizational")}
-                  value={
-                    role.isOrganizational
-                      ? t(locale, "admin.organizationalYes")
-                      : t(locale, "admin.organizationalNo")
-                  }
-                />
-              </DetailFieldGrid>
+            <DetailPanel
+              id="role-overview"
+              title={t(locale, "detail.profile")}
+              tabLabel={t(locale, "detail.overview")}
+              tabIcon="overview"
+            >
+              <DetailOverviewSplit
+                overview={
+                  <DetailOverviewCard
+                    title={t(locale, "detail.profile")}
+                    description={t(locale, "users.rolePermissionsHint")}
+                    icon="shield"
+                  >
+                    <DetailFieldGrid>
+                      <DetailField
+                        icon="uid"
+                        label={t(locale, "common.code")}
+                        value={role.code}
+                        mono
+                      />
+                      <DetailField
+                        label={t(locale, "common.name")}
+                        value={role.name}
+                      />
+                      <DetailField
+                        label={t(locale, "common.descriptionEn")}
+                        value={role.description}
+                      />
+                      <DetailField
+                        label={t(locale, "roles.systemRole")}
+                        value={role.isSystem ? t(locale, "roles.systemRole") : undefined}
+                      />
+                      <DetailField
+                        label={t(locale, "roles.isOrganizational")}
+                        value={
+                          role.isOrganizational
+                            ? t(locale, "roles.organizationalYes")
+                            : t(locale, "roles.organizationalNo")
+                        }
+                      />
+                    </DetailFieldGrid>
+                  </DetailOverviewCard>
+                }
+                lifecycle={
+                  <DetailLifecyclePanel
+                    locale={locale}
+                    title={t(locale, "roles.rolesTitle")}
+                    description={t(locale, "common.lifecycleHint")}
+                    status={role.status}
+                    statusMessage={
+                      <>
+                        {t(locale, "common.statusCurrently")}{" "}
+                        <strong>{titleCase(role.status ?? "")}</strong>
+                      </>
+                    }
+                  >
+                    {!role.isSystem ? (
+                      <ConfirmForm
+                        locale={locale}
+                        action={deleteRoleAction.bind(null, roleId)}
+                        className={lifecycleFormClass}
+                      >
+                        <Button type="submit" variant="danger" layout="full">
+                          {t(locale, "roles.inactivate")}
+                        </Button>
+                      </ConfirmForm>
+                    ) : null}
+                  </DetailLifecyclePanel>
+                }
+              />
             </DetailPanel>
 
-            <DetailPanel
-              title={t(locale, "admin.permissions")}
-              description={t(locale, "admin.assignedHint")}
+            <DetailTabTableCard
+              id="role-permissions"
+              title={t(locale, "roles.permissions")}
+              description={t(locale, "roles.assignedHint")}
+              tabIcon="shield"
+              recordsLabel={recordsLabel(locale, assigned.length)}
             >
               <DataGrid
                 locale={locale}
@@ -78,8 +195,8 @@ export function RoleDetailView({
                 rowIds={assigned.map((permission) => permission.id)}
                 columns={[
                   t(locale, "common.code"),
-                  t(locale, "admin.permissionAllows"),
-                  t(locale, "admin.resource"),
+                  t(locale, "roles.permissionAllows"),
+                  t(locale, "roles.resource"),
                 ]}
                 rows={assigned.map((permission) => [
                   <span key={`${permission.id}-code`} className="font-mono font-medium">
@@ -104,16 +221,18 @@ export function RoleDetailView({
                   name: permission.name,
                   resource: permission.resource,
                 }))}
-                empty={t(locale, "admin.emptyPermissions")}
+                empty={t(locale, "roles.emptyPermissions")}
               />
               {!permissions.ok ? (
                 <SectionFailure locale={locale} error={permissions.error} />
               ) : null}
-            </DetailPanel>
+            </DetailTabTableCard>
 
             <DetailPanel
-              title={t(locale, "admin.editRoleTitle")}
-              description={t(locale, "admin.editRoleBody")}
+              id="role-edit"
+              title={t(locale, "roles.editRoleTitle")}
+              description={t(locale, "roles.editRoleBody")}
+              tabIcon="edit"
               className="access-role-edit"
             >
               <EditRoleForm
@@ -124,25 +243,6 @@ export function RoleDetailView({
               />
             </DetailPanel>
           </>
-        }
-        aside={
-          <LifecycleAside
-            locale={locale}
-            title={t(locale, "admin.rolesTitle")}
-            description={t(locale, "common.lifecycleHint")}
-          >
-            {!role.isSystem ? (
-              <ConfirmForm
-                locale={locale}
-                action={deleteRoleAction.bind(null, roleId)}
-                className={lifecycleFormClass}
-              >
-                <Button type="submit" variant="danger" layout="full">
-                  {t(locale, "admin.inactivate")}
-                </Button>
-              </ConfirmForm>
-            ) : null}
-          </LifecycleAside>
         }
       />
     </>

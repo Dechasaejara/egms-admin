@@ -11,6 +11,14 @@ import {
   productionRunProductLabel,
 } from "@/features/facilities/forms/CreateProductionRunForm";
 import { loadFacilityProductionLineModel } from "@/features/facilities/load-facility-production-line";
+import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+  DetailTabTableCard,
+} from "@/components/ds-next";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import {
@@ -19,8 +27,6 @@ import {
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { LifecycleAside } from "@/components/ui/LifecycleAside";
-import { PageHeader } from "@/components/ui/PageHeader";
 import {
   ForbiddenState,
   PageFailure,
@@ -28,7 +34,7 @@ import {
 } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
-import { formatDate, formatQty, localizedLabel } from "@/lib/format";
+import { formatDate, formatQty, localizedLabel, titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import { LinePrintersPanel } from "@/components/operations/LinePrintersPanel";
@@ -61,71 +67,199 @@ export async function FacilityProductionLinePage({
     ? model.data.productionRuns.data
     : [];
   const activeProducts = model.data.products.ok ? model.data.products.data : [];
+  const facilityTitle = localizedLabel(locale, site.nameEn, site.nameAm);
+  const entityCode = item.lineCode ?? lineId.slice(0, 8);
 
   return (
     <>
-      <PageHeader
+      <DetailBreadcrumbBar
+        backHref={`/facilities/${facilityId}`}
+        parentLabel={facilityTitle}
+        currentLabel={item.name}
+        entityCode={entityCode}
+        ariaLabel={t(locale, "common.breadcrumb")}
+      />
+
+      <DetailHeroCard
         locale={locale}
+        icon="line"
+        ariaLabel={t(locale, "common.entitySummary")}
         title={item.name}
-        status={item.status}
-        breadcrumbLabels={{
-          [facilityId]: localizedLabel(locale, site.nameEn, site.nameAm),
-        }}
-        meta={
-          <>
-            <Link href={`/facilities/${facilityId}`} className="ui-link">
-              <BilingualName en={site.nameEn} am={site.nameAm} locale={locale} />
-            </Link>
-            <span className="font-mono">{item.lineCode}</span>
-          </>
+        subtitle={
+          <Link href={`/facilities/${facilityId}`} className="ui-link">
+            <BilingualName en={site.nameEn} am={site.nameAm} locale={locale} />
+          </Link>
         }
+        verified={lineActive}
+        verifiedLabel={t(locale, "common.verified")}
+        status={item.status}
+        meta={[
+          {
+            id: "code",
+            label: t(locale, "productionLines.lineCode"),
+            value: item.lineCode,
+            icon: "uid",
+            mono: true,
+          },
+          {
+            id: "facility",
+            label: t(locale, "common.facility"),
+            value: (
+              <Link href={`/facilities/${facilityId}`} className="ui-link">
+                <BilingualName en={site.nameEn} am={site.nameAm} locale={locale} />
+              </Link>
+            ),
+            icon: "facility",
+          },
+          {
+            id: "commissioned",
+            label: t(locale, "productionLines.commissionedAt"),
+            value: formatDate(item.commissionedAt, locale),
+            icon: "calendar",
+          },
+        ]}
       />
 
       <DetailLayout
         main={
           <>
-            <DetailPanel title={t(locale, "detail.profile")}>
-              <DetailFieldGrid>
-                <DetailField label={t(locale, "common.name")} value={item.name} />
-                <DetailField
-                  label={t(locale, "productionLines.lineCode")}
-                  value={item.lineCode}
-                  mono
-                />
-                <DetailField
-                  label={t(locale, "common.description")}
-                  value={item.description}
-                />
-                <DetailField
-                  label={t(locale, "common.facility")}
-                  value={
-                    <Link href={`/facilities/${facilityId}`} className="ui-link">
-                      <BilingualName
-                        en={site.nameEn}
-                        am={site.nameAm}
-                        locale={locale}
+            <DetailPanel
+              id="line-overview"
+              title={t(locale, "detail.profile")}
+              tabLabel={t(locale, "detail.overview")}
+              tabIcon="overview"
+            >
+              <DetailOverviewSplit
+                overview={
+                  <DetailOverviewCard
+                    title={t(locale, "detail.profile")}
+                    description={t(locale, "productionLines.gridHint")}
+                    icon="line"
+                  >
+                    <DetailFieldGrid>
+                      <DetailField
+                        icon="line"
+                        label={t(locale, "common.name")}
+                        value={item.name}
                       />
-                    </Link>
-                  }
-                />
-                <DetailField
-                  label={t(locale, "common.status")}
-                  value={<StatusBadge status={item.status} locale={locale} />}
-                />
-                <DetailField
-                  label={t(locale, "productionLines.commissionedAt")}
-                  value={formatDate(item.commissionedAt, locale)}
-                />
-                <DetailField
-                  label={t(locale, "common.created")}
-                  value={formatDate(item.createdAt, locale)}
-                />
-              </DetailFieldGrid>
+                      <DetailField
+                        icon="uid"
+                        label={t(locale, "productionLines.lineCode")}
+                        value={item.lineCode}
+                        mono
+                      />
+                      <DetailField
+                        label={t(locale, "common.description")}
+                        value={item.description}
+                      />
+                      <DetailField
+                        icon="facility"
+                        label={t(locale, "common.facility")}
+                        value={
+                          <Link href={`/facilities/${facilityId}`} className="ui-link">
+                            <BilingualName
+                              en={site.nameEn}
+                              am={site.nameAm}
+                              locale={locale}
+                            />
+                          </Link>
+                        }
+                      />
+                      <DetailField
+                        label={t(locale, "common.status")}
+                        value={<StatusBadge status={item.status} locale={locale} />}
+                      />
+                      <DetailField
+                        icon="calendar"
+                        label={t(locale, "productionLines.commissionedAt")}
+                        value={formatDate(item.commissionedAt, locale)}
+                      />
+                      <DetailField
+                        icon="calendar"
+                        label={t(locale, "common.created")}
+                        value={formatDate(item.createdAt, locale)}
+                      />
+                    </DetailFieldGrid>
+                  </DetailOverviewCard>
+                }
+                lifecycle={
+                  <DetailLifecyclePanel
+                    locale={locale}
+                    title={t(locale, "productionLines.lifecycle")}
+                    description={t(locale, "productionLines.lifecycleHint")}
+                    status={item.status}
+                    statusMessage={
+                      <>
+                        {t(locale, "common.statusCurrently")}{" "}
+                        <strong>{titleCase(item.status ?? "")}</strong>
+                      </>
+                    }
+                  >
+                    {model.data.canUpdate && actions.commission ? (
+                      <WorkflowForm
+                        locale={locale}
+                        action={commissionProductionLineAction.bind(
+                          null,
+                          facilityId,
+                          lineId,
+                        )}
+                        label={t(locale, "productionLines.commission")}
+                      />
+                    ) : null}
+                    {model.data.canUpdate && actions.suspend ? (
+                      <WorkflowForm
+                        locale={locale}
+                        action={suspendProductionLineAction.bind(
+                          null,
+                          facilityId,
+                          lineId,
+                        )}
+                        label={t(locale, "actions.suspend")}
+                        variant="danger"
+                        reasonField={false}
+                      />
+                    ) : null}
+                    {model.data.canUpdate && actions.reactivate ? (
+                      <WorkflowForm
+                        locale={locale}
+                        action={reactivateProductionLineAction.bind(
+                          null,
+                          facilityId,
+                          lineId,
+                        )}
+                        label={t(locale, "actions.reactivate")}
+                      />
+                    ) : null}
+                    {model.data.canUpdate && actions.decommission ? (
+                      <WorkflowForm
+                        locale={locale}
+                        action={decommissionProductionLineAction.bind(
+                          null,
+                          facilityId,
+                          lineId,
+                        )}
+                        label={t(locale, "productionLines.decommission")}
+                        variant="danger"
+                        reasonField={false}
+                      />
+                    ) : null}
+                  </DetailLifecyclePanel>
+                }
+              />
             </DetailPanel>
 
-            <DetailPanel
+            <DetailTabTableCard
+              id="line-runs"
               title={t(locale, "productionRuns.title")}
               description={t(locale, "productionRuns.gridHint")}
+              tabIcon="record"
+              recordsLabel={
+                model.data.productionRuns.ok
+                  ? t(locale, "common.recordsShown", {
+                      count: String(runRows.length),
+                    })
+                  : undefined
+              }
             >
               {!model.data.productionRuns.ok ? (
                 <SectionFailure
@@ -200,11 +334,11 @@ export async function FacilityProductionLinePage({
                 />
               )}
               {canAddRun ? null : model.data.canCreateRun && !lineActive ? (
-                <p className="mt-3 text-sm text-ink-soft">
+                <p className="mt-3 px-6 pb-4 text-sm text-ink-soft">
                   {t(locale, "productionRuns.lineNotActive")}
                 </p>
               ) : null}
-            </DetailPanel>
+            </DetailTabTableCard>
 
             <LinePrintersPanel
               locale={locale}
@@ -214,62 +348,6 @@ export async function FacilityProductionLinePage({
               lineCommissioned={lineCommissioned}
             />
           </>
-        }
-        aside={
-          <LifecycleAside
-            locale={locale}
-            title={t(locale, "productionLines.lifecycle")}
-            description={t(locale, "productionLines.lifecycleHint")}
-          >
-            {model.data.canUpdate && actions.commission ? (
-              <WorkflowForm
-                locale={locale}
-                action={commissionProductionLineAction.bind(
-                  null,
-                  facilityId,
-                  lineId,
-                )}
-                label={t(locale, "productionLines.commission")}
-              />
-            ) : null}
-            {model.data.canUpdate && actions.suspend ? (
-              <WorkflowForm
-                locale={locale}
-                action={suspendProductionLineAction.bind(
-                  null,
-                  facilityId,
-                  lineId,
-                )}
-                label={t(locale, "actions.suspend")}
-                variant="danger"
-                reasonField={false}
-              />
-            ) : null}
-            {model.data.canUpdate && actions.reactivate ? (
-              <WorkflowForm
-                locale={locale}
-                action={reactivateProductionLineAction.bind(
-                  null,
-                  facilityId,
-                  lineId,
-                )}
-                label={t(locale, "actions.reactivate")}
-              />
-            ) : null}
-            {model.data.canUpdate && actions.decommission ? (
-              <WorkflowForm
-                locale={locale}
-                action={decommissionProductionLineAction.bind(
-                  null,
-                  facilityId,
-                  lineId,
-                )}
-                label={t(locale, "productionLines.decommission")}
-                variant="danger"
-                reasonField={false}
-              />
-            ) : null}
-          </LifecycleAside>
         }
       />
     </>

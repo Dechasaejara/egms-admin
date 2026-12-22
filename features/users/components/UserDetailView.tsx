@@ -17,6 +17,15 @@ import {
 import { EditUserRoleForm } from "@/features/users/forms/EditUserRoleForm";
 import type { UserDetailModel } from "@/features/users/load-user-detail";
 import { accountProviderLabel } from "@/features/users/user-labels";
+import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+  DetailSummaryStrip,
+  DetailTabTableCard,
+} from "@/components/ds-next";
 import { OfficerReaderSection } from "@/components/officer-devices/OfficerReaderSection";
 import { DataGrid } from "@/components/ui/DataGrid";
 import {
@@ -25,11 +34,10 @@ import {
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { LifecycleAside, lifecycleFormClass } from "@/components/ui/LifecycleAside";
+import { lifecycleFormClass } from "@/components/ui/LifecycleAside";
 import { ConfirmForm } from "@/components/ui/ConfirmForm";
 import { Button } from "@/components/ui/Button";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { CardSkeleton, SectionFailure } from "@/components/ui/QueryState";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import { titleCase, formatDate } from "@/lib/format";
@@ -47,6 +55,14 @@ import {
   userAccountProvider,
   userStatusCode,
 } from "@/lib/user-account";
+
+function recordsLabel(locale: Locale, count: number) {
+  return t(locale, "common.recordsShown", { count: String(count) });
+}
+
+function sessionCount(sessions: UserDetailModel["sessions"]) {
+  return sessions.ok ? sessions.data.length : "—";
+}
 
 function UserRolesPanel({
   locale,
@@ -70,7 +86,13 @@ function UserRolesPanel({
   orgRows: UserDetailModel["orgRows"];
 }) {
   return (
-    <DetailPanel title={t(locale, "users.roles")}>
+    <DetailTabTableCard
+      id="user-roles"
+      title={t(locale, "users.roles")}
+      description={t(locale, "users.editRoleBody")}
+      tabIcon="shield"
+      recordsLabel={recordsLabel(locale, roleRows.length)}
+    >
       {admin && catalog && !catalog.ok ? (
         <SectionFailure locale={locale} error={catalog.error} />
       ) : null}
@@ -151,7 +173,7 @@ function UserRolesPanel({
             : t(locale, "users.emptyRoles")
         }
       />
-    </DetailPanel>
+    </DetailTabTableCard>
   );
 }
 
@@ -164,10 +186,14 @@ function UserSessionsPanel({
   userId: string;
   sessions: UserDetailModel["sessions"];
 }) {
+  const rows = sessions.ok ? sessions.data : [];
   return (
-    <DetailPanel
+    <DetailTabTableCard
+      id="user-sessions"
       title={t(locale, "users.devicesTitle")}
       description={t(locale, "users.devicesBody")}
+      tabIcon="refresh"
+      recordsLabel={sessions.ok ? recordsLabel(locale, rows.length) : undefined}
     >
       {sessions.ok ? (
         <DataGrid
@@ -175,23 +201,23 @@ function UserSessionsPanel({
           features={NESTED_GRID_FEATURES}
           exportFilename="egms-user-sessions"
           viewHref={`/users/${userId}/sessions/{id}`}
-          rowIds={sessions.data.map((item) => item.id)}
+          rowIds={rows.map((item) => item.id)}
           columns={[
-            t(locale, "users.session"),
-            t(locale, "common.address"),
-            t(locale, "common.created"),
+            { id: "session", label: t(locale, "users.session") },
+            { id: "address", label: t(locale, "common.address") },
+            { id: "created", label: t(locale, "common.created") },
           ]}
-          rows={sessions.data.map((item) => [
+          rows={rows.map((item) => [
             item.deviceName ?? item.id.slice(0, 8),
             item.ipAddress ?? "—",
             formatDate(item.createdAt, locale),
           ])}
-          searchValues={sessions.data.map((item) =>
+          searchValues={rows.map((item) =>
             [item.deviceName, item.ipAddress, item.id, item.createdAt]
               .filter(Boolean)
               .join(" "),
           )}
-          sortValues={sessions.data.map((item) => ({
+          sortValues={rows.map((item) => ({
             session: item.deviceName ?? item.id,
             address: item.ipAddress,
             created: item.createdAt,
@@ -201,7 +227,7 @@ function UserSessionsPanel({
       ) : (
         <SectionFailure locale={locale} error={sessions.error} />
       )}
-    </DetailPanel>
+    </DetailTabTableCard>
   );
 }
 
@@ -237,33 +263,213 @@ export function UserDetailView({
   const showActivate = canManage && canShowUserActivate(profile);
   const showSuspend = canManage && canShowUserSuspend(profile);
   const isDeactivated = userStatusCode(profile) === "DEACTIVATED";
+  const name = displayName(profile);
+  const entityCode = profile.username?.trim() || userId.slice(0, 8);
+  const membershipCount = profile.organizations?.length ?? 0;
 
   return (
     <>
-      <PageHeader
+      <DetailBreadcrumbBar
+        backHref="/users"
+        parentLabel={t(locale, "users.title")}
+        currentLabel={name}
+        entityCode={entityCode}
+        ariaLabel={t(locale, "common.breadcrumb")}
+      />
+
+      <DetailHeroCard
         locale={locale}
-        title={displayName(profile)}
-        description={profile.email}
+        icon="users"
+        ariaLabel={t(locale, "common.entitySummary")}
+        title={name}
+        subtitle={profile.email}
         status={profile.status}
+        meta={[
+          {
+            id: "username",
+            label: t(locale, "common.username"),
+            value: profile.username,
+            icon: "uid",
+            mono: true,
+          },
+          {
+            id: "email",
+            label: t(locale, "common.email"),
+            value: profile.email,
+            icon: "mail",
+          },
+          {
+            id: "type",
+            label: t(locale, "common.userType"),
+            value: titleCase(profile.userType),
+            icon: "users",
+          },
+          {
+            id: "provider",
+            label: t(locale, "users.accountProvider"),
+            value: accountProviderLabel(locale, provider),
+            icon: "shield",
+          },
+        ]}
+      />
+
+      <DetailSummaryStrip
+        ariaLabel={t(locale, "common.keyMetrics")}
+        metrics={[
+          {
+            id: "roles",
+            label: t(locale, "users.roles"),
+            value: roleRows.length,
+            tone: "primary",
+            icon: "shield",
+            tabId: "user-roles",
+          },
+          {
+            id: "sessions",
+            label: t(locale, "users.sessions"),
+            value: sessionCount(sessions),
+            tone: "blue",
+            icon: "refresh",
+            tabId: "user-sessions",
+          },
+          {
+            id: "memberships",
+            label: t(locale, "users.memberships"),
+            value: membershipCount,
+            tone: "teal",
+            icon: "org",
+            tabId: "user-memberships",
+          },
+        ]}
       />
 
       <DetailLayout
         main={
           <>
-            <DetailPanel title={t(locale, "detail.profile")}>
-              <DetailFieldGrid>
-                <DetailField label={t(locale, "common.username")} value={profile.username} mono />
-                <DetailField label={t(locale, "common.email")} value={profile.email} />
-                <DetailField
-                  label={t(locale, "common.userType")}
-                  value={titleCase(profile.userType)}
-                />
-                <DetailField label={t(locale, "common.firstName")} value={profile.firstName} />
-                <DetailField label={t(locale, "common.lastName")} value={profile.lastName} />
-              </DetailFieldGrid>
+            <DetailPanel
+              id="user-overview"
+              title={t(locale, "detail.profile")}
+              tabLabel={t(locale, "detail.overview")}
+              tabIcon="overview"
+            >
+              <DetailOverviewSplit
+                overview={
+                  <DetailOverviewCard
+                    title={t(locale, "detail.profile")}
+                    description={t(locale, "users.description")}
+                    icon="users"
+                  >
+                    <DetailFieldGrid>
+                      <DetailField
+                        icon="uid"
+                        label={t(locale, "common.username")}
+                        value={profile.username}
+                        mono
+                      />
+                      <DetailField
+                        icon="mail"
+                        label={t(locale, "common.email")}
+                        value={profile.email}
+                      />
+                      <DetailField
+                        label={t(locale, "common.userType")}
+                        value={titleCase(profile.userType)}
+                      />
+                      <DetailField
+                        label={t(locale, "common.firstName")}
+                        value={profile.firstName}
+                      />
+                      <DetailField
+                        label={t(locale, "common.lastName")}
+                        value={profile.lastName}
+                      />
+                    </DetailFieldGrid>
+                  </DetailOverviewCard>
+                }
+                lifecycle={
+                  <DetailLifecyclePanel
+                    locale={locale}
+                    title={t(locale, "users.lifecycle")}
+                    description={
+                      isDeactivated
+                        ? t(locale, "users.deactivatedHint")
+                        : t(locale, "common.lifecycleHint")
+                    }
+                    status={profile.status}
+                    statusMessage={
+                      <>
+                        {t(locale, "common.statusCurrently")}{" "}
+                        <strong>{titleCase(profile.status ?? "")}</strong>
+                      </>
+                    }
+                  >
+                    {canManage ? (
+                      <>
+                        {showActivate ? (
+                          <WorkflowForm
+                            locale={locale}
+                            action={activateUserAction.bind(null, userId)}
+                            label={
+                              userStatusCode(profile) === "INVITED"
+                                ? t(locale, "users.activateInvited")
+                                : t(locale, "common.activate")
+                            }
+                            variant="ghost"
+                          />
+                        ) : null}
+                        {showSuspend ? (
+                          <WorkflowForm
+                            locale={locale}
+                            action={suspendUserAction.bind(null, userId)}
+                            label={t(locale, "actions.suspend")}
+                            variant="danger"
+                          />
+                        ) : null}
+                        {showResetPassword ? (
+                          <ConfirmForm
+                            locale={locale}
+                            action={resetUserPasswordAction.bind(null, userId)}
+                            className={lifecycleFormClass}
+                            confirmLabel={t(locale, "users.resetPasswordConfirm")}
+                            confirmHint={t(locale, "users.resetPasswordConfirmHint")}
+                          >
+                            <Button type="submit" variant="secondary" layout="full">
+                              {t(locale, "users.resetPassword")}
+                            </Button>
+                          </ConfirmForm>
+                        ) : null}
+                        {!isDeactivated ? (
+                          <MutationForm
+                            locale={locale}
+                            action={revokeSessionsAction.bind(null, userId)}
+                            className={lifecycleFormClass}
+                          >
+                            <SubmitButton locale={locale} variant="ghost">
+                              {t(locale, "users.revokeSessions")}
+                            </SubmitButton>
+                          </MutationForm>
+                        ) : null}
+                        <ConfirmForm
+                          locale={locale}
+                          action={deleteUserAction.bind(null, userId)}
+                          className={lifecycleFormClass}
+                        >
+                          <Button type="submit" variant="danger" layout="full">
+                            {t(locale, "users.delete")}
+                          </Button>
+                        </ConfirmForm>
+                      </>
+                    ) : null}
+                  </DetailLifecyclePanel>
+                }
+              />
             </DetailPanel>
 
-            <DetailPanel title={t(locale, "users.security")}>
+            <DetailPanel
+              id="user-security"
+              title={t(locale, "users.security")}
+              tabIcon="shield"
+            >
               <div className="access-security-summary">
                 <span className="access-security-pill">
                   {accountProviderLabel(locale, provider)}
@@ -349,7 +555,16 @@ export function UserDetailView({
               </Suspense>
             ) : null}
 
-            <DetailPanel title={t(locale, "users.memberships")}>
+            <DetailTabTableCard
+              id="user-memberships"
+              title={t(locale, "users.memberships")}
+              tabIcon="org"
+              recordsLabel={
+                membershipCount > 0
+                  ? recordsLabel(locale, membershipCount)
+                  : undefined
+              }
+            >
               {profile.organizations && profile.organizations.length > 0 ? (
                 <DataGrid
                   locale={locale}
@@ -359,7 +574,9 @@ export function UserDetailView({
                   rowIds={profile.organizations.map(
                     (row) => row.organizationId ?? row.id,
                   )}
-                  columns={[t(locale, "users.membershipOrg")]}
+                  columns={[
+                    { id: "org", label: t(locale, "users.membershipOrg") },
+                  ]}
                   rows={profile.organizations.map((row) => [
                     row.name?.trim() ||
                       row.organizationId ||
@@ -373,7 +590,7 @@ export function UserDetailView({
               ) : (
                 <p className="text-sm text-muted">{t(locale, "users.membershipsEmpty")}</p>
               )}
-            </DetailPanel>
+            </DetailTabTableCard>
 
             <UserRolesPanel
               locale={locale}
@@ -389,73 +606,6 @@ export function UserDetailView({
 
             <UserSessionsPanel locale={locale} userId={userId} sessions={sessions} />
           </>
-        }
-        aside={
-          canManage ? (
-            <LifecycleAside
-              locale={locale}
-              title={t(locale, "users.lifecycle")}
-              description={
-                isDeactivated
-                  ? t(locale, "users.deactivatedHint")
-                  : t(locale, "common.lifecycleHint")
-              }
-            >
-              {showActivate ? (
-                <WorkflowForm
-                  locale={locale}
-                  action={activateUserAction.bind(null, userId)}
-                  label={
-                    userStatusCode(profile) === "INVITED"
-                      ? t(locale, "users.activateInvited")
-                      : t(locale, "common.activate")
-                  }
-                  variant="ghost"
-                />
-              ) : null}
-              {showSuspend ? (
-                <WorkflowForm
-                  locale={locale}
-                  action={suspendUserAction.bind(null, userId)}
-                  label={t(locale, "actions.suspend")}
-                  variant="danger"
-                />
-              ) : null}
-              {showResetPassword ? (
-                <ConfirmForm
-                  locale={locale}
-                  action={resetUserPasswordAction.bind(null, userId)}
-                  className={lifecycleFormClass}
-                  confirmLabel={t(locale, "users.resetPasswordConfirm")}
-                  confirmHint={t(locale, "users.resetPasswordConfirmHint")}
-                >
-                  <Button type="submit" variant="secondary" layout="full">
-                    {t(locale, "users.resetPassword")}
-                  </Button>
-                </ConfirmForm>
-              ) : null}
-              {!isDeactivated ? (
-                <MutationForm
-                  locale={locale}
-                  action={revokeSessionsAction.bind(null, userId)}
-                  className={lifecycleFormClass}
-                >
-                  <SubmitButton locale={locale} variant="ghost">
-                    {t(locale, "users.revokeSessions")}
-                  </SubmitButton>
-                </MutationForm>
-              ) : null}
-              <ConfirmForm
-                locale={locale}
-                action={deleteUserAction.bind(null, userId)}
-                className={lifecycleFormClass}
-              >
-                <Button type="submit" variant="danger" layout="full">
-                  {t(locale, "users.delete")}
-                </Button>
-              </ConfirmForm>
-            </LifecycleAside>
-          ) : null
         }
       />
     </>

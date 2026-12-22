@@ -16,6 +16,12 @@ import {
   referenceParentId,
   referenceRowName,
 } from "@/features/reference/reference-display";
+import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailOverviewCard,
+  DetailSummaryStrip,
+} from "@/components/ds-next";
 import { BilingualName, geoLabel } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import {
@@ -24,7 +30,6 @@ import {
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { formatDate, localizedLabel } from "@/lib/format";
@@ -37,6 +42,7 @@ import {
 } from "@/lib/reference-resources";
 import { t, type Locale } from "@/lib/i18n";
 import { query, queryRecord, type FeatureResult, type QueryResult } from "@/lib/query";
+import { normalizeStatus } from "@/lib/workflow";
 
 type ReferenceDetailModel = {
   row: AdminReferenceRow;
@@ -116,6 +122,7 @@ export async function ReferenceDetailPage({
   const childConfig = config.childSlug ? referenceConfigForSlug(config.childSlug) : null;
   const { row, parents, children, childParentOptions } = model.data;
   const name = referenceRowName(row);
+  const title = localizedLabel(locale, name.en, name.am, row.code);
   const parentId = referenceParentId(row, config.parentIdField);
   const parent =
     parentId && parents?.ok
@@ -125,112 +132,201 @@ export async function ReferenceDetailPage({
     children?.ok && config.childSlug && config.childParentField
       ? filterReferenceChildren(children.data, config.childParentField, id)
       : [];
+  const active = normalizeStatus(row.status) === "ACTIVE";
 
   return (
     <>
-      <PageHeader
+      <DetailBreadcrumbBar
+        backHref={`/reference/${slug}`}
+        parentLabel={t(locale, config.labelKey)}
+        currentLabel={title}
+        entityCode={row.code}
+        ariaLabel={t(locale, "common.breadcrumb")}
+      />
+
+      <DetailHeroCard
         locale={locale}
-        titleEn={name.en}
-        titleAm={name.am}
+        icon="record"
+        ariaLabel={t(locale, "common.entitySummary")}
+        title={<BilingualName en={name.en} am={name.am} locale={locale} />}
+        subtitle={t(locale, "reference.listDescription")}
+        verified={active}
+        verifiedLabel={t(locale, "common.verified")}
         status={row.status}
-        breadcrumbLabels={{
-          [id]: localizedLabel(locale, name.en, name.am, row.code),
-        }}
-        meta={
-          <>
-            <span className="font-mono">{row.code}</span>
-            {parent && config.parentSlug ? (
-              <Link
-                className="page-crumb-link"
-                href={referenceDetailPath(config.parentSlug, parent.id)}
-              >
-                {geoLabel(
-                  {
-                    nameEn: parent.nameEn || parent.name || parent.code,
-                    nameAm: parent.nameAm || parent.nativeName,
-                  },
-                  locale,
-                )}
-              </Link>
-            ) : null}
-          </>
-        }
+        meta={[
+          {
+            id: "code",
+            label: t(locale, "common.code"),
+            value: row.code,
+            icon: "uid",
+            mono: true,
+          },
+          ...(parent && config.parentSlug
+            ? [
+                {
+                  id: "parent",
+                  label: t(locale, "reference.parent"),
+                  value: (
+                    <Link
+                      className="ui-link"
+                      href={referenceDetailPath(config.parentSlug, parent.id)}
+                    >
+                      {geoLabel(
+                        {
+                          nameEn: parent.nameEn || parent.name || parent.code,
+                          nameAm: parent.nameAm || parent.nativeName,
+                        },
+                        locale,
+                      )}
+                    </Link>
+                  ),
+                  icon: "org" as const,
+                },
+              ]
+            : []),
+          {
+            id: "effective-from",
+            label: t(locale, "reference.effectiveFrom"),
+            value: formatDate(row.effectiveFrom, locale),
+            icon: "calendar",
+          },
+          {
+            id: "effective-to",
+            label: t(locale, "reference.effectiveTo"),
+            value: formatDate(row.effectiveTo, locale),
+            icon: "calendar",
+          },
+        ]}
+      />
+
+      <DetailSummaryStrip
+        ariaLabel={t(locale, "common.keyMetrics")}
+        metrics={[
+          {
+            id: "status",
+            label: t(locale, "common.status"),
+            value: row.status ?? "—",
+            tone: "primary",
+            icon: "overview",
+            tabId: "reference-overview",
+          },
+          {
+            id: "effective-from",
+            label: t(locale, "reference.effectiveFrom"),
+            value: formatDate(row.effectiveFrom, locale) ?? "—",
+            tone: "blue",
+            icon: "calendar",
+            tabId: "reference-overview",
+          },
+        ]}
       />
 
       <DetailLayout
         main={
           <>
-            <DetailPanel title={t(locale, "detail.profile")}>
-              <DetailFieldGrid>
-                <DetailField
-                  label={t(locale, "common.name")}
-                  value={<BilingualName en={name.en} am={name.am} locale={locale} />}
-                />
-                <DetailField label={t(locale, "common.code")} value={row.code} mono />
-                {slug === "languages" ? (
-                  <>
+            <DetailPanel
+              id="reference-overview"
+              title={t(locale, "reference.title")}
+              tabLabel={t(locale, "detail.overview")}
+              tabIcon="overview"
+            >
+              <DetailOverviewCard
+                title={t(locale, config.labelKey)}
+                description={t(locale, "reference.description")}
+                icon="record"
+              >
+                <DetailFieldGrid>
+                  <DetailField
+                    icon="record"
+                    label={t(locale, "common.name")}
+                    value={<BilingualName en={name.en} am={name.am} locale={locale} />}
+                  />
+                  <DetailField
+                    icon="uid"
+                    label={t(locale, "common.code")}
+                    value={row.code}
+                    mono
+                  />
+                  {slug === "languages" ? (
+                    <>
+                      <DetailField
+                        icon="record"
+                        label={t(locale, "reference.nativeName")}
+                        value={row.nativeName || row.nameAm}
+                      />
+                      <DetailField
+                        icon="check"
+                        label={t(locale, "reference.isPublic")}
+                        value={
+                          row.isPublic
+                            ? t(locale, "reference.publicYes")
+                            : t(locale, "reference.publicNo")
+                        }
+                      />
+                    </>
+                  ) : null}
+                  {slug === "units" ? (
+                    <>
+                      <DetailField
+                        icon="uid"
+                        label={t(locale, "reference.symbol")}
+                        value={row.symbol}
+                        mono
+                      />
+                      <DetailField
+                        icon="record"
+                        label={t(locale, "reference.decimalScale")}
+                        value={row.decimalScale?.toString()}
+                      />
+                    </>
+                  ) : null}
+                  {parent && config.parentSlug ? (
                     <DetailField
-                      label={t(locale, "reference.nativeName")}
-                      value={row.nativeName || row.nameAm}
-                    />
-                    <DetailField
-                      label={t(locale, "reference.isPublic")}
+                      icon="org"
+                      label={t(locale, "reference.parent")}
                       value={
-                        row.isPublic
-                          ? t(locale, "reference.publicYes")
-                          : t(locale, "reference.publicNo")
+                        <Link
+                          className="ui-link"
+                          href={referenceDetailPath(config.parentSlug, parent.id)}
+                        >
+                          {geoLabel(
+                            {
+                              nameEn: parent.nameEn || parent.name || parent.code,
+                              nameAm: parent.nameAm || parent.nativeName,
+                            },
+                            locale,
+                          )}
+                        </Link>
                       }
                     />
-                  </>
-                ) : null}
-                {slug === "units" ? (
-                  <>
-                    <DetailField label={t(locale, "reference.symbol")} value={row.symbol} mono />
+                  ) : null}
+                  {slug === "marking-types" ? (
                     <DetailField
-                      label={t(locale, "reference.decimalScale")}
-                      value={row.decimalScale?.toString()}
+                      icon="record"
+                      label={t(locale, "common.description")}
+                      value={localizedLabel(locale, row.descriptionEn, row.descriptionAm)}
                     />
-                  </>
-                ) : null}
-                {parent && config.parentSlug ? (
+                  ) : null}
                   <DetailField
-                    label={t(locale, "reference.parent")}
-                    value={
-                      <Link
-                        className="page-crumb-link"
-                        href={referenceDetailPath(config.parentSlug, parent.id)}
-                      >
-                        {geoLabel(
-                          {
-                            nameEn: parent.nameEn || parent.name || parent.code,
-                            nameAm: parent.nameAm || parent.nativeName,
-                          },
-                          locale,
-                        )}
-                      </Link>
-                    }
+                    icon="calendar"
+                    label={t(locale, "reference.effectiveFrom")}
+                    value={formatDate(row.effectiveFrom, locale)}
                   />
-                ) : null}
-                {slug === "marking-types" ? (
                   <DetailField
-                    label={t(locale, "common.description")}
-                    value={localizedLabel(locale, row.descriptionEn, row.descriptionAm)}
+                    icon="calendar"
+                    label={t(locale, "reference.effectiveTo")}
+                    value={formatDate(row.effectiveTo, locale)}
                   />
-                ) : null}
-                <DetailField
-                  label={t(locale, "reference.effectiveFrom")}
-                  value={formatDate(row.effectiveFrom, locale)}
-                />
-                <DetailField
-                  label={t(locale, "reference.effectiveTo")}
-                  value={formatDate(row.effectiveTo, locale)}
-                />
-              </DetailFieldGrid>
+                </DetailFieldGrid>
+              </DetailOverviewCard>
             </DetailPanel>
 
             {childConfig && config.childSlug ? (
               <DetailPanel
+                id="reference-children"
                 title={t(locale, childConfig.labelKey)}
+                tabLabel={t(locale, childConfig.labelKey)}
+                tabIcon="record"
                 description={t(locale, "reference.childGridHint")}
               >
                 {children?.ok ? (

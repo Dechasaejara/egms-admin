@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CaptionText, HeaderFact, PrimaryActions } from "@dechasaejara/react";
+import { PrimaryActions } from "@dechasaejara/react";
 import {
   approveOrgAction,
   closeOrgAction,
@@ -12,11 +12,18 @@ import {
 } from "@/lib/actions/organizations";
 import type { AuthUser } from "@/lib/api/types";
 import { canManageOrganizationMembers } from "@/lib/auth/permissions";
-import { NavIcon } from "@/components/layout/NavIcon";
 import { InviteMemberForm } from "@/components/forms/InviteMemberForm";
 import { OrgEditButton } from "@/components/forms/OrgEditButton";
-import { OrganizationKpiRow } from "@/features/organizations/components/OrganizationKpiRow";
 import type { OrganizationDetailModel } from "@/features/organizations/load-organization-detail";
+import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+  DetailSummaryStrip,
+  DetailTabTableCard,
+} from "@/components/ds-next";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { ButtonLink } from "@/components/ui/Button";
 import { DataGrid } from "@/components/ui/DataGrid";
@@ -27,57 +34,15 @@ import {
   DetailPanel,
 } from "@/components/ui/DetailLayout";
 import { GeographyFields } from "@/components/ui/GeographyFields";
-import { LifecycleAside } from "@/components/ui/LifecycleAside";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import type { Organization } from "@/lib/api/types";
-import { formatDateTime, titleCase } from "@/lib/format";
+import { titleCase } from "@/lib/format";
 import { isManufacturerOrg } from "@/lib/org-type";
 import { t, type Locale } from "@/lib/i18n";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
-import { orgActions } from "@/lib/workflow";
-
-function OrgTimeline({ locale, org }: { locale: Locale; org: Organization }) {
-  const steps = [
-    org.createdAt
-      ? { label: t(locale, "orgs.stepRegistered"), at: org.createdAt }
-      : null,
-    org.kycVerifiedAt
-      ? { label: t(locale, "orgs.stepVerified"), at: org.kycVerifiedAt }
-      : null,
-    org.approvedAt ? { label: t(locale, "orgs.stepApproved"), at: org.approvedAt } : null,
-  ].filter((step): step is { label: string; at: string } => step !== null);
-
-  return (
-    <ol className="org-timeline">
-      {steps.map((step) => (
-        <li key={step.label} className="org-timeline-item">
-          <span className="org-timeline-mark" aria-hidden>
-            <NavIcon name="check" className="org-timeline-check" />
-          </span>
-          <div className="org-timeline-copy">
-            <p className="org-timeline-title">{step.label}</p>
-            <CaptionText className="org-timeline-time">
-              {formatDateTime(step.at, locale)}
-            </CaptionText>
-          </div>
-        </li>
-      ))}
-      <li className="org-timeline-item org-timeline-item-current">
-        <p className="lifecycle-current">
-          <StatusBadge status={org.status} locale={locale} />
-          <span>
-            {t(locale, "orgs.statusLive", {
-              status: titleCase(org.status ?? ""),
-            })}
-          </span>
-        </p>
-      </li>
-    </ol>
-  );
-}
+import { normalizeStatus, orgActions } from "@/lib/workflow";
 
 function memberName(member: {
   user?: { firstName?: string; lastName?: string; email?: string };
@@ -103,6 +68,97 @@ function nestedCount(result: { ok: true; data: unknown[] } | { ok: false }) {
   return result.ok ? result.data.length : "—";
 }
 
+function recordsLabel(locale: Locale, count: number) {
+  return t(locale, "common.recordsShown", { count: String(count) });
+}
+
+function OrgLifecycleActions({
+  locale,
+  id,
+  org,
+  canUpdate,
+  canApprove,
+}: {
+  locale: Locale;
+  id: string;
+  org: Organization;
+  canUpdate: boolean;
+  canApprove: boolean;
+}) {
+  const actions = orgActions(org.status, org.kycStatus);
+  return (
+    <>
+      {canUpdate && actions.submit ? (
+        <WorkflowForm
+          locale={locale}
+          action={submitOrgAction.bind(null, id)}
+          label={t(locale, "orgs.submit")}
+          variant="ghost"
+        />
+      ) : null}
+      {canUpdate && actions.submitKyc ? (
+        <WorkflowForm
+          locale={locale}
+          action={submitKycAction.bind(null, id)}
+          label={t(locale, "orgs.submitKyc")}
+          variant="ghost"
+        />
+      ) : null}
+      {canApprove && actions.verifyKyc ? (
+        <WorkflowForm
+          locale={locale}
+          action={verifyKycAction.bind(null, id)}
+          label={t(locale, "orgs.verifyKyc")}
+          needsReason
+        />
+      ) : null}
+      {canApprove && actions.rejectKyc ? (
+        <WorkflowForm
+          locale={locale}
+          action={rejectKycAction.bind(null, id)}
+          label={t(locale, "orgs.rejectKyc")}
+          variant="danger"
+          needsReason
+        />
+      ) : null}
+      {canApprove && actions.approve ? (
+        <WorkflowForm
+          locale={locale}
+          action={approveOrgAction.bind(null, id)}
+          label={t(locale, "orgs.approve")}
+        />
+      ) : null}
+      {canApprove && actions.suspend ? (
+        <WorkflowForm
+          locale={locale}
+          action={suspendOrgAction.bind(null, id)}
+          label={t(locale, "orgs.suspend")}
+          variant="danger"
+          appearance="outline"
+          reasonField={false}
+        />
+      ) : null}
+      {canApprove && actions.reactivate ? (
+        <WorkflowForm
+          locale={locale}
+          action={reactivateOrgAction.bind(null, id)}
+          label={t(locale, "orgs.reactivate")}
+          variant="ghost"
+        />
+      ) : null}
+      {canApprove && actions.close ? (
+        <WorkflowForm
+          locale={locale}
+          action={closeOrgAction.bind(null, id)}
+          label={t(locale, "orgs.close")}
+          variant="danger"
+          reasonField={false}
+        />
+      ) : null}
+    </>
+  );
+}
+
 export function OrganizationDetailView({
   locale,
   actor,
@@ -126,96 +182,122 @@ export function OrganizationDetailView({
     canApprove,
   } = model;
   const id = organizationId || org.id;
-  const actions = orgActions(org.status, org.kycStatus);
   const memberRows = members.ok ? members.data : [];
   const facilityRows = facilities.ok ? facilities.data : [];
   const productRows = products.ok ? products.data : [];
   const applicationRows = applications.ok ? applications.data : [];
   const licenseRows = licenses.ok ? licenses.data : [];
   const canInvite = canManageOrganizationMembers(actor);
-
-  const breadcrumbLabels: Record<string, string> = {
-    [id]: org.organizationCode ?? org.legalNameEn ?? id.slice(0, 8),
-  };
+  const entityCode = org.organizationCode ?? id.slice(0, 8);
+  const title =
+    locale === "am"
+      ? org.legalNameAm || org.legalNameEn
+      : org.legalNameEn || org.legalNameAm;
+  const subtitle =
+    org.tradeNameEn || org.tradeNameAm
+      ? locale === "am"
+        ? org.tradeNameAm || org.tradeNameEn
+        : org.tradeNameEn || org.tradeNameAm
+      : undefined;
+  const verified =
+    normalizeStatus(org.kycStatus) === "VERIFIED" ||
+    normalizeStatus(org.status) === "ACTIVE";
 
   return (
     <>
-      <PageHeader
+      <DetailBreadcrumbBar
+        backHref="/organizations"
+        parentLabel={t(locale, "orgs.title")}
+        currentLabel={title}
+        entityCode={entityCode}
+        ariaLabel={t(locale, "common.breadcrumb")}
+      />
+
+      <DetailHeroCard
         locale={locale}
         icon="org"
-        breadcrumbLabels={breadcrumbLabels}
-        titleEn={org.legalNameEn}
-        titleAm={org.legalNameAm}
-        status={org.status}
-        description={
-          org.tradeNameEn || org.tradeNameAm
-            ? locale === "am"
-              ? org.tradeNameAm || org.tradeNameEn
-              : org.tradeNameEn || org.tradeNameAm
-            : undefined
+        ariaLabel={t(locale, "common.entitySummary")}
+        title={
+          <BilingualName
+            en={org.legalNameEn}
+            am={org.legalNameAm}
+            locale={locale}
+          />
         }
+        subtitle={subtitle}
+        verified={verified}
+        verifiedLabel={t(locale, "common.verified")}
+        status={org.status}
         actions={
           canUpdate ? (
             <OrgEditButton locale={locale} organization={org} />
           ) : undefined
         }
-        meta={
-          <>
-            {org.organizationCode ? (
-              <HeaderFact label={t(locale, "common.code")}>
-                <span className="font-mono">{org.organizationCode}</span>
-              </HeaderFact>
-            ) : null}
-            <HeaderFact label={t(locale, "common.tin")}>{org.tin}</HeaderFact>
-            <HeaderFact label={t(locale, "common.organizationType")}>
-              {titleCase(org.organizationType)}
-            </HeaderFact>
-            <HeaderFact label={t(locale, "orgs.registrationNumber")}>
-              {org.registrationNumber || "—"}
-            </HeaderFact>
-            {org.kycStatus ? (
-              <HeaderFact label={t(locale, "orgs.kyc")}>
-                <StatusBadge status={org.kycStatus} locale={locale} />
-              </HeaderFact>
-            ) : null}
-          </>
-        }
+        meta={[
+          {
+            id: "code",
+            label: t(locale, "common.organizationCode"),
+            value: org.organizationCode,
+            icon: "uid",
+            mono: true,
+          },
+          {
+            id: "tin",
+            label: t(locale, "common.tin"),
+            value: org.tin,
+            icon: "record",
+            mono: true,
+          },
+          {
+            id: "type",
+            label: t(locale, "common.organizationType"),
+            value: titleCase(org.organizationType),
+            icon: "org",
+          },
+          {
+            id: "registration",
+            label: t(locale, "orgs.registrationNumber"),
+            value: org.registrationNumber || "—",
+            icon: "audit",
+            mono: Boolean(org.registrationNumber),
+          },
+        ]}
       />
 
-      <OrganizationKpiRow
-        locale={locale}
+      <DetailSummaryStrip
+        ariaLabel={t(locale, "common.keyMetrics")}
         metrics={[
           {
             id: "facilities",
-            label: t(locale, "orgs.kpiFacilities"),
+            label: t(locale, "orgs.kpiFacilitiesCaption"),
             value: nestedCount(facilities),
-            caption: t(locale, "orgs.kpiFacilitiesCaption"),
             tone: "primary",
-            icon: <NavIcon name="facility" />,
+            icon: "facility",
+            tabId: "org-facilities",
           },
           {
             id: "products",
-            label: t(locale, "orgs.kpiProducts"),
+            label: t(locale, "orgs.kpiProductsCaption"),
             value: nestedCount(products),
-            caption: t(locale, "orgs.kpiProductsCaption"),
-            tone: "primary",
-            icon: <NavIcon name="product" />,
+            tone: "blue",
+            icon: "product",
+            tabId: "org-products",
           },
           {
             id: "applications",
-            label: t(locale, "orgs.kpiApplications"),
+            label: t(locale, "orgs.kpiApplicationsCaption"),
             value: nestedCount(applications),
-            caption: t(locale, "orgs.kpiApplicationsCaption"),
-            tone: "warning",
-            icon: <NavIcon name="license" />,
+            tone: "gold",
+            icon: "license",
+            tabId: "org-applications",
           },
           {
             id: "licenses",
-            label: t(locale, "orgs.kpiLicenses"),
+            label: t(locale, "orgs.kpiLicensesCaption"),
             value: nestedCount(licenses),
-            caption: t(locale, "orgs.kpiLicensesCaption"),
-            tone: "success",
-            icon: <NavIcon name="license" />,
+            tone: "teal",
+            icon: "shield",
+            tabId: "org-licenses",
           },
         ]}
       />
@@ -224,39 +306,95 @@ export function OrganizationDetailView({
         main={
           <>
             <DetailPanel
+              id="org-overview"
               title={t(locale, "orgs.overviewTitle")}
-              description={t(locale, "orgs.overviewHint")}
-              tabLabel={t(locale, "detail.profile")}
+              tabLabel={t(locale, "detail.overview")}
               tabIcon="overview"
-              icon={<NavIcon name="overview" />}
             >
-              <DetailFieldGrid>
-                <DetailField
-                  icon="mail"
-                  label={t(locale, "common.email")}
-                  value={org.contactEmail}
-                />
-                <DetailField
-                  icon="phone"
-                  label={t(locale, "orgs.contactPhone")}
-                  value={org.contactPhone}
-                />
-                <DetailField icon="globe" label={t(locale, "orgs.website")} value={org.website} />
-                <GeographyFields
-                  locale={locale}
-                  regionId={org.regionId}
-                  zoneId={org.zoneId}
-                  woredaId={org.woredaId}
-                  kebeleId={org.kebeleId}
-                />
-              </DetailFieldGrid>
+              <DetailOverviewSplit
+                overview={
+                  <DetailOverviewCard
+                    title={t(locale, "orgs.overviewTitle")}
+                    description={t(locale, "orgs.overviewHint")}
+                    icon="org"
+                  >
+                    <DetailFieldGrid>
+                      <DetailField
+                        icon="mail"
+                        label={t(locale, "common.email")}
+                        value={org.contactEmail}
+                      />
+                      <DetailField
+                        icon="phone"
+                        label={t(locale, "orgs.contactPhone")}
+                        value={org.contactPhone}
+                      />
+                      <DetailField
+                        icon="globe"
+                        label={t(locale, "orgs.website")}
+                        value={org.website}
+                      />
+                      <GeographyFields
+                        locale={locale}
+                        regionId={org.regionId}
+                        zoneId={org.zoneId}
+                        woredaId={org.woredaId}
+                        kebeleId={org.kebeleId}
+                      />
+                    </DetailFieldGrid>
+                  </DetailOverviewCard>
+                }
+                lifecycle={
+                  <DetailLifecyclePanel
+                    locale={locale}
+                    title={t(locale, "orgs.lifecycle")}
+                    description={t(locale, "orgs.lifecycleHint")}
+                    steps={[
+                      {
+                        id: "registered",
+                        label: t(locale, "orgs.stepRegistered"),
+                        at: org.createdAt,
+                      },
+                      {
+                        id: "verified",
+                        label: t(locale, "orgs.stepVerified"),
+                        at: org.kycVerifiedAt,
+                      },
+                      {
+                        id: "approved",
+                        label: t(locale, "orgs.stepApproved"),
+                        at: org.approvedAt,
+                      },
+                    ]}
+                    status={org.status}
+                    statusMessage={
+                      <>
+                        {t(locale, "orgs.statusCurrently")}{" "}
+                        <strong>{titleCase(org.status ?? "")}</strong>
+                      </>
+                    }
+                  >
+                    <OrgLifecycleActions
+                      locale={locale}
+                      id={id}
+                      org={org}
+                      canUpdate={canUpdate}
+                      canApprove={canApprove}
+                    />
+                  </DetailLifecyclePanel>
+                }
+              />
             </DetailPanel>
 
             {isManufacturerOrg(org) ? (
-              <DetailPanel
+              <DetailTabTableCard
+                id="org-facilities"
                 title={t(locale, "nav.facilities")}
                 description={t(locale, "orgs.facilitiesHint")}
                 tabIcon="facility"
+                recordsLabel={
+                  facilities.ok ? recordsLabel(locale, facilityRows.length) : undefined
+                }
                 actions={
                   <PrimaryActions>
                     <ButtonLink
@@ -316,13 +454,17 @@ export function OrganizationDetailView({
                 ) : (
                   <SectionFailure locale={locale} error={facilities.error} />
                 )}
-              </DetailPanel>
+              </DetailTabTableCard>
             ) : null}
 
-            <DetailPanel
+            <DetailTabTableCard
+              id="org-products"
               title={t(locale, "nav.products")}
               description={t(locale, "orgs.productsHint")}
               tabIcon="product"
+              recordsLabel={
+                products.ok ? recordsLabel(locale, productRows.length) : undefined
+              }
               actions={
                 <PrimaryActions>
                   <ButtonLink
@@ -413,12 +555,18 @@ export function OrganizationDetailView({
               ) : (
                 <SectionFailure locale={locale} error={products.error} />
               )}
-            </DetailPanel>
+            </DetailTabTableCard>
 
-            <DetailPanel
+            <DetailTabTableCard
+              id="org-applications"
               title={t(locale, "licenses.applications")}
               description={t(locale, "orgs.licensesHint")}
               tabIcon="license"
+              recordsLabel={
+                applications.ok
+                  ? recordsLabel(locale, applicationRows.length)
+                  : undefined
+              }
               actions={
                 <PrimaryActions>
                   <ButtonLink
@@ -471,9 +619,16 @@ export function OrganizationDetailView({
               ) : (
                 <SectionFailure locale={locale} error={applications.error} />
               )}
-            </DetailPanel>
+            </DetailTabTableCard>
 
-            <DetailPanel title={t(locale, "licenses.issued")} tabIcon="shield">
+            <DetailTabTableCard
+              id="org-licenses"
+              title={t(locale, "licenses.issued")}
+              tabIcon="shield"
+              recordsLabel={
+                licenses.ok ? recordsLabel(locale, licenseRows.length) : undefined
+              }
+            >
               {licenses.ok ? (
                 <DataGrid
                   locale={locale}
@@ -510,12 +665,16 @@ export function OrganizationDetailView({
               ) : (
                 <SectionFailure locale={locale} error={licenses.error} />
               )}
-            </DetailPanel>
+            </DetailTabTableCard>
 
-            <DetailPanel
+            <DetailTabTableCard
+              id="org-members"
               title={t(locale, "orgs.members")}
               description={t(locale, "orgs.membersHint")}
               tabIcon="users"
+              recordsLabel={
+                members.ok ? recordsLabel(locale, memberRows.length) : undefined
+              }
             >
               {members.ok ? (
                 <DataGrid
@@ -586,85 +745,8 @@ export function OrganizationDetailView({
               ) : (
                 <SectionFailure locale={locale} error={members.error} />
               )}
-            </DetailPanel>
+            </DetailTabTableCard>
           </>
-        }
-        aside={
-          <LifecycleAside
-            locale={locale}
-            title={t(locale, "orgs.lifecycle")}
-            description={t(locale, "orgs.lifecycleHint")}
-            icon={<NavIcon name="refresh" />}
-          >
-            <OrgTimeline locale={locale} org={org} />
-            {canUpdate && actions.submit ? (
-              <WorkflowForm
-                locale={locale}
-                action={submitOrgAction.bind(null, id)}
-                label={t(locale, "orgs.submit")}
-                variant="ghost"
-              />
-            ) : null}
-            {canUpdate && actions.submitKyc ? (
-              <WorkflowForm
-                locale={locale}
-                action={submitKycAction.bind(null, id)}
-                label={t(locale, "orgs.submitKyc")}
-                variant="ghost"
-              />
-            ) : null}
-            {canApprove && actions.verifyKyc ? (
-              <WorkflowForm
-                locale={locale}
-                action={verifyKycAction.bind(null, id)}
-                label={t(locale, "orgs.verifyKyc")}
-                needsReason
-              />
-            ) : null}
-            {canApprove && actions.rejectKyc ? (
-              <WorkflowForm
-                locale={locale}
-                action={rejectKycAction.bind(null, id)}
-                label={t(locale, "orgs.rejectKyc")}
-                variant="danger"
-                needsReason
-              />
-            ) : null}
-            {canApprove && actions.approve ? (
-              <WorkflowForm
-                locale={locale}
-                action={approveOrgAction.bind(null, id)}
-                label={t(locale, "orgs.approve")}
-              />
-            ) : null}
-            {canApprove && actions.suspend ? (
-              <WorkflowForm
-                locale={locale}
-                action={suspendOrgAction.bind(null, id)}
-                label={t(locale, "orgs.suspend")}
-                variant="danger"
-                appearance="outline"
-                reasonField={false}
-              />
-            ) : null}
-            {canApprove && actions.reactivate ? (
-              <WorkflowForm
-                locale={locale}
-                action={reactivateOrgAction.bind(null, id)}
-                label={t(locale, "orgs.reactivate")}
-                variant="ghost"
-              />
-            ) : null}
-            {canApprove && actions.close ? (
-              <WorkflowForm
-                locale={locale}
-                action={closeOrgAction.bind(null, id)}
-                label={t(locale, "orgs.close")}
-                variant="danger"
-                reasonField={false}
-              />
-            ) : null}
-          </LifecycleAside>
         }
       />
     </>

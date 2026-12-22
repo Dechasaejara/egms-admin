@@ -14,14 +14,20 @@ import {
 import { ScheduleRecurrenceFields } from "@/features/schedules/forms/ScheduleRecurrenceFields";
 import { BilingualName } from "@/components/ui/Bilingual";
 import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+  DetailSummaryStrip,
+} from "@/components/ds-next";
+import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { LifecycleAside } from "@/components/ui/LifecycleAside";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import {
   canReadCipWindows,
@@ -83,118 +89,243 @@ export async function ScheduleWindowDetailPage({
       ? setCipWindowRecurrenceAction
       : setMaintenanceWindowRecurrenceAction;
   const line = row.productionLine;
+  const kindTitle =
+    kind === "cip"
+      ? t(locale, "platform.cip")
+      : t(locale, "platform.maintenance");
+  const lineLabel = line
+    ? locale === "am"
+      ? line.nameAm || line.nameEn || line.name
+      : line.nameEn || line.name
+    : undefined;
+  const heroTitle = lineLabel ? `${kindTitle} · ${lineLabel}` : kindTitle;
+  const entityCode = id.length > 12 ? `${id.slice(0, 8)}…` : id;
 
   return (
     <>
-      <PageHeader
-        locale={locale}
-        title={
-          kind === "cip"
-            ? t(locale, "platform.cip")
-            : t(locale, "platform.maintenance")
-        }
-        status={row.status}
-        description={t(locale, "platform.schedulesBody")}
+      <DetailBreadcrumbBar
+        backHref="/schedules"
+        parentLabel={t(locale, "nav.schedules")}
+        currentLabel={heroTitle}
+        entityCode={entityCode}
+        ariaLabel={t(locale, "common.breadcrumb")}
       />
+
+      <DetailHeroCard
+        locale={locale}
+        icon="calendar"
+        ariaLabel={t(locale, "common.entitySummary")}
+        title={kindTitle}
+        subtitle={t(locale, "platform.schedulesBody")}
+        status={row.status}
+        meta={[
+          {
+            id: "starts",
+            label: t(locale, "platform.startsAt"),
+            value: formatDateTime(row.startsAt, locale),
+            icon: "calendar",
+          },
+          {
+            id: "ends",
+            label: t(locale, "platform.endsAtLabel"),
+            value: formatDateTime(row.endsAt, locale),
+            icon: "calendar",
+          },
+          {
+            id: "duration",
+            label: t(locale, "platform.durationMinutes"),
+            value:
+              row.durationMinutes !== undefined && row.durationMinutes !== null
+                ? String(row.durationMinutes)
+                : undefined,
+            icon: "record",
+          },
+          {
+            id: "line",
+            label: t(locale, "platform.productionLine"),
+            value: line ? (
+              <BilingualName
+                en={line.nameEn || line.name}
+                am={line.nameAm}
+                locale={locale}
+              />
+            ) : row.productionLineId,
+            icon: "line",
+          },
+        ]}
+      />
+
+      <DetailSummaryStrip
+        ariaLabel={t(locale, "common.keyMetrics")}
+        metrics={[
+          {
+            id: "starts",
+            label: t(locale, "platform.startsAt"),
+            value: formatDateTime(row.startsAt, locale) || "—",
+            tone: "primary",
+            icon: "calendar",
+            tabId: "schedule-window-overview",
+          },
+          {
+            id: "ends",
+            label: t(locale, "platform.endsAtLabel"),
+            value: formatDateTime(row.endsAt, locale) || "—",
+            tone: "blue",
+            icon: "calendar",
+          },
+          {
+            id: "duration",
+            label: t(locale, "platform.durationMinutes"),
+            value: row.durationMinutes ?? "—",
+            tone: "teal",
+            icon: "record",
+          },
+          {
+            id: "recurrence",
+            label: t(locale, "platform.recurrence"),
+            value: recurrenceLabel(locale, row),
+            tone: "gold",
+            icon: "refresh",
+          },
+        ]}
+      />
+
       <DetailLayout
         main={
-          <DetailPanel title={t(locale, "detail.profile")}>
-            <DetailFieldGrid>
-              <DetailField
-                label={t(locale, "common.organization")}
-                value={
-                  row.organization ? (
-                    <BilingualName
-                      en={row.organization.legalNameEn}
-                      am={row.organization.legalNameAm}
-                      locale={locale}
+          <DetailPanel
+            id="schedule-window-overview"
+            title={t(locale, "platform.schedulesTitle")}
+            tabLabel={t(locale, "detail.overview")}
+            tabIcon="overview"
+          >
+            <DetailOverviewSplit
+              overview={
+                <DetailOverviewCard
+                  title={t(locale, "platform.schedulesTitle")}
+                  description={t(locale, "platform.schedulesBody")}
+                  icon="calendar"
+                >
+                  <DetailFieldGrid>
+                    <DetailField
+                      icon="org"
+                      label={t(locale, "common.organization")}
+                      value={
+                        row.organization ? (
+                          <BilingualName
+                            en={row.organization.legalNameEn}
+                            am={row.organization.legalNameAm}
+                            locale={locale}
+                          />
+                        ) : (
+                          row.organizationId
+                        )
+                      }
+                      mono={!row.organization}
                     />
-                  ) : (
-                    row.organizationId
-                  )
-                }
-                mono={!row.organization}
-              />
-              <DetailField
-                label={t(locale, "common.facility")}
-                value={
-                  row.facility ? (
-                    <BilingualName
-                      en={row.facility.nameEn}
-                      am={row.facility.nameAm}
-                      locale={locale}
+                    <DetailField
+                      icon="facility"
+                      label={t(locale, "common.facility")}
+                      value={
+                        row.facility ? (
+                          <BilingualName
+                            en={row.facility.nameEn}
+                            am={row.facility.nameAm}
+                            locale={locale}
+                          />
+                        ) : (
+                          row.facilityId
+                        )
+                      }
                     />
-                  ) : (
-                    row.facilityId
-                  )
-                }
-              />
-              <DetailField
-                label={t(locale, "platform.productionLine")}
-                value={
-                  line ? (
-                    <BilingualName
-                      en={line.nameEn || line.name}
-                      am={line.nameAm}
-                      locale={locale}
+                    <DetailField
+                      icon="line"
+                      label={t(locale, "platform.productionLine")}
+                      value={
+                        line ? (
+                          <BilingualName
+                            en={line.nameEn || line.name}
+                            am={line.nameAm}
+                            locale={locale}
+                          />
+                        ) : (
+                          row.productionLineId
+                        )
+                      }
                     />
-                  ) : (
-                    row.productionLineId
-                  )
-                }
-              />
-              <DetailField
-                label={t(locale, "platform.startsAt")}
-                value={formatDateTime(row.startsAt, locale)}
-              />
-              <DetailField
-                label={t(locale, "platform.endsAtLabel")}
-                value={formatDateTime(row.endsAt, locale)}
-              />
-              <DetailField
-                label={t(locale, "platform.durationMinutes")}
-                value={row.durationMinutes ?? "—"}
-              />
-              <DetailField
-                label={t(locale, "platform.recurrence")}
-                value={recurrenceLabel(locale, row)}
-              />
-              <DetailField label={t(locale, "ops.notes")} value={row.notes} />
-            </DetailFieldGrid>
-          </DetailPanel>
-        }
-        aside={
-          <LifecycleAside locale={locale} title={t(locale, "common.status")}>
-            {canRecurrence ? (
-              <MutationForm
-                action={setRecurrence.bind(null, row.id)}
-                locale={locale}
-                className="grid gap-3"
-                blockDuringFreeze
-                successKey="platform.recurrenceSaved"
-              >
-                <ScheduleRecurrenceFields
+                    <DetailField
+                      icon="calendar"
+                      label={t(locale, "platform.startsAt")}
+                      value={formatDateTime(row.startsAt, locale)}
+                    />
+                    <DetailField
+                      icon="calendar"
+                      label={t(locale, "platform.endsAtLabel")}
+                      value={formatDateTime(row.endsAt, locale)}
+                    />
+                    <DetailField
+                      icon="record"
+                      label={t(locale, "platform.durationMinutes")}
+                      value={row.durationMinutes ?? "—"}
+                    />
+                    <DetailField
+                      icon="refresh"
+                      label={t(locale, "platform.recurrence")}
+                      value={recurrenceLabel(locale, row)}
+                    />
+                    <DetailField
+                      icon="audit"
+                      label={t(locale, "ops.notes")}
+                      value={row.notes}
+                    />
+                  </DetailFieldGrid>
+                </DetailOverviewCard>
+              }
+              lifecycle={
+                <DetailLifecyclePanel
                   locale={locale}
-                  defaultRecurrence={row.recurrence}
-                  defaultIntervalDays={row.intervalDays}
-                />
-                <SubmitButton locale={locale} variant="secondary">
-                  {t(locale, "platform.saveRecurrence")}
-                </SubmitButton>
-              </MutationForm>
-            ) : null}
-            {canCancel ? (
-              <MutationForm
-                action={cancel.bind(null, row.id)}
-                locale={locale}
-                blockDuringFreeze
-              >
-                <SubmitButton locale={locale} variant="danger">
-                  {t(locale, "common.cancel")}
-                </SubmitButton>
-              </MutationForm>
-            ) : null}
-          </LifecycleAside>
+                  title={t(locale, "common.status")}
+                  description={t(locale, "common.lifecycleHint")}
+                  status={row.status}
+                  statusMessage={
+                    <>
+                      {t(locale, "common.statusCurrently")}{" "}
+                      <strong>{row.status ?? "—"}</strong>
+                    </>
+                  }
+                >
+                  {canRecurrence ? (
+                    <MutationForm
+                      action={setRecurrence.bind(null, row.id)}
+                      locale={locale}
+                      className="grid gap-3"
+                      blockDuringFreeze
+                      successKey="platform.recurrenceSaved"
+                    >
+                      <ScheduleRecurrenceFields
+                        locale={locale}
+                        defaultRecurrence={row.recurrence}
+                        defaultIntervalDays={row.intervalDays}
+                      />
+                      <SubmitButton locale={locale} variant="secondary">
+                        {t(locale, "platform.saveRecurrence")}
+                      </SubmitButton>
+                    </MutationForm>
+                  ) : null}
+                  {canCancel ? (
+                    <MutationForm
+                      action={cancel.bind(null, row.id)}
+                      locale={locale}
+                      blockDuringFreeze
+                    >
+                      <SubmitButton locale={locale} variant="danger">
+                        {t(locale, "common.cancel")}
+                      </SubmitButton>
+                    </MutationForm>
+                  ) : null}
+                </DetailLifecyclePanel>
+              }
+            />
+          </DetailPanel>
         }
       />
     </>

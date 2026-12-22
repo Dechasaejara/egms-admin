@@ -28,14 +28,20 @@ import { MaintenanceNote } from "@/components/platform/MaintenanceNote";
 import { resolveMaintenanceTag } from "@/lib/maintenance-tag";
 import { DropdownField } from "@/components/ui/Dropdown";
 import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+  DetailSummaryStrip,
+} from "@/components/ds-next";
+import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { LifecycleAside } from "@/components/ui/LifecycleAside";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { TextField } from "@/components/ui/TextField";
 import {
   CardSkeleton,
@@ -82,6 +88,15 @@ export async function LineOperationsPage({
 
   const row = model.data;
   const facilityId = row.facility?.id;
+  const lineTitle =
+    locale === "am"
+      ? row.nameAm || row.nameEn || t(locale, "ops.lineConsole")
+      : row.nameEn || t(locale, "ops.lineConsole");
+  const entityCode = row.nameEn?.trim()
+    ? row.nameEn.length > 16
+      ? `${row.nameEn.slice(0, 12)}…`
+      : row.nameEn
+    : lineId.slice(0, 8);
   const [printers, lineMeta] = await Promise.all([
     facilityId
       ? query((token) => listPrintersOnLine(token, facilityId, lineId))
@@ -106,65 +121,304 @@ export async function LineOperationsPage({
   const pullActive = linePrintPullActive(printerRows);
   const pendingPullExpiresAt = earliestPendingPullExpiresAt(printerRows);
   const maintenanceTag = resolveMaintenanceTag(row);
+  const running = machine === "RUNNING";
+  const facilityLabel = facilityId ? (
+    <Link href={`/facilities/${facilityId}`} className="ui-link">
+      <BilingualName
+        en={row.facility?.nameEn ?? facilityId.slice(0, 8)}
+        am={row.facility?.nameAm}
+        locale={locale}
+      />
+    </Link>
+  ) : null;
 
   return (
     <>
-      <PageHeader
-        locale={locale}
-        title={row.nameEn ?? t(locale, "ops.lineConsole")}
-        status={row.operationalStatus}
-        description={row.faultMessage ?? t(locale, "ops.operationsBody")}
-        breadcrumbLabels={{ [lineId]: row.nameEn ?? lineId.slice(0, 8) }}
+      <DetailBreadcrumbBar
+        backHref="/operations"
+        parentLabel={t(locale, "nav.lineOperations")}
+        currentLabel={lineTitle}
+        entityCode={entityCode}
+        ariaLabel={t(locale, "common.breadcrumb")}
       />
+
+      <DetailHeroCard
+        locale={locale}
+        icon="line"
+        ariaLabel={t(locale, "common.entitySummary")}
+        title={
+          <BilingualName
+            en={row.nameEn ?? t(locale, "ops.lineConsole")}
+            am={row.nameAm}
+            locale={locale}
+          />
+        }
+        subtitle={row.faultMessage ?? t(locale, "ops.operationsBody")}
+        verified={running && fresh && !faulted}
+        verifiedLabel={t(locale, "common.verified")}
+        status={row.operationalStatus}
+        meta={[
+          {
+            id: "facility",
+            label: t(locale, "common.facility"),
+            value: facilityLabel ?? undefined,
+            icon: "facility",
+          },
+          {
+            id: "remaining",
+            label: t(locale, "ops.remainingPrintable"),
+            value:
+              row.remainingPrintable !== undefined && row.remainingPrintable !== null
+                ? String(row.remainingPrintable)
+                : undefined,
+            icon: "stamp",
+          },
+          {
+            id: "heartbeat",
+            label: t(locale, "ops.lastSeen"),
+            value: formatDate(row.lastHeartbeatAt, locale),
+            icon: "calendar",
+          },
+          {
+            id: "pulse",
+            label: t(locale, "ops.heartbeatState"),
+            value: fresh ? t(locale, "ops.heartbeatFresh") : t(locale, "ops.heartbeatStale"),
+            icon: "refresh",
+          },
+        ]}
+      />
+
       {pullActive ? <LineOperationsLiveRefresh locale={locale} active /> : null}
+
+      <DetailSummaryStrip
+        ariaLabel={t(locale, "common.keyMetrics")}
+        metrics={[
+          {
+            id: "machine",
+            label: t(locale, "ops.operationalStatus"),
+            value: row.operationalStatus ?? "—",
+            tone: faulted ? "gold" : running ? "teal" : "blue",
+            icon: "line",
+            tabId: "line-operations-overview",
+          },
+          {
+            id: "remaining",
+            label: t(locale, "ops.remainingPrintable"),
+            value:
+              row.remainingPrintable !== undefined && row.remainingPrintable !== null
+                ? String(row.remainingPrintable)
+                : "—",
+            tone: "primary",
+            icon: "stamp",
+          },
+          {
+            id: "heartbeat",
+            label: t(locale, "ops.heartbeatState"),
+            value: fresh ? t(locale, "ops.heartbeatFresh") : t(locale, "ops.heartbeatStale"),
+            tone: fresh ? "teal" : "gold",
+            icon: "refresh",
+          },
+          {
+            id: "run",
+            label: t(locale, "common.status"),
+            value: row.currentRun?.status ?? "—",
+            tone: "blue",
+            icon: "record",
+          },
+        ]}
+      />
+
       <DetailLayout
         main={
           <>
-            <DetailPanel title={t(locale, "detail.profile")}>
-              <DetailFieldGrid>
-                <DetailField
-                  label={t(locale, "common.facility")}
-                  value={
-                    facilityId ? (
-                      <Link href={`/facilities/${facilityId}`} className="page-crumb-link">
-                        <BilingualName
-                          en={row.facility?.nameEn ?? facilityId.slice(0, 8)}
-                          am={row.facility?.nameAm}
-                          locale={locale}
-                        />
-                      </Link>
-                    ) : (
-                      "—"
-                    )
-                  }
-                />
-                <DetailField label={t(locale, "ops.operationalStatus")} value={row.operationalStatus} />
-                <DetailField
-                  label={t(locale, "ops.remainingPrintable")}
-                  value={String(row.remainingPrintable ?? "—")}
-                />
-                <DetailField
-                  label={t(locale, "ops.lastSeen")}
-                  value={formatDate(row.lastHeartbeatAt, locale)}
-                />
-                <DetailField label={t(locale, "common.status")} value={row.currentRun?.status} />
-                <DetailField label={t(locale, "ops.switchRun")} value={row.pendingSwitch?.mode} />
-                <DetailField
-                  label={t(locale, "ops.heartbeatState")}
-                  value={fresh ? t(locale, "ops.heartbeatFresh") : t(locale, "ops.heartbeatStale")}
-                />
-              </DetailFieldGrid>
-              <MaintenanceNote locale={locale} tag={maintenanceTag} />
-              {facilityId ? (
-                <p className="mt-4 text-sm">
-                  <Link
-                    href={`/facilities/${facilityId}/production-lines/${lineId}`}
-                    className="ui-link"
+            <DetailPanel
+              id="line-operations-overview"
+              title={t(locale, "ops.operationsTitle")}
+              tabLabel={t(locale, "detail.overview")}
+              tabIcon="overview"
+            >
+              <DetailOverviewSplit
+                overview={
+                  <DetailOverviewCard
+                    title={t(locale, "ops.operationsTitle")}
+                    description={t(locale, "ops.operationsBody")}
+                    icon="line"
                   >
-                    {t(locale, "ops.lineSetupLink")}
-                  </Link>
-                </p>
-              ) : null}
+                    <DetailFieldGrid>
+                      <DetailField
+                        icon="facility"
+                        label={t(locale, "common.facility")}
+                        value={facilityLabel ?? "—"}
+                      />
+                      <DetailField
+                        icon="line"
+                        label={t(locale, "ops.operationalStatus")}
+                        value={row.operationalStatus}
+                      />
+                      <DetailField
+                        icon="stamp"
+                        label={t(locale, "ops.remainingPrintable")}
+                        value={String(row.remainingPrintable ?? "—")}
+                      />
+                      <DetailField
+                        icon="calendar"
+                        label={t(locale, "ops.lastSeen")}
+                        value={formatDate(row.lastHeartbeatAt, locale)}
+                      />
+                      <DetailField
+                        icon="record"
+                        label={t(locale, "common.status")}
+                        value={row.currentRun?.status}
+                      />
+                      <DetailField
+                        icon="refresh"
+                        label={t(locale, "ops.switchRun")}
+                        value={row.pendingSwitch?.mode}
+                      />
+                      <DetailField
+                        icon="shield"
+                        label={t(locale, "ops.heartbeatState")}
+                        value={
+                          fresh
+                            ? t(locale, "ops.heartbeatFresh")
+                            : t(locale, "ops.heartbeatStale")
+                        }
+                      />
+                    </DetailFieldGrid>
+                    <MaintenanceNote locale={locale} tag={maintenanceTag} />
+                    {facilityId ? (
+                      <p className="mt-4 text-sm">
+                        <Link
+                          href={`/facilities/${facilityId}/production-lines/${lineId}`}
+                          className="ui-link"
+                        >
+                          {t(locale, "ops.lineSetupLink")}
+                        </Link>
+                      </p>
+                    ) : null}
+                  </DetailOverviewCard>
+                }
+                lifecycle={
+                  <DetailLifecyclePanel
+                    locale={locale}
+                    title={t(locale, "ops.lineConsole")}
+                    description={
+                      canOperate
+                        ? t(locale, "ops.heartbeatHint")
+                        : t(locale, "ops.taxReadOnly")
+                    }
+                    status={row.operationalStatus}
+                    statusMessage={
+                      row.faultMessage ? (
+                        <span>{row.faultMessage}</span>
+                      ) : (
+                        <>
+                          {t(locale, "common.statusCurrently")}{" "}
+                          <strong>{row.operationalStatus ?? "—"}</strong>
+                        </>
+                      )
+                    }
+                  >
+                    {canOperate ? (
+                      <>
+                        {stopping ? (
+                          <p className="ui-section-desc">{t(locale, "ops.stopping")}</p>
+                        ) : null}
+                        <HeartbeatControls locale={locale} productionLineId={lineId} canOperate />
+                        {canStart ? (
+                          <MutationForm
+                            action={startLineAction.bind(null, lineId)}
+                            locale={locale}
+                            className="grid gap-4"
+                          >
+                            <TextField
+                              label={t(locale, "common.product")}
+                              name="productId"
+                              required
+                              className="font-mono"
+                            />
+                            <TextField
+                              label={t(locale, "catalog.variants")}
+                              name="productVariantId"
+                              required
+                              className="font-mono"
+                            />
+                            <TextField
+                              label={t(locale, "common.batch")}
+                              name="stampBatchId"
+                              required
+                              className="font-mono"
+                            />
+                            <TextField label={t(locale, "common.reason")} name="reason" required />
+                            <SubmitButton locale={locale}>{t(locale, "ops.startRun")}</SubmitButton>
+                          </MutationForm>
+                        ) : null}
+                        {canSwitch ? (
+                          <MutationForm
+                            action={switchLineAction.bind(null, lineId)}
+                            locale={locale}
+                            className="grid gap-4"
+                          >
+                            <MaintenanceNote locale={locale} tag={resolveMaintenanceTag(row)} />
+                            <TextField
+                              label={t(locale, "common.product")}
+                              name="productId"
+                              required
+                              className="font-mono"
+                            />
+                            <TextField
+                              label={t(locale, "catalog.variants")}
+                              name="productVariantId"
+                              required
+                              className="font-mono"
+                            />
+                            <TextField
+                              label={t(locale, "common.batch")}
+                              name="stampBatchId"
+                              required
+                              className="font-mono"
+                            />
+                            <DropdownField
+                              locale={locale}
+                              label={t(locale, "ops.switchRun")}
+                              name="mode"
+                              required
+                              defaultValue="IMMEDIATE"
+                              options={LINE_SWITCH_MODES.map((mode) => ({
+                                value: mode,
+                                label: mode,
+                              }))}
+                            />
+                            <TextField
+                              label={t(locale, "common.quantity")}
+                              name="afterCount"
+                              inputMode="numeric"
+                            />
+                            <TextField label={t(locale, "common.reason")} name="reason" required />
+                            <SubmitButton locale={locale} variant="ghost">
+                              {t(locale, "ops.switchRun")}
+                            </SubmitButton>
+                          </MutationForm>
+                        ) : null}
+                        {canCancel ? (
+                          <MutationForm
+                            action={cancelSwitchAction.bind(null, lineId)}
+                            locale={locale}
+                            className="grid gap-4"
+                          >
+                            <TextField label={t(locale, "common.reason")} name="reason" required />
+                            <SubmitButton locale={locale} variant="ghost">
+                              {t(locale, "ops.cancelSwitch")}
+                            </SubmitButton>
+                          </MutationForm>
+                        ) : null}
+                      </>
+                    ) : (
+                      <p>{t(locale, "ops.taxReadOnly")}</p>
+                    )}
+                  </DetailLifecyclePanel>
+                }
+              />
             </DetailPanel>
             {printers.ok ? (
               <LineFactoryPrintPanel
@@ -196,105 +450,6 @@ export async function LineOperationsPage({
               </Suspense>
             ) : null}
           </>
-        }
-        aside={
-          <LifecycleAside locale={locale} title={t(locale, "ops.lineConsole")}>
-            {canOperate ? (
-              <>
-                {stopping ? <p className="ui-section-desc">{t(locale, "ops.stopping")}</p> : null}
-                <HeartbeatControls locale={locale} productionLineId={lineId} canOperate />
-                {canStart ? (
-                  <MutationForm
-                    action={startLineAction.bind(null, lineId)}
-                    locale={locale}
-                    className="grid gap-4"
-                  >
-                    <TextField
-                      label={t(locale, "common.product")}
-                      name="productId"
-                      required
-                      className="font-mono"
-                    />
-                    <TextField
-                      label={t(locale, "catalog.variants")}
-                      name="productVariantId"
-                      required
-                      className="font-mono"
-                    />
-                    <TextField
-                      label={t(locale, "common.batch")}
-                      name="stampBatchId"
-                      required
-                      className="font-mono"
-                    />
-                    <TextField label={t(locale, "common.reason")} name="reason" required />
-                    <SubmitButton locale={locale}>{t(locale, "ops.startRun")}</SubmitButton>
-                  </MutationForm>
-                ) : null}
-                {canSwitch ? (
-                  <MutationForm
-                    action={switchLineAction.bind(null, lineId)}
-                    locale={locale}
-                    className="grid gap-4"
-                  >
-                    <MaintenanceNote locale={locale} tag={resolveMaintenanceTag(row)} />
-                    <TextField
-                      label={t(locale, "common.product")}
-                      name="productId"
-                      required
-                      className="font-mono"
-                    />
-                    <TextField
-                      label={t(locale, "catalog.variants")}
-                      name="productVariantId"
-                      required
-                      className="font-mono"
-                    />
-                    <TextField
-                      label={t(locale, "common.batch")}
-                      name="stampBatchId"
-                      required
-                      className="font-mono"
-                    />
-                    <DropdownField
-                      locale={locale}
-                      label={t(locale, "ops.switchRun")}
-                      name="mode"
-                      required
-                      defaultValue="IMMEDIATE"
-                      options={LINE_SWITCH_MODES.map((mode) => ({
-                        value: mode,
-                        label: mode,
-                      }))}
-                    />
-                    <TextField
-                      label={t(locale, "common.quantity")}
-                      name="afterCount"
-                      inputMode="numeric"
-                    />
-                    <TextField label={t(locale, "common.reason")} name="reason" required />
-                    <SubmitButton locale={locale} variant="ghost">
-                      {t(locale, "ops.switchRun")}
-                    </SubmitButton>
-                  </MutationForm>
-                ) : null}
-                {canCancel ? (
-                  <MutationForm
-                    action={cancelSwitchAction.bind(null, lineId)}
-                    locale={locale}
-                    className="grid gap-4"
-                  >
-                    <TextField label={t(locale, "common.reason")} name="reason" required />
-                    <SubmitButton locale={locale} variant="ghost">
-                      {t(locale, "ops.cancelSwitch")}
-                    </SubmitButton>
-                  </MutationForm>
-                ) : null}
-              </>
-            ) : (
-              <p>{t(locale, "ops.taxReadOnly")}</p>
-            )}
-          </LifecycleAside>
         }
       />
     </>

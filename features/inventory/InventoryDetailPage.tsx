@@ -12,7 +12,6 @@ import type { AuthUser, StampTimelineEntry } from "@/lib/api/types";
 import { getOrganization } from "@/lib/api/organizations";
 import { getProduct } from "@/lib/api/products";
 import { getFacility, listFacilities } from "@/lib/api/facilities";
-import { NavIcon } from "@/components/layout/NavIcon";
 import { StampLifecyclePanel } from "@/components/stamps/StampLifecyclePanel";
 import { StampPulledNotice } from "@/components/stamps/StampPulledNotice";
 import { isPrintPoolLockedStampStatus } from "@/lib/factory-print-path";
@@ -21,16 +20,22 @@ import {
   StampReturnWorkflowPanel,
 } from "@/components/stamps/StampDetailReturnPanel";
 import { stampOrderItemTitle } from "@/components/stamps/StampOrderGrids";
+import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+  DetailSummaryStrip,
+  DetailTabTableCard,
+} from "@/components/ds-next";
 import { BilingualName } from "@/components/ui/Bilingual";
 import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
-  DetailMeta,
   DetailPanel,
-  DetailSummary,
 } from "@/components/ui/DetailLayout";
-import { HeaderFact, PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import {
   canApproveStamps,
@@ -39,7 +44,7 @@ import {
   canOrderStamps,
   canReadStamps,
 } from "@/lib/auth/permissions";
-import { formatDate } from "@/lib/format";
+import { formatDate, titleCase } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n";
 import { query, queryRecord } from "@/lib/query";
@@ -80,17 +85,17 @@ export async function InventoryDetailPage({
   const facilityId = item.facilityId;
   const [organization, product, facility, facilities, batchContext, stampReturn] =
     await Promise.all([
-    orgId ? queryRecord((token) => getOrganization(token, orgId)) : null,
-    productId ? queryRecord((token) => getProduct(token, productId)) : null,
-    facilityId ? queryRecord((token) => getFacility(token, facilityId)) : null,
-    orgId ? query((token) => listFacilities(token, orgId)) : { ok: true as const, data: [] },
-    item.batchId
-      ? query((token) => loadStampBatchContext(token, item.batchId!))
-      : Promise.resolve({ ok: true as const, data: null }),
-    item.returnId
-      ? queryRecord((token) => getInventoryStampReturnForFeature(token, item.returnId!))
-      : null,
-  ]);
+      orgId ? queryRecord((token) => getOrganization(token, orgId)) : null,
+      productId ? queryRecord((token) => getProduct(token, productId)) : null,
+      facilityId ? queryRecord((token) => getFacility(token, facilityId)) : null,
+      orgId ? query((token) => listFacilities(token, orgId)) : { ok: true as const, data: [] },
+      item.batchId
+        ? query((token) => loadStampBatchContext(token, item.batchId!))
+        : Promise.resolve({ ok: true as const, data: null }),
+      item.returnId
+        ? queryRecord((token) => getInventoryStampReturnForFeature(token, item.returnId!))
+        : null,
+    ]);
   const canManage = canManageStamps(user);
   const [timeline, events] = await Promise.all([
     query((token) => getStampTimeline(token, item.id)),
@@ -111,302 +116,384 @@ export async function InventoryDetailPage({
       : organization.data.legalNameEn
     : undefined;
   const subtitle = [productName, organizationName].filter(Boolean).join(" · ");
+  const uidTitle = item.uid?.trim() ? item.uid : t(locale, "stamps.uidHidden");
+  const entityCode = item.uid?.trim()
+    ? item.uid.length > 12
+      ? `${item.uid.slice(0, 8)}…`
+      : item.uid
+    : item.id.slice(0, 8);
+  const timelineRows = timeline.ok ? asTimeline(timeline.data) : [];
+  const showReturnRequest =
+    canRequestReturn(item.status) && orgId && canOrderStamps(user);
+  const showReturnWorkflow = Boolean(item.returnId);
 
   return (
     <div className="inventory-record">
-      <PageHeader
+      <DetailBreadcrumbBar
+        backHref="/inventory"
+        parentLabel={t(locale, "inventory.title")}
+        currentLabel={uidTitle}
+        entityCode={entityCode}
+        ariaLabel={t(locale, "common.breadcrumb")}
+      />
+
+      <DetailHeroCard
         locale={locale}
         icon="stamp"
-        title={item.uid?.trim() ? item.uid : t(locale, "stamps.uidHidden")}
-        description={subtitle || undefined}
-        status={item.status}
-        meta={
-          <>
-            {batchNav?.order ? (
-              <HeaderFact label={t(locale, "stamps.order")}>
-                <Link href={stampOrderPath(batchNav.order.id)} className="page-crumb-link">
-                  {batchNav.order.orderNumber ?? t(locale, "stamps.order")}
-                </Link>
-              </HeaderFact>
-            ) : null}
-            {item.batchId ? (
-              <HeaderFact label={t(locale, "common.batch")}>
-                {batchHref ? (
-                  <Link href={batchHref} className="page-crumb-link font-mono">
-                    {batchNav?.batch.batchNumber ?? item.batchId.slice(0, 8)}
-                  </Link>
-                ) : (
-                  <span className="font-mono">{item.batchId.slice(0, 8)}</span>
-                )}
-              </HeaderFact>
-            ) : null}
-            {product?.ok ? (
-              <HeaderFact label={t(locale, "common.product")}>
-                <Link href={`/catalog/${item.productId}`} className="ui-link">
-                  <BilingualName
-                    en={product.data.nameEn}
-                    am={product.data.nameAm}
-                    locale={locale}
-                  />
-                </Link>
-              </HeaderFact>
-            ) : null}
-            <HeaderFact label={t(locale, "common.created")}>
-              {formatDate(item.createdAt, locale)}
-            </HeaderFact>
-          </>
+        ariaLabel={t(locale, "common.entitySummary")}
+        title={
+          <span className="font-mono">{uidTitle}</span>
         }
+        subtitle={subtitle || undefined}
+        status={item.status}
+        meta={[
+          {
+            id: "order",
+            label: t(locale, "stamps.order"),
+            value: batchNav?.order ? (
+              <Link href={stampOrderPath(batchNav.order.id)} className="ui-link">
+                {batchNav.order.orderNumber ?? batchNav.order.id.slice(0, 8)}
+              </Link>
+            ) : undefined,
+            icon: "record",
+          },
+          {
+            id: "batch",
+            label: t(locale, "common.batch"),
+            value: item.batchId ? (
+              batchHref ? (
+                <Link href={batchHref} className="ui-link font-mono">
+                  {batchNav?.batch.batchNumber ?? item.batchId.slice(0, 8)}
+                </Link>
+              ) : (
+                item.batchId.slice(0, 8)
+              )
+            ) : undefined,
+            icon: "inventory",
+            mono: true,
+          },
+          {
+            id: "product",
+            label: t(locale, "common.product"),
+            value: productName,
+            icon: "product",
+          },
+          {
+            id: "created",
+            label: t(locale, "common.created"),
+            value: formatDate(item.createdAt, locale),
+            icon: "calendar",
+          },
+        ]}
+      />
+
+      <DetailSummaryStrip
+        ariaLabel={t(locale, "common.keyMetrics")}
+        metrics={[
+          {
+            id: "created",
+            label: t(locale, "common.created"),
+            value: formatDate(item.createdAt, locale) || "—",
+            tone: "primary",
+            icon: "calendar",
+            tabId: "inventory-overview",
+          },
+          {
+            id: "affixed",
+            label: t(locale, "inventory.affixedAt"),
+            value: formatDate(item.affixedAt, locale) || "—",
+            tone: "blue",
+            icon: "stamp",
+          },
+          {
+            id: "activated",
+            label: t(locale, "inventory.activatedAt"),
+            value: formatDate(item.activatedAt, locale) || "—",
+            tone: "gold",
+            icon: "check",
+          },
+          {
+            id: "timeline",
+            label: t(locale, "ops.timeline"),
+            value: timeline.ok ? timelineRows.length : "—",
+            tone: "teal",
+            icon: "audit",
+            tabId: "inventory-timeline",
+          },
+        ]}
       />
 
       <DetailLayout
         main={
           <>
-          {isPrintPoolLockedStampStatus(item.status) ? (
-            <StampPulledNotice
-              locale={locale}
-              status={item.status}
-              batchHref={batchHref}
-              productionLineId={batchNav?.line?.productionLineId ?? null}
-            />
-          ) : null}
-          <DetailPanel
-            title={t(locale, "detail.profile")}
-            tabIcon="overview"
-            icon={<NavIcon name="overview" />}
-          >
-            <div className="inventory-overview">
-            <DetailSummary>
-              <DetailMeta
-                label={t(locale, "common.product")}
-                value={
-                  product?.ok ? (
-                    <Link href={`/catalog/${item.productId}`} className="ui-link">
-                      <BilingualName
-                        en={product.data.nameEn}
-                        am={product.data.nameAm}
-                        locale={locale}
-                      />
-                    </Link>
-                  ) : (
-                    "—"
-                  )
-                }
-              />
-              <DetailMeta
-                label={t(locale, "common.organization")}
-                value={
-                  organization?.ok ? (
-                    <Link href={`/organizations/${orgId}`} className="ui-link">
-                      <BilingualName
-                        en={organization.data.legalNameEn}
-                        am={organization.data.legalNameAm}
-                        locale={locale}
-                      />
-                    </Link>
-                  ) : (
-                    "—"
-                  )
-                }
-              />
-              <DetailMeta
-                label={t(locale, "common.facility")}
-                value={
-                  facility?.ok ? (
-                    <Link href={`/facilities/${item.facilityId}`} className="ui-link">
-                      <BilingualName
-                        en={facility.data.nameEn}
-                        am={facility.data.nameAm}
-                        locale={locale}
-                      />
-                    </Link>
-                  ) : (
-                    "—"
-                  )
-                }
-              />
-              <DetailMeta
-                label={t(locale, "common.created")}
-                value={formatDate(item.createdAt, locale)}
-              />
-            </DetailSummary>
-            <DetailFieldGrid>
-              <DetailField
-                icon="uid"
-                label={t(locale, "common.uid")}
-                value={item.uid?.trim() ? item.uid : t(locale, "stamps.uidHidden")}
-                mono={Boolean(item.uid?.trim())}
-              />
-              <DetailField
-                icon="record"
-                label={t(locale, "common.batch")}
-                value={
-                  item.batchId ? (
-                    batchHref ? (
-                      <Link href={batchHref} className="page-crumb-link font-mono">
-                        {batchNav?.batch.batchNumber ?? item.batchId}
-                      </Link>
-                    ) : (
-                      item.batchId
-                    )
-                  ) : undefined
-                }
-                mono={!batchHref}
-              />
-              {batchNav?.order ? (
-                <DetailField
-                  icon="license"
-                  label={t(locale, "stamps.order")}
-                  value={
-                    <Link href={stampOrderPath(batchNav.order.id)} className="page-crumb-link">
-                      {batchNav.order.orderNumber ?? batchNav.order.id.slice(0, 8)}
-                    </Link>
-                  }
-                />
-              ) : null}
-              {batchNav?.order && batchNav.line ? (
-                <DetailField
-                  icon="line"
-                  label={t(locale, "stamps.line")}
-                  value={stampOrderItemTitle(locale, batchNav.line)}
-                />
-              ) : null}
-              <DetailField
-                icon="product"
-                label={t(locale, "common.product")}
-                value={
-                  item.productId ? (
-                    product?.ok ? (
-                      <Link href={`/catalog/${item.productId}`} className="ui-link">
-                        <BilingualName
-                          en={product.data.nameEn}
-                          am={product.data.nameAm}
-                          locale={locale}
-                        />
-                      </Link>
-                    ) : (
-                      item.productId
-                    )
-                  ) : undefined
-                }
-                mono={!product?.ok}
-              />
-              <DetailField
-                icon="org"
-                label={t(locale, "common.organization")}
-                value={
-                  orgId ? (
-                    organization?.ok ? (
-                      <Link href={`/organizations/${orgId}`} className="ui-link">
-                        <BilingualName
-                          en={organization.data.legalNameEn}
-                          am={organization.data.legalNameAm}
-                          locale={locale}
-                        />
-                      </Link>
-                    ) : (
-                      orgId
-                    )
-                  ) : undefined
-                }
-                mono={!organization?.ok}
-              />
-              <DetailField
-                icon="facility"
-                label={t(locale, "common.facility")}
-                value={
-                  item.facilityId ? (
-                    facility?.ok ? (
-                      <Link href={`/facilities/${item.facilityId}`} className="ui-link">
-                        <BilingualName
-                          en={facility.data.nameEn}
-                          am={facility.data.nameAm}
-                          locale={locale}
-                        />
-                      </Link>
-                    ) : (
-                      item.facilityId
-                    )
-                  ) : undefined
-                }
-                mono={!facility?.ok}
-              />
-              <DetailField
-                icon="audit"
-                label={t(locale, "common.created")}
-                value={formatDate(item.createdAt, locale)}
-              />
-              <DetailField
-                icon="stamp"
-                label={t(locale, "inventory.affixedAt")}
-                value={formatDate(item.affixedAt, locale)}
-              />
-              <DetailField
-                icon="check"
-                label={t(locale, "inventory.activatedAt")}
-                value={formatDate(item.activatedAt, locale)}
-              />
-            </DetailFieldGrid>
-            </div>
-          </DetailPanel>
-          <DetailPanel
-            title={t(locale, "ops.timeline")}
-            tabIcon="line"
-            icon={<NavIcon name="line" />}
-          >
-            <TimelineList
-              locale={locale}
-              rows={timeline.ok ? asTimeline(timeline.data) : []}
-              empty={timeline.ok ? t(locale, "ops.emptyTimeline") : timeline.error.message}
-            />
-          </DetailPanel>
-          {events ? (
-            <DetailPanel
-              title={t(locale, "ops.events")}
-              tabIcon="audit"
-              icon={<NavIcon name="audit" />}
-            >
-              {events.ok ? (
-                <TimelineList
-                  locale={locale}
-                  rows={asTimeline(events.data)}
-                  empty={t(locale, "ops.emptyTimeline")}
-                />
-              ) : (
-                <p className="text-sm text-ink-soft">
-                  {events.error.code === "SCYLLA_NOT_CONFIGURED"
-                    ? t(locale, "apiError.SCYLLA_NOT_CONFIGURED")
-                    : events.error.message}
-                </p>
-              )}
-            </DetailPanel>
-          ) : null}
-          </>
-        }
-        aside={
-          <>
-            <StampLifecyclePanel
-              locale={locale}
-              stampId={item.id}
-              status={item.status}
-              canManage={canManage}
-              canApprove={canApproveStamps(user) || canEnforceCompliance(user)}
-              canOrder={canOrderStamps(user)}
-            />
-            {canRequestReturn(item.status) && orgId && canOrderStamps(user) ? (
-              <StampReturnRequestPanel
+            {isPrintPoolLockedStampStatus(item.status) ? (
+              <StampPulledNotice
                 locale={locale}
-                stampId={item.id}
-                organizationId={orgId}
-                facilities={facilities.ok ? facilities.data : []}
+                status={item.status}
+                batchHref={batchHref}
+                productionLineId={batchNav?.line?.productionLineId ?? null}
               />
             ) : null}
-            {item.returnId ? (
-              <StampReturnWorkflowPanel
-                locale={locale}
-                user={user}
-                returnId={item.returnId}
-                returnStatus={stampReturn?.ok ? stampReturn.data.status : undefined}
+
+            <DetailPanel
+              id="inventory-overview"
+              title={t(locale, "inventory.overviewTitle")}
+              tabLabel={t(locale, "detail.overview")}
+              tabIcon="overview"
+            >
+              <DetailOverviewSplit
+                overview={
+                  <DetailOverviewCard
+                    title={t(locale, "inventory.overviewTitle")}
+                    description={t(locale, "inventory.overviewHint")}
+                    icon="stamp"
+                  >
+                    <DetailFieldGrid>
+                      <DetailField
+                        icon="uid"
+                        label={t(locale, "common.uid")}
+                        value={uidTitle}
+                        mono={Boolean(item.uid?.trim())}
+                      />
+                      <DetailField
+                        icon="record"
+                        label={t(locale, "common.batch")}
+                        value={
+                          item.batchId ? (
+                            batchHref ? (
+                              <Link href={batchHref} className="ui-link font-mono">
+                                {batchNav?.batch.batchNumber ?? item.batchId}
+                              </Link>
+                            ) : (
+                              item.batchId
+                            )
+                          ) : undefined
+                        }
+                        mono={!batchHref}
+                      />
+                      {batchNav?.order ? (
+                        <DetailField
+                          icon="license"
+                          label={t(locale, "stamps.order")}
+                          value={
+                            <Link
+                              href={stampOrderPath(batchNav.order.id)}
+                              className="ui-link"
+                            >
+                              {batchNav.order.orderNumber ??
+                                batchNav.order.id.slice(0, 8)}
+                            </Link>
+                          }
+                        />
+                      ) : null}
+                      {batchNav?.order && batchNav.line ? (
+                        <DetailField
+                          icon="line"
+                          label={t(locale, "stamps.line")}
+                          value={stampOrderItemTitle(locale, batchNav.line)}
+                        />
+                      ) : null}
+                      <DetailField
+                        icon="product"
+                        label={t(locale, "common.product")}
+                        value={
+                          item.productId ? (
+                            product?.ok ? (
+                              <Link href={`/catalog/${item.productId}`} className="ui-link">
+                                <BilingualName
+                                  en={product.data.nameEn}
+                                  am={product.data.nameAm}
+                                  locale={locale}
+                                />
+                              </Link>
+                            ) : (
+                              item.productId
+                            )
+                          ) : undefined
+                        }
+                        mono={!product?.ok}
+                      />
+                      <DetailField
+                        icon="org"
+                        label={t(locale, "common.organization")}
+                        value={
+                          orgId ? (
+                            organization?.ok ? (
+                              <Link href={`/organizations/${orgId}`} className="ui-link">
+                                <BilingualName
+                                  en={organization.data.legalNameEn}
+                                  am={organization.data.legalNameAm}
+                                  locale={locale}
+                                />
+                              </Link>
+                            ) : (
+                              orgId
+                            )
+                          ) : undefined
+                        }
+                        mono={!organization?.ok}
+                      />
+                      <DetailField
+                        icon="facility"
+                        label={t(locale, "common.facility")}
+                        value={
+                          item.facilityId ? (
+                            facility?.ok ? (
+                              <Link
+                                href={`/facilities/${item.facilityId}`}
+                                className="ui-link"
+                              >
+                                <BilingualName
+                                  en={facility.data.nameEn}
+                                  am={facility.data.nameAm}
+                                  locale={locale}
+                                />
+                              </Link>
+                            ) : (
+                              item.facilityId
+                            )
+                          ) : undefined
+                        }
+                        mono={!facility?.ok}
+                      />
+                      <DetailField
+                        icon="audit"
+                        label={t(locale, "common.created")}
+                        value={formatDate(item.createdAt, locale)}
+                      />
+                      <DetailField
+                        icon="stamp"
+                        label={t(locale, "inventory.affixedAt")}
+                        value={formatDate(item.affixedAt, locale)}
+                      />
+                      <DetailField
+                        icon="check"
+                        label={t(locale, "inventory.activatedAt")}
+                        value={formatDate(item.activatedAt, locale)}
+                      />
+                    </DetailFieldGrid>
+                  </DetailOverviewCard>
+                }
+                lifecycle={
+                  <DetailLifecyclePanel
+                    locale={locale}
+                    title={t(locale, "inventory.lifecycle")}
+                    description={t(locale, "inventory.lifecycleHint")}
+                    steps={[
+                      {
+                        id: "created",
+                        label: t(locale, "common.created"),
+                        at: item.createdAt,
+                      },
+                      {
+                        id: "affixed",
+                        label: t(locale, "inventory.affixedAt"),
+                        at: item.affixedAt,
+                      },
+                      {
+                        id: "activated",
+                        label: t(locale, "inventory.activatedAt"),
+                        at: item.activatedAt,
+                      },
+                    ]}
+                    status={item.status}
+                    statusMessage={
+                      <>
+                        {t(locale, "common.statusCurrently")}{" "}
+                        <strong>{titleCase(item.status ?? "")}</strong>
+                      </>
+                    }
+                  >
+                    <StampLifecyclePanel
+                      locale={locale}
+                      stampId={item.id}
+                      status={item.status}
+                      canManage={canManage}
+                      canApprove={
+                        canApproveStamps(user) || canEnforceCompliance(user)
+                      }
+                      canOrder={canOrderStamps(user)}
+                    />
+                  </DetailLifecyclePanel>
+                }
               />
+            </DetailPanel>
+
+            <DetailTabTableCard
+              id="inventory-timeline"
+              title={t(locale, "ops.timeline")}
+              tabIcon="audit"
+              recordsLabel={
+                timeline.ok
+                  ? t(locale, "common.recordsShown", {
+                      count: String(timelineRows.length),
+                    })
+                  : undefined
+              }
+            >
+              <TimelineList
+                locale={locale}
+                rows={timelineRows}
+                empty={
+                  timeline.ok ? t(locale, "ops.emptyTimeline") : timeline.error.message
+                }
+              />
+            </DetailTabTableCard>
+
+            {events ? (
+              <DetailTabTableCard
+                id="inventory-events"
+                title={t(locale, "ops.events")}
+                tabIcon="audit"
+                recordsLabel={
+                  events.ok
+                    ? t(locale, "common.recordsShown", {
+                        count: String(asTimeline(events.data).length),
+                      })
+                    : undefined
+                }
+              >
+                {events.ok ? (
+                  <TimelineList
+                    locale={locale}
+                    rows={asTimeline(events.data)}
+                    empty={t(locale, "ops.emptyTimeline")}
+                  />
+                ) : (
+                  <p className="text-sm text-ink-soft">
+                    {events.error.code === "SCYLLA_NOT_CONFIGURED"
+                      ? t(locale, "apiError.SCYLLA_NOT_CONFIGURED")
+                      : events.error.message}
+                  </p>
+                )}
+              </DetailTabTableCard>
+            ) : null}
+
+            {showReturnRequest || showReturnWorkflow ? (
+              <DetailTabTableCard
+                id="inventory-returns"
+                title={t(locale, "inventory.returns")}
+                tabIcon="refresh"
+              >
+                <div className="grid gap-4">
+                  {showReturnRequest && orgId ? (
+                    <StampReturnRequestPanel
+                      locale={locale}
+                      stampId={item.id}
+                      organizationId={orgId}
+                      facilities={facilities.ok ? facilities.data : []}
+                    />
+                  ) : null}
+                  {showReturnWorkflow && item.returnId ? (
+                    <StampReturnWorkflowPanel
+                      locale={locale}
+                      user={user}
+                      returnId={item.returnId}
+                      returnStatus={stampReturn?.ok ? stampReturn.data.status : undefined}
+                    />
+                  ) : null}
+                </div>
+              </DetailTabTableCard>
             ) : null}
           </>
         }
@@ -437,13 +524,18 @@ function TimelineList({
       {rows.map((row, index) => {
         const note = row.summary ?? row.note;
         return (
-          <li key={row.id ?? `${row.eventType ?? row.type ?? "event"}-${index}`} className="stamp-timeline-item">
+          <li
+            key={row.id ?? `${row.eventType ?? row.type ?? "event"}-${index}`}
+            className="stamp-timeline-item"
+          >
             <span className="stamp-timeline-rail" aria-hidden>
               <span className="stamp-timeline-mark" />
               <span className="stamp-timeline-line" />
             </span>
             <div className="stamp-timeline-card">
-              <p className="stamp-timeline-title">{row.eventType ?? row.type ?? row.status ?? "—"}</p>
+              <p className="stamp-timeline-title">
+                {row.eventType ?? row.type ?? row.status ?? "—"}
+              </p>
               <p className="stamp-timeline-time">
                 {formatDate(row.occurredAt ?? row.at ?? row.createdAt, locale)}
               </p>

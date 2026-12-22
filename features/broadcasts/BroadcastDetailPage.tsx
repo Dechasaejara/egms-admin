@@ -17,16 +17,22 @@ import {
 import { BroadcastForm } from "@/features/broadcasts/forms/BroadcastForm";
 import { BROADCAST_OPEN_STATUSES } from "@/features/broadcasts/schemas";
 import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+  DetailSummaryStrip,
+} from "@/components/ds-next";
+import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { LifecycleAside } from "@/components/ui/LifecycleAside";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure, SectionFailure } from "@/components/ui/QueryState";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { query, queryRecord, type FeatureResult, type QueryResult } from "@/lib/query";
 
@@ -80,42 +86,178 @@ export async function BroadcastDetailPage({
   const { row, options, organizations } = model.data;
   const status = (row.status ?? "").toUpperCase();
   const open = (BROADCAST_OPEN_STATUSES as readonly string[]).includes(status);
+  const entityCode = broadcastId.slice(0, 8);
 
   return (
     <>
-      <PageHeader
-        locale={locale}
-        title={row.title}
-        status={row.status}
-        description={row.message}
+      <DetailBreadcrumbBar
+        backHref="/broadcasts"
+        parentLabel={t(locale, "nav.broadcasts")}
+        currentLabel={row.title}
+        entityCode={entityCode}
+        ariaLabel={t(locale, "common.breadcrumb")}
       />
+
+      <DetailHeroCard
+        locale={locale}
+        icon="audit"
+        ariaLabel={t(locale, "common.entitySummary")}
+        title={row.title}
+        subtitle={row.message}
+        status={row.status}
+        meta={[
+          {
+            id: "mode",
+            label: t(locale, "platform.mode"),
+            value: row.mode,
+            icon: "record",
+          },
+          {
+            id: "audience",
+            label: t(locale, "platform.audience"),
+            value: row.audience,
+            icon: "org",
+          },
+          {
+            id: "starts",
+            label: t(locale, "platform.startsAt"),
+            value: formatDateTime(row.startsAt, locale),
+            icon: "calendar",
+          },
+          {
+            id: "ends",
+            label: t(locale, "platform.endsAtLabel"),
+            value: formatDateTime(row.endsAt, locale),
+            icon: "calendar",
+          },
+        ]}
+      />
+
+      <DetailSummaryStrip
+        ariaLabel={t(locale, "common.keyMetrics")}
+        metrics={[
+          {
+            id: "status",
+            label: t(locale, "common.status"),
+            value: row.status ? titleCase(row.status) : "—",
+            tone: "primary",
+            icon: "shield",
+            tabId: "broadcast-overview",
+          },
+          {
+            id: "notified",
+            label: t(locale, "platform.notified"),
+            value: String(row.notifiedCount ?? "—"),
+            tone: "blue",
+            icon: "audit",
+            tabId: "broadcast-overview",
+          },
+        ]}
+      />
+
       <DetailLayout
         main={
           <>
-            <DetailPanel title={t(locale, "detail.profile")}>
-              <DetailFieldGrid>
-                <DetailField label={t(locale, "platform.mode")} value={row.mode} />
-                <DetailField
-                  label={t(locale, "platform.audience")}
-                  value={row.audience}
-                />
-                <DetailField
-                  label={t(locale, "platform.startsAt")}
-                  value={formatDateTime(row.startsAt, locale)}
-                />
-                <DetailField
-                  label={t(locale, "platform.endsAtLabel")}
-                  value={formatDateTime(row.endsAt, locale)}
-                />
-                <DetailField
-                  label={t(locale, "platform.notified")}
-                  value={String(row.notifiedCount ?? "—")}
-                />
-              </DetailFieldGrid>
+            <DetailPanel
+              id="broadcast-overview"
+              title={t(locale, "detail.overview")}
+              tabLabel={t(locale, "detail.overview")}
+              tabIcon="overview"
+            >
+              <DetailOverviewSplit
+                overview={
+                  <DetailOverviewCard
+                    title={t(locale, "detail.profile")}
+                    description={t(locale, "platform.broadcastsBody")}
+                    icon="audit"
+                  >
+                    <DetailFieldGrid>
+                      <DetailField
+                        icon="record"
+                        label={t(locale, "platform.mode")}
+                        value={row.mode}
+                      />
+                      <DetailField
+                        icon="org"
+                        label={t(locale, "platform.audience")}
+                        value={row.audience}
+                      />
+                      <DetailField
+                        icon="calendar"
+                        label={t(locale, "platform.startsAt")}
+                        value={formatDateTime(row.startsAt, locale)}
+                      />
+                      <DetailField
+                        icon="calendar"
+                        label={t(locale, "platform.endsAtLabel")}
+                        value={formatDateTime(row.endsAt, locale)}
+                      />
+                      <DetailField
+                        icon="audit"
+                        label={t(locale, "platform.notified")}
+                        value={String(row.notifiedCount ?? "—")}
+                      />
+                    </DetailFieldGrid>
+                  </DetailOverviewCard>
+                }
+                lifecycle={
+                  <DetailLifecyclePanel
+                    locale={locale}
+                    title={t(locale, "common.actions")}
+                    description={t(locale, "common.lifecycleHint")}
+                    status={row.status}
+                    statusMessage={
+                      <>
+                        {t(locale, "common.statusCurrently")}{" "}
+                        <strong>{titleCase(row.status ?? "")}</strong>
+                      </>
+                    }
+                  >
+                    {open && status === "DRAFT" ? (
+                      <MutationForm
+                        action={publishBroadcastAction.bind(null, broadcastId)}
+                        locale={locale}
+                        allowDuringFreeze
+                      >
+                        <SubmitButton locale={locale}>
+                          {t(locale, "platform.publish")}
+                        </SubmitButton>
+                      </MutationForm>
+                    ) : null}
+                    {open && (status === "SCHEDULED" || status === "ACTIVE") ? (
+                      <MutationForm
+                        action={endBroadcastAction.bind(null, broadcastId)}
+                        locale={locale}
+                        allowDuringFreeze
+                      >
+                        <SubmitButton locale={locale} variant="secondary">
+                          {t(locale, "platform.endBroadcast")}
+                        </SubmitButton>
+                      </MutationForm>
+                    ) : null}
+                    {open ? (
+                      <MutationForm
+                        action={cancelBroadcastAction.bind(null, broadcastId)}
+                        locale={locale}
+                        allowDuringFreeze
+                      >
+                        <SubmitButton locale={locale} variant="danger">
+                          {t(locale, "platform.cancelBroadcast")}
+                        </SubmitButton>
+                      </MutationForm>
+                    ) : null}
+                  </DetailLifecyclePanel>
+                }
+              />
             </DetailPanel>
             {status === "DRAFT" ? (
               options.ok ? (
-                <DetailPanel title={t(locale, "grid.edit")}>
+                <DetailPanel
+                  id="broadcast-edit"
+                  title={t(locale, "grid.edit")}
+                  tabLabel={t(locale, "grid.edit")}
+                  tabIcon="edit"
+                >
                   <BroadcastForm
                     locale={locale}
                     options={options.data}
@@ -130,43 +272,6 @@ export async function BroadcastDetailPage({
               )
             ) : null}
           </>
-        }
-        aside={
-          <LifecycleAside locale={locale} title={t(locale, "common.status")}>
-            {open && status === "DRAFT" ? (
-              <MutationForm
-                action={publishBroadcastAction.bind(null, broadcastId)}
-                locale={locale}
-                allowDuringFreeze
-              >
-                <SubmitButton locale={locale}>
-                  {t(locale, "platform.publish")}
-                </SubmitButton>
-              </MutationForm>
-            ) : null}
-            {open && (status === "SCHEDULED" || status === "ACTIVE") ? (
-              <MutationForm
-                action={endBroadcastAction.bind(null, broadcastId)}
-                locale={locale}
-                allowDuringFreeze
-              >
-                <SubmitButton locale={locale} variant="secondary">
-                  {t(locale, "platform.endBroadcast")}
-                </SubmitButton>
-              </MutationForm>
-            ) : null}
-            {open ? (
-              <MutationForm
-                action={cancelBroadcastAction.bind(null, broadcastId)}
-                locale={locale}
-                allowDuringFreeze
-              >
-                <SubmitButton locale={locale} variant="danger">
-                  {t(locale, "platform.cancelBroadcast")}
-                </SubmitButton>
-              </MutationForm>
-            ) : null}
-          </LifecycleAside>
         }
       />
     </>

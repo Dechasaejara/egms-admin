@@ -9,6 +9,15 @@ import { MarkPaymentPaidForm } from "@/features/payments/components/PaymentForms
 import { isPayablePaymentStatus } from "@/features/payments/schemas";
 import type { AuthUser, PaymentIntent } from "@/lib/api/types";
 import { canManagePayments, canReadPayments } from "@/lib/auth/permissions";
+import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+  DetailSummaryStrip,
+  DetailTabTableCard,
+} from "@/components/ds-next";
 import { DataGrid } from "@/components/ui/DataGrid";
 import {
   DetailField,
@@ -16,13 +25,13 @@ import {
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { LifecycleAside } from "@/components/ui/LifecycleAside";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
+import { titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import { resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query, queryRecord, type FeatureResult } from "@/lib/query";
+import { normalizeStatus } from "@/lib/workflow";
 
 type PaymentDetailModel = {
   payment: PaymentIntent;
@@ -83,38 +92,152 @@ export async function PaymentDetailPage({
   }
 
   const payment = model.data.payment;
+  const periodLabel = payment.metadata?.periodKey ?? paymentId.slice(0, 8);
+  const amountLabel =
+    `${payment.amount ?? "—"} ${payment.currency ?? ""}`.trim();
+  const lines = payment.metadata?.lines ?? [];
+  const paid = normalizeStatus(payment.status) === "PAID";
+
   return (
     <>
-      <PageHeader
-        locale={locale}
-        title={payment.metadata?.periodKey ?? paymentId.slice(0, 8)}
-        status={payment.status}
-        description={t(locale, "ops.paymentsBody")}
+      <DetailBreadcrumbBar
+        backHref="/payments"
+        parentLabel={t(locale, "nav.payments")}
+        currentLabel={periodLabel}
+        entityCode={paymentId.slice(0, 8)}
+        ariaLabel={t(locale, "common.breadcrumb")}
       />
+
+      <DetailHeroCard
+        locale={locale}
+        icon="record"
+        ariaLabel={t(locale, "common.entitySummary")}
+        title={periodLabel}
+        subtitle={amountLabel}
+        verified={paid}
+        verifiedLabel={t(locale, "common.verified")}
+        status={payment.status}
+        meta={[
+          {
+            id: "amount",
+            label: t(locale, "ops.amount"),
+            value: amountLabel,
+            icon: "record",
+          },
+          {
+            id: "stamps",
+            label: t(locale, "ops.stampCount"),
+            value: payment.metadata?.stampCount ?? undefined,
+            icon: "stamp",
+          },
+          {
+            id: "period",
+            label: t(locale, "ops.period"),
+            value: payment.metadata?.periodKey,
+            icon: "calendar",
+          },
+          {
+            id: "org",
+            label: t(locale, "common.organization"),
+            value: payment.organizationId,
+            icon: "org",
+            mono: true,
+          },
+        ]}
+      />
+
+      <DetailSummaryStrip
+        ariaLabel={t(locale, "common.keyMetrics")}
+        metrics={[
+          {
+            id: "amount",
+            label: t(locale, "ops.amount"),
+            value: amountLabel,
+            tone: "primary",
+            icon: "record",
+            tabId: "payment-overview",
+          },
+          {
+            id: "stamps",
+            label: t(locale, "ops.stampCount"),
+            value: payment.metadata?.stampCount ?? "—",
+            tone: "blue",
+            icon: "stamp",
+            tabId: "payment-overview",
+          },
+        ]}
+      />
+
       <DetailLayout
         main={
-          <DetailPanel title={t(locale, "detail.profile")}>
-            <DetailFieldGrid>
-              <DetailField
-                label={t(locale, "ops.amount")}
-                value={`${payment.amount ?? "—"} ${payment.currency ?? ""}`.trim()}
+          <>
+            <DetailPanel
+              id="payment-overview"
+              title={t(locale, "ops.paymentOverviewTitle")}
+              tabLabel={t(locale, "detail.overview")}
+              tabIcon="overview"
+            >
+              <DetailOverviewSplit
+                overview={
+                  <DetailOverviewCard
+                    title={t(locale, "ops.paymentOverviewTitle")}
+                    description={t(locale, "ops.paymentOverviewHint")}
+                    icon="record"
+                  >
+                    <DetailFieldGrid>
+                      <DetailField
+                        icon="record"
+                        label={t(locale, "ops.amount")}
+                        value={amountLabel}
+                      />
+                      <DetailField
+                        icon="stamp"
+                        label={t(locale, "ops.stampCount")}
+                        value={payment.metadata?.stampCount ?? "—"}
+                      />
+                      <DetailField
+                        icon="calendar"
+                        label={t(locale, "ops.period")}
+                        value={payment.metadata?.periodKey}
+                      />
+                      <DetailField
+                        icon="org"
+                        label={t(locale, "common.organization")}
+                        value={payment.organizationId}
+                        mono
+                      />
+                    </DetailFieldGrid>
+                  </DetailOverviewCard>
+                }
+                lifecycle={
+                  <DetailLifecyclePanel
+                    locale={locale}
+                    title={t(locale, "ops.paymentLifecycle")}
+                    description={t(locale, "ops.paymentLifecycleHint")}
+                    status={payment.status}
+                    statusMessage={
+                      <>
+                        {t(locale, "ops.paymentStatusCurrently")}{" "}
+                        <strong>{titleCase(payment.status ?? "")}</strong>
+                      </>
+                    }
+                  >
+                    {model.data.payable ? (
+                      <MarkPaymentPaidForm locale={locale} paymentId={payment.id} />
+                    ) : null}
+                  </DetailLifecyclePanel>
+                }
               />
-              <DetailField
-                label={t(locale, "ops.stampCount")}
-                value={payment.metadata?.stampCount ?? "—"}
-              />
-              <DetailField
-                label={t(locale, "ops.period")}
-                value={payment.metadata?.periodKey}
-              />
-              <DetailField
-                label={t(locale, "common.organization")}
-                value={payment.organizationId}
-                mono
-              />
-            </DetailFieldGrid>
-            {payment.metadata?.lines?.length ? (
-              <div className="mt-4">
+            </DetailPanel>
+            {lines.length ? (
+              <DetailTabTableCard
+                id="payment-lines"
+                title={t(locale, "ops.lines")}
+                tabIcon="line"
+                recordsLabel={t(locale, "common.recordsShown", {
+                  count: String(lines.length),
+                })}
+              >
                 <DataGrid
                   locale={locale}
                   features={NESTED_GRID_FEATURES}
@@ -124,10 +247,10 @@ export async function PaymentDetailPage({
                     t(locale, "ops.unitPrice"),
                     t(locale, "ops.amount"),
                   ]}
-                  rowIds={payment.metadata.lines.map(
+                  rowIds={lines.map(
                     (line, index) => `${line.productId ?? "line"}-${index}`,
                   )}
-                  rows={payment.metadata.lines.map((line, index) => [
+                  rows={lines.map((line, index) => [
                     <span key={`${index}-p`} className="font-mono">
                       {line.productId ?? "—"}
                     </span>,
@@ -137,16 +260,9 @@ export async function PaymentDetailPage({
                   ])}
                   empty={t(locale, "grid.noResults")}
                 />
-              </div>
+              </DetailTabTableCard>
             ) : null}
-          </DetailPanel>
-        }
-        aside={
-          <LifecycleAside locale={locale} title={t(locale, "ops.markPaid")}>
-            {model.data.payable ? (
-              <MarkPaymentPaidForm locale={locale} paymentId={payment.id} />
-            ) : null}
-          </LifecycleAside>
+          </>
         }
       />
     </>

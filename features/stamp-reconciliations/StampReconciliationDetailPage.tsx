@@ -12,6 +12,14 @@ import {
   acknowledgeReconciliationAction,
   resolveReconciliationAction,
 } from "@/lib/actions/operations";
+import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+  DetailSummaryStrip,
+} from "@/components/ds-next";
 import { Field } from "@/components/ui/Bilingual";
 import {
   DetailField,
@@ -19,10 +27,9 @@ import {
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { LifecycleAside } from "@/components/ui/LifecycleAside";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
+import { titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query, type FeatureResult } from "@/lib/query";
@@ -83,81 +90,195 @@ export async function StampReconciliationDetailPage({
   const closed =
     (row.status ?? "").toUpperCase() === STAMP_RECONCILIATION_CLOSED_STATUS;
   const canReview = canApproveStampReconciliation(actor) && !closed;
+  const title = row.periodKey ?? reconciliationId.slice(0, 8);
+  const entityCode = row.periodKey ?? reconciliationId.slice(0, 8);
 
   return (
     <>
-      <PageHeader
-        locale={locale}
-        title={row.periodKey ?? reconciliationId.slice(0, 8)}
-        status={row.status}
-        description={t(locale, "ops.reconciliationsBody")}
+      <DetailBreadcrumbBar
+        backHref="/stamp-reconciliations"
+        parentLabel={t(locale, "nav.stampVariance")}
+        currentLabel={title}
+        entityCode={entityCode}
+        ariaLabel={t(locale, "common.breadcrumb")}
       />
+
+      <DetailHeroCard
+        locale={locale}
+        icon="stamp"
+        ariaLabel={t(locale, "common.entitySummary")}
+        title={title}
+        subtitle={t(locale, "ops.reconciliationsBody")}
+        status={row.status}
+        meta={[
+          {
+            id: "period",
+            label: t(locale, "ops.period"),
+            value: row.periodKey,
+            icon: "calendar",
+          },
+          {
+            id: "variance",
+            label: t(locale, "ops.variance"),
+            value: row.variance ?? undefined,
+            icon: "stamp",
+          },
+          {
+            id: "outstanding",
+            label: t(locale, "ops.outstanding"),
+            value: row.outstanding ?? undefined,
+            icon: "inventory",
+          },
+          {
+            id: "org",
+            label: t(locale, "common.organization"),
+            value: row.organizationId,
+            icon: "org",
+            mono: true,
+          },
+        ]}
+      />
+
+      <DetailSummaryStrip
+        ariaLabel={t(locale, "common.keyMetrics")}
+        metrics={[
+          {
+            id: "variance",
+            label: t(locale, "ops.variance"),
+            value: row.variance ?? "—",
+            tone: "primary",
+            icon: "stamp",
+            tabId: "reconciliation-overview",
+          },
+          {
+            id: "outstanding",
+            label: t(locale, "ops.outstanding"),
+            value: row.outstanding ?? "—",
+            tone: "blue",
+            icon: "inventory",
+            tabId: "reconciliation-overview",
+          },
+          {
+            id: "issued",
+            label: t(locale, "ops.declaredIssued"),
+            value: row.declaredIssued ?? "—",
+            tone: "gold",
+            icon: "record",
+            tabId: "reconciliation-overview",
+          },
+        ]}
+      />
+
       <DetailLayout
         main={
-          <DetailPanel title={t(locale, "detail.profile")}>
-            <DetailFieldGrid>
-              <DetailField label={t(locale, "ops.period")} value={row.periodKey} />
-              <DetailField
-                label={t(locale, "ops.declaredIssued")}
-                value={row.declaredIssued ?? "—"}
-              />
-              <DetailField label={t(locale, "ops.used")} value={row.used ?? "—"} />
-              <DetailField
-                label={t(locale, "ops.returned")}
-                value={row.returned ?? "—"}
-              />
-              <DetailField
-                label={t(locale, "ops.destroyed")}
-                value={row.destroyed ?? "—"}
-              />
-              <DetailField
-                label={t(locale, "ops.outstanding")}
-                value={row.outstanding ?? "—"}
-              />
-              <DetailField
-                label={t(locale, "ops.variance")}
-                value={row.variance ?? "—"}
-              />
-              <DetailField
-                label={t(locale, "common.organization")}
-                value={row.organizationId}
-                mono
-              />
-              <DetailField label={t(locale, "ops.notes")} value={row.notes} />
-            </DetailFieldGrid>
+          <DetailPanel
+            id="reconciliation-overview"
+            title={t(locale, "ops.reconciliationOverviewTitle")}
+            tabLabel={t(locale, "detail.overview")}
+            tabIcon="overview"
+          >
+            <DetailOverviewSplit
+              overview={
+                <DetailOverviewCard
+                  title={t(locale, "ops.reconciliationOverviewTitle")}
+                  description={t(locale, "ops.reconciliationOverviewHint")}
+                  icon="stamp"
+                >
+                  <DetailFieldGrid>
+                    <DetailField
+                      icon="calendar"
+                      label={t(locale, "ops.period")}
+                      value={row.periodKey}
+                    />
+                    <DetailField
+                      icon="record"
+                      label={t(locale, "ops.declaredIssued")}
+                      value={row.declaredIssued ?? "—"}
+                    />
+                    <DetailField
+                      icon="stamp"
+                      label={t(locale, "ops.used")}
+                      value={row.used ?? "—"}
+                    />
+                    <DetailField
+                      icon="refresh"
+                      label={t(locale, "ops.returned")}
+                      value={row.returned ?? "—"}
+                    />
+                    <DetailField
+                      icon="shield"
+                      label={t(locale, "ops.destroyed")}
+                      value={row.destroyed ?? "—"}
+                    />
+                    <DetailField
+                      icon="inventory"
+                      label={t(locale, "ops.outstanding")}
+                      value={row.outstanding ?? "—"}
+                    />
+                    <DetailField
+                      icon="stamp"
+                      label={t(locale, "ops.variance")}
+                      value={row.variance ?? "—"}
+                    />
+                    <DetailField
+                      icon="org"
+                      label={t(locale, "common.organization")}
+                      value={row.organizationId}
+                      mono
+                    />
+                    <DetailField
+                      icon="audit"
+                      label={t(locale, "ops.notes")}
+                      value={row.notes}
+                    />
+                  </DetailFieldGrid>
+                </DetailOverviewCard>
+              }
+              lifecycle={
+                <DetailLifecyclePanel
+                  locale={locale}
+                  title={t(locale, "ops.reconciliationLifecycle")}
+                  description={t(locale, "ops.reconciliationLifecycleHint")}
+                  status={row.status}
+                  statusMessage={
+                    <>
+                      {t(locale, "ops.reconciliationStatusCurrently")}{" "}
+                      <strong>{titleCase(row.status ?? "")}</strong>
+                    </>
+                  }
+                >
+                  {canReview ? (
+                    <>
+                      <MutationForm
+                        action={acknowledgeReconciliationAction.bind(null, row.id)}
+                        locale={locale}
+                        className="grid gap-4"
+                      >
+                        <Field label={t(locale, "ops.notes")}>
+                          <input className="field" name="notes" autoComplete="off" />
+                        </Field>
+                        <SubmitButton locale={locale} variant="secondary">
+                          {t(locale, "ops.acknowledge")}
+                        </SubmitButton>
+                      </MutationForm>
+                      <MutationForm
+                        action={resolveReconciliationAction.bind(null, row.id)}
+                        locale={locale}
+                        className="grid gap-4"
+                      >
+                        <Field label={t(locale, "common.reason")}>
+                          <input className="field" name="notes" required autoComplete="off" />
+                        </Field>
+                        <SubmitButton locale={locale}>{t(locale, "ops.resolve")}</SubmitButton>
+                      </MutationForm>
+                    </>
+                  ) : closed ? (
+                    <p>{t(locale, "ops.closedHint")}</p>
+                  ) : null}
+                </DetailLifecyclePanel>
+              }
+            />
           </DetailPanel>
-        }
-        aside={
-          <LifecycleAside locale={locale} title={t(locale, "ops.review")}>
-            {canReview ? (
-              <>
-                <MutationForm
-                  action={acknowledgeReconciliationAction.bind(null, row.id)}
-                  locale={locale}
-                  className="grid gap-4"
-                >
-                  <Field label={t(locale, "ops.notes")}>
-                    <input className="field" name="notes" autoComplete="off" />
-                  </Field>
-                  <SubmitButton locale={locale} variant="secondary">
-                    {t(locale, "ops.acknowledge")}
-                  </SubmitButton>
-                </MutationForm>
-                <MutationForm
-                  action={resolveReconciliationAction.bind(null, row.id)}
-                  locale={locale}
-                  className="grid gap-4"
-                >
-                  <Field label={t(locale, "common.reason")}>
-                    <input className="field" name="notes" required autoComplete="off" />
-                  </Field>
-                  <SubmitButton locale={locale}>{t(locale, "ops.resolve")}</SubmitButton>
-                </MutationForm>
-              </>
-            ) : closed ? (
-              <p>{t(locale, "ops.closedHint")}</p>
-            ) : null}
-          </LifecycleAside>
         }
       />
     </>

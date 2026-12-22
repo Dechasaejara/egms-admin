@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { StampTransitionBulkForm } from "@/features/stamps/components/StampTransitionForm";
-import { LifecycleAside } from "@/components/ui/LifecycleAside";
 import { t, type Locale } from "@/lib/i18n";
 import {
   isControlStampTransition,
@@ -38,12 +37,12 @@ export function StampLifecyclePanel({
   if (!legal.length) {
     if (normalizeStatus(status) === "PULLED") {
       return (
-        <LifecycleAside locale={locale} title={t(locale, "inventory.lifecycle")}>
-          <p className="text-sm text-ink-soft">{t(locale, "inventory.pulledAsideEmpty")}</p>
-        </LifecycleAside>
+        <p className="text-sm text-ink-soft">{t(locale, "inventory.pulledAsideEmpty")}</p>
       );
     }
-    return null;
+    return (
+      <p className="text-sm text-ink-soft">{t(locale, "inventory.noTransitions")}</p>
+    );
   }
 
   const forward = legal.filter((kind) => !isControlStampTransition(kind));
@@ -54,11 +53,7 @@ export function StampLifecyclePanel({
   }
 
   return (
-    <LifecycleAside
-      locale={locale}
-      title={t(locale, "inventory.lifecycle")}
-      description={t(locale, "inventory.lifecycleHint")}
-    >
+    <>
       {forward.map((kind) => (
         <StampTransitionBulkForm
           key={kind}
@@ -79,6 +74,6 @@ export function StampLifecyclePanel({
           needsReason
         />
       ))}
-    </LifecycleAside>
+    </>
   );
 }

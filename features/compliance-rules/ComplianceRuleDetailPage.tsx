@@ -6,14 +6,19 @@ import { getComplianceRuleForFeature } from "@/features/compliance-rules/api";
 import { ComplianceRuleExpressionSummary } from "@/features/compliance-rules/components/ComplianceRuleExpressionSummary";
 import { EditComplianceRuleForm } from "@/features/compliance-rules/forms/ComplianceRuleForms";
 import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailOverviewCard,
+  DetailSummaryStrip,
+} from "@/components/ds-next";
+import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
-import { StatusBadge } from "@/components/ui/StatusBadge";
+import { titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { queryRecord, type FeatureResult } from "@/lib/query";
 
@@ -46,47 +51,142 @@ export async function ComplianceRuleDetailPage({
   }
 
   const item = model.data;
+  const title = item.name ?? item.code;
+  const enabledLabel =
+    item.enabled !== false ? t(locale, "compliance.ruleEnabled") : "—";
 
   return (
     <>
-      <PageHeader locale={locale} title={item.name ?? item.code} />
+      <DetailBreadcrumbBar
+        backHref="/compliance-rules"
+        parentLabel={t(locale, "nav.complianceRules")}
+        currentLabel={title}
+        entityCode={item.code}
+        ariaLabel={t(locale, "common.breadcrumb")}
+      />
+
+      <DetailHeroCard
+        locale={locale}
+        icon="shield"
+        ariaLabel={t(locale, "common.entitySummary")}
+        title={title}
+        subtitle={t(locale, "compliance.rulesBody")}
+        verified={item.enabled !== false}
+        verifiedLabel={t(locale, "compliance.ruleEnabled")}
+        meta={[
+          {
+            id: "code",
+            label: t(locale, "common.code"),
+            value: item.code,
+            icon: "record",
+            mono: true,
+          },
+          {
+            id: "category",
+            label: t(locale, "compliance.ruleCategory"),
+            value: item.category,
+            icon: "audit",
+          },
+          {
+            id: "severity",
+            label: t(locale, "verification.severity"),
+            value: item.severity,
+            icon: "shield",
+          },
+          {
+            id: "enabled",
+            label: t(locale, "compliance.ruleEnabled"),
+            value: enabledLabel,
+            icon: "check",
+          },
+        ]}
+      />
+
+      <DetailSummaryStrip
+        ariaLabel={t(locale, "common.keyMetrics")}
+        metrics={[
+          {
+            id: "severity",
+            label: t(locale, "verification.severity"),
+            value: item.severity ?? "—",
+            tone: "primary",
+            icon: "shield",
+            tabId: "rule-overview",
+          },
+          {
+            id: "category",
+            label: t(locale, "compliance.ruleCategory"),
+            value: item.category ?? "—",
+            tone: "blue",
+            icon: "audit",
+            tabId: "rule-overview",
+          },
+        ]}
+      />
 
       <DetailLayout
         main={
           <>
-            <DetailPanel title={t(locale, "detail.profile")}>
-              <DetailFieldGrid>
-                <DetailField label={t(locale, "common.code")} value={item.code} mono />
-                <DetailField label={t(locale, "common.name")} value={item.name} />
-                <DetailField
-                  label={t(locale, "admin.ruleCategory")}
-                  value={item.category}
-                />
-                <DetailField
-                  label={t(locale, "verification.severity")}
-                  value={
-                    item.severity ? (
-                      <StatusBadge status={item.severity} locale={locale} />
-                    ) : undefined
-                  }
-                />
-                <DetailField
-                  label={t(locale, "admin.enabled")}
-                  value={
-                    item.enabled !== false ? t(locale, "admin.enabled") : "—"
-                  }
-                />
-              </DetailFieldGrid>
+            <DetailPanel
+              id="rule-overview"
+              title={t(locale, "detail.overview")}
+              tabLabel={t(locale, "detail.overview")}
+              tabIcon="overview"
+            >
+              <DetailOverviewCard
+                title={t(locale, "compliance.rulesTitle")}
+                description={t(locale, "compliance.rulesBody")}
+                icon="shield"
+              >
+                <DetailFieldGrid>
+                  <DetailField
+                    icon="record"
+                    label={t(locale, "common.code")}
+                    value={item.code}
+                    mono
+                  />
+                  <DetailField
+                    icon="record"
+                    label={t(locale, "common.name")}
+                    value={item.name}
+                  />
+                  <DetailField
+                    icon="audit"
+                    label={t(locale, "compliance.ruleCategory")}
+                    value={item.category}
+                  />
+                  <DetailField
+                    icon="shield"
+                    label={t(locale, "verification.severity")}
+                    value={item.severity ? titleCase(item.severity) : undefined}
+                  />
+                  <DetailField
+                    icon="check"
+                    label={t(locale, "compliance.ruleEnabled")}
+                    value={enabledLabel}
+                  />
+                </DetailFieldGrid>
+              </DetailOverviewCard>
             </DetailPanel>
-            <DetailPanel title={t(locale, "admin.ruleExpression")}>
+
+            <DetailPanel
+              id="rule-expression"
+              title={t(locale, "compliance.ruleExpression")}
+              tabLabel={t(locale, "compliance.ruleExpression")}
+              tabIcon="audit"
+            >
               <ComplianceRuleExpressionSummary locale={locale} rule={item} />
             </DetailPanel>
+
+            <DetailPanel
+              id="rule-edit"
+              title={t(locale, "common.update")}
+              tabLabel={t(locale, "common.editEntity")}
+              tabIcon="edit"
+            >
+              <EditComplianceRuleForm locale={locale} rule={item} />
+            </DetailPanel>
           </>
-        }
-        aside={
-          <DetailPanel title={t(locale, "common.update")} tone="aside">
-            <EditComplianceRuleForm locale={locale} rule={item} />
-          </DetailPanel>
         }
       />
     </>
