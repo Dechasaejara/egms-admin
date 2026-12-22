@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { artboardSize } from "@/lib/cap-designer/layout";
 import { formatPhysicalSizeLabel, previewAspectRatio } from "@/lib/cap-designer/physical-size";
 import { CANVAS_BG_MODES, type CanvasBgMode } from "@/lib/cap-designer/print-tokens";
 import type { CapDesignState } from "@/lib/cap-designer/types";
@@ -43,7 +42,6 @@ export function CapDesignerCanvasPanel({
   onToggleArtboardCard: () => void;
   onCanvasBgChange: (mode: CanvasBgMode) => void;
 }) {
-  const size = artboardSize(design.format);
   const isSticker = design.format === "sticker";
   const viewportRef = useRef<HTMLDivElement>(null);
   const artboardRef = useRef<HTMLDivElement>(null);

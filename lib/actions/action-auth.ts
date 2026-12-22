@@ -16,7 +16,6 @@ import {
   canManagePayments,
   canManagePrintPool,
   canOperateProductionLine,
-  canOrderStamps,
   canReadAdminAudit,
   canRegisterFactoryDevice,
   canSubmitCipWindows,

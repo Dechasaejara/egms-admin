@@ -23,7 +23,6 @@ export function OverviewStampStatusChart({
   selectedStatus?: string;
   total: number;
 }) {
-  const denominator = total > 0 ? total : 1;
   const data = rows
     .filter((row) => row.count > 0)
     .map((row) => ({

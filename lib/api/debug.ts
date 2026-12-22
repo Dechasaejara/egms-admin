@@ -6,7 +6,6 @@ import {
   keycloakDebugLoggingEnabled,
   logKeycloakToConsole,
   parseKeycloakRequestBody,
-  parseKeycloakResponseLog,
   redactKeycloakUrl,
 } from "@/lib/auth/keycloak-debug-log";
 

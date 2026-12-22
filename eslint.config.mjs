@@ -17,13 +17,24 @@ const eslintConfig = defineConfig([
     // Node dev/tooling scripts (not app bundles).
     "scripts/**",
   ]),
-  // Shell/theme/form prop↔state sync in effects is intentional pending gradual React Compiler migration.
   {
     plugins: {
       "react-hooks": reactHooks,
     },
     rules: {
-      "react-hooks/set-state-in-effect": "warn",
+      // Shell/theme/form prop↔state sync in effects is intentional pending gradual React Compiler migration.
+      "react-hooks/set-state-in-effect": "off",
+      // Server Action / Next signatures keep unused prev-state and FormData params; `_` marks them intentional.
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          args: "after-used",
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+          ignoreRestSiblings: true,
+        },
+      ],
     },
   },
 ]);

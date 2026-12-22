@@ -13,8 +13,6 @@ export function LoginPanelFrame({
   children: ReactNode;
 }) {
   const appName = name ?? t(locale, "app.name");
-  const product = t(locale, "app.product");
-
 
   return (
     <div className="login-shell login-shell--minimal">

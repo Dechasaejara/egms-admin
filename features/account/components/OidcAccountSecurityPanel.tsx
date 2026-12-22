@@ -50,7 +50,6 @@ export function OidcAccountSecurityPanel({ locale }: { locale: Locale }) {
 
     handledRef.current = true;
     setBusy(true);
-    const redirectUri = oidcAccountSecurityRedirectUrl(window.location.origin);
 
     void (async () => {
       try {

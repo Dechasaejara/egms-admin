@@ -8,7 +8,7 @@ import { BilingualName } from "@/components/ui/Bilingual";
 import { CreateLink } from "@/components/ui/Button";
 import { PageBreadcrumb } from "@/components/ui/PageBreadcrumb";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { t, type Locale } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
 
 export type PageNewButton = {
   href: string;

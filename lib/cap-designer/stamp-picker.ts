@@ -13,12 +13,3 @@ export function stampsForDesignerPicker(
   const withoutUid = scoped.filter((row) => !row.uid?.trim());
   return [...withUid, ...withoutUid].slice(0, limit);
 }
-
-export function resolveDesignerStampSelection(
-  stamps: Stamp[],
-  stampId?: string,
-  productId?: string,
-): Stamp | undefined {
-  if (!stampId) return undefined;
-  return stamps.find((row) => row.id === stampId);
-}

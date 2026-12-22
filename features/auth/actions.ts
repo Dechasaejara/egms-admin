@@ -7,7 +7,7 @@ import { ApiError } from "@/lib/api/client";
 import { canAccessAdminPortal } from "@/lib/auth/permissions";
 import { safeRedirectPath } from "@/lib/auth/access-token";
 import { normalizeLoginTokens } from "@/lib/auth-tokens";
-import { getAccessTokenForLogout, getSession } from "@/lib/dal";
+import { getAccessTokenForLogout } from "@/lib/dal";
 import { rethrowIfNext } from "@/lib/query";
 import { isPermanentAuthRejection } from "@/lib/auth/permanent-auth-rejection";
 import {
