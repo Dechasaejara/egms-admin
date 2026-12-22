@@ -7,7 +7,7 @@ import {
   reviewLicenseAction,
   submitLicenseAction,
   withdrawLicenseAction,
-} from "@/lib/actions/licenses";
+} from "@/features/licenses/actions";
 import { getOrganization } from "@/lib/api/organizations";
 import { listStorageObjects } from "@/lib/api/storage";
 import type {
@@ -49,7 +49,7 @@ import { formatDate, titleCase } from "@/lib/format";
 import { licenseTypeLabel, t, type Locale } from "@/lib/i18n";
 import { isImporterOrg } from "@/lib/org-type";
 import { query, queryRecord, type FeatureResult, type QueryResult } from "@/lib/query";
-import { licenseApplicationActions, normalizeStatus } from "@/lib/workflow";
+import { licenseApplicationActions, normalizeStatus } from "@/features/workflows/workflow";
 
 type LicenseApplicationDetailModel = {
   application: LicenseApplication;

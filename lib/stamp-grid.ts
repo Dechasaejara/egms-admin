@@ -6,7 +6,7 @@ import type {
   Stamp,
   StampOrder,
 } from "@/lib/api/types";
-import { verificationExpressionDefaults } from "@/lib/compliance-rule-form";
+import { verificationExpressionDefaults } from "@/features/compliance-rules/compliance-rule-form";
 import { t, type Locale } from "@/lib/i18n";
 import { batchesFromStampOrder } from "@/lib/uid-batch";
 

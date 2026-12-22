@@ -1,7 +1,7 @@
 import {
   createExciseTariffAction,
   updateExciseTariffAction,
-} from "@/lib/actions/excise-tariffs";
+} from "@/features/excise-tariffs/actions";
 import type { AdminReferenceRow } from "@/lib/api/types";
 import { BilingualName, Field } from "@/components/ui/Bilingual";
 import { DateField } from "@/components/ui/DateField";

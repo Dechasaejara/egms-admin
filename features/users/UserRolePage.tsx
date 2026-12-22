@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { removeRoleAction } from "@/lib/actions/users";
+import { removeRoleAction } from "@/features/users/actions";
 import { listAdminRoles } from "@/lib/api/admin";
 import type { AuthUser } from "@/lib/api/types";
-import { getUser } from "@/lib/api/users";
+import { getUser } from "@/features/users/api";
 import { displayName, hasAdminSystem } from "@/lib/auth/permissions";
 import {
   DetailBreadcrumbBar,
@@ -23,7 +23,7 @@ import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageFailure } from "@/components/ui/QueryState";
 import { t, type Locale } from "@/lib/i18n";
 import { query, queryRecord } from "@/lib/query";
-import { assignedRoles } from "@/lib/user-roles";
+import { assignedRoles } from "@/features/users/user-roles";
 
 export async function UserRolePage({
   locale,

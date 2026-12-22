@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { assignRolesAction } from "@/lib/actions/users";
+import { assignRolesAction } from "@/features/users/actions";
 import type { AdminPermission, Organization } from "@/lib/api/types";
 import { geoLabel } from "@/components/ui/Bilingual";
 import { DropdownField } from "@/components/ui/Dropdown";

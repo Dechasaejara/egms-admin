@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ApiError } from "@/lib/api/client";
-import { exportAuditEvents } from "@/lib/api/audit";
-import { isAuditDateRangeValid } from "@/lib/audit-query";
+import { exportAuditEvents } from "@/features/audit/api";
+import { isAuditDateRangeValid } from "@/features/audit/audit-query";
 import { canAccessAdminPortal, canReadAdminAudit } from "@/lib/auth/permissions";
 import { getSession, withAccessToken } from "@/lib/dal";
 

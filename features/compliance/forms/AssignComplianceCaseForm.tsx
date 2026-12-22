@@ -1,4 +1,4 @@
-import { assignComplianceCaseAction } from "@/lib/actions/compliance";
+import { assignComplianceCaseAction } from "@/features/compliance/actions";
 import { lifecycleFormClass } from "@/components/ui/LifecycleAside";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { TextField } from "@/components/ui/TextField";

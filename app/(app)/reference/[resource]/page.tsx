@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { ReferenceListPage } from "@/features/reference/ReferenceListPage";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
-import { isReferenceSlug } from "@/lib/reference-resources";
+import { isReferenceSlug } from "@/features/reference/reference-resources";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.

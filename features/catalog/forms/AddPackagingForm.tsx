@@ -1,4 +1,4 @@
-import { addPackagingAction } from "@/lib/actions/products";
+import { addPackagingAction } from "@/features/catalog/actions";
 import { DropdownField } from "@/components/ui/Dropdown";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { TextField } from "@/components/ui/TextField";

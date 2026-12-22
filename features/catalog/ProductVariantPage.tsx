@@ -19,7 +19,7 @@ import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { localizedLabel } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
-import { normalizeStatus } from "@/lib/workflow";
+import { normalizeStatus } from "@/features/workflows/workflow";
 
 export async function ProductVariantPage({
   locale,

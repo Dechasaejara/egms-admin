@@ -16,7 +16,7 @@ import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import type { Facility } from "@/lib/api/types";
 import { canApproveStamps, canOrderStamps } from "@/lib/auth/permissions";
 import type { AuthUser } from "@/lib/api/types";
-import { normalizeStatus } from "@/lib/workflow";
+import { normalizeStatus } from "@/features/workflows/workflow";
 import { t, type Locale } from "@/lib/i18n";
 
 export function StampReturnRequestPanel({

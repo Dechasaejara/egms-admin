@@ -17,7 +17,7 @@ import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import {
   FIELD_OFFICER_LIST_STATUSES,
   type FieldOfficersListUrlQuery,
-} from "@/lib/field-officers-list-query";
+} from "@/features/field-officers/field-officers-list-query";
 
 export type FieldOfficersListGridModel = {
   rows: AuthUser[];

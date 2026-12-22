@@ -1,5 +1,4 @@
 import "server-only";
-
 import { listFacilities } from "@/lib/api/facilities";
 import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import {
@@ -8,12 +7,8 @@ import {
   listCipWindows,
   listMaintenanceWindows,
 } from "@/lib/api/platform";
+import { listSchedulesQuerySchema, scheduleWindowSchema, type ListSchedulesQuery } from "@/features/schedules/schemas";
 import type { Facility, ScheduleWindow } from "@/lib/api/types";
-import {
-  listSchedulesQuerySchema,
-  scheduleWindowSchema,
-  type ListSchedulesQuery,
-} from "@/features/schedules/schemas";
 
 function logScheduleParseFailure(scope: string, error: unknown) {
   console.error(`Schedule ${scope} failed schema parse`, error);

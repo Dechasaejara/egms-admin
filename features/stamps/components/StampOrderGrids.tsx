@@ -8,7 +8,7 @@ import { t, type Locale } from "@/lib/i18n";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import { stampBatchPath } from "@/lib/stamp-nav";
 import { findItemIdForBatch, findStampOrderItem, stampOrderItemId } from "@/lib/stamp-order";
-import { remainingIssueQty } from "@/lib/workflow";
+import { remainingIssueQty } from "@/features/workflows/workflow";
 
 export function StampOrderItemsGrid({
   locale,

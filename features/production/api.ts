@@ -1,18 +1,9 @@
 import "server-only";
-
 import { getMarkingTypes, getPorts } from "@/lib/api/reference";
 import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
-import {
-  listAllFacilities,
-  listAllProducts,
-  listAllStamps,
-} from "@/lib/platform-lists";
+import { listAllFacilities, listAllProducts, listAllStamps } from "@/lib/platform-lists";
+import { PRODUCTION_STAMP_STATUSES, listProductionQuerySchema, type ListProductionQuery } from "@/features/production/schemas";
 import type { Stamp } from "@/lib/api/types";
-import {
-  PRODUCTION_STAMP_STATUSES,
-  listProductionQuerySchema,
-  type ListProductionQuery,
-} from "@/features/production/schemas";
 
 export async function listProductionStampsForFeature(
   token: string,

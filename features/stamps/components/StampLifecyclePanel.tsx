@@ -8,7 +8,7 @@ import {
   normalizeStatus,
   visibleStampTransitions,
   type StampTransitionKind,
-} from "@/lib/workflow";
+} from "@/features/workflows/workflow";
 
 export function StampLifecyclePanel({
   locale,

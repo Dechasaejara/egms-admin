@@ -2,7 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { getProfileWithRetry } from "@/lib/api/auth";
+import { getProfileWithRetry } from "@/features/auth/api";
 import {
   isPermanentAuthRejection,
   permanentAuthRejectionLoginError,

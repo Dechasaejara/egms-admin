@@ -37,7 +37,7 @@ import {
   parseStampBatchesListUrlQuery,
   parseStampOrdersListUrlQuery,
 } from "@/features/stamps/list-query";
-import { legalStampTransitions, stampOrderActions } from "@/lib/workflow";
+import { legalStampTransitions, stampOrderActions } from "@/features/workflows/workflow";
 
 const CONTRACT_STAMP_ORDER_STATUSES = [
   "DRAFT",

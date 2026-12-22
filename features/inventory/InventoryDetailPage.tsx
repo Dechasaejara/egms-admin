@@ -12,14 +12,14 @@ import type { AuthUser, StampTimelineEntry } from "@/lib/api/types";
 import { getOrganization } from "@/lib/api/organizations";
 import { getProduct } from "@/lib/api/products";
 import { getFacility, listFacilities } from "@/lib/api/facilities";
-import { StampLifecyclePanel } from "@/components/stamps/StampLifecyclePanel";
-import { StampPulledNotice } from "@/components/stamps/StampPulledNotice";
+import { StampLifecyclePanel } from "@/features/stamps/components/StampLifecyclePanel";
+import { StampPulledNotice } from "@/features/stamps/components/StampPulledNotice";
 import { isPrintPoolLockedStampStatus } from "@/lib/factory-print-path";
 import {
   StampReturnRequestPanel,
   StampReturnWorkflowPanel,
-} from "@/components/stamps/StampDetailReturnPanel";
-import { stampOrderItemTitle } from "@/components/stamps/StampOrderGrids";
+} from "@/features/stamps/components/StampDetailReturnPanel";
+import { stampOrderItemTitle } from "@/features/stamps/components/StampOrderGrids";
 import {
   DetailBreadcrumbBar,
   DetailHeroCard,
@@ -50,7 +50,7 @@ import type { Locale } from "@/lib/i18n";
 import { query, queryRecord } from "@/lib/query";
 import { loadStampBatchContext } from "@/lib/stamp-order-context";
 import { stampBatchPath, stampOrderPath } from "@/lib/stamp-nav";
-import { canRequestReturn } from "@/lib/workflow";
+import { canRequestReturn } from "@/features/workflows/workflow";
 
 export async function InventoryDetailPage({
   locale,

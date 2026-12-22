@@ -1,5 +1,5 @@
 import { upsertConfigAction } from "@/lib/actions/admin";
-import { SystemConfigValueFields } from "@/components/forms/SystemConfigValueFields";
+import { SystemConfigValueFields } from "@/features/system-config/forms/SystemConfigValueFields";
 import { Field } from "@/components/ui/Bilingual";
 import {
   FormGrid,
@@ -11,7 +11,7 @@ import {
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import type { SystemConfig } from "@/lib/api/types";
 import { t, type Locale } from "@/lib/i18n";
-import { isConfigRedacted } from "@/lib/system-config";
+import { isConfigRedacted } from "@/features/system-config/system-config";
 
 export function EditSystemConfigForm({
   locale,

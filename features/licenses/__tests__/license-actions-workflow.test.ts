@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { issuedLicenseActions, licenseApplicationActions } from "@/lib/workflow";
+import { issuedLicenseActions, licenseApplicationActions } from "@/features/workflows/workflow";
 
 describe("licenseApplicationActions contract workflow", () => {
   it("lets DRAFT submit or withdraw", () => {

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { Map as LeafletMap } from "leaflet";
-import type { VerificationScanPoint } from "@/lib/verification-analytics-normalize";
+import type { VerificationScanPoint } from "@/features/verification/verification-analytics-normalize";
 import { t, type Locale } from "@/lib/i18n";
 
 const OSM_ATTR =

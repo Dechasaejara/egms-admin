@@ -11,7 +11,7 @@ import {
 } from "@/lib/validation/uid-policy";
 import { sanitizeUidComponentsForCreate } from "@/lib/validation/uid-components";
 import { t, type Locale } from "@/lib/i18n";
-import { systemConfigValueKind } from "@/lib/system-config";
+import { systemConfigValueKind } from "@/features/system-config/system-config";
 import { isValidEgmsUsername } from "@/lib/validation/username";
 
 function mergeResults(

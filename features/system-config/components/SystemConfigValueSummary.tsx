@@ -12,7 +12,7 @@ import {
   retentionDaysFromValue,
   scalarDisplayValue,
   systemConfigValueKind,
-} from "@/lib/system-config";
+} from "@/features/system-config/system-config";
 import {
   DetailField,
   DetailFieldGrid,

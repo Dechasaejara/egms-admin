@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { attachLicenseApplicationDocumentsAction } from "@/lib/actions/licenses";
+import { attachLicenseApplicationDocumentsAction } from "@/features/licenses/actions";
 import {
   completeStorageUploadAction,
   initStorageUploadAction,

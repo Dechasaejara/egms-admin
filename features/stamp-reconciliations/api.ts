@@ -1,13 +1,5 @@
 import "server-only";
-
-import type { Paginated, StampReconciliation } from "@/lib/api/types";
-import {
-  acknowledgeStampReconciliation,
-  listOrganizationStampReconciliations,
-  listStampReconciliations,
-  resolveStampReconciliation,
-  runStampReconciliations,
-} from "@/lib/api/stamp-reconciliations";
+import { apiListAll, apiRequest } from "@/lib/api/client";
 import {
   acknowledgeReconciliationInputSchema,
   listStampReconciliationsQuerySchema,
@@ -17,6 +9,56 @@ import {
   type ListStampReconciliationsQuery,
   type ResolveReconciliationInputValue,
 } from "@/features/stamp-reconciliations/schemas";
+import type { StampReconciliation, Paginated } from "@/lib/api/types";
+
+export function listOrganizationStampReconciliations(
+  token: string,
+  organizationId: string,
+) {
+  return apiListAll<StampReconciliation>(
+    `/organizations/${organizationId}/stamp-reconciliations`,
+    { token },
+  );
+}
+
+export function listStampReconciliations(
+  token: string,
+  filters: { status?: string } = {},
+) {
+  return apiListAll<StampReconciliation>("/admin/stamp-reconciliations", {
+    token,
+    query: filters,
+  });
+}
+
+export function runStampReconciliations(token: string) {
+  return apiRequest<unknown>("/admin/stamp-reconciliations/run", {
+    method: "POST",
+    token,
+  });
+}
+
+export function acknowledgeStampReconciliation(
+  token: string,
+  id: string,
+  notes?: string,
+) {
+  return apiRequest<StampReconciliation>(
+    `/admin/stamp-reconciliations/${id}/acknowledge`,
+    { method: "POST", token, body: notes ? { notes } : {} },
+  );
+}
+
+export function resolveStampReconciliation(
+  token: string,
+  id: string,
+  notes?: string,
+) {
+  return apiRequest<StampReconciliation>(
+    `/admin/stamp-reconciliations/${id}/resolve`,
+    { method: "POST", token, body: notes ? { notes } : {} },
+  );
+}
 
 function logReconciliationParseFailure(scope: string, error: unknown) {
   console.error(`Stamp reconciliation ${scope} failed schema parse`, error);
@@ -148,10 +190,3 @@ export function resolveStampReconciliationForFeature(
   return resolveStampReconciliation(token, id, parsed.notes);
 }
 
-export {
-  acknowledgeStampReconciliation,
-  listOrganizationStampReconciliations,
-  listStampReconciliations,
-  resolveStampReconciliation,
-  runStampReconciliations,
-};

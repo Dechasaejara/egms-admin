@@ -6,9 +6,9 @@ import {
   startProductionRunAction,
 } from "@/lib/actions/production-runs";
 import type { AuthUser } from "@/lib/api/types";
-import { CompleteProductionRunForm } from "@/components/forms/CompleteProductionRunForm";
+import { CompleteProductionRunForm } from "@/features/facilities/forms/CompleteProductionRunForm";
 import { loadFacilityProductionRunModel } from "@/features/facilities/load-facility-production-run";
-import { ProductionRunReconciliationPanel } from "@/components/production/ProductionRunReconciliationPanel";
+import { ProductionRunReconciliationPanel } from "@/features/production/components/ProductionRunReconciliationPanel";
 import {
   DetailBreadcrumbBar,
   DetailHeroCard,
@@ -32,7 +32,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import { formatDate, formatQty, titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
-import { productionRunActions } from "@/lib/workflow";
+import { productionRunActions } from "@/features/workflows/workflow";
 
 export async function FacilityProductionRunPage({
   locale,

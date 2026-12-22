@@ -26,7 +26,7 @@ import {
   resolveActionUser,
 } from "@/lib/actions/action-auth";
 import { runMutation, type ActionState } from "@/lib/actions/state";
-import { broadcastWindowError } from "@/lib/broadcast";
+import { broadcastWindowError } from "@/features/broadcasts/broadcast";
 import { addisLocalToIso } from "@/lib/datetime";
 
 function optionalText(formData: FormData, name: string) {

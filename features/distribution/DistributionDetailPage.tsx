@@ -31,7 +31,7 @@ import { titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query, queryRecord, type FeatureResult } from "@/lib/query";
-import { normalizeStatus } from "@/lib/workflow";
+import { normalizeStatus } from "@/features/workflows/workflow";
 
 type DistributionDetailModel = {
   organizationId: string;

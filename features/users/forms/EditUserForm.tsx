@@ -1,5 +1,5 @@
 import { USER_TYPES } from "@/lib/api/types";
-import { updateUserAction } from "@/lib/actions/users";
+import { updateUserAction } from "@/features/users/actions";
 import type { AuthUser } from "@/lib/api/types";
 import { DropdownField } from "@/components/ui/Dropdown";
 import {

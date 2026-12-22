@@ -1,8 +1,8 @@
 import "server-only";
 
 import type { AuthUser } from "@/lib/api/types";
-import { StampOpsPanel } from "@/components/forms/StampOpsPanel";
-import { stampOrderCreateGrid } from "@/components/forms/stampOrderCreateGrid";
+import { StampOpsPanel } from "@/features/stamps/components/StampOpsPanel";
+import { stampOrderCreateGrid } from "@/features/stamps/forms/stampOrderCreateGrid";
 import { CreateModal } from "@/components/ui/CreateModal";
 import { PageEmptyState, PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";

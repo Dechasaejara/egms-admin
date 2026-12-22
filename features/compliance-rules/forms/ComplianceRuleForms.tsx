@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { upsertComplianceRuleAction } from "@/lib/actions/compliance-rules-admin";
+import { upsertComplianceRuleAction } from "@/features/compliance-rules/actions";
 import type { ComplianceRule } from "@/lib/api/types";
 import {
   GeneralRuleExpressionFields,

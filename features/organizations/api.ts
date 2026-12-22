@@ -1,18 +1,17 @@
 import "server-only";
-
 import {
   createOrganization,
   getOrganization,
   listOrganizationsPage,
   type CreateOrganizationInput,
 } from "@/lib/api/organizations";
-import type { Organization, Paginated } from "@/lib/api/types";
 import {
   createOrganizationInputSchema,
   listOrganizationsQuerySchema,
   organizationSchema,
   type ListOrganizationsQuery,
 } from "@/features/organizations/schemas";
+import type { Organization, Paginated } from "@/lib/api/types";
 
 function logOrganizationParseFailure(scope: string, error: unknown) {
   console.error(`Organization ${scope} failed schema parse`, error);

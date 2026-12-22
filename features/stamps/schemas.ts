@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { STAMP_LIST_STATUSES, STAMP_RETURN_LIST_STATUSES } from "@/lib/inventory-list";
+import { STAMP_LIST_STATUSES, STAMP_RETURN_LIST_STATUSES } from "@/features/inventory/inventory-list";
 import { STAMP_ORDER_LIST_STATUSES } from "@/lib/stamp-orders-list";
 import { STAMP_RETURN_REASON_CODES } from "@/lib/api/types";
-import { STAMP_LIFECYCLE_RAIL } from "@/lib/workflow";
+import { STAMP_LIFECYCLE_RAIL } from "@/features/workflows/workflow";
 
 /**
  * Sibling `egms-docs` was unavailable. Values follow live list helpers,

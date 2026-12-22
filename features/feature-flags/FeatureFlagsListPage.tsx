@@ -10,7 +10,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { featureFlagEffectKey } from "@/lib/feature-flag-effects";
+import { featureFlagEffectKey } from "@/features/feature-flags/feature-flag-effects";
 import { t, type Locale } from "@/lib/i18n";
 import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { toServerPagination } from "@/lib/list-pagination";

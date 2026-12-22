@@ -3,7 +3,7 @@ import {
   approveFacilityAction,
   closeFacilityAction,
   suspendFacilityAction,
-} from "@/lib/actions/facilities";
+} from "@/features/facilities/actions";
 import { CreateProductionLineForm } from "@/features/facilities/forms/CreateProductionLineForm";
 import { FacilityEditButton } from "@/features/facilities/forms/FacilityEditButton";
 import type { FacilityDetailModel } from "@/features/facilities/load-facility-detail";
@@ -33,7 +33,7 @@ import { formatDate, titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import type { QueryResult } from "@/lib/query";
-import { facilityActions, normalizeStatus } from "@/lib/workflow";
+import { facilityActions, normalizeStatus } from "@/features/workflows/workflow";
 
 function formatGps(latitude?: number, longitude?: number) {
   if (latitude == null || longitude == null) return undefined;

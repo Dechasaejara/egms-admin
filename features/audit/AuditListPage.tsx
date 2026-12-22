@@ -15,7 +15,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import {
   isAuditDateRangeValid,
   isAuditListOffsetAllowed,
-} from "@/lib/audit-query";
+} from "@/features/audit/audit-query";
 import { formatDate } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";

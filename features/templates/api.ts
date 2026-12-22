@@ -1,12 +1,7 @@
 import "server-only";
-
 import { listAdminReference, listNotificationTemplates } from "@/lib/api/admin";
+import { listTemplatesQuerySchema, notificationTemplateSchema, type ListTemplatesQuery } from "@/features/templates/schemas";
 import type { NotificationTemplate, Paginated } from "@/lib/api/types";
-import {
-  listTemplatesQuerySchema,
-  notificationTemplateSchema,
-  type ListTemplatesQuery,
-} from "@/features/templates/schemas";
 
 function logTemplateParseFailure(scope: string, error: unknown) {
   console.error(`Notification template ${scope} failed schema parse`, error);

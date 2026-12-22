@@ -1,4 +1,4 @@
-import { updateSuspiciousReportAction } from "@/lib/actions/compliance";
+import { updateSuspiciousReportAction } from "@/features/compliance/actions";
 import { DropdownField } from "@/components/ui/Dropdown";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { SUSPICIOUS_REPORT_STATUSES } from "@/features/compliance/schemas";

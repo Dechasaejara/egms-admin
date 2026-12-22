@@ -1,5 +1,4 @@
 import "server-only";
-
 import { getOrganizationTypes } from "@/lib/api/organizations";
 import { getRegions } from "@/lib/api/reference";
 import type { GeoNode, OrganizationType } from "@/lib/api/types";

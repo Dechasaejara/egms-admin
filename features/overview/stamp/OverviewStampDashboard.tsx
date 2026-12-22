@@ -33,7 +33,7 @@ import {
   overviewStampShare,
   resolveOverviewStampOrganizationId,
   type OverviewStampDashboardModel,
-} from "@/lib/overview-stamp-dashboard";
+} from "@/features/overview/overview-stamp-dashboard";
 import { stampListOrganizationParam } from "@/lib/stamp-list-organization.server";
 import { queryStampScopeOrganizations } from "@/lib/stamps/scope-organizations";
 

@@ -1,22 +1,18 @@
 import "server-only";
-
 import {
   createFacility,
   getFacility,
   listFacilitiesPage,
   type CreateFacilityInput,
 } from "@/lib/api/facilities";
-import {
-  HEADER_ORGANIZATION_PAGE_SIZE,
-  listOrganizationsForHeader,
-} from "@/lib/api/organizations";
-import type { Facility, Paginated } from "@/lib/api/types";
+import { HEADER_ORGANIZATION_PAGE_SIZE, listOrganizationsForHeader } from "@/lib/api/organizations";
 import {
   createFacilityInputSchema,
   listFacilitiesQuerySchema,
   facilitySchema,
   type ListFacilitiesQuery,
 } from "@/features/facilities/schemas";
+import type { Facility, Paginated } from "@/lib/api/types";
 
 /** Bound all-orgs fan-out: at most this many orgs, and this many in flight. */
 export const FACILITY_ALL_ORGS_FANOUT_CAP = HEADER_ORGANIZATION_PAGE_SIZE;

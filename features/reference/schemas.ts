@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ADMIN_REFERENCE_RESOURCES } from "@/lib/api/types";
 import { RECORD_STATUSES } from "@/lib/api/types";
-import { REFERENCE_SLUGS } from "@/lib/reference-resources";
+import { REFERENCE_SLUGS } from "@/features/reference/reference-resources";
 
 export { ADMIN_REFERENCE_RESOURCES, REFERENCE_SLUGS };
 

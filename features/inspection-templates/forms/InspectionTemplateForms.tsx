@@ -5,8 +5,8 @@ import {
   createInspectionTemplateAction,
   deleteInspectionTemplateAction,
   updateInspectionTemplateAction,
-} from "@/lib/actions/inspection-templates";
-import { defaultChecklistJson } from "@/lib/inspection-templates";
+} from "@/features/inspection-templates/actions";
+import { defaultChecklistJson } from "@/features/inspection-templates/inspection-templates-helpers";
 import { INSPECTION_TYPES, type InspectionTemplate } from "@/lib/api/types";
 import { BilingualField } from "@/components/ui/Bilingual";
 import { Button } from "@/components/ui/Button";

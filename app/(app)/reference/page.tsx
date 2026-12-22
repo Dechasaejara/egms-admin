@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { referenceListPath } from "@/lib/reference-resources";
+import { referenceListPath } from "@/features/reference/reference-resources";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.

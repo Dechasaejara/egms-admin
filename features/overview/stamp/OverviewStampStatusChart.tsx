@@ -10,7 +10,7 @@ import {
 } from "@dechasaejara/react";
 import { formatQty } from "@/lib/format";
 import { statusLabel, t, type Locale } from "@/lib/i18n";
-import type { OverviewStampStatusCount } from "@/lib/overview-stamp-dashboard-params";
+import type { OverviewStampStatusCount } from "@/features/overview/overview-stamp-dashboard-params";
 
 export function OverviewStampStatusChart({
   locale,

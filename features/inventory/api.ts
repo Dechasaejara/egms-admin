@@ -1,5 +1,4 @@
 import "server-only";
-
 import {
   getStamp,
   getStampByUid,
@@ -7,7 +6,6 @@ import {
   listStampReturnsPage,
   listStampsPage,
 } from "@/lib/api/stamps";
-import type { Paginated, Stamp, StampReturn } from "@/lib/api/types";
 import {
   inventoryStampReturnSchema,
   inventoryStampSchema,
@@ -16,6 +14,7 @@ import {
   type ListInventoryReturnsQuery,
   type ListInventoryStampsQuery,
 } from "@/features/inventory/schemas";
+import type { Paginated, Stamp, StampReturn } from "@/lib/api/types";
 
 function logInventoryParseFailure(scope: string, error: unknown) {
   console.error(`Inventory ${scope} failed schema parse`, error);

@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import type { User } from "oidc-client-ts";
-import { syncOidcSessionAction } from "@/lib/actions/auth";
+import { syncOidcSessionAction } from "@/features/auth/actions";
 import { assertEgmsBearerToken } from "@/lib/auth/oidc-access-token";
 import { shouldSyncOidcCookies } from "@/lib/auth/oidc-cookie-sync";
 import { isWithinFreshLoginWindow } from "@/lib/auth/complete-login-navigation";

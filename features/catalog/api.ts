@@ -1,5 +1,4 @@
 import "server-only";
-
 import {
   addProductPackaging,
   addProductVariant,
@@ -9,7 +8,6 @@ import {
   type CreateProductInput,
   type CreateVariantInput,
 } from "@/lib/api/products";
-import type { Paginated, Product } from "@/lib/api/types";
 import {
   createPackagingInputSchema,
   createProductInputSchema,
@@ -18,6 +16,7 @@ import {
   productSchema,
   type ListProductsQuery,
 } from "@/features/catalog/schemas";
+import type { Paginated, Product } from "@/lib/api/types";
 
 function logProductParseFailure(scope: string, error: unknown) {
   console.error(`Product ${scope} failed schema parse`, error);

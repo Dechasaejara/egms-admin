@@ -35,7 +35,7 @@ import { t, type Locale } from "@/lib/i18n";
 import type { StampHierarchyContext } from "@/lib/stamp-hierarchy";
 import { listAllStamps } from "@/lib/platform-lists";
 import { query, queryRecord } from "@/lib/query";
-import { inventoryListHref } from "@/components/inventory/InventoryListTabNav";
+import { inventoryListHref } from "@/features/inventory/components/InventoryListTabNav";
 import {
   stampBatchPath,
   stampBatchesListPath,

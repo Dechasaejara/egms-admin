@@ -37,7 +37,7 @@ import {
   referenceConfigForSlug,
   referenceDetailPath,
   type ReferenceSlug,
-} from "@/lib/reference-resources";
+} from "@/features/reference/reference-resources";
 import { t, type Locale } from "@/lib/i18n";
 import { query, queryPublic, type FeatureResult, type QueryResult } from "@/lib/query";
 

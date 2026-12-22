@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createStampOrderAction } from "@/lib/actions/stamps";
 import { loadActiveProductionLines } from "@/lib/actions/production-lines";
-import { loadProductVariants } from "@/lib/actions/products";
+import { loadProductVariants } from "@/features/catalog/actions";
 import type { Facility, Organization, Product, ProductVariant, ProductionLine, ReferenceItem } from "@/lib/api/types";
 import { Field, geoLabel } from "@/components/ui/Bilingual";
 import { DateField } from "@/components/ui/DateField";
@@ -18,7 +18,7 @@ import {
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { TextArea, TextField } from "@/components/ui/TextField";
 import { isImporterOrg, stampOrderLocationKind } from "@/lib/org-type";
-import { normalizeStatus } from "@/lib/workflow";
+import { normalizeStatus } from "@/features/workflows/workflow";
 import type { QueryResult } from "@/lib/query";
 import { t, type Locale } from "@/lib/i18n";
 

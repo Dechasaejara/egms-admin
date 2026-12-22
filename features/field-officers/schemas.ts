@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { USER_TYPES } from "@/lib/api/types";
-import { FIELD_OFFICER_LIST_STATUSES } from "@/lib/field-officers-list-query";
+import { FIELD_OFFICER_LIST_STATUSES } from "@/features/field-officers/field-officers-list-query";
 
 export { FIELD_OFFICER_LIST_STATUSES, USER_TYPES };
 

@@ -3,7 +3,7 @@ import "server-only";
 import { listAdminRoles } from "@/lib/api/admin";
 import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import type { AdminRole, AuthUser, Organization, UserSessionInfo } from "@/lib/api/types";
-import { getUser, listUserSessions } from "@/lib/api/users";
+import { getUser, listUserSessions } from "@/features/users/api";
 import {
   canManageUsers,
   canReadUsers,
@@ -17,7 +17,7 @@ import {
   type QueryResult,
 } from "@/lib/query";
 import { roleAssignedPermissions } from "@/lib/role-permissions";
-import { assignedRoles, type AssignedRole } from "@/lib/user-roles";
+import { assignedRoles, type AssignedRole } from "@/features/users/user-roles";
 
 export type UserDetailModel = {
   profile: AuthUser;

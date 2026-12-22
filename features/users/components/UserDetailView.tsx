@@ -7,7 +7,7 @@ import {
   revokeSessionsAction,
   suspendUserAction,
   unlockUserLoginAction,
-} from "@/lib/actions/users";
+} from "@/features/users/actions";
 import type { AuthUser } from "@/lib/api/types";
 import { displayName, profileIsFieldOfficer } from "@/lib/auth/permissions";
 import {
@@ -26,7 +26,7 @@ import {
   DetailSummaryStrip,
   DetailTabTableCard,
 } from "@/components/ds-next";
-import { OfficerReaderSection } from "@/components/officer-devices/OfficerReaderSection";
+import { OfficerReaderSection } from "@/features/officer-devices/components/OfficerReaderSection";
 import { DataGrid } from "@/components/ui/DataGrid";
 import {
   DetailField,
@@ -43,7 +43,7 @@ import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import { titleCase, formatDate } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
-import type { AssignedRole } from "@/lib/user-roles";
+import type { AssignedRole } from "@/features/users/user-roles";
 import {
   canLinkIdentityAccount,
   canResetUserPassword,
@@ -54,7 +54,7 @@ import {
   isUserLoginLocked,
   userAccountProvider,
   userStatusCode,
-} from "@/lib/user-account";
+} from "@/features/account/user-account";
 
 function recordsLabel(locale: Locale, count: number) {
   return t(locale, "common.recordsShown", { count: String(count) });

@@ -1,6 +1,6 @@
 "use client";
 
-import { prepareLogoutAction } from "@/lib/actions/auth";
+import { prepareLogoutAction } from "@/features/auth/actions";
 import { getOidcUserManager } from "@/lib/auth/oidc-client";
 import { clearOidcCookieSyncThrottle } from "@/lib/auth/oidc-cookie-sync";
 import { markOidcSignedOut } from "@/lib/auth/signed-out";

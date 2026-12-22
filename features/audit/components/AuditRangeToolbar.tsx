@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/Button";
 import { DateField } from "@/components/ui/DateField";
 import { TextField } from "@/components/ui/TextField";
 import { t, type Locale } from "@/lib/i18n";
-import type { AuditDateRange } from "@/lib/audit-query";
+import type { AuditDateRange } from "@/features/audit/audit-query";
 
 export function AuditRangeToolbar({
   locale,

@@ -27,7 +27,7 @@ import { toServerPagination } from "@/lib/list-pagination";
 import {
   parseFacilitiesListUrlQuery,
   type FacilitiesListUrlQuery,
-} from "@/lib/facilities-list";
+} from "@/features/facilities/facilities-list";
 import {
   organizationScopeParam,
   resolveOrganizationScope,

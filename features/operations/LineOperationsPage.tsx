@@ -17,14 +17,14 @@ import { LINE_SWITCH_MODES } from "@/features/operations/schemas";
 import { LineFactoryPrintPanel } from "@/features/operations/components/LineFactoryPrintPanel";
 import { LineOperationsLiveRefresh } from "@/features/operations/components/LineOperationsLiveRefresh";
 import { HeartbeatControls } from "@/features/operations/components/HeartbeatControls";
-import { LinePrintersPanel } from "@/components/operations/LinePrintersPanel";
+import { LinePrintersPanel } from "@/features/operations/components/LinePrintersPanel";
 import { listPrintersOnLine } from "@/lib/line-printers";
 import { BilingualName } from "@/components/ui/Bilingual";
 import {
   earliestPendingPullExpiresAt,
   linePrintPullActive,
 } from "@/lib/line-print-activity";
-import { MaintenanceNote } from "@/components/platform/MaintenanceNote";
+import { MaintenanceNote } from "@/features/operations/components/MaintenanceNote";
 import { resolveMaintenanceTag } from "@/lib/maintenance-tag";
 import { DropdownField } from "@/components/ui/Dropdown";
 import {

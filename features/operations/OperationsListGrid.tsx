@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { Facility, ProductionLineBoardRow } from "@/lib/api/types";
 import { CreateBoardProductionLineForm } from "@/features/operations/forms/CreateBoardProductionLineForm";
-import { MaintenanceNote } from "@/components/platform/MaintenanceNote";
+import { MaintenanceNote } from "@/features/operations/components/MaintenanceNote";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid, type DataGridQuery } from "@/components/ui/DataGrid";
 import { StatusBadge } from "@/components/ui/StatusBadge";

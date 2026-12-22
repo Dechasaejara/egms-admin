@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { productActions } from "@/lib/workflow";
+import { productActions } from "@/features/workflows/workflow";
 
 describe("productActions contract workflow", () => {
   it("lets DRAFT submit", () => {

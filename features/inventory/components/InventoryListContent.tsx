@@ -12,7 +12,7 @@ import {
   listInventoryStampsForFeature,
 } from "@/features/inventory/api";
 import { buildStampGridLookups } from "@/lib/stamp-grid";
-import { StampOpsPanel } from "@/components/forms/StampOpsPanel";
+import { StampOpsPanel } from "@/features/stamps/components/StampOpsPanel";
 import {
   InventoryListTabNav,
   inventoryListHref,
@@ -36,7 +36,7 @@ import {
   parseStampReturnListStatus,
   stampReturnStatusFacetOptions,
   stampStatusFacetOptions,
-} from "@/lib/inventory-list";
+} from "@/features/inventory/inventory-list";
 import { t, type Locale } from "@/lib/i18n";
 import type { ListPaginationParams } from "@/lib/list-pagination";
 import { toServerPagination } from "@/lib/list-pagination";

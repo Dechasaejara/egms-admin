@@ -8,7 +8,7 @@ import {
   CreateUnitForm,
   CreateWoredaForm,
   CreateZoneForm,
-} from "@/components/forms/reference/ReferenceCreateForms";
+} from "@/features/reference/forms/ReferenceCreateForms";
 import {
   EditKebeleForm,
   EditLanguageForm,
@@ -18,8 +18,8 @@ import {
   EditUnitForm,
   EditWoredaForm,
   EditZoneForm,
-} from "@/components/forms/reference/EditReferenceForms";
-import type { ReferenceSlug } from "@/lib/reference-resources";
+} from "@/features/reference/forms/EditReferenceForms";
+import type { ReferenceSlug } from "@/features/reference/reference-resources";
 import type { Locale } from "@/lib/i18n";
 import type { QueryResult } from "@/lib/query";
 

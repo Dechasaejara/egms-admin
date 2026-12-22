@@ -23,7 +23,7 @@ import { toServerPagination } from "@/lib/list-pagination";
 import {
   parseOrganizationsListUrlQuery,
   type OrganizationsListUrlQuery,
-} from "@/lib/organizations-list";
+} from "@/features/organizations/organizations-list";
 import { query, type FeatureResult, type QueryResult } from "@/lib/query";
 
 type OrganizationsListKpis = {

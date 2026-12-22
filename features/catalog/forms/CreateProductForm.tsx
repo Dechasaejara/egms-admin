@@ -1,4 +1,4 @@
-import { createProductAction } from "@/lib/actions/products";
+import { createProductAction } from "@/features/catalog/actions";
 import type { Organization, ReferenceItem, UnitOfMeasure } from "@/lib/api/types";
 import { BilingualField, geoLabel } from "@/components/ui/Bilingual";
 import { DropdownField } from "@/components/ui/Dropdown";

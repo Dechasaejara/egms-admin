@@ -1,13 +1,8 @@
 import "server-only";
-
 import { apiPage } from "@/lib/api/client";
 import { listFeatureFlags } from "@/lib/api/admin";
+import { featureFlagSchema, listFeatureFlagsQuerySchema, type ListFeatureFlagsQuery } from "@/features/feature-flags/schemas";
 import type { FeatureFlag, Paginated } from "@/lib/api/types";
-import {
-  featureFlagSchema,
-  listFeatureFlagsQuerySchema,
-  type ListFeatureFlagsQuery,
-} from "@/features/feature-flags/schemas";
 
 function logFeatureFlagParseFailure(scope: string, error: unknown) {
   console.error(`Feature flag ${scope} failed schema parse`, error);

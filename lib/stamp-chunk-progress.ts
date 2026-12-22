@@ -7,7 +7,7 @@ import {
   stampBatchMegaJobActive,
   type StampBatchGenerationProgress,
 } from "@/lib/uid-batch";
-import { normalizeStatus, remainingIssueQty } from "@/lib/workflow";
+import { normalizeStatus, remainingIssueQty } from "@/features/workflows/workflow";
 
 /** Chunk lifecycle order for stacked progress (wave 5 stamp generation). */
 export const CHUNK_STATUS_ORDER = [

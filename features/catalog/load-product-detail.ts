@@ -14,7 +14,7 @@ import {
   type FeatureResult,
   type QueryResult,
 } from "@/lib/query";
-import { productActions } from "@/lib/workflow";
+import { productActions } from "@/features/workflows/workflow";
 
 export type ProductDetailModel = {
   product: Product;

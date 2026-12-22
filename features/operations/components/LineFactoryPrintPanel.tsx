@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { DeviceMonitorRow } from "@/lib/api/types";
-import { PrintPoolPullCountdown } from "@/components/operations/PrintPoolPullCountdown";
+import { PrintPoolPullCountdown } from "@/features/operations/components/PrintPoolPullCountdown";
 import { DetailField, DetailFieldGrid, DetailPanel } from "@/components/ui/DetailLayout";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { isLinePullReady } from "@/lib/line-printers";

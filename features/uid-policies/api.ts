@@ -1,5 +1,4 @@
 import "server-only";
-
 import {
   createUidPolicy,
   getUidPolicy,
@@ -8,7 +7,6 @@ import {
   previewUidPolicy,
   type CreateUidPolicyInput,
 } from "@/lib/api/uid";
-import type { Paginated, UidPolicy } from "@/lib/api/types";
 import {
   createUidPolicyInputSchema,
   listUidPoliciesQuerySchema,
@@ -18,6 +16,7 @@ import {
   type ListUidPoliciesQuery,
   type PreviewUidPolicyInputValue,
 } from "@/features/uid-policies/schemas";
+import type { Paginated, UidPolicy } from "@/lib/api/types";
 
 function logUidPolicyParseFailure(scope: string, error: unknown) {
   console.error(`UID policy ${scope} failed schema parse`, error);

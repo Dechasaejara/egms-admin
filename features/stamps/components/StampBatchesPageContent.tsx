@@ -18,7 +18,7 @@ import { query } from "@/lib/query";
 import { queryStampScopeOrganizations } from "@/lib/stamps/scope-organizations";
 import { stampBatchListHref } from "@/lib/stamp-order";
 import { stampOrderPath } from "@/lib/stamp-nav";
-import { remainingIssueQty } from "@/lib/workflow";
+import { remainingIssueQty } from "@/features/workflows/workflow";
 import type { AuthUser } from "@/lib/api/types";
 
 export async function StampBatchesPageContent({

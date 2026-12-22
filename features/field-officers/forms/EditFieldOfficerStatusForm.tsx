@@ -1,5 +1,5 @@
 import type { AuthUser } from "@/lib/api/types";
-import { patchFieldOfficerStatusAction } from "@/lib/actions/field-officers";
+import { patchFieldOfficerStatusAction } from "@/features/field-officers/actions";
 import { Field } from "@/components/ui/Bilingual";
 import { DropdownField } from "@/components/ui/Dropdown";
 import {

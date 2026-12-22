@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import { changePasswordAction } from "@/lib/actions/auth";
+import { changePasswordAction } from "@/features/auth/actions";
 import { completeLoginNavigation } from "@/lib/auth/complete-login-navigation";
 import { useActionToast } from "@/components/ui/useActionToast";
 import { Button } from "@/components/ui/Button";

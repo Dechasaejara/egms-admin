@@ -17,11 +17,11 @@ import {
   DetailPanel,
 } from "@/components/ui/DetailLayout";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
-import { featureFlagEffectKey } from "@/lib/feature-flag-effects";
-import { featureFlagTargetingDefaults } from "@/lib/feature-flag-form";
+import { featureFlagEffectKey } from "@/features/feature-flags/feature-flag-effects";
+import { featureFlagTargetingDefaults } from "@/features/feature-flags/feature-flag-form";
 import { t, type Locale } from "@/lib/i18n";
 import { query, type FeatureResult } from "@/lib/query";
-import { normalizeStatus } from "@/lib/workflow";
+import { normalizeStatus } from "@/features/workflows/workflow";
 
 async function loadFeatureFlagDetailModel(
   actor: AuthUser,

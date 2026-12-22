@@ -1,5 +1,5 @@
 import { upsertConfigAction } from "@/lib/actions/admin";
-import { SystemConfigValueFields } from "@/components/forms/SystemConfigValueFields";
+import { SystemConfigValueFields } from "@/features/system-config/forms/SystemConfigValueFields";
 import { Field } from "@/components/ui/Bilingual";
 import {
   FormGrid,

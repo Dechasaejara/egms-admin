@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { storeOidcSessionAction } from "@/lib/actions/auth";
+import { storeOidcSessionAction } from "@/features/auth/actions";
 import { assertEgmsBearerToken } from "@/lib/auth/oidc-access-token";
 import { runOidcCallbackOnce } from "@/lib/auth/oidc-callback-run";
 import {

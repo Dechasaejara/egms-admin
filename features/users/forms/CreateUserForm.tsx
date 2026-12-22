@@ -1,6 +1,6 @@
 import { USER_TYPES } from "@/lib/api/types";
 import type { Organization } from "@/lib/api/types";
-import { createUserAction } from "@/lib/actions/users";
+import { createUserAction } from "@/features/users/actions";
 import { geoLabel } from "@/components/ui/Bilingual";
 import { DropdownField } from "@/components/ui/Dropdown";
 import {

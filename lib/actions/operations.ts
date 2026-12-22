@@ -11,7 +11,7 @@ import {
   rotateEdgeGatewayKey,
   suspendEdgeDevice,
   suspendEdgeGateway,
-} from "@/lib/api/edge";
+} from "@/features/edge/api";
 import {
   approvePhysicalProfile,
   attachLinePrinter,
@@ -29,9 +29,9 @@ import {
   setDistributionPartnerStatus,
   updateDistributionPartner,
   type DistributionPartnerStatus,
-} from "@/lib/api/distribution";
+} from "@/features/distribution/api";
 import { DISTRIBUTION_PARTNER_STATUSES } from "@/features/distribution/schemas";
-import { markPaymentPaid, runUsageInvoices } from "@/lib/api/payments";
+import { markPaymentPaid, runUsageInvoices } from "@/features/payments/api";
 import {
   cancelProductionLineSwitch,
   postProductionLineEvent,
@@ -42,7 +42,7 @@ import {
   acknowledgeStampReconciliation,
   resolveStampReconciliation,
   runStampReconciliations,
-} from "@/lib/api/stamp-reconciliations";
+} from "@/features/stamp-reconciliations/api";
 import { cleanupExpiredUploads } from "@/lib/api/storage";
 import { runDotcodeSelfTest } from "@/lib/api/dotcode";
 import {
@@ -75,9 +75,9 @@ import {
   type DeviceLifecycleScope,
 } from "@/lib/actions/action-auth";
 import { denyUnauthorizedMutation, mutationError, runMutation, type ActionState } from "@/lib/actions/state";
-import { loadDeviceMonitorDetail } from "@/lib/api/device-monitor";
+import { loadDeviceMonitorDetail } from "@/features/devices/api";
 import { withAccessToken } from "@/lib/dal";
-import { canShowPrinterRunControls } from "@/lib/monitor-device";
+import { canShowPrinterRunControls } from "@/features/devices/monitor-device";
 import { requireTextValue, textField } from "@/lib/validation/form-data";
 
 function text(formData: FormData, name: string) {

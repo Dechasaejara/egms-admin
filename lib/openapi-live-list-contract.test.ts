@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ORGANIZATION_LIST_TYPES } from "@/lib/organizations-list";
+import { ORGANIZATION_LIST_TYPES } from "@/features/organizations/organizations-list";
 import { COMPLIANCE_SEVERITIES } from "@/features/compliance/schemas";
 import { PRODUCT_VARIANT_LIST_STATUSES } from "@/features/catalog/schemas";
 

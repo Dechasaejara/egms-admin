@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SUSPICIOUS_REPORT_STATUSES } from "@/lib/workflow";
+import { SUSPICIOUS_REPORT_STATUSES } from "@/features/workflows/workflow";
 
 /**
  * Request DTO values follow live OpenAPI (`UpdateSuspiciousReportDto`,

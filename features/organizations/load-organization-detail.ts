@@ -4,7 +4,7 @@ import { listFacilities } from "@/lib/api/facilities";
 import {
   listLicenseApplications,
   listLicenses,
-} from "@/lib/api/licenses";
+} from "@/features/licenses/api";
 import {
   getOrganization,
   listAssignableMemberRoles,

@@ -5,7 +5,7 @@ import {
   rejectProductAction,
   submitProductAction,
   suspendProductAction,
-} from "@/lib/actions/products";
+} from "@/features/catalog/actions";
 import { AddPackagingForm } from "@/features/catalog/forms/AddPackagingForm";
 import { AddVariantForm } from "@/features/catalog/forms/AddVariantForm";
 import { ProductEditButton } from "@/features/catalog/forms/ProductEditButton";
@@ -38,7 +38,7 @@ import { localizedLabel, titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { packLevelLabel } from "@/lib/product-packaging";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
-import { normalizeStatus } from "@/lib/workflow";
+import { normalizeStatus } from "@/features/workflows/workflow";
 
 export async function ProductDetailPage({
   locale,

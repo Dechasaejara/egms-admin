@@ -20,15 +20,13 @@ const FORM_GRID_GOLD_PATH_PREFIXES = [
   "app/(app)/organizations/",
   "app/(app)/facilities/",
   "app/login/",
-  "components/organizations/",
   "components/auth/",
-  "components/forms/LoginForm.tsx",
   "components/forms/ChangePasswordForm.tsx",
-  "components/forms/CreateOrganizationForm.tsx",
-  "components/forms/EditOrganizationForm.tsx",
-  "components/forms/OrgEditButton.tsx",
-  "components/forms/CreateFacilityForm.tsx",
-  "components/forms/EditFacilityForm.tsx",
+  "features/organizations/forms/CreateOrganizationForm.tsx",
+  "features/organizations/forms/EditOrganizationForm.tsx",
+  "features/organizations/forms/OrgEditButton.tsx",
+  "features/facilities/forms/CreateFacilityForm.tsx",
+  "features/facilities/forms/EditFacilityForm.tsx",
 ];
 
 function isGoldFormGridPath(rel) {

@@ -3,7 +3,7 @@ import {
   AUDIT_DEFAULT_WINDOW_DAYS,
   AUDIT_MAX_RANGE_DAYS,
   AUDIT_MAX_ROW_OFFSET,
-} from "@/lib/audit-query";
+} from "@/features/audit/audit-query";
 
 /**
  * Sibling `egms-docs` was unavailable. Values follow live `lib/api/audit.ts`
