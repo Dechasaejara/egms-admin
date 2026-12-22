@@ -19,19 +19,20 @@ export function HeaderThemeToggle({ locale }: { locale: Locale }) {
         type="button"
         variant="ghost"
         size="sm"
-        iconOnly
-        className="egms-admin-header-control"
+        className="egms-admin-header-control egms-header-theme-toggle" // pragma: allowlist secret
         aria-label={ariaLabel}
         aria-pressed={isDark}
         icon={
           <NavIcon
             name={isDark ? "sun" : "moon"}
-            className="egms-admin-header-theme-icon"
+            className="egms-admin-header-theme-icon" // pragma: allowlist secret
           />
         }
         iconPosition="start"
         onClick={() => setTheme(next)}
-      />
+      >
+        <span className="egms-header-theme-label">{label}</span>
+      </Button>
     </Tooltip>
   );
 }

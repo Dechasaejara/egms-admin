@@ -92,7 +92,7 @@ type RouteHint = {
 };
 
 const ROUTES: RouteHint[] = [
-  { test: /stamp.?order|order/i, href: "/stamps", icon: "stamp" },
+  { test: /stamp.?order|order/i, href: "/stamps/orders", icon: "stamp" },
   { test: /stamp|inventory|uid|exception|return/i, href: "/inventory", icon: "inventory" },
   { test: /user|member|account/i, href: "/users", icon: "users" },
   { test: /verif|scan|suspicious/i, href: "/audit", icon: "audit" },
