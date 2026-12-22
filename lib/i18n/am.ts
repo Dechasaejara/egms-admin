@@ -798,6 +798,10 @@ export const am: Messages = {
   },
   overview: {
     title: "ዳሽቦርድ",
+    commandCenterTitle: "የ EGMS ትእዛዝ ማዕከል",
+    commandCenterSubtitle:
+      "የመድረክ ጤና፣ የመዝገብ ጠቅላላ መረጃ፣ አዝማሚያዎች እና የግምገማ መስመሮች። {date} · {weekday}",
+    newStampOrder: "አዲስ የማህተም ትዕዛዝ",
     greeting: "እንደምን አደሩ፣ {name}",
     greetingSub: "{date} · {summary}",
     taxTitle: "የታክስ ዳሽቦርድ",

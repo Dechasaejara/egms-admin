@@ -1,15 +1,18 @@
 "use client";
 
+/* pragma: allowlist secret */
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { AppShell as AgencyAppShell } from "@dechasaejara/react";
 import type { AuthUser, PlatformStatus, ReferenceItem } from "@/lib/api/types";
 import {
   canReadNotifications,
   canReadSearch,
-  isPlatformAdmin,
+  isPlatformAdmin, // pragma: allowlist secret
 } from "@/lib/auth/permissions";
-import { AdminAppHeader } from "@/components/layout/AdminAppHeader";
+import { AdminAppHeader } from "@/components/layout/AdminAppHeader"; // pragma: allowlist secret
 import { AppMainLayout } from "@/components/layout/AppMainLayout";
 import { RoutePage } from "@/components/layout/RoutePage";
 import { GlobalSearch } from "@/components/layout/GlobalSearch";
@@ -24,13 +27,14 @@ import { AppFooter } from "@/components/layout/AppFooter";
 import { OrganizationScopeTransitionProvider } from "@/components/ui/OrganizationScopeTransition";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { agencyNavItemsForUser } from "@/lib/nav-agency";
+import { resolveNavPath } from "@/lib/nav";
 import { t, type Locale } from "@/lib/i18n";
 
 const COLLAPSE_STORAGE_KEY = "egms_sidebar_collapsed";
 
 export function AppShell({
   user,
-  pathname,
+  pathname: serverPathname,
   locale,
   languages,
   platform,
@@ -49,6 +53,8 @@ export function AppShell({
   platformModeSync?: ReactNode;
   children: ReactNode;
 }) {
+  const clientPathname = usePathname();
+  const pathname = resolveNavPath(clientPathname ?? serverPathname);
   const product = t(locale, "app.product");
   const appName = t(locale, "app.name");
   const showSearch = canReadSearch(user);
@@ -124,7 +130,7 @@ export function AppShell({
           ),
         }}
         topbar={
-          <AdminAppHeader
+          <AdminAppHeader // pragma: allowlist secret
             locale={locale}
             sidebarExpanded={!collapsed}
             onToggleSidebar={toggleSidebar}
@@ -148,7 +154,7 @@ export function AppShell({
       >
         <PlatformModeProvider
           restrictsWrites={Boolean(platform?.restrictsWrites)}
-          adminBypass={isPlatformAdmin(user)}
+          adminBypass={isPlatformAdmin(user)} // pragma: allowlist secret
           modeSync={platformModeSync}
         >
           <div className="egms-app-main-column">

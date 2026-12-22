@@ -1,17 +1,18 @@
 import { Suspense } from "react";
-import { Stack, WorkspacePage } from "@dechasaejara/react";
+import { Stack } from "@dechasaejara/react";
 import { OverviewDashboard } from "@/features/overview/OverviewPanels";
 import { OverviewStampDashboard } from "@/features/overview/stamp/OverviewStampDashboard";
 import { PageColFull, PageGrid } from "@/components/ui/LayoutGrid";
+import { ButtonLink } from "@/components/ui/Button";
 import { CardSkeleton, MetricsSkeleton, SectionFailure } from "@/components/ui/QueryState";
 import { parseOverviewUrlQuery } from "@/features/overview/schemas";
 import type { AuthUser } from "@/lib/api/types";
-import { displayName } from "@/lib/auth/permissions";
+import { canManageStamps, displayName } from "@/lib/auth/permissions";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
 import { rethrowIfNext } from "@/lib/query";
 import { formatDate, formatWeekday } from "@/lib/format";
+import { stampOrdersListPath } from "@/lib/stamp-nav";
 import { t, type Locale } from "@/lib/i18n";
-
 
 function OverviewDashboardSkeleton() {
   return (
@@ -67,13 +68,35 @@ export async function OverviewPage({
   const now = new Date();
   const today = formatDate(now.toISOString(), locale);
   const weekday = formatWeekday(now, locale);
+  const canCreateStampOrder = canManageStamps(user);
 
   return (
-    <WorkspacePage
-      eyebrow={t(locale, "overview.title")}
-      title={t(locale, "overview.greeting", { name })}
-      description={`${t(locale, "overview.description")} · ${today} · ${weekday}`}
-    >
+    <div className="egms-overview-page">
+      <header className="egms-overview-head">
+        <div className="egms-overview-head-copy">
+          <h1 className="egms-overview-title">
+            {t(locale, "overview.commandCenterTitle")}
+          </h1>
+          <p className="egms-overview-subtitle">
+            {t(locale, "overview.commandCenterSubtitle", {
+              date: today,
+              weekday,
+            })}
+          </p>
+          <p className="egms-overview-subtitle">
+            {t(locale, "overview.greeting", { name })}
+          </p>
+        </div>
+        <div className="egms-overview-head-meta">
+          <span className="egms-overview-chip">{today}</span>
+          {canCreateStampOrder ? (
+            <ButtonLink href={stampOrdersListPath()} variant="primary" size="sm">
+              {t(locale, "overview.newStampOrder")}
+            </ButtonLink>
+          ) : null}
+        </div>
+      </header>
+
       <PageGrid gap="lg">
         <PageColFull>
           <Suspense fallback={<OverviewDashboardSkeleton />}>
@@ -93,6 +116,6 @@ export async function OverviewPage({
           </Suspense>
         </PageColFull>
       </PageGrid>
-    </WorkspacePage>
+    </div>
   );
 }

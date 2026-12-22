@@ -359,7 +359,7 @@ button.ds-detail-summary-card {
 
 button.ds-detail-summary-card:hover,
 button.ds-detail-summary-card:focus-visible {
-  border-color: var(--stitch-primary);
+  border-color: var(--stitch-outline-variant);
   box-shadow: var(--stitch-shadow-md);
 }
 
@@ -812,7 +812,7 @@ html[data-theme="dark"] .ds-detail-overview-card-icon,
   gap: 0.75rem;
   margin-top: 1.25rem;
   padding: 0.875rem;
-  border: 1px solid color-mix(in srgb, var(--stitch-success) 25%, transparent);
+  border: 1px solid var(--stitch-outline-variant);
   border-radius: var(--stitch-radius-lg);
   background: color-mix(in srgb, var(--stitch-success-container) 70%, transparent);
 }

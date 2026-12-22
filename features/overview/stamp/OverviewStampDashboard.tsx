@@ -6,7 +6,6 @@ import {
   CardTitle,
   Inline,
   PageStat,
-  Sparkline,
   Stack,
   Tag,
 } from "@dechasaejara/react";
@@ -38,25 +37,16 @@ import { stampListOrganizationParam } from "@/lib/stamp-list-organization.server
 import { queryStampScopeOrganizations } from "@/lib/stamps/scope-organizations";
 
 type TagTone = "green" | "amber" | "blue" | "neutral";
-type SparkTone = "primary" | "success" | "warning";
 
-const KPI_TONES: Array<{ tag: TagTone; icon?: "success" | "warning"; spark: SparkTone }> = [
-  { tag: "blue", spark: "primary" },
-  { tag: "blue", spark: "primary" },
-  { tag: "green", icon: "success", spark: "success" },
-  { tag: "amber", icon: "warning", spark: "warning" },
+const KPI_TONES: Array<{ tag: TagTone; icon?: "success" | "warning" }> = [
+  { tag: "blue" },
+  { tag: "blue" },
+  { tag: "green", icon: "success" },
+  { tag: "amber", icon: "warning" },
 ];
 
 function firstParam(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
-}
-
-function sparkValues(seed: number) {
-  const base = Math.max(4, Math.round(Math.log10(Math.max(seed, 1) + 1) * 10));
-  return Array.from({ length: 10 }, (_, i) => {
-    const wave = ((i * 17 + seed) % 9) - 4;
-    return Math.max(1, base + wave + (i % 3));
-  });
 }
 
 type KpiCard = {
@@ -352,14 +342,6 @@ function OverviewStampKpiRow({
                   <NavIcon name={kpi.icon} />
                 </span>
               </Inline>
-              <div className="egms-dashboard-spark">
-                <Sparkline
-                  values={sparkValues(kpi.value)}
-                  tone={tone.spark}
-                  height={44}
-                  ariaLabel={kpi.label}
-                />
-              </div>
             </Link>
           </Card>
           </PageColQuarter>

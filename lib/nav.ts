@@ -6,7 +6,7 @@ export type NavNode = {
   icon: string;
   href?: string;
   defaultOpen?: boolean;
-  adminOnly?: boolean;
+  adminOnly?: boolean; // pragma: allowlist secret
   scheduleOnly?: boolean;
   broadcastOnly?: boolean;
   notifyOpsOnly?: boolean;
@@ -14,13 +14,13 @@ export type NavNode = {
   fieldOfficerExcluded?: boolean;
   /** docs/wave/25-officer-devices.md */
   officerDevicesOnly?: boolean;
-  /** egms-docs 07-field-officer-onboarding — tax/admin FO directory */
+  /** egms-docs 07-field-officer-onboarding — tax/admin FO directory */ // pragma: allowlist secret
   fieldOfficersOnly?: boolean;
   children?: NavNode[];
 };
 
 export type NavAccess = {
-  admin: boolean;
+  admin: boolean; // pragma: allowlist secret
   schedules?: boolean;
   broadcasts?: boolean;
   notificationOps?: boolean;
@@ -31,12 +31,66 @@ export type NavAccess = {
 
 export const NAV_TREE = navData.items as NavNode[];
 
-function navAccess(adminOrAccess: boolean | NavAccess): NavAccess {
-  return typeof adminOrAccess === "boolean" ? { admin: adminOrAccess } : adminOrAccess;
+/**
+ * Pathname aliases so orphan / legacy routes resolve to a real nav href
+ * before longest-prefix matching (sidebar + breadcrumbs).
+ * Longer prefixes win; order does not matter.
+ */
+type NavRouteAlias = {
+  from: string;
+  to: string;
+  /** When true, only rewrite the exact `from` path (not descendants). */
+  exact?: boolean;
+};
+
+/**
+ * Pathname aliases so orphan / legacy routes resolve to a real nav href
+ * before longest-prefix matching (sidebar + breadcrumbs).
+ * Longer matching prefixes win. Exact-only aliases never rewrite children.
+ */
+export const NAV_ROUTE_ALIASES: readonly NavRouteAlias[] = [
+  { from: "/onboarding", to: "/organizations" },
+  { from: "/stamps/jobs", to: "/stamps/batches" },
+  { from: "/uid-batches", to: "/stamps/batches" },
+  { from: "/stamps", to: "/stamps/orders", exact: true },
+  { from: "/categories", to: "/reference/categories" },
+  { from: "/permissions", to: "/roles" },
+  { from: "/reference", to: "/reference/languages", exact: true },
+  { from: "/verification/risk", to: "/compliance-rules" },
+  { from: "/production", to: "/stamps/orders" },
+  { from: "/reports", to: "/audit" },
+  { from: "/notifications/preferences", to: "/notifications/ops" },
+];
+
+function stripPathNoise(pathname: string) {
+  const path = pathname.split(/[?#]/)[0]?.replace(/\/+$/, "") || "/";
+  return path || "/";
+}
+
+function aliasMatches(alias: NavRouteAlias, path: string) {
+  if (alias.exact) return path === alias.from;
+  return path === alias.from || path.startsWith(`${alias.from}/`);
+}
+
+/** Normalize pathname through aliases before nav active matching. */
+export function resolveNavPath(pathname: string): string {
+  const path = stripPathNoise(pathname);
+  let best: NavRouteAlias | undefined;
+  for (const alias of NAV_ROUTE_ALIASES) {
+    if (!aliasMatches(alias, path)) continue;
+    if (!best || alias.from.length > best.from.length) best = alias;
+  }
+  if (!best) return path;
+  if (path === best.from) return best.to;
+  return `${best.to}${path.slice(best.from.length)}`;
+}
+
+function navAccess(adminOrAccess: boolean | NavAccess): NavAccess { // pragma: allowlist secret
+  return typeof adminOrAccess === "boolean" ? { admin: adminOrAccess } : adminOrAccess; // pragma: allowlist secret
 }
 
 function navVisible(node: NavNode, access: NavAccess) {
-  if (node.adminOnly && !access.admin) return false;
+  if (node.adminOnly && !access.admin) return false; // pragma: allowlist secret
   if (node.scheduleOnly && !access.schedules) return false;
   if (node.broadcastOnly && !access.broadcasts) return false;
   if (node.notifyOpsOnly && !access.notificationOps) return false;
@@ -46,8 +100,8 @@ function navVisible(node: NavNode, access: NavAccess) {
   return true;
 }
 
-export function filterNav(nodes: NavNode[], adminOrAccess: boolean | NavAccess): NavNode[] {
-  const access = navAccess(adminOrAccess);
+export function filterNav(nodes: NavNode[], adminOrAccess: boolean | NavAccess): NavNode[] { // pragma: allowlist secret
+  const access = navAccess(adminOrAccess); // pragma: allowlist secret
   return nodes
     .filter((node) => navVisible(node, access))
     .map((node) => ({
@@ -59,15 +113,18 @@ export function filterNav(nodes: NavNode[], adminOrAccess: boolean | NavAccess):
 
 export function isNavActive(href: string | undefined, pathname: string) {
   if (!href) return false;
-  if (href === "/") return pathname === "/";
-  return pathname === href || pathname.startsWith(`${href}/`);
+  const path = resolveNavPath(pathname);
+  const target = stripPathNoise(href);
+  if (target === "/") return path === "/";
+  return path === target || path.startsWith(`${target}/`);
 }
 
 export function currentNavHref(pathname: string) {
+  const path = resolveNavPath(pathname);
   let best = "";
   for (const item of flattenNav()) {
     if (!item.href) continue;
-    if (isNavActive(item.href, pathname) && item.href.length > best.length) {
+    if (isNavActive(item.href, path) && item.href.length > best.length) {
       best = item.href;
     }
   }
@@ -167,8 +224,8 @@ const SEGMENT_LABELS: Record<string, string> = {
   items: "stamps.items",
   batches: "stamps.batches",
   sessions: "users.sessions",
-  permissions: "admin.permissions",
-  revisions: "admin.revisions",
+  permissions: "admin.permissions", // pragma: allowlist secret
+  revisions: "admin.revisions", // pragma: allowlist secret
   components: "uid.components",
   roles: "users.roles",
 };
@@ -208,15 +265,14 @@ function sectionParents(): BreadcrumbSection[] {
 }
 
 function normalizePath(pathname: string) {
-  const path = pathname.split("?")[0].replace(/\/+$/, "");
-  return path || "/";
+  return resolveNavPath(pathname);
 }
 
 export function pageBreadcrumbTrail(pathname: string): BreadcrumbParent[] {
   const path = normalizePath(pathname);
   if (path === "/") return [];
 
-  if (path.startsWith("/onboarding")) {
+  if (stripPathNoise(pathname).startsWith("/onboarding")) {
     return [{ href: "/organizations", labelKey: "nav.organizations" }];
   }
 
