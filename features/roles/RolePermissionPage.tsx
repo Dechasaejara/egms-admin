@@ -4,12 +4,17 @@ import { getAdminRole, listAdminPermissions } from "@/lib/api/admin";
 import type { AuthUser } from "@/lib/api/types";
 import { hasAdminSystem } from "@/lib/auth/permissions";
 import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+} from "@/components/ds-next";
+import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { t, type Locale } from "@/lib/i18n";
 import { query, queryRecord } from "@/lib/query";
@@ -50,38 +55,98 @@ export async function RolePermissionPage({
 
   return (
     <>
-      <PageHeader
+      <DetailBreadcrumbBar
+        backHref={`/roles/${id}`}
+        parentLabel={role.data.name}
+        currentLabel={permission.name}
+        entityCode={permission.code}
+        ariaLabel={t(locale, "common.breadcrumb")}
+      />
+
+      <DetailHeroCard
         locale={locale}
+        icon="shield"
+        ariaLabel={t(locale, "common.entitySummary")}
         title={permission.name}
-        description={role.data.name}
-        breadcrumbLabels={{
-          [id]: role.data.name,
-        }}
-        meta={<span className="font-mono">{permission.code}</span>}
+        subtitle={
+          <Link href={`/roles/${id}`} className="ui-link">
+            {role.data.name}
+          </Link>
+        }
+        meta={[
+          {
+            id: "code",
+            label: t(locale, "common.code"),
+            value: permission.code,
+            icon: "uid",
+            mono: true,
+          },
+          {
+            id: "name",
+            label: t(locale, "common.name"),
+            value: permission.name,
+            icon: "shield",
+          },
+          {
+            id: "role",
+            label: t(locale, "roles.rolesTitle"),
+            value: (
+              <Link href={`/roles/${id}`} className="ui-link">
+                {role.data.name}
+              </Link>
+            ),
+            icon: "shield",
+          },
+        ]}
       />
 
       <DetailLayout
         main={
-          <DetailPanel title={t(locale, "detail.profile")}>
-            <DetailFieldGrid>
-              <DetailField label={t(locale, "common.code")} value={permission.code} mono />
-              <DetailField label={t(locale, "common.name")} value={permission.name} />
-              <DetailField label={t(locale, "admin.resource")} value={permission.resource} />
-              <DetailField label={t(locale, "admin.actionName")} value={permission.action} />
-              <DetailField label={t(locale, "common.descriptionEn")} value={permission.description} />
-              <DetailField
-                label={t(locale, "admin.sensitive")}
-                value={permission.isSensitive ? t(locale, "admin.sensitive") : undefined}
-              />
-              <DetailField
-                label={t(locale, "admin.rolesTitle")}
-                value={
-                  <Link href={`/roles/${id}`} className="ui-link">
-                    {role.data.name}
-                  </Link>
-                }
-              />
-            </DetailFieldGrid>
+          <DetailPanel
+            id="role-permission-overview"
+            title={t(locale, "detail.profile")}
+            tabLabel={t(locale, "detail.overview")}
+            tabIcon="overview"
+          >
+            <DetailOverviewSplit
+              overview={
+                <DetailOverviewCard
+                  title={t(locale, "detail.profile")}
+                  icon="shield"
+                >
+                  <DetailFieldGrid>
+                    <DetailField
+                      icon="uid"
+                      label={t(locale, "common.code")}
+                      value={permission.code}
+                      mono
+                    />
+                    <DetailField label={t(locale, "common.name")} value={permission.name} />
+                    <DetailField
+                      label={t(locale, "roles.resource")}
+                      value={permission.resource}
+                    />
+                    <DetailField label={t(locale, "roles.actionName")} value={permission.action} />
+                    <DetailField
+                      label={t(locale, "common.descriptionEn")}
+                      value={permission.description}
+                    />
+                    <DetailField
+                      label={t(locale, "roles.sensitive")}
+                      value={permission.isSensitive ? t(locale, "roles.sensitive") : undefined}
+                    />
+                    <DetailField
+                      label={t(locale, "roles.rolesTitle")}
+                      value={
+                        <Link href={`/roles/${id}`} className="ui-link">
+                          {role.data.name}
+                        </Link>
+                      }
+                    />
+                  </DetailFieldGrid>
+                </DetailOverviewCard>
+              }
+            />
           </DetailPanel>
         }
       />

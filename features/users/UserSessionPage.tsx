@@ -3,12 +3,17 @@ import { notFound } from "next/navigation";
 import { getUser, listUserSessions } from "@/lib/api/users";
 import { displayName } from "@/lib/auth/permissions";
 import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+} from "@/components/ds-next";
+import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { PageFailure } from "@/components/ui/QueryState";
 import { formatDate } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
@@ -40,48 +45,115 @@ export async function UserSessionPage({
     notFound();
   }
 
+  const userName = displayName(user.data);
+  const sessionTitle = session.deviceName ?? t(locale, "users.session");
+  const entityCode = session.id.slice(0, 8);
+
   return (
     <>
-      <PageHeader
+      <DetailBreadcrumbBar
+        backHref={`/users/${id}`}
+        parentLabel={userName}
+        currentLabel={sessionTitle}
+        entityCode={entityCode}
+        ariaLabel={t(locale, "common.breadcrumb")}
+      />
+
+      <DetailHeroCard
         locale={locale}
-        title={session.deviceName ?? t(locale, "users.session")}
-        description={user.data.email}
-        breadcrumbLabels={{
-          [id]: displayName(user.data),
-        }}
-        meta={<span className="font-mono">{session.id.slice(0, 8)}</span>}
+        icon="refresh"
+        ariaLabel={t(locale, "common.entitySummary")}
+        title={sessionTitle}
+        subtitle={
+          <Link href={`/users/${id}`} className="ui-link">
+            {userName}
+          </Link>
+        }
+        meta={[
+          {
+            id: "session",
+            label: t(locale, "users.session"),
+            value: session.deviceName ?? session.id,
+            icon: "refresh",
+          },
+          {
+            id: "address",
+            label: t(locale, "common.address"),
+            value: session.ipAddress,
+            icon: "pin",
+            mono: true,
+          },
+          {
+            id: "user",
+            label: t(locale, "common.user"),
+            value: (
+              <Link href={`/users/${id}`} className="ui-link">
+                {userName}
+              </Link>
+            ),
+            icon: "users",
+          },
+          {
+            id: "created",
+            label: t(locale, "common.created"),
+            value: formatDate(session.createdAt, locale),
+            icon: "calendar",
+          },
+        ]}
       />
 
       <DetailLayout
         main={
-          <DetailPanel title={t(locale, "detail.profile")}>
-            <DetailFieldGrid>
-              <DetailField
-                label={t(locale, "users.session")}
-                value={session.deviceName ?? session.id}
-              />
-              <DetailField label={t(locale, "common.address")} value={session.ipAddress} mono />
-              <DetailField
-                label={t(locale, "common.user")}
-                value={
-                  <Link href={`/users/${id}`} className="ui-link">
-                    {displayName(user.data)}
-                  </Link>
-                }
-              />
-              <DetailField
-                label={t(locale, "common.created")}
-                value={formatDate(session.createdAt, locale)}
-              />
-              <DetailField
-                label={t(locale, "common.updated")}
-                value={formatDate(session.lastSeenAt, locale)}
-              />
-              <DetailField
-                label={t(locale, "common.expires")}
-                value={formatDate(session.expiresAt, locale)}
-              />
-            </DetailFieldGrid>
+          <DetailPanel
+            id="user-session-overview"
+            title={t(locale, "detail.profile")}
+            tabLabel={t(locale, "detail.overview")}
+            tabIcon="overview"
+          >
+            <DetailOverviewSplit
+              overview={
+                <DetailOverviewCard
+                  title={t(locale, "users.session")}
+                  description={t(locale, "users.devicesBody")}
+                  icon="refresh"
+                >
+                  <DetailFieldGrid>
+                    <DetailField
+                      label={t(locale, "users.session")}
+                      value={session.deviceName ?? session.id}
+                    />
+                    <DetailField
+                      icon="pin"
+                      label={t(locale, "common.address")}
+                      value={session.ipAddress}
+                      mono
+                    />
+                    <DetailField
+                      icon="users"
+                      label={t(locale, "common.user")}
+                      value={
+                        <Link href={`/users/${id}`} className="ui-link">
+                          {userName}
+                        </Link>
+                      }
+                    />
+                    <DetailField
+                      icon="calendar"
+                      label={t(locale, "common.created")}
+                      value={formatDate(session.createdAt, locale)}
+                    />
+                    <DetailField
+                      label={t(locale, "common.updated")}
+                      value={formatDate(session.lastSeenAt, locale)}
+                    />
+                    <DetailField
+                      label={t(locale, "common.expires")}
+                      value={formatDate(session.expiresAt, locale)}
+                    />
+                  </DetailFieldGrid>
+                </DetailOverviewCard>
+              }
+            />
           </DetailPanel>
         }
       />

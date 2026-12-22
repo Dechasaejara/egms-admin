@@ -4,17 +4,22 @@ import { notFound } from "next/navigation";
 import type { AuthUser, IntegrationRequest } from "@/lib/api/types";
 import { canManageFactoryDevice } from "@/lib/auth/permissions";
 import { listIntegrationRequestsLookupForFeature } from "@/features/integrations/api";
-import { ButtonLink } from "@/components/ui/Button";
+import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+  DetailSummaryStrip,
+} from "@/components/ds-next";
 import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { LifecycleAside } from "@/components/ui/LifecycleAside";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
-import { formatDate } from "@/lib/format";
+import { formatDate, titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { query, type FeatureResult } from "@/lib/query";
 
@@ -51,62 +56,154 @@ export async function IntegrationDetailPage({
   const row = model.data;
   const echoSuccess =
     String(row.status ?? "").toUpperCase() === "SUCCESS" && !row.error?.trim();
+  const title = row.operation ?? requestId.slice(0, 8);
+  const entityCode = requestId.slice(0, 8);
+
+  const overviewCard = (
+    <DetailOverviewCard
+      title={t(locale, "detail.profile")}
+      description={t(locale, "ops.integrationsBody")}
+      icon="org"
+    >
+      <DetailFieldGrid>
+        <DetailField
+          icon="record"
+          label={t(locale, "ops.operation")}
+          value={row.operation}
+          mono
+        />
+        <DetailField
+          icon="calendar"
+          label={t(locale, "common.created")}
+          value={formatDate(row.createdAt, locale)}
+        />
+        <DetailField
+          icon="record"
+          label={t(locale, "ops.correlation")}
+          value={row.correlationId}
+          mono
+        />
+        <DetailField
+          icon="org"
+          label={t(locale, "ops.systemCode")}
+          value={row.systemCode}
+        />
+        <DetailField
+          icon="record"
+          label={t(locale, "ops.idempotencyKey")}
+          value={row.idempotencyKey}
+          mono
+        />
+        <DetailField
+          icon="audit"
+          label={t(locale, "common.message")}
+          value={row.error}
+        />
+      </DetailFieldGrid>
+    </DetailOverviewCard>
+  );
 
   return (
     <>
-      <PageHeader
-        locale={locale}
-        title={row.operation ?? requestId.slice(0, 8)}
-        status={row.status}
-        description={t(locale, "ops.integrationsBody")}
-        breadcrumbLabels={{ [requestId]: row.operation ?? requestId.slice(0, 8) }}
-        actions={
-          <ButtonLink href="/integrations" variant="ghost">
-            {t(locale, "ops.integrationsBackToList")}
-          </ButtonLink>
-        }
+      <DetailBreadcrumbBar
+        backHref="/integrations"
+        parentLabel={t(locale, "nav.erpConnections")}
+        currentLabel={title}
+        entityCode={entityCode}
+        ariaLabel={t(locale, "common.breadcrumb")}
       />
+
+      <DetailHeroCard
+        locale={locale}
+        icon="org"
+        ariaLabel={t(locale, "common.entitySummary")}
+        title={title}
+        subtitle={t(locale, "ops.integrationsBody")}
+        verified={echoSuccess}
+        verifiedLabel={t(locale, "common.verified")}
+        status={row.status}
+        meta={[
+          {
+            id: "operation",
+            label: t(locale, "ops.operation"),
+            value: row.operation,
+            icon: "record",
+            mono: true,
+          },
+          {
+            id: "system",
+            label: t(locale, "ops.systemCode"),
+            value: row.systemCode,
+            icon: "org",
+          },
+          {
+            id: "correlation",
+            label: t(locale, "ops.correlation"),
+            value: row.correlationId,
+            icon: "record",
+            mono: true,
+          },
+          {
+            id: "created",
+            label: t(locale, "common.created"),
+            value: formatDate(row.createdAt, locale),
+            icon: "calendar",
+          },
+        ]}
+      />
+
+      <DetailSummaryStrip
+        ariaLabel={t(locale, "common.keyMetrics")}
+        metrics={[
+          {
+            id: "status",
+            label: t(locale, "common.status"),
+            value: row.status ? titleCase(row.status) : "—",
+            tone: "primary",
+            icon: "shield",
+            tabId: "integration-overview",
+          },
+          {
+            id: "operation",
+            label: t(locale, "ops.operation"),
+            value: row.operation ?? "—",
+            tone: "blue",
+            icon: "record",
+            tabId: "integration-overview",
+          },
+        ]}
+      />
+
       <DetailLayout
         main={
-          <DetailPanel title={t(locale, "detail.profile")}>
-            <DetailFieldGrid>
-              <DetailField
-                label={t(locale, "ops.operation")}
-                value={row.operation}
-                mono
+          <DetailPanel
+            id="integration-overview"
+            title={t(locale, "detail.overview")}
+            tabLabel={t(locale, "detail.overview")}
+            tabIcon="overview"
+          >
+            {echoSuccess ? (
+              <DetailOverviewSplit
+                overview={overviewCard}
+                lifecycle={
+                  <DetailLifecyclePanel
+                    locale={locale}
+                    title={t(locale, "common.notes")}
+                    description={t(locale, "ops.integrationEchoHint")}
+                    status={row.status}
+                    statusMessage={
+                      <>
+                        {t(locale, "common.statusCurrently")}{" "}
+                        <strong>{titleCase(row.status ?? "")}</strong>
+                      </>
+                    }
+                  />
+                }
               />
-              <DetailField
-                label={t(locale, "common.created")}
-                value={formatDate(row.createdAt, locale)}
-              />
-              <DetailField
-                label={t(locale, "ops.correlation")}
-                value={row.correlationId}
-                mono
-              />
-              <DetailField
-                label={t(locale, "ops.systemCode")}
-                value={row.systemCode}
-              />
-              <DetailField
-                label={t(locale, "ops.idempotencyKey")}
-                value={row.idempotencyKey}
-                mono
-              />
-              <DetailField label={t(locale, "common.message")} value={row.error} />
-            </DetailFieldGrid>
+            ) : (
+              overviewCard
+            )}
           </DetailPanel>
-        }
-        aside={
-          echoSuccess ? (
-            <LifecycleAside locale={locale} title={t(locale, "common.notes")}>
-              <p className="text-sm text-ink-soft">
-                {t(locale, "ops.integrationEchoHint")}
-              </p>
-            </LifecycleAside>
-          ) : (
-            <LifecycleAside locale={locale} title={t(locale, "common.actions")} />
-          )
         }
       />
     </>

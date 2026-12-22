@@ -3,21 +3,26 @@ import "server-only";
 import { notFound } from "next/navigation";
 import type { AuthUser, ConfigRevision, SystemConfig } from "@/lib/api/types";
 import { hasAdminSystem } from "@/lib/auth/permissions";
-import { rollbackConfigAction } from "@/lib/actions/admin";
+import { rollbackConfigAction } from "@/features/system-config/actions";
 import {
   getSystemConfigForFeature,
   listConfigRevisionsForFeature,
 } from "@/features/system-config/api";
+import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+} from "@/components/ds-next";
+import { Button } from "@/components/ui/Button";
+import { ConfirmForm } from "@/components/ui/ConfirmForm";
 import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { LifecycleAside, lifecycleFormClass } from "@/components/ui/LifecycleAside";
-import { Button } from "@/components/ui/Button";
-import { ConfirmForm } from "@/components/ui/ConfirmForm";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { formatDate } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
@@ -89,63 +94,117 @@ export async function SystemConfigRevisionPage({
     typeof revision.value === "object" &&
     "redacted" in revision.value &&
     (revision.value as { redacted?: boolean }).redacted;
+  const valueDisplay = redacted
+    ? "—"
+    : formatConfigValue({ key, value: revision.value }, locale);
+  const currentLabel = `${key} v${revision.version}`;
 
   return (
     <>
-      <PageHeader
+      <DetailBreadcrumbBar
+        backHref={`/system-config/${encodedKey}`}
+        parentLabel={key}
+        currentLabel={currentLabel}
+        entityCode={String(revision.version)}
+        ariaLabel={t(locale, "common.breadcrumb")}
+      />
+
+      <DetailHeroCard
         locale={locale}
-        title={`${config.key} v${revision.version}`}
-        description={config.description}
-        breadcrumbLabels={{
-          [encodedKey]: config.key,
-        }}
-        meta={<span>{formatDate(revision.createdAt, locale)}</span>}
+        icon="record"
+        ariaLabel={t(locale, "common.entitySummary")}
+        title={currentLabel}
+        subtitle={config.description}
+        meta={[
+          {
+            id: "key",
+            label: t(locale, "common.code"),
+            value: key,
+            icon: "uid",
+            mono: true,
+          },
+          {
+            id: "version",
+            label: t(locale, "common.number"),
+            value: String(revision.version),
+            icon: "record",
+            mono: true,
+          },
+          {
+            id: "created",
+            label: t(locale, "common.created"),
+            value: formatDate(revision.createdAt, locale),
+            icon: "calendar",
+          },
+        ]}
       />
 
       <DetailLayout
         main={
-          <DetailPanel title={t(locale, "detail.profile")}>
-            <DetailFieldGrid>
-              <DetailField
-                label={t(locale, "admin.configKey")}
-                value={config.key}
-                mono
-              />
-              <DetailField
-                label={t(locale, "common.number")}
-                value={String(revision.version)}
-              />
-              <DetailField
-                label={t(locale, "admin.configValue")}
-                value={
-                  redacted
-                    ? t(locale, "admin.redacted")
-                    : formatConfigValue({ key, value: revision.value }, locale)
-                }
-              />
-              <DetailField
-                label={t(locale, "common.created")}
-                value={formatDate(revision.createdAt, locale)}
-              />
-            </DetailFieldGrid>
-          </DetailPanel>
-        }
-        aside={
-          <LifecycleAside
-            locale={locale}
-            title={t(locale, "admin.revisions")}
-            description={t(locale, "common.lifecycleHint")}
+          <DetailPanel
+            id="revision-overview"
+            title={t(locale, "detail.overview")}
+            tabLabel={t(locale, "detail.overview")}
+            tabIcon="overview"
           >
-            <ConfirmForm
-              locale={locale}
-              action={rollbackConfigAction.bind(null, key, revision.version)}
-              className={lifecycleFormClass}
-            >
-              <Button type="submit" variant="danger" layout="full">
-                {t(locale, "admin.rollback")}
-              </Button>
-            </ConfirmForm>
-          </LifecycleAside>
+            <DetailOverviewSplit
+              overview={
+                <DetailOverviewCard
+                  title={t(locale, "nav.systemConfig")}
+                  description={t(locale, "common.lifecycleHint")}
+                  icon="record"
+                >
+                  <DetailFieldGrid>
+                    <DetailField
+                      icon="uid"
+                      label={t(locale, "common.code")}
+                      value={key}
+                      mono
+                    />
+                    <DetailField
+                      icon="record"
+                      label={t(locale, "common.number")}
+                      value={String(revision.version)}
+                    />
+                    <DetailField
+                      icon="uid"
+                      label={t(locale, "common.details")}
+                      value={valueDisplay}
+                    />
+                    <DetailField
+                      icon="calendar"
+                      label={t(locale, "common.created")}
+                      value={formatDate(revision.createdAt, locale)}
+                    />
+                  </DetailFieldGrid>
+                </DetailOverviewCard>
+              }
+              lifecycle={
+                <DetailLifecyclePanel
+                  locale={locale}
+                  title={t(locale, "common.actions")}
+                  description={t(locale, "common.lifecycleHint")}
+                  statusMessage={
+                    <>
+                      {t(locale, "common.statusCurrently")}{" "}
+                      <strong>
+                        {t(locale, "common.number")} {revision.version}
+                      </strong>
+                    </>
+                  }
+                >
+                  <ConfirmForm
+                    locale={locale}
+                    action={rollbackConfigAction.bind(null, key, revision.version)}
+                  >
+                    <Button type="submit" variant="danger" layout="full">
+                      {t(locale, "common.update")}
+                    </Button>
+                  </ConfirmForm>
+                </DetailLifecyclePanel>
+              }
+            />
+          </DetailPanel>
         }
       />
     </>

@@ -1937,6 +1937,25 @@ export const en = {
     editTitle: "Edit user",
     editBody: "Update name, email, and account type.",
   },
+  roles: {
+    rolesTitle: "Roles",
+    editRoleTitle: "Edit role",
+    editRoleBody:
+      "Update name, description, whether organizations can assign the role, and the permission set.",
+    isOrganizational: "Organizations can assign",
+    organizationalYes: "Yes",
+    organizationalNo: "No",
+    permissions: "Permissions",
+    resource: "Resource",
+    actionName: "Action",
+    sensitive: "Sensitive",
+    systemRole: "System role",
+    inactivate: "Inactivate role",
+    assignedHint: "Assigned users keep this role until it is removed on the user record.",
+    emptyPermissions: "No permissions.",
+    permissionAllows: "Allows",
+  },
+
   uid: {
     title: "UID policies",
     description: "Versioned serialization rules for stamp UIDs.",
