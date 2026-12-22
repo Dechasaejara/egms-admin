@@ -807,8 +807,14 @@ export const en = {
     commandCenterTitle: "EGMS Command Center",
     commandCenterSubtitle:
       "Platform health, registry totals, trends, and review queues. {date} · {weekday}",
+    liveBadge: "Live",
+    kpiLiveBadge: "Live",
     newStampOrder: "New Stamp Order",
     greeting: "Good morning, {name}",
+    stampOpsTitle: "Stamp operations",
+    stampOpsDescription:
+      "Inventory, orders, and returns from the live platform snapshot.",
+    stampOpsTotal: "total records",
     greetingSub: "{date} · {summary}",
     taxTitle: "Tax dashboard",
     orgTitle: "Organization dashboard",

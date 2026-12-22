@@ -1,7 +1,13 @@
 import { Suspense } from "react";
-import { DashboardLomeAdmin } from "@/features/overview/DashboardLomeAdmin"; // pragma: allowlist secret
+import { OverviewCommandCenter } from "@/features/overview/OverviewCommandCenter";
 import { DashboardHeroTrendChart } from "@/features/overview/DashboardHeroTrendChart";
 import { loadOverviewHeroTrend } from "@/features/overview/overview-analytics";
+import {
+  buildOverviewLayout,
+  stampOperationsFromDashboard,
+  stampOperationsFromDomainTotals,
+} from "@/features/overview/overview-layout";
+import { loadOverviewStampDashboard } from "@/features/overview/overview-stamp-dashboard";
 import { PageFailure, SectionFailure, CardSkeleton } from "@/components/ui/QueryState";
 import { Surface } from "@/components/ui/Card";
 import {
@@ -11,6 +17,7 @@ import {
 import { loadAdminDashboardForFeature } from "@/features/overview/api"; // pragma: allowlist secret
 import { canReadAnalytics } from "@/lib/auth/permissions";
 import type { AuthUser } from "@/lib/api/types";
+import { ALL_ORGANIZATIONS } from "@/lib/organization-scope";
 import { t, type Locale } from "@/lib/i18n";
 
 async function OverviewHeroTrendPanel({ locale }: { locale: Locale }) {
@@ -19,13 +26,15 @@ async function OverviewHeroTrendPanel({ locale }: { locale: Locale }) {
   return <DashboardHeroTrendChart locale={locale} trend={trend} />;
 }
 
-function AdminOverviewDashboard({ // pragma: allowlist secret
+async function AdminOverviewDashboard({ // pragma: allowlist secret
   locale,
   user,
+  organizationId,
   dashboard,
 }: {
   locale: Locale;
   user: AuthUser;
+  organizationId: string;
   dashboard: Awaited<ReturnType<typeof loadAdminDashboardForFeature>>; // pragma: allowlist secret
 }) {
   if (!dashboard.ok) {
@@ -58,6 +67,33 @@ function AdminOverviewDashboard({ // pragma: allowlist secret
     );
   }
 
+  let stampOperations = stampOperationsFromDashboard(
+    dashboard.data,
+    model.metrics,
+    organizationId,
+  );
+
+  if (organizationId !== ALL_ORGANIZATIONS) {
+    try {
+      const stampModel = await loadOverviewStampDashboard({
+        organizationId,
+        domain: "inventory",
+      });
+      stampOperations = stampOperationsFromDomainTotals(
+        stampModel.domainTotals,
+        organizationId,
+      );
+    } catch {
+      /* keep national dashboard-derived stamp ops */
+    }
+  }
+
+  const layout = buildOverviewLayout({
+    model,
+    extras,
+    stampOperations,
+  });
+
   const showHeroTrend = canReadAnalytics(user);
   const heroTrend = showHeroTrend ? (
     <Suspense fallback={<CardSkeleton />}>
@@ -66,12 +102,7 @@ function AdminOverviewDashboard({ // pragma: allowlist secret
   ) : undefined;
 
   return (
-    <DashboardLomeAdmin // pragma: allowlist secret
-      locale={locale}
-      model={model}
-      extras={extras}
-      heroTrend={heroTrend}
-    />
+    <OverviewCommandCenter locale={locale} layout={layout} heroTrend={heroTrend} />
   );
 }
 
@@ -79,10 +110,19 @@ function AdminOverviewDashboard({ // pragma: allowlist secret
 export async function OverviewDashboard({
   locale,
   user,
+  organizationId = ALL_ORGANIZATIONS,
 }: {
   locale: Locale;
   user: AuthUser;
+  organizationId?: string;
 }) {
   const dashboard = await loadAdminDashboardForFeature(); // pragma: allowlist secret
-  return <AdminOverviewDashboard locale={locale} user={user} dashboard={dashboard} />; // pragma: allowlist secret
+  return (
+    <AdminOverviewDashboard // pragma: allowlist secret
+      locale={locale}
+      user={user}
+      organizationId={organizationId}
+      dashboard={dashboard}
+    />
+  );
 }
