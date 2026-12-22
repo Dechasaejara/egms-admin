@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { generateUidBatchAction } from "@/lib/actions/uid";
-import type { UidPolicy } from "@/lib/api/types";
+import type { DotcodeStatus, UidPolicy } from "@/lib/api/types";
 import { DropdownField } from "@/components/ui/Dropdown";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -14,12 +14,34 @@ import {
   uidPolicyOptionLabel,
 } from "@/lib/uid-policy";
 import { remainingIssueQty } from "@/features/workflows/workflow";
-import { loadMaxIssueQuantity } from "@/lib/stamp-issue-cap";
+import { loadMaxIssueQuantity } from "@/features/stamps/lib/stamp-issue-cap";
 import { getDotcodeStatus } from "@/lib/api/dotcode";
 import { query } from "@/lib/query";
 import { UidIssueQuantityField } from "@/features/stamps/components/UidIssueQuantityField";
-import { DotcodeIssuanceNotice } from "@/features/stamps/components/DotcodeIssuanceNotice";
-import { isDotcodeIssuanceEnabled } from "@/lib/dotcode-issuance";
+import { dotcodeIssuanceMode, isDotcodeIssuanceEnabled } from "@/lib/dotcode-issuance";
+
+function DotcodeIssuanceNotice({
+  locale,
+  status,
+}: {
+  locale: Locale;
+  status: DotcodeStatus;
+}) {
+  const mode = dotcodeIssuanceMode(status) || "off";
+  const nodeEnv = status.nodeEnv ?? "—";
+
+  return (
+    <div className="ui-alert page-form-grid-span-2" role="alert">
+      <p>{t(locale, "ops.issuanceDisabledHint", { mode, nodeEnv })}</p>
+      <p className="mt-2">
+        <Link href="/issuance" className="ui-link">
+          {t(locale, "ops.issuanceStatusLink")}
+        </Link>
+      </p>
+    </div>
+  );
+}
+
 
 export async function UidBatchGenerateForm({
   locale,

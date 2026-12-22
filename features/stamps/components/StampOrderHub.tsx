@@ -8,7 +8,7 @@ import {
 } from "@/lib/actions/stamps";
 import { getOrganization } from "@/lib/api/organizations";
 import type { StampOrder } from "@/lib/api/types";
-import { StampOrderInventoryPanel } from "@/features/stamps/components/StampOrderInventoryPanel";
+import { StampOrderInventoryPanel } from "@/features/stamps/components/StampOrderHubPanels";
 import {
   StampOrderAllBatchesGrid,
   StampOrderItemsGrid,
@@ -64,8 +64,8 @@ import {
   remainingIssueQty,
   stampOrderActions,
 } from "@/features/workflows/workflow";
-import { StampOrderAutoGenerationPanel } from "@/features/stamps/components/StampOrderAutoGenerationPanel";
-import { StampGenerationHeaderSlot } from "@/features/stamps/components/StampGenerationHeaderSlot";
+import { StampOrderAutoGenerationPanel } from "@/features/stamps/components/StampOrderHubPanels";
+import { StampGenerationHeaderSlot } from "@/features/stamps/components/StampOrderHubPanels";
 
 export async function StampOrderHub({
   locale,

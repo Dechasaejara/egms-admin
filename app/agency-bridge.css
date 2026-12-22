@@ -217,13 +217,6 @@
   border-bottom: 1px solid var(--border-subtle, var(--agency-color-border));
 }
 
-.route-page:has(> .detail-layout) .agency-admin-page-header.page-header-record .page-header-icon {
-  width: 2.75rem;
-  height: 2.75rem;
-  flex-shrink: 0;
-  border-radius: var(--radius-card, var(--agency-radius-md));
-}
-
 .route-page:has(> .detail-layout) .agency-admin-page-header.page-header-record .agency-admin-page-header-side {
   align-items: flex-end;
   gap: 0.65rem;
@@ -677,18 +670,6 @@ a.page-crumb-link:focus-visible {
 .app-global-search .app-global-search-field {
   width: 100%;
   margin: 0;
-}
-
-.app-global-search .app-global-search-field .agency-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }
 
 .app-global-search-kbd {

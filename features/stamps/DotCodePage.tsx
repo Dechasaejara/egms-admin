@@ -6,9 +6,9 @@ import type { AuthUser } from "@/lib/api/types";
 import { canReadStamps, canReadUid } from "@/lib/auth/permissions";
 import { getUidBatchForFeature, listUidBatchMarksPage } from "@/features/stamps/api";
 import { parseDotCodeUrlQuery } from "@/features/stamps/list-query";
-import { loadStampMarkForDotCode, normalizeDotCodeStampInput } from "@/lib/dotcode-load";
+import { loadStampMarkForDotCode, normalizeDotCodeStampInput } from "@/features/stamps/lib/dotcode-load";
 import { DotCodeLoadForm } from "@/features/stamps/components/DotCodeLoadForm";
-import { dotCodePageHref } from "@/lib/dot-code-nav";
+import { dotCodePageHref } from "@/features/stamps/lib/dot-code-nav";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { DetailPanel } from "@/components/ui/DetailLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -23,7 +23,7 @@ import { t, type Locale } from "@/lib/i18n";
 import { query } from "@/lib/query";
 
 import { Button } from "@dechasaejara/react";
-import { decodeDotGrid, dotCodeSvg } from "@/lib/dotcode-grid";
+import { decodeDotGrid, dotCodeSvg } from "@/features/stamps/lib/dotcode-grid";
 import { formatDateTime } from "@/lib/format";
 import type { StampMark } from "@/lib/api/types";
 

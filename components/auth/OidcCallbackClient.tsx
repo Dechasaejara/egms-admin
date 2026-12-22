@@ -37,10 +37,13 @@ function isOidcStateOrGrantError(message: string) {
 
 export function OidcCallbackClient({ locale }: { locale: Locale }) {
   const localeRef = useRef(locale);
-  localeRef.current = locale;
   const [error, setError] = useState<string | null>(null);
   const [errorDetail, setErrorDetail] = useState<string | null>(null);
   const effectRan = useRef(false);
+
+  useEffect(() => {
+    localeRef.current = locale;
+  }, [locale]);
 
   useEffect(() => {
     if (effectRan.current) return;

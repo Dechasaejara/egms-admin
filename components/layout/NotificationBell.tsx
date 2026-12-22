@@ -162,7 +162,7 @@ export function NotificationBell({ locale }: { locale: Locale }) {
     [locale, scheduleUnreadReconcile, toast],
   );
 
-  const connectStream = useCallback(async () => {
+  const connectStream = useCallback(async function connectStream() {
     if (!mountedRef.current) return;
     sourceRef.current?.close();
     sourceRef.current = null;

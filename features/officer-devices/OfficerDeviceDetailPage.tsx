@@ -9,12 +9,12 @@ import {
   getOfficerDeviceForFeature,
   listOfficerDeviceFieldOfficersForFeature,
 } from "@/features/officer-devices/api";
-import { OfficerDeviceReassignAside } from "@/features/officer-devices/components/OfficerDeviceReassignAside";
-import { OfficerDeviceTrustRail } from "@/features/officer-devices/components/OfficerDeviceTrustRail";
-import { OfficerEnrollmentCallout } from "@/features/officer-devices/components/OfficerEnrollmentCallout";
+import { OfficerDeviceReassignAside } from "@/features/officer-devices/components/OfficerDeviceAside";
+import { OfficerDeviceTrustRail } from "@/features/officer-devices/components/OfficerDeviceAside";
+import { OfficerEnrollmentCallout } from "@/features/officer-devices/components/OfficerDeviceAside";
 import { OfficerEnrollmentPayloadPanel } from "@/features/officer-devices/components/OfficerEnrollmentPayloadPanel";
-import { OfficerIssueEnrollmentSection } from "@/features/officer-devices/components/OfficerIssueEnrollmentSection";
-import { OfficerResetEnrollmentSection } from "@/features/officer-devices/components/OfficerResetEnrollmentSection";
+import { OfficerIssueEnrollmentSection } from "@/features/officer-devices/components/OfficerEnrollmentSections";
+import { OfficerResetEnrollmentSection } from "@/features/officer-devices/components/OfficerEnrollmentSections";
 import { NavIcon } from "@/components/layout/NavIcon";
 import {
   DetailBreadcrumbBar,

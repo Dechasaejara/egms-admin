@@ -4,7 +4,7 @@ import { isMissingStampMark } from "@/lib/api/dotcode";
 import { ApiError } from "@/lib/api/client";
 import { isActionState, resolveActionUser } from "@/lib/actions/action-auth";
 import { getStamp } from "@/lib/api/stamps";
-import { loadStampMarkForDotCode } from "@/lib/dotcode-load";
+import { loadStampMarkForDotCode } from "@/features/stamps/lib/dotcode-load";
 import { syncStampIdentity } from "@/lib/cap-designer/stamp-identity";
 import { canReadStamps } from "@/lib/auth/permissions";
 import { withAccessToken } from "@/lib/dal";

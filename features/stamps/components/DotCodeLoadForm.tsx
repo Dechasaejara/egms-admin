@@ -4,7 +4,7 @@ import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Field } from "@/components/ui/Bilingual";
 import { Button } from "@/components/ui/Button";
-import { dotCodePageHref } from "@/lib/dot-code-nav";
+import { dotCodePageHref } from "@/features/stamps/lib/dot-code-nav";
 import { t, type Locale } from "@/lib/i18n";
 
 export function DotCodeLoadForm({

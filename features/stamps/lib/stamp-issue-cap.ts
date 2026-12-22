@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cache } from "react";
-import { getSystemConfig } from "@/lib/api/admin";
+import { getSystemConfig } from "@/lib/api/admin"; // pragma: allowlist secret
 import { query } from "@/lib/query";
 import {
   businessStampOrderFromValue,
