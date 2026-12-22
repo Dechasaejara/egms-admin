@@ -16,7 +16,7 @@ import {
   rotateGatewayKeyAction,
   suspendGatewayAction,
 } from "@/lib/actions/operations";
-import { edgeListHref } from "@/features/edge/list-query";
+import { edgeListHref } from "@/features/edge/schemas";
 import {
   DetailBreadcrumbBar,
   DetailHeroCard,

@@ -8,7 +8,7 @@ import {
   CatalogListGrid,
   type CatalogListGridModel,
 } from "@/features/catalog/CatalogListGrid";
-import { parseCatalogListUrlQuery } from "@/features/catalog/catalog-list-query";
+import { parseCatalogListUrlQuery } from "@/features/catalog/schemas";
 import {
   canCreateProduct,
   canReadProduct,

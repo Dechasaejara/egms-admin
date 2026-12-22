@@ -3,7 +3,6 @@
 import { useCallback, useMemo } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { Facility, Organization } from "@/lib/api/types";
-import { CreateFacilityFormModal } from "@/features/facilities/forms/CreateFacilityFormModal";
 import { EditFacilityForm } from "@/features/facilities/forms/EditFacilityForm";
 import { BilingualName } from "@/components/ui/Bilingual";
 import {
@@ -21,6 +20,11 @@ import {
 import { t, type Locale } from "@/lib/i18n";
 import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import type { QueryResult } from "@/lib/query";
+
+import { useEffect, useState } from "react";
+import { CreateFacilityForm } from "@/features/facilities/forms/CreateFacilityForm";
+import { SectionFailure } from "@/components/ui/QueryState";
+import { loadCreateFacilityLookups, type CreateFacilityLookups } from "@/features/facilities/actions";
 
 export type FacilitiesListGridModel = {
   rows: Facility[];
@@ -181,6 +185,43 @@ export function FacilitiesListGrid({
           />,
         ];
       })}
+    />
+  );
+}
+
+export function CreateFacilityFormModal({ locale }: { locale: Locale }) {
+  const [lookups, setLookups] = useState<QueryResult<CreateFacilityLookups> | null>(
+    null,
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadCreateFacilityLookups().then((result) => {
+      if (!cancelled) setLookups(result);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!lookups) {
+    return (
+      <p className="text-sm text-muted" role="status">
+        {t(locale, "common.loading")}
+      </p>
+    );
+  }
+
+  if (!lookups.ok) {
+    return <SectionFailure locale={locale} error={lookups.error} />;
+  }
+
+  return (
+    <CreateFacilityForm
+      locale={locale}
+      organizations={lookups.data.organizations}
+      regions={lookups.data.regions}
+      modal
     />
   );
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   parseBroadcastStatus,
   parseBroadcastsListUrlQuery,
-} from "@/features/broadcasts/list-query";
+} from "@/features/broadcasts/schemas";
 import {
   BROADCAST_AUDIENCES,
   BROADCAST_MANAGE_PERMISSION,
@@ -181,7 +181,7 @@ describe("broadcast permission codes", () => {
       canManageBroadcasts({ permissions: ["broadcast:manage"] } as AuthUser),
     ).toBe(true);
     expect(
-      canManageBroadcasts({ permissions: ["admin:system"] } as AuthUser),
+      canManageBroadcasts({ permissions: ["admin:system"] } as AuthUser), // pragma: allowlist secret
     ).toBe(false);
   });
 });

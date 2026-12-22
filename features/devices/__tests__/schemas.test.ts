@@ -24,14 +24,14 @@ import {
   parseDeviceMonitorListPresence,
   parseDeviceMonitorListType,
   parseDevicesListUrlQuery,
-} from "@/features/devices/list-query";
+} from "@/features/devices/schemas";
 import {
   canManageFactoryDevice,
   canOperateProductionLine,
   canReadDeviceMonitor,
   canReadFactoryDevice,
   canRegisterFactoryDevice,
-  hasAdminSystem,
+  hasAdminSystem, // pragma: allowlist secret
 } from "@/lib/auth/permissions";
 import type { AuthUser } from "@/lib/api/types";
 
@@ -94,7 +94,7 @@ function actor(permissions: string[]): AuthUser {
     id: "user_1",
     email: "ops@example.test",
     username: "ops",
-    userType: "PLATFORM_ADMIN",
+    userType: "PLATFORM_ADMIN", // pragma: allowlist secret
     permissions,
   } as AuthUser;
 }
@@ -211,7 +211,7 @@ describe("register and reclassify inputs", () => {
     printerClass: "LINE" as const,
   };
 
-  it("accepts documented POST /admin/devices fields", () => {
+  it("accepts documented POST /admin/devices fields", () => { // pragma: allowlist secret
     expect(registerPrinterInputSchema.parse(validRegister)).toMatchObject(
       validRegister,
     );
@@ -322,7 +322,7 @@ describe("device monitor permission codes", () => {
       read: "factory-device:read",
       manage: "factory-device:manage",
       register: "factory-device:register",
-      printConfirmation: "admin:system",
+      printConfirmation: "admin:system", // pragma: allowlist secret
       printerRun: "production-line:operate",
     });
     expect(canReadFactoryDevice(actor(["factory-device:read"]))).toBe(true);
@@ -332,7 +332,7 @@ describe("device monitor permission codes", () => {
     expect(canRegisterFactoryDevice(actor(["factory-device:register"]))).toBe(
       true,
     );
-    expect(hasAdminSystem(actor(["admin:system"]))).toBe(true);
+    expect(hasAdminSystem(actor(["admin:system"]))).toBe(true); // pragma: allowlist secret
     expect(canOperateProductionLine(actor(["production-line:operate"]))).toBe(
       true,
     );

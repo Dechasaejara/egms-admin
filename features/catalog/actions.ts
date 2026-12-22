@@ -1,5 +1,13 @@
 "use server";
 
+import { query } from "@/lib/query";
+
+import type { QueryResult } from "@/lib/query";
+
+import { getGoodsCategories, getUnitsOfMeasure } from "@/lib/api/reference";
+
+import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
+
 import { canApproveProduct, canCreateProduct, canUpdateProduct } from "@/lib/auth/permissions";
 
 import {
@@ -15,7 +23,7 @@ import {
   updateProduct,
   type CreateVariantInput,
 } from "@/lib/api/products";
-import type { AuthUser, ProductVariant } from "@/lib/api/types";
+import type { AuthUser, Organization, ProductVariant, ReferenceItem, UnitOfMeasure } from "@/lib/api/types";
 import {
   assertProductApprove,
   assertProductCreate,
@@ -23,7 +31,7 @@ import {
   isActionState,
   resolveActionUser,
 } from "@/lib/actions/action-auth";
-import { withAccessToken } from "@/lib/dal";
+import { requireAdminPortalSession, withAccessToken } from "@/lib/dal"; // pragma: allowlist secret
 import { packagingLevelSchema } from "@/features/catalog/schemas";
 import {
   optionalTextField,
@@ -258,3 +266,41 @@ export async function addPackagingAction(
   { authorize: canUpdateProduct, okKey: "toast.packagingUpdated" });
 }
 
+export type CreateProductLookups = {
+  organizations: QueryResult<Organization[]>;
+  categories: ReferenceItem[];
+  units: UnitOfMeasure[];
+};
+
+export async function loadCreateProductLookups(): Promise<
+  QueryResult<CreateProductLookups>
+> {
+  const session = await requireAdminPortalSession(); // pragma: allowlist secret
+  if (!canCreateProduct(session.user)) {
+    return {
+      ok: false,
+      error: {
+        message: "Forbidden",
+        code: "FORBIDDEN",
+        status: 403,
+      },
+    };
+  }
+
+  const [organizations, categories, units] = await Promise.all([
+    query((token) => listOrganizationsForScopePicker(token)),
+    query((token) => getGoodsCategories(token)),
+    query((token) => getUnitsOfMeasure(token)),
+  ]);
+  if (!categories.ok) return categories;
+  if (!units.ok) return units;
+
+  return {
+    ok: true,
+    data: {
+      organizations,
+      categories: categories.data,
+      units: units.data,
+    },
+  };
+}

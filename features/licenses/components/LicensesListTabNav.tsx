@@ -15,7 +15,7 @@ export function licensesListHref(
   return query ? `/licenses?${query}` : "/licenses";
 }
 
-export { parseLicensesListView } from "@/features/licenses/licenses-list-query";
+export { parseLicensesListView } from "@/features/licenses/schemas";
 
 export function LicensesListTabNav({
   locale,

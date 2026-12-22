@@ -2,7 +2,7 @@ import {
   parseAccessRolesTab,
   RolesListView,
 } from "@/features/roles/components/RolesListView";
-import { loadRolesListModel } from "@/features/roles/load-roles-list";
+import { loadRolesListModel } from "@/features/roles/api";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
 

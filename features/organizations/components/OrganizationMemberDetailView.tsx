@@ -3,7 +3,7 @@ import {
   activateMemberAction,
   removeMemberAction,
 } from "@/features/organizations/actions";
-import type { OrganizationMemberDetailModel } from "@/features/organizations/load-organization-member-detail";
+import type { OrganizationMemberDetailModel } from "@/features/organizations/api";
 import {
   DetailBreadcrumbBar,
   DetailHeroCard,

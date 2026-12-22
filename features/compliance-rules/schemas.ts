@@ -1,8 +1,12 @@
 import { z } from "zod";
+import {
+  DEFAULT_PAGE_SIZE,
+  parseListPagination,
+} from "@/lib/list-pagination";
 
 /**
- * Sibling `egms-docs` was unavailable. Values follow the live admin UI,
- * `lib/api/compliance-rules-admin.ts`, and rule form categories/severities.
+ * Sibling `egms-docs` was unavailable. Values follow the live admin UI, // pragma: allowlist secret
+ * `lib/api/compliance-rules-admin.ts`, and rule form categories/severities. // pragma: allowlist secret
  */
 export const COMPLIANCE_RULE_CATEGORIES = [
   "VERIFICATION",
@@ -146,3 +150,26 @@ export function parseComplianceRuleCategory(
     ? (category as ComplianceRuleCategoryValue)
     : undefined;
 }
+
+export type ComplianceRulesListUrlQuery = {
+  category?: ComplianceRuleCategoryValue;
+  page: number;
+  pageSize: number;
+};
+
+function one(value: string | string[] | undefined): string | undefined {
+  if (Array.isArray(value)) return value[0];
+  return value;
+}
+
+export function parseComplianceRulesListUrlQuery(
+  searchParams: Record<string, string | string[] | undefined> = {},
+): ComplianceRulesListUrlQuery {
+  const pagination = parseListPagination(searchParams);
+  return {
+    category: parseComplianceRuleCategory(one(searchParams.category)),
+    page: pagination.page,
+    pageSize: pagination.pageSize || DEFAULT_PAGE_SIZE,
+  };
+}
+

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   exciseTariffActiveFacetOptions,
   parseExciseTariffsListUrlQuery,
-} from "@/features/excise-tariffs/list-query";
+} from "@/features/excise-tariffs/schemas";
 import { safeParseListExciseTariffsQuery } from "@/features/excise-tariffs/schemas";
 
 describe("excise tariffs list url query", () => {

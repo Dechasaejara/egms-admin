@@ -18,7 +18,7 @@ import {
 import {
   parseLicensesListUrlQuery,
   type LicensesListUrlQuery,
-} from "@/features/licenses/licenses-list-query";
+} from "@/features/licenses/schemas";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ListPagePanel, PageListShell } from "@/components/ui/PageListShell";

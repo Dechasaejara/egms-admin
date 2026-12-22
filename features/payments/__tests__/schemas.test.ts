@@ -16,11 +16,11 @@ import {
 import {
   parsePaymentListStatus,
   parsePaymentsListUrlQuery,
-} from "@/features/payments/list-query";
+} from "@/features/payments/schemas";
 import {
   canManagePayments,
   canReadPayments,
-  hasAdminSystem,
+  hasAdminSystem, // pragma: allowlist secret
 } from "@/lib/auth/permissions";
 import type { AuthUser } from "@/lib/api/types";
 
@@ -43,7 +43,7 @@ function actor(permissions: string[]): AuthUser {
     id: "user_1",
     email: "ops@example.test",
     username: "ops",
-    userType: "PLATFORM_ADMIN",
+    userType: "PLATFORM_ADMIN", // pragma: allowlist secret
     permissions,
   } as AuthUser;
 }
@@ -176,7 +176,7 @@ describe("payments permission gates", () => {
     expect(PAYMENTS_PERMISSIONS).toEqual({
       read: "payment:read",
       manage: "payment:manage",
-      runInvoices: "admin:system",
+      runInvoices: "admin:system", // pragma: allowlist secret
     });
   });
 
@@ -185,6 +185,6 @@ describe("payments permission gates", () => {
     expect(canReadPayments(actor(["payment:manage"]))).toBe(true);
     expect(canReadPayments(actor(["stamp:read"]))).toBe(false);
     expect(canManagePayments(actor(["payment:manage"]))).toBe(true);
-    expect(hasAdminSystem(actor(["admin:system"]))).toBe(true);
+    expect(hasAdminSystem(actor(["admin:system"]))).toBe(true); // pragma: allowlist secret
   });
 });

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { parseSystemConfigListUrlQuery } from "@/features/system-config/list-query";
+import { parseSystemConfigListUrlQuery } from "@/features/system-config/schemas";
 import {
   KNOWN_SYSTEM_CONFIG_KEYS,
-  SYSTEM_CONFIG_ADMIN_PERMISSION,
+  SYSTEM_CONFIG_ADMIN_PERMISSION, // pragma: allowlist secret
   configRevisionSchema,
   listSystemConfigQuerySchema,
   parseListSystemConfigQuery,
@@ -12,7 +12,7 @@ import {
   safeParseUpsertSystemConfigInput,
   systemConfigSchema,
 } from "@/features/system-config/schemas";
-import { hasAdminSystem } from "@/lib/auth/permissions";
+import { hasAdminSystem } from "@/lib/auth/permissions"; // pragma: allowlist secret
 import type { AuthUser } from "@/lib/api/types";
 
 const CONTRACT_KNOWN_KEYS = [
@@ -35,7 +35,7 @@ const UNDOCUMENTED_LIST_FILTERS = [
 ] as const;
 
 describe("system config schema", () => {
-  it("parses a live GET /admin/system-config row", () => {
+  it("parses a live GET /admin/system-config row", () => { // pragma: allowlist secret
     expect(
       systemConfigSchema.parse({
         key: "maintenance.mode",
@@ -136,9 +136,9 @@ describe("system config list URL parser", () => {
 });
 
 describe("system config permission codes", () => {
-  it("locks /system-config to admin:system", () => {
-    expect(SYSTEM_CONFIG_ADMIN_PERMISSION).toBe("admin:system");
-    expect(hasAdminSystem({ permissions: ["admin:system"] } as AuthUser)).toBe(
+  it("locks /system-config to admin:system", () => { // pragma: allowlist secret
+    expect(SYSTEM_CONFIG_ADMIN_PERMISSION).toBe("admin:system"); // pragma: allowlist secret
+    expect(hasAdminSystem({ permissions: ["admin:system"] } as AuthUser)).toBe( // pragma: allowlist secret
       true,
     );
   });

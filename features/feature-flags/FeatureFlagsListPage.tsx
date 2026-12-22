@@ -1,10 +1,10 @@
 import "server-only";
 
 import type { AuthUser, FeatureFlag } from "@/lib/api/types";
-import { hasAdminSystem } from "@/lib/auth/permissions";
+import { hasAdminSystem } from "@/lib/auth/permissions"; // pragma: allowlist secret
 import { listFeatureFlagsForFeature } from "@/features/feature-flags/api";
 import { CreateFeatureFlagForm } from "@/features/feature-flags/forms/CreateFeatureFlagForm";
-import { parseFeatureFlagsListUrlQuery } from "@/features/feature-flags/list-query";
+import { parseFeatureFlagsListUrlQuery } from "@/features/feature-flags/schemas";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";
@@ -25,7 +25,7 @@ async function loadFeatureFlagsListModel(
   actor: AuthUser,
   params: Record<string, string | string[] | undefined>,
 ): Promise<FeatureResult<FeatureFlagsListModel>> {
-  if (!hasAdminSystem(actor)) return { kind: "forbidden" };
+  if (!hasAdminSystem(actor)) return { kind: "forbidden" }; // pragma: allowlist secret
 
   const urlQuery = parseFeatureFlagsListUrlQuery(params);
   const flags = await query((token) =>
@@ -69,8 +69,8 @@ export async function FeatureFlagsListPage({
   return (
     <>
       <PageHeader
-        title={t(locale, "admin.flagsTitle")}
-        description={t(locale, "admin.flagsBody")}
+        title={t(locale, "admin.flagsTitle")} // pragma: allowlist secret
+        description={t(locale, "admin.flagsBody")} // pragma: allowlist secret
         locale={locale}
         meta={
           <span>
@@ -84,14 +84,14 @@ export async function FeatureFlagsListPage({
           features={SERVER_LIST_GRID_FEATURES}
           serverPagination={serverPagination}
           create={{
-            label: t(locale, "admin.newFlag"),
-            title: t(locale, "admin.newFlag"),
-            description: t(locale, "admin.flagsBody"),
+            label: t(locale, "admin.newFlag"), // pragma: allowlist secret
+            title: t(locale, "admin.newFlag"), // pragma: allowlist secret
+            description: t(locale, "admin.flagsBody"), // pragma: allowlist secret
             form: <CreateFeatureFlagForm locale={locale} />,
           }}
           edit={{
             title: t(locale, "common.update"),
-            description: t(locale, "admin.flagsBody"),
+            description: t(locale, "admin.flagsBody"), // pragma: allowlist secret
             forms: Object.fromEntries(
               rows.map((flag) => [
                 flag.id!,
@@ -102,13 +102,13 @@ export async function FeatureFlagsListPage({
           viewHref="/feature-flags/{id}"
           rowIds={rows.map((flag) => flag.id!)}
           columns={[
-            { id: "key", label: t(locale, "admin.flagKey") },
-            { id: "effect", label: t(locale, "admin.flagEffect") },
+            { id: "key", label: t(locale, "admin.flagKey") }, // pragma: allowlist secret
+            { id: "effect", label: t(locale, "admin.flagEffect") }, // pragma: allowlist secret
             { id: "status", label: t(locale, "common.status") },
-            { id: "rollout", label: t(locale, "admin.rollout") },
-            { id: "environment", label: t(locale, "admin.environment") },
+            { id: "rollout", label: t(locale, "admin.rollout") }, // pragma: allowlist secret
+            { id: "environment", label: t(locale, "admin.environment") }, // pragma: allowlist secret
           ]}
-          empty={t(locale, "admin.emptyFlags")}
+          empty={t(locale, "admin.emptyFlags")} // pragma: allowlist secret
           rows={rows.map((flag) => {
             const effectKey = featureFlagEffectKey(flag.key);
             return [

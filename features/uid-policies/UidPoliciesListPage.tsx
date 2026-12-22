@@ -21,7 +21,7 @@ import {
 import {
   parseUidPoliciesListUrlQuery,
   type UidPoliciesListUrlQuery,
-} from "@/features/uid-policies/list-query";
+} from "@/features/uid-policies/schemas";
 import {
   UidPoliciesListGrid,
   type UidPoliciesListGridModel,

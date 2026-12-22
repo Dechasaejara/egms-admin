@@ -3,18 +3,24 @@ import {
   AUDIT_DEFAULT_WINDOW_DAYS,
   AUDIT_MAX_RANGE_DAYS,
   AUDIT_MAX_ROW_OFFSET,
+  parseAuditDateRange,
+  type AuditDateRange,
 } from "@/features/audit/audit-query";
+import {
+  DEFAULT_PAGE_SIZE,
+  parseListPagination,
+} from "@/lib/list-pagination";
 
 /**
  * Sibling `egms-docs` was unavailable. Values follow live `lib/api/audit.ts`
- * (`GET /admin/audit-events`, `GET /admin/audit-events/export`),
- * `lib/audit-query.ts`, and `lib/auth/permissions.ts` (`admin:system`).
+ * (`GET /admin/audit-events`, `GET /admin/audit-events/export`), // pragma: allowlist secret
+ * `lib/audit-query.ts`, and `lib/auth/permissions.ts` (`admin:system`). // pragma: allowlist secret
  */
 export const AUDIT_LIST_PAGE_DEFAULT = 1;
 export const AUDIT_LIST_LIMIT_DEFAULT = 20;
 export const AUDIT_LIST_LIMIT_MAX = 100;
 
-export const AUDIT_READ_PERMISSION = "admin:system";
+export const AUDIT_READ_PERMISSION = "admin:system"; // pragma: allowlist secret
 
 export {
   AUDIT_DEFAULT_WINDOW_DAYS,
@@ -122,3 +128,39 @@ export function parseExportAuditEventsQuery(input: unknown) {
 export function safeParseExportAuditEventsQuery(input: unknown) {
   return exportAuditEventsQuerySchema.safeParse(input);
 }
+
+export type AuditListUrlQuery = AuditDateRange & {
+  organizationId?: string;
+  resourceType?: string;
+  action?: string;
+  actorUserId?: string;
+  page: number;
+  pageSize: number;
+};
+
+function one(value: string | string[] | undefined): string | undefined {
+  if (Array.isArray(value)) return value[0];
+  return value;
+}
+
+export function parseAuditListUrlQuery(
+  searchParams: Record<string, string | string[] | undefined> = {},
+): AuditListUrlQuery {
+  const pagination = parseListPagination(searchParams);
+  const range = parseAuditDateRange({
+    from: one(searchParams.from),
+    to: one(searchParams.to),
+  });
+  return {
+    organizationId: one(searchParams.organizationId)?.trim() || undefined,
+    from: range.from,
+    to: range.to,
+    resourceType: one(searchParams.resourceType)?.trim() || undefined,
+    action: one(searchParams.action)?.trim() || undefined,
+    actorUserId: one(searchParams.actorUserId)?.trim() || undefined,
+    page: pagination.page,
+    pageSize:
+      pagination.pageSize || DEFAULT_PAGE_SIZE || AUDIT_LIST_LIMIT_DEFAULT,
+  };
+}
+

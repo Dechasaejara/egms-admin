@@ -12,7 +12,7 @@ import { BroadcastForm } from "@/features/broadcasts/forms/BroadcastForm";
 import {
   broadcastStatusFacetOptions,
   parseBroadcastsListUrlQuery,
-} from "@/features/broadcasts/list-query";
+} from "@/features/broadcasts/schemas";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";

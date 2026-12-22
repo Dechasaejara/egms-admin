@@ -2,7 +2,7 @@ import "server-only";
 
 import type { AuthUser, SuspiciousReport } from "@/lib/api/types";
 import { getSuspiciousReportForFeature } from "@/features/compliance/api";
-import { UpdateSuspiciousReportForm } from "@/features/compliance/forms/UpdateSuspiciousReportForm";
+import { UpdateSuspiciousReportForm } from "@/features/compliance/forms";
 import {
   DetailBreadcrumbBar,
   DetailHeroCard,

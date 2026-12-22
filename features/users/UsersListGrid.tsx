@@ -2,11 +2,10 @@
 
 import { useCallback, useMemo } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import type { AuthUser } from "@/lib/api/types";
+import type { AuthUser, Organization } from "@/lib/api/types";
 import { displayName } from "@/lib/auth/permissions";
-import { CreateUserFormModal } from "@/features/users/forms/CreateUserFormModal";
 import { EditUserForm } from "@/features/users/forms/EditUserForm";
-import { accountProviderLabel } from "@/features/users/user-labels";
+import { accountProviderLabel } from "@/features/users/schemas";
 import {
   DataGrid,
   type DataGridQuery,
@@ -18,8 +17,14 @@ import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import {
   usersListSortToApi,
   type UsersListUrlQuery,
-} from "@/features/users/users-list-query";
+} from "@/features/users/schemas";
 import { isUserLoginLocked, userAccountProvider } from "@/features/account/user-account";
+
+import { useEffect, useState } from "react";
+import { CreateUserForm } from "@/features/users/forms/CreateUserForm";
+import { SectionFailure } from "@/components/ui/QueryState";
+import type { QueryResult } from "@/lib/query";
+import { loadCreateUserOrganizations } from "@/features/users/actions";
 
 export type UsersListGridModel = {
   rows: AuthUser[];
@@ -174,5 +179,37 @@ export function UsersListGrid({
         <StatusBadge key={`${user.id}-s`} status={user.status} locale={locale} />,
       ])}
     />
+  );
+}
+
+export function CreateUserFormModal({ locale }: { locale: Locale }) {
+  const [organizations, setOrganizations] = useState<QueryResult<
+    Organization[]
+  > | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadCreateUserOrganizations().then((result) => {
+      if (!cancelled) setOrganizations(result);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!organizations) {
+    return (
+      <p className="text-sm text-muted" role="status">
+        {t(locale, "common.loading")}
+      </p>
+    );
+  }
+
+  if (!organizations.ok) {
+    return <SectionFailure locale={locale} error={organizations.error} />;
+  }
+
+  return (
+    <CreateUserForm locale={locale} organizations={organizations} modal />
   );
 }

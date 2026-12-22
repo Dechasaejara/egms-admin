@@ -8,7 +8,7 @@ import {
   type ListFieldOfficersQuery,
 } from "@/features/field-officers/schemas";
 import type { AuthUser, Paginated } from "@/lib/api/types";
-import type { FieldOfficerListStatus } from "@/features/field-officers/field-officers-list-query";
+import type { FieldOfficerListStatus } from "@/features/field-officers/schemas";
 
 export type FieldOfficerCreateInput = {
   username: string;

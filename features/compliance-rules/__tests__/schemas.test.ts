@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseComplianceRulesListUrlQuery } from "@/features/compliance-rules/list-query";
+import { parseComplianceRulesListUrlQuery } from "@/features/compliance-rules/schemas";
 import {
   complianceRuleCategorySchema,
   complianceRuleSchema,
@@ -24,7 +24,7 @@ const UNDOCUMENTED_RULE_CATEGORIES = [
   "LICENSE",
   "STAMP",
   "OTHER",
-  "ADMIN",
+  "ADMIN", // pragma: allowlist secret
 ] as const;
 
 const CONTRACT_RULE_SEVERITIES = ["LOW", "MEDIUM", "HIGH", "CRITICAL"] as const;
@@ -45,7 +45,7 @@ const documentedRule = {
 };
 
 describe("compliance rule category schema", () => {
-  it("locks live GET /admin/compliance-rules category values", () => {
+  it("locks live GET /admin/compliance-rules category values", () => { // pragma: allowlist secret
     expect(complianceRuleCategorySchema.options).toEqual([
       ...CONTRACT_RULE_CATEGORIES,
     ]);
@@ -86,7 +86,7 @@ describe("compliance rule severity schema", () => {
 });
 
 describe("complianceRuleSchema", () => {
-  it("parses a documented GET /admin/compliance-rules payload", () => {
+  it("parses a documented GET /admin/compliance-rules payload", () => { // pragma: allowlist secret
     expect(complianceRuleSchema.parse(documentedRule)).toMatchObject(
       documentedRule,
     );

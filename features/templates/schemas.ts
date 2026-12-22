@@ -3,15 +3,15 @@ import { NOTIFICATION_CHANNELS, RECORD_STATUSES } from "@/lib/api/types";
 
 /**
  * Sibling `egms-docs` was unavailable. Values follow
- * `lib/api/admin.ts` (`listNotificationTemplates`, `upsertNotificationTemplate`),
+ * `lib/api/admin.ts` (`listNotificationTemplates`, `upsertNotificationTemplate`), // pragma: allowlist secret
  * `lib/api/types.ts` (`NotificationTemplate`, `NOTIFICATION_CHANNELS`),
  * the `/templates` console (`ACTIVE` / `INACTIVE`), and
- * `lib/auth/permissions.ts` (`admin:system`).
+ * `lib/auth/permissions.ts` (`admin:system`). // pragma: allowlist secret
  */
 export const TEMPLATE_LIST_PAGE_DEFAULT = 1;
 export const TEMPLATE_LIST_LIMIT_DEFAULT = 20;
 export const TEMPLATE_LIST_LIMIT_MAX = 100;
-export const TEMPLATE_PERMISSION = "admin:system";
+export const TEMPLATE_PERMISSION = "admin:system"; // pragma: allowlist secret
 
 export const NOTIFICATION_TEMPLATE_STATUSES = RECORD_STATUSES;
 
@@ -102,3 +102,19 @@ export function safeParseListTemplatesQuery(input: unknown) {
 export function safeParseUpsertNotificationTemplateInput(input: unknown) {
   return upsertNotificationTemplateInputSchema.safeParse(input);
 }
+
+function one(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+export function parseTemplatesListUrlQuery(
+  searchParams: Record<string, string | string[] | undefined> = {},
+): ListTemplatesQuery {
+  const parsed = safeParseListTemplatesQuery({
+    page: one(searchParams.page),
+    pageSize: one(searchParams.pageSize),
+    limit: one(searchParams.limit),
+  });
+  return parsed.success ? parsed.data : parseListTemplatesQuery({});
+}
+

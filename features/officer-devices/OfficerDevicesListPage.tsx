@@ -18,7 +18,7 @@ import {
 import {
   parseOfficerDevicesListUrlQuery,
   type OfficerDevicesListUrlQuery,
-} from "@/features/officer-devices/list-query";
+} from "@/features/officer-devices/schemas";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";

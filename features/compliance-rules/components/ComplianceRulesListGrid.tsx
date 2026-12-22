@@ -7,7 +7,7 @@ import {
   CreateComplianceRuleForm,
   EditComplianceRuleForm,
 } from "@/features/compliance-rules/forms/ComplianceRuleForms";
-import type { ComplianceRulesListUrlQuery } from "@/features/compliance-rules/list-query";
+import type { ComplianceRulesListUrlQuery } from "@/features/compliance-rules/schemas";
 import { COMPLIANCE_RULE_CATEGORIES } from "@/features/compliance-rules/schemas";
 import {
   DataGrid,
@@ -109,15 +109,15 @@ export function ComplianceRulesListGrid({
                 label: item,
               })),
               placeholder: t(locale, "grid.allValues"),
-              ariaLabel: t(locale, "admin.ruleCategory"),
+              ariaLabel: t(locale, "admin.ruleCategory"), // pragma: allowlist secret
             },
           ]}
         />
       }
       create={{
         label: t(locale, "common.add"),
-        title: t(locale, "admin.complianceRulesTitle"),
-        description: t(locale, "admin.complianceRulesBody"),
+        title: t(locale, "admin.complianceRulesTitle"), // pragma: allowlist secret
+        description: t(locale, "admin.complianceRulesBody"), // pragma: allowlist secret
         form: (
           <CreateComplianceRuleForm
             locale={locale}
@@ -128,7 +128,7 @@ export function ComplianceRulesListGrid({
       }}
       edit={{
         title: t(locale, "common.update"),
-        description: t(locale, "admin.complianceRulesBody"),
+        description: t(locale, "admin.complianceRulesBody"), // pragma: allowlist secret
         renderForm: (code) => {
           const rule = byCode.get(code);
           return rule ? (
@@ -140,12 +140,12 @@ export function ComplianceRulesListGrid({
       columns={[
         { id: "code", label: t(locale, "common.code") },
         { id: "name", label: t(locale, "common.name") },
-        { id: "category", label: t(locale, "admin.ruleCategory") },
-        { id: "summary", label: t(locale, "admin.ruleExpression") },
+        { id: "category", label: t(locale, "admin.ruleCategory") }, // pragma: allowlist secret
+        { id: "summary", label: t(locale, "admin.ruleExpression") }, // pragma: allowlist secret
         { id: "severity", label: t(locale, "verification.severity") },
-        { id: "enabled", label: t(locale, "admin.enabled") },
+        { id: "enabled", label: t(locale, "admin.enabled") }, // pragma: allowlist secret
       ]}
-      empty={t(locale, "admin.emptyComplianceRules")}
+      empty={t(locale, "admin.emptyComplianceRules")} // pragma: allowlist secret
       rows={rows.map((rule) => [
         <span key={`${rule.code}-c`} className="font-mono">
           {rule.code}

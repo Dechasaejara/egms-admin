@@ -63,7 +63,7 @@ describe("organization detail and KPI contract", () => {
 
   it("gates organization member detail on organization:read", () => {
     const source = readSource(
-      "features/organizations/load-organization-member-detail.ts",
+      "features/organizations/api.ts",
     );
     expect(source).toContain("canReadOrganization");
     expect(source).toContain("canManageOrganizationMembers");
@@ -71,7 +71,7 @@ describe("organization detail and KPI contract", () => {
   });
 
   it("gates organization detail on organization:read and uses queryRecord", () => {
-    const source = readSource("features/organizations/load-organization-detail.ts");
+    const source = readSource("features/organizations/api.ts");
     expect(source).toContain('import "server-only"');
     expect(source).toContain("canReadOrganization");
     expect(source).toContain('kind: "forbidden"');

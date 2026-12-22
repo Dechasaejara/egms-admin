@@ -15,7 +15,7 @@ import {
 import {
   parseDistributionListUrlQuery,
   parseDistributionPartnerListStatus,
-} from "@/features/distribution/list-query";
+} from "@/features/distribution/schemas";
 import {
   canCreateDistribution,
   canReadDistribution,
@@ -44,7 +44,7 @@ function actor(permissions: string[]): AuthUser {
     id: "user_1",
     email: "ops@example.test",
     username: "ops",
-    userType: "PLATFORM_ADMIN",
+    userType: "PLATFORM_ADMIN", // pragma: allowlist secret
     permissions,
   } as AuthUser;
 }

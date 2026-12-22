@@ -22,16 +22,18 @@ import {
   listEdgeGatewaysForFeature,
   listEdgeGatewaysLookupForFeature,
 } from "@/features/edge/api";
-import { EdgeListTabNav } from "@/features/edge/components/EdgeListTabNav";
+import { PageListTabNav } from "@/components/ui/PageListTabNav";
 import { EdgePagedGrid } from "@/features/edge/components/EdgePagedGrid";
 import { ProvisionGatewayForm } from "@/features/edge/forms/ProvisionGatewayForm";
 import { RegisterEdgeDeviceForm } from "@/features/edge/forms/RegisterEdgeDeviceForm";
 import {
   edgeDeviceHref,
   edgeGatewayHref,
+  edgeListHref,
   parseEdgeListUrlQuery,
+  type EdgeListTabValue,
   type EdgeListUrlQuery,
-} from "@/features/edge/list-query";
+} from "@/features/edge/schemas";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -49,6 +51,38 @@ import { t, type Locale } from "@/lib/i18n";
 import { toServerPagination } from "@/lib/list-pagination";
 import { resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query, type FeatureResult, type QueryResult } from "@/lib/query";
+
+
+function EdgeListTabNav({
+  locale,
+  tab,
+  organizationId,
+}: {
+  locale: Locale;
+  tab: EdgeListTabValue;
+  organizationId?: string;
+}) {
+  return (
+    <PageListTabNav
+      activeId={tab}
+      ariaLabel={t(locale, "ops.edgeTitle")}
+      tabs={[
+        {
+          id: "gateways",
+          label: t(locale, "ops.gateways"),
+          href: edgeListHref({ organizationId, tab: "gateways" }),
+          panelId: "edge-panel-gateways",
+        },
+        {
+          id: "devices",
+          label: t(locale, "ops.fleetDevices"),
+          href: edgeListHref({ organizationId, tab: "devices" }),
+          panelId: "edge-panel-devices",
+        },
+      ]}
+    />
+  );
+}
 
 type EdgeListModel = {
   listQuery: EdgeListUrlQuery;

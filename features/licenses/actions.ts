@@ -1,20 +1,19 @@
 "use server";
 
-import { canApproveLicense, canCreateLicense } from "@/lib/auth/permissions";
+import { query } from "@/lib/query";
 
-import { getOrganization } from "@/lib/api/organizations";
-import {
-  approveLicenseApplication,
-  attachLicenseApplicationDocuments,
-  createLicenseApplication,
-  rejectLicenseApplication,
-  renewLicense,
-  reviewLicenseApplication,
-  revokeLicense,
-  submitLicenseApplication,
-  suspendLicense,
-  withdrawLicenseApplication,
-} from "@/features/licenses/api";
+import type { QueryResult } from "@/lib/query";
+
+import type { Facility, LicenseType, Organization, Product } from "@/lib/api/types";
+
+import { listProductsPage } from "@/lib/api/products";
+
+import { listFacilitiesPage } from "@/lib/api/facilities";
+
+import { canApproveLicense, canCreateLicense, canReadLicense } from "@/lib/auth/permissions";
+
+import { getOrganization, listOrganizationsForScopePicker } from "@/lib/api/organizations";
+import { LICENSE_ALL_ORGS_CONCURRENCY, LICENSE_ALL_ORGS_FANOUT_CAP, LICENSE_NESTED_LIST_LIMIT, approveLicenseApplication, attachLicenseApplicationDocuments, createLicenseApplication, listLicenseTypesForFeature, rejectLicenseApplication, renewLicense, reviewLicenseApplication, revokeLicense, submitLicenseApplication, suspendLicense, withdrawLicenseApplication } from "@/features/licenses/api";
 import {
   denyUnauthorizedMutation,
   runMutation,
@@ -23,7 +22,7 @@ import {
 } from "@/lib/actions/state";
 import { isImporterOrg } from "@/lib/org-type";
 import { requireAll, textField } from "@/lib/validation/form-data";
-import { withAccessToken } from "@/lib/dal";
+import { requireAdminPortalSession, withAccessToken } from "@/lib/dal"; // pragma: allowlist secret
 function reason(formData: FormData) {
   return String(formData.get("reason") ?? "").trim();
 }
@@ -171,4 +170,98 @@ export async function attachLicenseApplicationDocumentsAction(
         documents: [{ objectId, documentType }],
       }),
     { authorize: canCreateLicense, okKey: "licenses.documentAttached" });
+}
+
+export type CreateLicenseApplicationLookups = {
+  organizations: QueryResult<Organization[]>;
+  licenseTypes: QueryResult<LicenseType[]>;
+  facilities: Facility[];
+  products: Product[];
+};
+
+async function mapPool<T, R>(
+  items: T[],
+  concurrency: number,
+  mapper: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let next = 0;
+  async function worker() {
+    while (next < items.length) {
+      const index = next;
+      next += 1;
+      results[index] = await mapper(items[index]);
+    }
+  }
+  const workers = Math.min(concurrency, items.length);
+  await Promise.all(Array.from({ length: workers }, () => worker()));
+  return results;
+}
+
+async function loadBoundedOrgRows<T>(
+  token: string,
+  organizations: Organization[],
+  loadPage: (organizationId: string) => Promise<{ data: T[] }>,
+): Promise<T[]> {
+  const scoped = organizations.slice(0, LICENSE_ALL_ORGS_FANOUT_CAP);
+  const pages = await mapPool(scoped, LICENSE_ALL_ORGS_CONCURRENCY, (organization) =>
+    loadPage(organization.id),
+  );
+  return pages.flatMap((page) => page.data);
+}
+
+export async function loadCreateLicenseApplicationLookups(): Promise<
+  QueryResult<CreateLicenseApplicationLookups>
+> {
+  const session = await requireAdminPortalSession(); // pragma: allowlist secret
+  if (!canReadLicense(session.user) || !canCreateLicense(session.user)) {
+    return {
+      ok: false,
+      error: {
+        message: "Forbidden",
+        code: "FORBIDDEN",
+        status: 403,
+      },
+    };
+  }
+
+  const [organizations, licenseTypes] = await Promise.all([
+    query((token) => listOrganizationsForScopePicker(token)),
+    query((token) => listLicenseTypesForFeature(token)),
+  ]);
+
+  const orgRows = organizations.ok
+    ? organizations.data.slice(0, LICENSE_ALL_ORGS_FANOUT_CAP)
+    : [];
+
+  const [facilities, products] = await Promise.all([
+    query((token) =>
+      loadBoundedOrgRows(token, orgRows, (organizationId) =>
+        listFacilitiesPage(token, organizationId, {
+          status: "ACTIVE",
+          page: 1,
+          pageSize: LICENSE_NESTED_LIST_LIMIT,
+        }),
+      ),
+    ),
+    query((token) =>
+      loadBoundedOrgRows(token, orgRows, (organizationId) =>
+        listProductsPage(token, organizationId, {
+          status: "ACTIVE",
+          page: 1,
+          pageSize: LICENSE_NESTED_LIST_LIMIT,
+        }),
+      ),
+    ),
+  ]);
+
+  return {
+    ok: true,
+    data: {
+      organizations,
+      licenseTypes,
+      facilities: facilities.ok ? facilities.data : [],
+      products: products.ok ? products.data : [],
+    },
+  };
 }

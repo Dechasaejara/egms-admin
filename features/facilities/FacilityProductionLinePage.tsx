@@ -10,7 +10,7 @@ import {
   CreateProductionRunForm,
   productionRunProductLabel,
 } from "@/features/facilities/forms/CreateProductionRunForm";
-import { loadFacilityProductionLineModel } from "@/features/facilities/load-facility-production-line";
+import { loadFacilityProductionLineModel } from "@/features/facilities/api";
 import {
   DetailBreadcrumbBar,
   DetailHeroCard,

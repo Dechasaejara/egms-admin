@@ -15,7 +15,7 @@ import {
   parseListSchedulesQuery,
   safeParseListSchedulesQuery,
 } from "@/features/schedules/schemas";
-import { scheduleStatusFacetOptions } from "@/features/schedules/list-query";
+import { scheduleStatusFacetOptions } from "@/features/schedules/schemas";
 import { ScheduleWindowForm } from "@/features/schedules/forms/ScheduleWindowForm";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";

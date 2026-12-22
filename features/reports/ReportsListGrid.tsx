@@ -4,7 +4,7 @@ import { useCallback } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { ReportDefinition, ReportJob } from "@/lib/api/types";
-import type { ReportsListUrlQuery } from "@/features/reports/list-query";
+import type { ReportsListUrlQuery } from "@/features/reports/schemas";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid, type DataGridQuery } from "@/components/ui/DataGrid";
 import { StatusBadge } from "@/components/ui/StatusBadge";

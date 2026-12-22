@@ -1,6 +1,6 @@
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { OrganizationDetailView } from "@/features/organizations/components/OrganizationDetailView";
-import { loadOrganizationDetailModel } from "@/features/organizations/load-organization-detail";
+import { loadOrganizationDetailModel } from "@/features/organizations/api";
 import type { AuthUser } from "@/lib/api/types";
 import type { Locale } from "@/lib/i18n";
 

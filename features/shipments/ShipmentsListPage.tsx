@@ -24,7 +24,7 @@ import {
   PackEntityForms,
   ShipmentLoadForms,
 } from "@/features/shipments/components/ShipmentForms";
-import { parseShipmentsListUrlQuery } from "@/features/shipments/list-query";
+import { parseShipmentsListUrlQuery } from "@/features/shipments/schemas";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
 import { ListSection, PageListShell } from "@/components/ui/PageListShell";

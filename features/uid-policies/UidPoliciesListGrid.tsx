@@ -17,7 +17,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import {
   uidPolicyStatusFacetOptions,
   type UidPoliciesListUrlQuery,
-} from "@/features/uid-policies/list-query";
+} from "@/features/uid-policies/schemas";
 import type { UidPolicyFormValues } from "@/features/uid-policies/forms/UidPolicyForm";
 import { t, type Locale } from "@/lib/i18n";
 import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";

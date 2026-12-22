@@ -3,7 +3,7 @@ import {
   parseUsersListUrlQuery,
   USER_LIST_SORT_FIELDS,
   usersListSortToApi,
-} from "@/features/users/users-list-query";
+} from "@/features/users/schemas";
 
 describe("users list query", () => {
   it("defaults to page 1, size 20 and createdAt desc", () => {

@@ -9,7 +9,7 @@ import { IntegrationsPagedGrid } from "@/features/integrations/components/Integr
 import {
   parseIntegrationsListUrlQuery,
   type IntegrationsListUrlQuery,
-} from "@/features/integrations/list-query";
+} from "@/features/integrations/schemas";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";

@@ -12,7 +12,7 @@ import {
   ReportsListGrid,
   type ReportsListGridModel,
 } from "@/features/reports/ReportsListGrid";
-import { parseReportsListUrlQuery } from "@/features/reports/list-query";
+import { parseReportsListUrlQuery } from "@/features/reports/schemas";
 import { DetailPanel } from "@/components/ui/DetailLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";

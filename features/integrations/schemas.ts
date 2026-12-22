@@ -1,8 +1,12 @@
 import { z } from "zod";
+import {
+  DEFAULT_PAGE_SIZE,
+  parseListPagination,
+} from "@/lib/list-pagination";
 
 /**
  * Sibling `egms-docs` was unavailable. Values follow live `lib/api/edge.ts`
- * (`GET /admin/integration-requests`), `lib/api/types.ts` (`IntegrationRequest`),
+ * (`GET /admin/integration-requests`), `lib/api/types.ts` (`IntegrationRequest`), // pragma: allowlist secret
  * and the `/integrations` console. The live list sends no status filter.
  */
 export const INTEGRATION_LIST_PAGE_DEFAULT = 1;
@@ -78,3 +82,19 @@ export function parseListIntegrationRequestsQuery(input: unknown) {
 export function safeParseListIntegrationRequestsQuery(input: unknown) {
   return listIntegrationRequestsQuerySchema.safeParse(input);
 }
+
+export type IntegrationsListUrlQuery = {
+  page: number;
+  pageSize: number;
+};
+
+export function parseIntegrationsListUrlQuery(
+  searchParams: Record<string, string | string[] | undefined> = {},
+): IntegrationsListUrlQuery {
+  const pagination = parseListPagination(searchParams);
+  return {
+    page: pagination.page,
+    pageSize: pagination.pageSize || DEFAULT_PAGE_SIZE,
+  };
+}
+

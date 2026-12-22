@@ -1,6 +1,16 @@
 "use server";
 
-import { canApproveFacility, canCreateFacility, canUpdateFacility } from "@/lib/auth/permissions";
+import { query, queryPublic } from "@/lib/query";
+
+import type { QueryResult } from "@/lib/query";
+
+import { requireAdminPortalSession } from "@/lib/dal"; // pragma: allowlist secret
+
+import { getRegions } from "@/lib/api/reference";
+
+import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
+
+import { canApproveFacility, canCreateFacility, canReadFacility, canUpdateFacility } from "@/lib/auth/permissions";
 
 import {
   approveFacility,
@@ -9,7 +19,7 @@ import {
   suspendFacility,
   updateFacility,
 } from "@/lib/api/facilities";
-import type { AuthUser } from "@/lib/api/types";
+import type { AuthUser, GeoNode, Organization } from "@/lib/api/types";
 import type { FacilityType } from "@/lib/api/types";
 import {
   assertFacilityApprove,
@@ -159,3 +169,37 @@ export async function closeFacilityAction(
   { authorize: canApproveFacility, okKey: "toast.facilityClosed" });
 }
 
+export type CreateFacilityLookups = {
+  regions: GeoNode[];
+  organizations: QueryResult<Organization[]>;
+};
+
+export async function loadCreateFacilityLookups(): Promise<
+  QueryResult<CreateFacilityLookups>
+> {
+  const session = await requireAdminPortalSession(); // pragma: allowlist secret
+  if (!canReadFacility(session.user) || !canCreateFacility(session.user)) {
+    return {
+      ok: false,
+      error: {
+        message: "Forbidden",
+        code: "FORBIDDEN",
+        status: 403,
+      },
+    };
+  }
+
+  const [regions, organizations] = await Promise.all([
+    queryPublic(() => getRegions()),
+    query((token) => listOrganizationsForScopePicker(token)),
+  ]);
+  if (!regions.ok) return regions;
+
+  return {
+    ok: true,
+    data: {
+      regions: regions.data,
+      organizations,
+    },
+  };
+}

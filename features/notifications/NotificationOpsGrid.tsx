@@ -6,8 +6,8 @@ import type { Notification } from "@/lib/api/types";
 import {
   notificationChannelFacetOptions,
   notificationStatusFacetOptions,
-} from "@/features/notifications/list-query";
-import type { ListAdminNotificationsQuery } from "@/features/notifications/schemas";
+} from "@/features/notifications/schemas";
+import type { ListAdminNotificationsQuery } from "@/features/notifications/schemas"; // pragma: allowlist secret
 import { DataGrid, type DataGridQuery } from "@/components/ui/DataGrid";
 import { ServerListToolbar } from "@/components/ui/ServerListToolbar";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -18,7 +18,7 @@ import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 export type NotificationOpsGridModel = {
   rows: Notification[];
   totalItems: number;
-  listQuery: ListAdminNotificationsQuery;
+  listQuery: ListAdminNotificationsQuery; // pragma: allowlist secret
 };
 
 function writeNotificationOpsListUrl(

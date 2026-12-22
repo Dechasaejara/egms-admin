@@ -16,7 +16,7 @@ import {
 import {
   parseUidPoliciesListUrlQuery,
   parseUidPolicyListStatus,
-} from "@/features/uid-policies/list-query";
+} from "@/features/uid-policies/schemas";
 
 const CONTRACT_UID_POLICY_STATUSES = [
   "DRAFT",
@@ -83,7 +83,7 @@ const documentedCreate = {
 };
 
 describe("UID policy status schema", () => {
-  it("locks documented GET /admin/uid-policies status values", () => {
+  it("locks documented GET /admin/uid-policies status values", () => { // pragma: allowlist secret
     expect([...UID_POLICY_STATUSES]).toEqual([...CONTRACT_UID_POLICY_STATUSES]);
     expect(uidPolicyStatusSchema.options).toEqual([
       ...CONTRACT_UID_POLICY_STATUSES,
@@ -215,7 +215,7 @@ describe("previewUidPolicyInputSchema", () => {
 });
 
 describe("listUidPoliciesQuerySchema", () => {
-  it("defaults page and limit for GET /admin/uid-policies", () => {
+  it("defaults page and limit for GET /admin/uid-policies", () => { // pragma: allowlist secret
     expect(parseListUidPoliciesQuery({})).toEqual({
       status: undefined,
       organizationId: undefined,

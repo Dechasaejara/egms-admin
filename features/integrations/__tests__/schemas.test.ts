@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseIntegrationsListUrlQuery } from "@/features/integrations/list-query";
+import { parseIntegrationsListUrlQuery } from "@/features/integrations/schemas";
 import {
   INTEGRATION_READ_PERMISSION,
   integrationRequestSchema,
@@ -17,7 +17,7 @@ const UNDOCUMENTED_LIST_FILTERS = [
 ] as const;
 
 describe("integration request schema", () => {
-  it("parses a live GET /admin/integration-requests row", () => {
+  it("parses a live GET /admin/integration-requests row", () => { // pragma: allowlist secret
     expect(
       integrationRequestSchema.parse({
         id: "int_1",

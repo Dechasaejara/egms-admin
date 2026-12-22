@@ -2,14 +2,14 @@ import { z } from "zod";
 
 /**
  * Sibling `egms-docs` was unavailable. Values follow
- * `lib/api/admin.ts` (`listWorkflows`, `listWorkflowInstances`, `upsertWorkflow`),
+ * `lib/api/admin.ts` (`listWorkflows`, `listWorkflowInstances`, `upsertWorkflow`), // pragma: allowlist secret
  * `lib/api/types.ts` (`WorkflowDefinition`, `WorkflowInstance`),
- * `lib/workflow-form.ts`, and `lib/auth/permissions.ts` (`admin:system`).
+ * `lib/workflow-form.ts`, and `lib/auth/permissions.ts` (`admin:system`). // pragma: allowlist secret
  */
 export const WORKFLOW_LIST_PAGE_DEFAULT = 1;
 export const WORKFLOW_LIST_LIMIT_DEFAULT = 20;
 export const WORKFLOW_LIST_LIMIT_MAX = 100;
-export const WORKFLOW_PERMISSION = "admin:system";
+export const WORKFLOW_PERMISSION = "admin:system"; // pragma: allowlist secret
 
 const optionalText = z.string().optional();
 
@@ -100,3 +100,19 @@ export function safeParseListWorkflowsQuery(input: unknown) {
 export function safeParseUpsertWorkflowInput(input: unknown) {
   return upsertWorkflowInputSchema.safeParse(input);
 }
+
+function one(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+export function parseWorkflowsListUrlQuery(
+  searchParams: Record<string, string | string[] | undefined> = {},
+): ListWorkflowsQuery {
+  const parsed = safeParseListWorkflowsQuery({
+    page: one(searchParams.page),
+    pageSize: one(searchParams.pageSize),
+    limit: one(searchParams.limit),
+  });
+  return parsed.success ? parsed.data : parseListWorkflowsQuery({});
+}
+

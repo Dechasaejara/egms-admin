@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { OrganizationMemberDetailView } from "@/features/organizations/components/OrganizationMemberDetailView";
-import { loadOrganizationMemberDetailModel } from "@/features/organizations/load-organization-member-detail";
+import { loadOrganizationMemberDetailModel } from "@/features/organizations/api";
 import type { AuthUser } from "@/lib/api/types";
 import type { Locale } from "@/lib/i18n";
 

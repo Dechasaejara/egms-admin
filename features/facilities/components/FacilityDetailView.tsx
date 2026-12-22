@@ -6,7 +6,7 @@ import {
 } from "@/features/facilities/actions";
 import { CreateProductionLineForm } from "@/features/facilities/forms/CreateProductionLineForm";
 import { FacilityEditButton } from "@/features/facilities/forms/FacilityEditButton";
-import type { FacilityDetailModel } from "@/features/facilities/load-facility-detail";
+import type { FacilityDetailModel } from "@/features/facilities/api";
 import {
   DetailBreadcrumbBar,
   DetailHeroCard,

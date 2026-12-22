@@ -14,7 +14,7 @@ import type { AuthUser } from "@/lib/api/types";
 import { canManageOrganizationMembers } from "@/lib/auth/permissions";
 import { InviteMemberForm } from "@/features/organizations/forms/InviteMemberForm";
 import { OrgEditButton } from "@/features/organizations/forms/OrgEditButton";
-import type { OrganizationDetailModel } from "@/features/organizations/load-organization-detail";
+import type { OrganizationDetailModel } from "@/features/organizations/api";
 import {
   DetailBreadcrumbBar,
   DetailHeroCard,

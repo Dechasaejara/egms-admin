@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseFeatureFlagsListUrlQuery } from "@/features/feature-flags/list-query";
+import { parseFeatureFlagsListUrlQuery } from "@/features/feature-flags/schemas";
 
 describe("feature flags list query", () => {
   it("defaults to page 1 and size 20", () => {

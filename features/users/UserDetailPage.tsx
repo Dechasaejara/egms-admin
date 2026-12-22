@@ -1,6 +1,6 @@
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { UserDetailView } from "@/features/users/components/UserDetailView";
-import { loadUserDetailModel } from "@/features/users/load-user-detail";
+import { loadUserDetailModel } from "@/features/users/api";
 import type { AuthUser } from "@/lib/api/types";
 import type { Locale } from "@/lib/i18n";
 

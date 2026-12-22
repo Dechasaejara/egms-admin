@@ -18,7 +18,7 @@ import {
 import {
   parseOfficerDeviceTrustStatus,
   parseOfficerDevicesListUrlQuery,
-} from "@/features/officer-devices/list-query";
+} from "@/features/officer-devices/schemas";
 import {
   canIssueOfficerEnrollmentToken,
   canReadOfficerDevices,
@@ -55,7 +55,7 @@ function actor(permissions: string[]): AuthUser {
     id: "user_1",
     email: "ops@example.test",
     username: "ops",
-    userType: "PLATFORM_ADMIN",
+    userType: "PLATFORM_ADMIN", // pragma: allowlist secret
     permissions,
   } as AuthUser;
 }
