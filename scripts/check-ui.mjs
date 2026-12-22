@@ -133,6 +133,50 @@ if (enKeys.length !== amKeys.length) {
   );
 }
 
+/** Permanent rule: no brand/status-tinted borders on shell/overview surfaces. */
+const COLORED_BORDER = /border(?:-color|-top-color|-bottom-color|-left-color|-right-color)?\s*:\s*[^;]*(?:--primary|--accent|--brand|--error|--success|--ok\b|--bad\b|--stitch-logo-blue|--stitch-primary|--stitch-success|--agency-color-primary)[^;]*;/i;
+const COLORED_BORDER_ALLOW = [
+  "app/globals.css", // token sources + kept field-invalid/success + spinner rings audited separately
+  "components/ds-next/tokens.css",
+  "app/egms-stitch-theme.css",
+];
+
+function checkColoredBorders(file) {
+  const rel = path.relative(ROOT, file).replaceAll("\\", "/");
+  if (COLORED_BORDER_ALLOW.includes(rel)) return;
+  if (!/\.(css|tsx)$/.test(rel)) return;
+  if (!rel.startsWith("app/") && !rel.startsWith("features/overview/") && !rel.startsWith("components/layout/")) {
+    return;
+  }
+  const text = fs.readFileSync(file, "utf8");
+  const lines = text.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (!COLORED_BORDER.test(line)) continue;
+    const window = lines.slice(Math.max(0, i - 6), i + 1).join("\n");
+    if (/\.field-invalid|\.field-success|focus-visible|login-callback-ring|\.spinner\b/.test(window)) {
+      continue;
+    }
+    errors.push(
+      `${rel}:${i + 1}: colored border — use var(--stitch-outline-variant) or borderless tinted surface`,
+    );
+  }
+}
+
+function walkColored(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (SKIP.has(entry.name)) continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) walkColored(full);
+    else checkColoredBorders(full);
+  }
+}
+
+walkColored(path.join(ROOT, "app"));
+walkColored(path.join(ROOT, "features/overview"));
+walkColored(path.join(ROOT, "components/layout"));
+walkColored(path.join(ROOT, "components/ds-next"));
+
 if (errors.length) {
   console.error("UI checklist failed:\n" + errors.map((e) => ` - ${e}`).join("\n"));
   process.exit(1);

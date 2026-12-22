@@ -6,16 +6,16 @@ export const THEME_SECONDARY_COOKIE = "egms_theme_secondary";
 export const THEME_ACCENT_COOKIE = "egms_theme_accent";
 export const THEME_FONT_COOKIE = "egms_theme_font";
 
-/** Default from the Ministry of Revenues logo: blue ring, silver field, gold mark. */
-export const DEFAULT_PRIMARY = "#016bc4";
-export const DEFAULT_SECONDARY = "#bac2cc";
-export const DEFAULT_ACCENT = "#fdbe03";
+/** Default from Stitch MoR board: brand blue, secondary navy, gold accent. */
+export const DEFAULT_PRIMARY = "#0374bb";
+export const DEFAULT_SECONDARY = "#004a7a";
+export const DEFAULT_ACCENT = "#f8b117";
 
 export const FONTS = ["inter", "source", "nunito", "manrope", "dm"] as const;
 
 export type ThemeFont = (typeof FONTS)[number];
 
-export const DEFAULT_FONT: ThemeFont = "inter";
+export const DEFAULT_FONT: ThemeFont = "dm";
 
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
@@ -26,11 +26,11 @@ export type ThemePalette = {
 };
 
 export const COLOR_PRESETS = {
-  /** Default preset. The id stays `forest` so an existing default cookie uses these logo colors. */
+  /** Default preset. The id stays `forest` so an existing default cookie uses Stitch colors. */
   forest: {
-    primary: "#016bc4",
-    secondary: "#bac2cc",
-    accent: "#fdbe03",
+    primary: "#0374bb",
+    secondary: "#004a7a",
+    accent: "#f8b117",
   },
   violet: {
     primary: "#5b4cdb",

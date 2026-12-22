@@ -13,23 +13,24 @@
 @import "./egms-design-style-bridge.css";
 @import "./egms-mehbub-dashboard.css";
 @import "../components/ds-next/tokens.css";
+@import "./egms-stitch-theme.css";
 @import "../components/ds-next/detail-pages.css";
 :root {
-  /* Brand — logo blue, silver, and gold */
-  --primary: #016bc4;
-  --primary-dark: #014d8d;
-  --primary-light: #4894d5;
-  --secondary: #bac2cc;
-  --accent: #fdbe03;
+  /* Brand — Stitch MoR logo blue + gold */
+  --primary: #0374bb;
+  --primary-dark: #004a7a;
+  --primary-light: #005b94;
+  --secondary: #004a7a;
+  --accent: #f8b117;
 
-  /* Status / Feedback */
-  --error: #DC2626;
-  --warning: #F59E0B;
-  --success: #16A34A;
+  /* Status / Feedback — Stitch semantic */
+  --error: #ba1a1a;
+  --warning: #8c3d00;
+  --success: #006a63;
 
-  /* Typography stays dark enough to read on white and tinted surfaces. */
-  --foreground: color-mix(in srgb, var(--primary-dark) 46%, #121614);
-  --foreground-muted: color-mix(in srgb, var(--foreground) 74%, white);
+  /* Typography — Stitch on-surface */
+  --foreground: #021d33;
+  --foreground-muted: #314961;
 
   /*
    * Surface layers (never paint a child with the same token as its parent):
@@ -37,10 +38,10 @@
    * 1 surface  — elevated cards, panels, menus, dialogs, header
    * 2 inset    — inputs, chips, nested wells inside elevated UI
    */
-  --background-canvas: #f3f8fc;
+  --background-canvas: #f4f7fc;
   --background: var(--background-canvas);
   --surface: #ffffff;
-  --surface-muted: color-mix(in srgb, var(--primary) 8%, var(--surface));
+  --surface-muted: #ecf2fb;
   --control-bg: var(--surface-muted);
 
   /* Soft mixes tint against elevated surface (not raw white). */
@@ -51,25 +52,25 @@
   --secondary-surface: color-mix(in srgb, var(--secondary) 8%, var(--surface));
   --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--surface));
   --accent-line: color-mix(in srgb, var(--accent) 55%, var(--surface));
-  --border: color-mix(in srgb, var(--primary-dark) 14%, transparent);
-  --border-strong: color-mix(in srgb, var(--primary-dark) 24%, transparent);
+  --border: #cedcf0;
+  --border-strong: #8fa8c6;
   --surface-row: color-mix(in srgb, var(--primary) 6%, var(--surface));
   --surface-row-alt: color-mix(in srgb, var(--secondary) 14%, var(--surface));
   --surface-section: color-mix(in srgb, var(--primary) 5%, var(--surface));
   --surface-section-accent: var(--accent-soft);
-  --sidebar-bg: color-mix(in srgb, var(--primary-dark) 76%, black);
+  --sidebar-bg: #ffffff;
   --sidebar-bg-brand: transparent;
   --sidebar-bg-footer: transparent;
-  --sidebar-fg: color-mix(in srgb, white 94%, var(--secondary));
-  --sidebar-fg-muted: color-mix(in srgb, white 78%, var(--sidebar-bg));
-  --sidebar-hover: color-mix(in srgb, var(--secondary) 14%, transparent);
-  --sidebar-active: var(--primary);
-  --sidebar-current-hover: var(--primary-dark);
-  --sidebar-icon-hover-bg: color-mix(in srgb, var(--secondary) 22%, transparent);
-  --sidebar-accent: color-mix(in srgb, var(--secondary) 42%, white);
-  --sidebar-avatar-bg: color-mix(in srgb, var(--secondary) 28%, transparent);
+  --sidebar-fg: #021d33;
+  --sidebar-fg-muted: #314961;
+  --sidebar-hover: #ecf2fb;
+  --sidebar-active: #0374bb;
+  --sidebar-current-hover: #005b94;
+  --sidebar-icon-hover-bg: #e2ecf8;
+  --sidebar-accent: #f8b117;
+  --sidebar-avatar-bg: #0374bb;
   --sidebar-avatar-fg: var(--on-primary);
-  --sidebar-mark-bg: var(--primary);
+  --sidebar-mark-bg: #0374bb;
   --sidebar-focus: var(--primary-ring);
   --header-bg: var(--surface);
   --workspace-bg: var(--background);
@@ -207,16 +208,16 @@ html {
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --background: color-mix(in srgb, var(--primary-dark) 8%, #07131f);
+  --background: #051322;
   --background-canvas: var(--background);
-  --surface: color-mix(in srgb, var(--primary-dark) 14%, #0f2133);
+  --surface: #091a2e;
   --workspace-bg: var(--background);
   --workspace-surface: var(--surface);
-  --foreground: color-mix(in srgb, white 92%, var(--secondary));
-  --foreground-muted: color-mix(in srgb, var(--foreground) 72%, var(--background));
+  --foreground: #d6e7ff;
+  --foreground-muted: #9fb8d6;
   --foreground-soft: color-mix(in srgb, var(--foreground) 86%, var(--background));
-  --border: color-mix(in srgb, var(--secondary) 18%, transparent);
-  --border-strong: color-mix(in srgb, var(--secondary) 32%, transparent);
+  --border: #1e3754;
+  --border-strong: #7b95b3;
   --primary-soft: color-mix(in srgb, var(--primary) 24%, var(--surface));
   --primary-surface: color-mix(in srgb, var(--primary) 14%, var(--surface));
   --primary-ring: color-mix(in srgb, var(--primary) 45%, transparent);
@@ -232,19 +233,19 @@ html[data-theme="dark"] {
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.34);
   --shadow-lg: 0 16px 40px rgb(0 0 0 / 0.46);
   --shadow-hover: 0 16px 40px rgb(0 0 0 / 0.5);
-  --sidebar-bg: color-mix(in srgb, var(--primary-dark) 18%, #0c0d10);
+  --sidebar-bg: #030d18;
   --sidebar-bg-brand: transparent;
   --sidebar-bg-footer: transparent;
-  --sidebar-fg: color-mix(in srgb, white 94%, var(--secondary));
-  --sidebar-fg-muted: color-mix(in srgb, white 78%, var(--sidebar-bg));
-  --sidebar-hover: color-mix(in srgb, var(--secondary) 16%, transparent);
-  --sidebar-active: color-mix(in srgb, var(--primary) 36%, var(--sidebar-bg));
-  --sidebar-current-hover: color-mix(in srgb, var(--primary) 48%, var(--sidebar-bg));
-  --sidebar-icon-hover-bg: color-mix(in srgb, var(--secondary) 20%, transparent);
-  --sidebar-accent: color-mix(in srgb, var(--secondary) 50%, white);
-  --sidebar-avatar-bg: color-mix(in srgb, var(--secondary) 22%, transparent);
+  --sidebar-fg: #d6e7ff;
+  --sidebar-fg-muted: #9fb8d6;
+  --sidebar-hover: #091a2e;
+  --sidebar-active: #9bcbff;
+  --sidebar-current-hover: #9bcbff;
+  --sidebar-icon-hover-bg: #0d223a;
+  --sidebar-accent: #f8b117;
+  --sidebar-avatar-bg: #0374bb;
   --sidebar-avatar-fg: var(--foreground);
-  --sidebar-mark-bg: color-mix(in srgb, var(--primary) 32%, var(--sidebar-bg));
+  --sidebar-mark-bg: #0374bb;
   --sidebar-focus: var(--primary-ring);
   --header-bg: var(--surface);
   --btn-secondary-bg: color-mix(in srgb, var(--secondary) 14%, var(--surface));
@@ -447,7 +448,7 @@ body {
 }
 
 .ui-glow:hover {
-  border-color: color-mix(in srgb, var(--primary) 28%, var(--border));
+  border-color: var(--stitch-outline-variant);
   box-shadow:
     var(--shadow),
     0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent);
@@ -611,7 +612,7 @@ a.ui-link {
 .ui-list-row:hover,
 a.ui-list-row:hover {
   background: var(--surface-row-alt);
-  border-color: color-mix(in srgb, var(--secondary) 40%, var(--border));
+  border-color: var(--stitch-outline-variant);
 }
 
 a.ui-list-row.card-interactive:hover {
@@ -631,7 +632,7 @@ a.ui-list-row.card-interactive:hover {
 
 .ui-alert {
   padding: var(--space-3) var(--space-4);
-  border: 1px solid color-mix(in srgb, var(--error) 25%, var(--border));
+  border: 1px solid var(--stitch-outline-variant);
   border-radius: var(--radius);
   background: var(--error-soft);
   font-size: 0.875rem;
@@ -814,7 +815,7 @@ a.agency-button--destructive {
 
 .dropdown-control:focus-within,
 .dropdown-trigger:focus-visible {
-  border-color: color-mix(in srgb, var(--primary) 28%, var(--hairline));
+  border-color: var(--stitch-outline-variant);
   background: var(--control-bg);
   box-shadow: none;
   outline: 2px solid var(--primary-ring);
@@ -1038,7 +1039,7 @@ a.agency-button--destructive {
 }
 
 .org-scope:focus-within {
-  border-color: color-mix(in srgb, var(--primary) 30%, var(--hairline));
+  border-color: var(--stitch-outline-variant);
   box-shadow: var(--shadow);
   outline: none;
 }
@@ -1047,7 +1048,7 @@ a.agency-button--destructive {
 .org-scope:has(.agency-select-field[data-state="open"]) {
   position: relative;
   z-index: var(--z-dropdown);
-  border-color: color-mix(in srgb, var(--primary) 30%, var(--hairline));
+  border-color: var(--stitch-outline-variant);
   box-shadow: var(--shadow-lg);
 }
 
@@ -1366,7 +1367,7 @@ a.agency-button--destructive {
 .page-stack select:focus,
 .page-stack textarea:focus,
 .login-form input:focus {
-  border-color: color-mix(in srgb, var(--primary) 55%, var(--border-strong));
+  border-color: var(--stitch-outline-variant);
   background: var(--control-bg);
   box-shadow: 0 0 0 4px var(--primary-ring);
 }
@@ -1504,7 +1505,7 @@ textarea.field,
 
 .card-interactive:hover,
 .egms-card--interactive:hover {
-  border-color: color-mix(in srgb, var(--primary) 22%, var(--border));
+  border-color: var(--stitch-outline-variant);
   transform: translateY(-1px);
 }
 
@@ -2646,7 +2647,7 @@ input[type="radio"] {
 
 .app-header-logo-link:hover,
 .app-header-logo-link:focus-visible {
-  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+  border-color: var(--stitch-outline-variant);
   background: color-mix(in srgb, var(--primary) 8%, var(--background-canvas));
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 20%, transparent);
 }
@@ -2723,7 +2724,7 @@ input[type="radio"] {
   padding: 0;
   overflow: hidden;
   border: 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
+  border-bottom: 1px solid var(--stitch-outline-variant);
   border-radius: 0;
   background: var(--primary-soft);
   color: var(--foreground);
@@ -3105,7 +3106,7 @@ input[type="radio"] {
 
 .page-header-fact:hover,
 .page-header-status:hover {
-  border-color: color-mix(in srgb, var(--primary) 18%, var(--hairline));
+  border-color: var(--stitch-outline-variant);
 }
 
 .page-header-heading > .page-header-status {
@@ -3179,7 +3180,7 @@ input[type="radio"] {
 }
 
 .page-header-generation-progress.is-live {
-  border-color: color-mix(in srgb, var(--primary) 22%, transparent);
+  border-color: var(--stitch-outline-variant);
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--primary) 8%, transparent),
     0 1px 0 color-mix(in srgb, var(--ink) 4%, transparent);
@@ -4282,7 +4283,7 @@ a.detail-tab[aria-selected="true"] {
 .detail-tab[aria-selected="true"] .detail-tab-count {
   background: var(--primary-soft);
   color: var(--primary);
-  border-color: color-mix(in srgb, var(--primary) 22%, transparent);
+  border-color: var(--stitch-outline-variant);
 }
 
 /* Detail record: section tabs — segmented pill rail */
@@ -4429,7 +4430,7 @@ a.detail-tab[aria-selected="true"] {
   max-width: 100%;
   min-height: 1.85rem;
   padding: 0.2rem 0.75rem;
-  border: 1px solid color-mix(in srgb, var(--primary) 16%, var(--hairline));
+  border: 1px solid var(--stitch-outline-variant);
   border-radius: 999px;
   background: linear-gradient(
     180deg,
@@ -4476,7 +4477,7 @@ a.detail-tab[aria-selected="true"] {
 }
 
 .detail-panel:hover {
-  border-color: color-mix(in srgb, var(--primary) 16%, var(--border));
+  border-color: var(--stitch-outline-variant);
 }
 
 .detail-layout .detail-panel:hover {
@@ -4729,7 +4730,7 @@ a.detail-tab[aria-selected="true"] {
   gap: 0.65rem;
   margin: 0;
   padding: 0.75rem 0.85rem;
-  border: 1px solid color-mix(in srgb, var(--success) 28%, var(--border));
+  border: 1px solid var(--stitch-outline-variant);
   border-radius: var(--radius-card);
   background: var(--success-soft);
   font-size: 0.8125rem;
@@ -4987,7 +4988,7 @@ a.detail-tab[aria-selected="true"] {
   flex-direction: column;
   gap: 0.75rem;
   padding: var(--detail-space);
-  border: 1px solid color-mix(in srgb, var(--primary) 12%, var(--border));
+  border: 1px solid var(--stitch-outline-variant);
   border-radius: var(--radius-soft);
   background: var(--primary-surface);
 }
@@ -5179,7 +5180,7 @@ a.detail-tab[aria-selected="true"] {
   --login-chrome-bg: color-mix(in srgb, var(--stitch-login-surface-container-low) 90%, transparent);
   --login-chrome-border: var(--stitch-login-outline-variant);
   --login-chrome-hover-bg: var(--stitch-login-surface-container);
-  --login-chrome-hover-border: var(--stitch-logo-blue);
+  --login-chrome-hover-border: var(--stitch-outline-variant);
   --login-chrome-hover-fg: var(--stitch-login-on-surface);
   --login-card-border: var(--stitch-login-outline-variant);
   --login-card-bg: color-mix(in srgb, var(--stitch-login-surface-container-low) 95%, transparent);
@@ -5433,7 +5434,7 @@ html[data-theme="dark"] .login-shell--minimal {
   .agency-select-trigger:focus-visible,
 .login-shell--minimal :is(.login-language-select, .login-design-style-select)
   .agency-select-trigger:focus-visible {
-  border-color: var(--stitch-logo-blue);
+  border-color: var(--stitch-outline-variant);
   outline: 2px solid var(--stitch-logo-blue);
   outline-offset: 0;
 }
@@ -5804,7 +5805,7 @@ html[data-theme="dark"] .login-shell--minimal {
   padding: 0.875rem 1rem;
   border-radius: var(--radius-card);
   background: color-mix(in srgb, var(--on-primary) 10%, transparent);
-  border: 1px solid color-mix(in srgb, var(--secondary) 36%, transparent);
+  border: 1px solid var(--stitch-outline-variant);
   text-align: start;
 }
 
@@ -6015,7 +6016,7 @@ html[data-theme="dark"] .login-shell--minimal {
   padding: 1.125rem 1rem 1.25rem;
   border-radius: var(--radius-card);
   background: var(--primary-surface);
-  border: 1px solid color-mix(in srgb, var(--primary) 18%, var(--border));
+  border: 1px solid var(--stitch-outline-variant);
 }
 
 @media (min-width: 40rem) {
@@ -6070,7 +6071,7 @@ html[data-theme="dark"] .login-shell--minimal {
   padding: 0.875rem 1rem;
   border-radius: var(--radius);
   background: var(--bad-soft);
-  border: 1px solid color-mix(in srgb, var(--bad) 22%, transparent);
+  border: 1px solid var(--stitch-outline-variant);
   color: var(--bad);
   font-size: 0.875rem;
   line-height: 1.45;
@@ -6266,8 +6267,8 @@ html[data-theme="dark"] .login-shell--minimal {
   position: absolute;
   inset: -0.4rem;
   border-radius: 999px;
-  border: 2px solid color-mix(in srgb, var(--secondary) 35%, transparent);
-  border-top-color: var(--primary);
+  border: 2px solid color-mix(in srgb, var(--stitch-outline-variant) 55%, transparent);
+  border-top-color: var(--stitch-primary);
   animation: spin 900ms linear infinite;
 }
 
@@ -6357,7 +6358,7 @@ html[data-theme="dark"] .login-shell--minimal {
   margin-bottom: 0.25rem;
   border-radius: var(--radius);
   background: var(--primary-soft);
-  border: 1px solid var(--primary-ring);
+  border: 1px solid var(--stitch-outline-variant);
 }
 
 .login-mfa-badge {
@@ -6871,7 +6872,7 @@ html[data-theme="dark"] .login-shell--minimal {
 }
 
 .agency-data-grid-page-number.agency-button.is-active {
-  border-color: var(--agency-color-primary, var(--primary));
+  border-color: var(--stitch-outline-variant);
   background: var(--agency-color-primary, var(--primary));
   color: var(--on-primary, #fff);
 }
@@ -7324,7 +7325,7 @@ html[data-theme="dark"] .login-shell--minimal {
 }
 
 .dashboard-quick-action:hover {
-  border-color: color-mix(in srgb, var(--primary) 28%, var(--border));
+  border-color: var(--stitch-outline-variant);
   box-shadow: var(--shadow-hover);
   transform: translateY(-2px);
 }
@@ -7696,13 +7697,13 @@ html[data-theme="dark"] .login-shell--minimal {
 
 .workflow-rail li[data-state="done"] {
   background: var(--ok-soft);
-  border-color: color-mix(in srgb, var(--ok) 35%, var(--hairline));
+  border-color: var(--stitch-outline-variant);
   color: var(--ok);
 }
 
 .workflow-rail li[data-state="current"] {
   background: var(--brand-light);
-  border-color: var(--brand-ring);
+  border-color: var(--stitch-outline-variant);
   color: var(--brand-dark);
 }
 
@@ -7863,19 +7864,19 @@ html[data-theme="dark"] .login-shell--minimal {
 .toast-ok {
   background: var(--ok-soft);
   color: var(--ok);
-  border: 1px solid color-mix(in srgb, var(--ok) 22%, transparent);
+  border: 1px solid var(--stitch-outline-variant);
 }
 
 .toast-error {
   background: var(--bad-soft);
   color: var(--bad);
-  border: 1px solid color-mix(in srgb, var(--bad) 22%, transparent);
+  border: 1px solid var(--stitch-outline-variant);
 }
 
 .form-errors {
   margin-top: 1rem;
   border-radius: var(--radius);
-  border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent);
+  border: 1px solid var(--stitch-outline-variant);
   background: var(--bad-soft);
   padding: 0.75rem 1rem;
   color: var(--bad);
@@ -7927,7 +7928,7 @@ body:has(.connection-banner) .toast-stack {
   line-height: 1.4;
   background: var(--bad-soft);
   color: var(--bad);
-  border-bottom: 1px solid color-mix(in srgb, var(--bad) 22%, transparent);
+  border-bottom: 1px solid var(--stitch-outline-variant);
   box-shadow: var(--shadow-sm);
 }
 
@@ -8131,7 +8132,7 @@ fieldset:disabled .create-btn {
 
 .cap-designer-palette:hover,
 .cap-designer-palette.is-active {
-  border-color: var(--brand);
+  border-color: var(--stitch-outline-variant);
   box-shadow: 0 0 0 2px var(--primary-ring);
 }
 
@@ -8329,7 +8330,7 @@ fieldset:disabled .create-btn {
 }
 
 .cap-designer-finish button.is-active {
-  border-color: var(--brand);
+  border-color: var(--stitch-outline-variant);
   color: var(--brand-dark);
 }
 
@@ -8614,7 +8615,7 @@ fieldset:disabled .create-btn {
   min-height: 2.6rem;
   height: 2.6rem;
   padding-inline: 2.7rem 3.1rem;
-  border: 1px solid color-mix(in srgb, var(--border) 80%, var(--primary) 20%);
+  border: 1px solid var(--stitch-outline-variant);
   border-radius: 999px;
   background:
     linear-gradient(
@@ -8644,12 +8645,12 @@ fieldset:disabled .create-btn {
 }
 
 .cap-designer-stamp-search-input:hover {
-  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+  border-color: var(--stitch-outline-variant);
 }
 
 .cap-designer-stamp-search-input:focus {
   outline: none;
-  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+  border-color: var(--stitch-outline-variant);
   box-shadow:
     0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent),
     0 10px 24px color-mix(in srgb, var(--ink) 8%, transparent);
@@ -8657,7 +8658,7 @@ fieldset:disabled .create-btn {
 
 .cap-designer-stamp-search.is-open .cap-designer-stamp-search-input,
 .cap-designer-stamp-search.is-loading .cap-designer-stamp-search-input {
-  border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
+  border-color: var(--stitch-outline-variant);
 }
 
 .cap-designer-stamp-search-clear,
@@ -8898,7 +8899,7 @@ fieldset:disabled .create-btn {
 }
 
 .cap-designer-size-block.is-active {
-  border-color: color-mix(in srgb, var(--accent) 35%, var(--hairline));
+  border-color: var(--stitch-outline-variant);
 }
 
 .cap-designer-size-heading {
@@ -9127,7 +9128,7 @@ fieldset:disabled .create-btn {
 }
 
 .cap-designer-svg-export-switch.switch-field:hover {
-  border-color: color-mix(in srgb, var(--primary) 28%, var(--border));
+  border-color: var(--stitch-outline-variant);
   background: color-mix(in srgb, var(--primary) 6%, var(--background-canvas));
 }
 
@@ -9916,7 +9917,7 @@ fieldset:disabled .create-btn {
   }
 
   .cap-designer-layer-item.is-selected {
-    border-color: var(--accent);
+    border-color: var(--stitch-outline-variant);
   }
 
   .cap-designer-toolbar-actions .agency-button {
@@ -10047,12 +10048,12 @@ fieldset:disabled .create-btn {
 }
 
 .officer-trust-rail__step--current {
-  border-color: color-mix(in srgb, var(--primary) 28%, var(--border));
+  border-color: var(--stitch-outline-variant);
   background: var(--primary-surface);
 }
 
 .officer-trust-rail__step--complete {
-  border-color: color-mix(in srgb, var(--primary) 18%, var(--border));
+  border-color: var(--stitch-outline-variant);
 }
 
 .officer-trust-rail__index {
@@ -10070,7 +10071,7 @@ fieldset:disabled .create-btn {
 }
 
 .officer-trust-rail__step--current .officer-trust-rail__index {
-  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+  border-color: var(--stitch-outline-variant);
   background: var(--primary-surface);
   color: var(--primary);
 }
@@ -10112,7 +10113,7 @@ fieldset:disabled .create-btn {
   gap: 0.35rem;
   margin-bottom: var(--space-5);
   padding: var(--detail-space) var(--space-5);
-  border: 1px solid color-mix(in srgb, var(--primary) 16%, var(--border));
+  border: 1px solid var(--stitch-outline-variant);
   border-radius: var(--radius-soft);
   background: var(--primary-surface);
 }
@@ -10265,13 +10266,13 @@ fieldset:disabled .create-btn {
 }
 
 .access-security-pill.is-ok {
-  border-color: color-mix(in srgb, var(--ok, #15803d) 35%, var(--hairline));
+  border-color: var(--stitch-outline-variant);
   background: color-mix(in srgb, var(--ok-soft, #dcfce7) 70%, var(--surface));
   color: var(--ok, #15803d);
 }
 
 .access-security-pill.is-locked {
-  border-color: color-mix(in srgb, var(--bad) 35%, var(--hairline));
+  border-color: var(--stitch-outline-variant);
   background: color-mix(in srgb, var(--bad-soft) 70%, var(--surface));
   color: var(--bad);
 }
@@ -10618,12 +10619,12 @@ fieldset:disabled .create-btn {
 }
 
 .overview-stamp-chip:hover {
-  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+  border-color: var(--stitch-outline-variant);
   background: color-mix(in srgb, var(--primary) 8%, var(--surface));
 }
 
 .overview-stamp-chip--active {
-  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  border-color: var(--stitch-outline-variant);
   background: color-mix(in srgb, var(--primary) 14%, var(--surface));
   color: var(--primary);
   font-weight: 600;
@@ -10741,7 +10742,7 @@ html.egms-cursor-on.egms-cursor-modal-open .egms-cursor {
 .egms-cursor-ring {
   width: 34px;
   height: 34px;
-  border: 1.5px solid color-mix(in srgb, var(--primary) 70%, white);
+  border: 1px solid var(--stitch-outline-variant);
   background: color-mix(in srgb, var(--primary) 8%, transparent);
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--primary) 12%, transparent),
@@ -10751,7 +10752,7 @@ html.egms-cursor-on.egms-cursor-modal-open .egms-cursor {
 }
 
 .egms-cursor-ring[data-hover="1"] {
-  border-color: var(--primary);
+  border-color: var(--stitch-outline-variant);
   background: color-mix(in srgb, var(--primary) 16%, transparent);
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--primary) 22%, transparent),
