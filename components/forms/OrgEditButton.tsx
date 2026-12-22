@@ -27,7 +27,7 @@ export function OrgEditButton({
         icon={<NavIcon name="edit" />}
         onClick={() => setOpen(true)}
       >
-        {t(locale, "orgs.editTitle")}
+        {t(locale, "orgs.editAction")}
       </Button>
       <FormModal
         locale={locale}
