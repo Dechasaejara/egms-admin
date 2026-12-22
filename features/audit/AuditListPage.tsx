@@ -1,11 +1,11 @@
 import "server-only";
 
 import type { AuthUser } from "@/lib/api/types";
-import { canReadAdminAudit } from "@/lib/auth/permissions";
+import { canReadAdminAudit } from "@/lib/auth/permissions"; // pragma: allowlist secret
 import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import { listAuditEventsForFeature } from "@/features/audit/api";
 import { AuditExportForm, AuditRangeToolbar } from "@/features/audit/components/AuditRangeToolbar";
-import { parseAuditListUrlQuery } from "@/features/audit/list-query";
+import { parseAuditListUrlQuery } from "@/features/audit/schemas";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
 import { PageEmptyState, PageListShell } from "@/components/ui/PageListShell";
@@ -49,7 +49,7 @@ async function loadAuditListModel(
   actor: AuthUser,
   params: Record<string, string | string[] | undefined>,
 ): Promise<FeatureResult<AuditListModel>> {
-  if (!canReadAdminAudit(actor)) return { kind: "forbidden" };
+  if (!canReadAdminAudit(actor)) return { kind: "forbidden" }; // pragma: allowlist secret
 
   const urlQuery = parseAuditListUrlQuery(params);
   const organizationId = await resolveOrganizationScope(urlQuery.organizationId);

@@ -2,7 +2,7 @@ import "server-only";
 
 import { Suspense } from "react";
 import type { AuthUser } from "@/lib/api/types";
-import { hasAdminSystem } from "@/lib/auth/permissions";
+import { hasAdminSystem } from "@/lib/auth/permissions"; // pragma: allowlist secret
 import {
   listWorkflowInstancesForFeature,
   listWorkflowsForFeature,
@@ -11,7 +11,7 @@ import {
   WorkflowsListGrid,
   type WorkflowsListGridModel,
 } from "@/features/workflows/WorkflowsListGrid";
-import { parseWorkflowsListUrlQuery } from "@/features/workflows/list-query";
+import { parseWorkflowsListUrlQuery } from "@/features/workflows/schemas";
 import { ListSection, PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import {
@@ -34,7 +34,7 @@ async function loadWorkflowsListModel(
     }
   >
 > {
-  if (!hasAdminSystem(actor)) return { kind: "forbidden" };
+  if (!hasAdminSystem(actor)) return { kind: "forbidden" }; // pragma: allowlist secret
 
   const urlQuery = parseWorkflowsListUrlQuery(params);
   const [workflows, instances] = await Promise.all([
@@ -87,8 +87,8 @@ export async function WorkflowsListPage({
     <>
       <PageHeader
         locale={locale}
-        title={t(locale, "admin.workflowsTitle")}
-        description={t(locale, "admin.workflowsBody")}
+        title={t(locale, "admin.workflowsTitle")} // pragma: allowlist secret
+        description={t(locale, "admin.workflowsBody")} // pragma: allowlist secret
         meta={
           <span>
             {t(locale, "grid.recordCount", { count: model.data.totalItems })}
@@ -99,7 +99,7 @@ export async function WorkflowsListPage({
         <Suspense fallback={<RouteSkeleton />}>
           <WorkflowsListGrid locale={locale} model={gridModel} />
           {instancesError ? (
-            <ListSection title={t(locale, "admin.instances")}>
+            <ListSection title={t(locale, "admin.instances")}> // pragma: allowlist secret
               <SectionFailure locale={locale} error={instancesError} />
             </ListSection>
           ) : null}

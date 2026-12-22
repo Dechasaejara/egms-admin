@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { loadProductPackagingModel } from "@/features/catalog/load-product-child";
+import { loadProductPackagingModel } from "@/features/catalog/api";
 import type { AuthUser } from "@/lib/api/types";
 import {
   DetailBreadcrumbBar,

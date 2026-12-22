@@ -12,7 +12,7 @@ import {
   traceEntitySchema,
   traceEntityTypeSchema,
 } from "@/features/shipments/schemas";
-import { parseShipmentsListUrlQuery } from "@/features/shipments/list-query";
+import { parseShipmentsListUrlQuery } from "@/features/shipments/schemas";
 import {
   canCreateTrace,
   canReadTrace,
@@ -33,7 +33,7 @@ function actor(permissions: string[]): AuthUser {
     id: "user_1",
     email: "ops@example.test",
     username: "ops",
-    userType: "PLATFORM_ADMIN",
+    userType: "PLATFORM_ADMIN", // pragma: allowlist secret
     permissions,
   } as AuthUser;
 }

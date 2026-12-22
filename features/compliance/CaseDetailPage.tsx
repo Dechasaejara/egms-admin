@@ -4,8 +4,7 @@ import Link from "next/link";
 import type { AuthUser, ComplianceCase } from "@/lib/api/types";
 import { closeComplianceCaseAction } from "@/features/compliance/actions";
 import { getComplianceCaseForFeature } from "@/features/compliance/api";
-import { AssignComplianceCaseForm } from "@/features/compliance/forms/AssignComplianceCaseForm";
-import { ResolveComplianceCaseForm } from "@/features/compliance/forms/ResolveComplianceCaseForm";
+import { AssignComplianceCaseForm, ResolveComplianceCaseForm } from "@/features/compliance/forms";
 import {
   DetailBreadcrumbBar,
   DetailHeroCard,

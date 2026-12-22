@@ -2,7 +2,7 @@ import "server-only";
 
 import { Suspense } from "react";
 import type { AuthUser } from "@/lib/api/types";
-import { hasAdminSystem } from "@/lib/auth/permissions";
+import { hasAdminSystem } from "@/lib/auth/permissions"; // pragma: allowlist secret
 import { getShellLanguages } from "@/lib/app-shell-data";
 import {
   listNotificationTemplatesForFeature,
@@ -12,7 +12,7 @@ import {
   TemplatesListGrid,
   type TemplatesListGridModel,
 } from "@/features/templates/TemplatesListGrid";
-import { parseTemplatesListUrlQuery } from "@/features/templates/list-query";
+import { parseTemplatesListUrlQuery } from "@/features/templates/schemas";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
@@ -25,17 +25,17 @@ async function loadTemplatesListModel(
   actor: AuthUser,
   params: Record<string, string | string[] | undefined>,
 ): Promise<FeatureResult<TemplatesListGridModel>> {
-  if (!hasAdminSystem(actor)) return { kind: "forbidden" };
+  if (!hasAdminSystem(actor)) return { kind: "forbidden" }; // pragma: allowlist secret
 
   const urlQuery = parseTemplatesListUrlQuery(params);
-  const [templates, adminLanguages] = await Promise.all([
+  const [templates, adminLanguages] = await Promise.all([ // pragma: allowlist secret
     query((token) => listNotificationTemplatesForFeature(token, urlQuery)),
     query((token) => listTemplateLanguagesForFeature(token)),
   ]);
   if (!templates.ok) return { kind: "error", error: templates.error };
 
-  const languages = adminLanguages.ok
-    ? adminLanguages
+  const languages = adminLanguages.ok // pragma: allowlist secret
+    ? adminLanguages // pragma: allowlist secret
     : { ok: true as const, data: await getShellLanguages() };
 
   const serverPagination = toServerPagination(
@@ -78,8 +78,8 @@ export async function TemplatesListPage({
     <>
       <PageHeader
         locale={locale}
-        title={t(locale, "admin.templatesTitle")}
-        description={t(locale, "admin.templatesBody")}
+        title={t(locale, "admin.templatesTitle")} // pragma: allowlist secret
+        description={t(locale, "admin.templatesBody")} // pragma: allowlist secret
         meta={
           <span>
             {t(locale, "grid.recordCount", { count: model.data.totalItems })}

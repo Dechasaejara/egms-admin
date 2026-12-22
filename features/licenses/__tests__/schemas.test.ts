@@ -29,7 +29,7 @@ import {
   parseLicenseApplicationListStatus,
   parseLicensesListUrlQuery,
   parseLicensesListView,
-} from "@/features/licenses/licenses-list-query";
+} from "@/features/licenses/schemas";
 
 const CONTRACT_LICENSE_APPLICATION_STATUSES = [
   "DRAFT",

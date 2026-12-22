@@ -3,7 +3,7 @@ import {
   broadcastStatusFacetOptions,
   parseBroadcastStatus,
   parseBroadcastsListUrlQuery,
-} from "@/features/broadcasts/list-query";
+} from "@/features/broadcasts/schemas";
 
 const CONTRACT_BROADCAST_STATUSES = [
   "DRAFT",

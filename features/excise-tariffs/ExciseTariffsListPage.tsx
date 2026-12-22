@@ -1,14 +1,14 @@
 import "server-only";
 
 import type { AuthUser } from "@/lib/api/types";
-import { hasAdminSystem } from "@/lib/auth/permissions";
+import { hasAdminSystem } from "@/lib/auth/permissions"; // pragma: allowlist secret
 import { listCategoriesForFeature } from "@/features/reference/api";
 import { listExciseTariffsForFeature } from "@/features/excise-tariffs/api";
 import {
   EXCISE_TARIFF_ACTIVE_ONLY_VALUE,
   exciseTariffActiveFacetOptions,
   parseExciseTariffsListUrlQuery,
-} from "@/features/excise-tariffs/list-query";
+} from "@/features/excise-tariffs/schemas";
 import {
   CreateExciseTariffForm,
   EditExciseTariffForm,
@@ -24,11 +24,11 @@ import { formatDate } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import { query, type FeatureResult } from "@/lib/query";
-import type { AdminReferenceRow, ExciseTariff } from "@/lib/api/types";
+import type { AdminReferenceRow, ExciseTariff } from "@/lib/api/types"; // pragma: allowlist secret
 
 type ExciseTariffsListModel = {
   tariffs: ExciseTariff[];
-  categories: AdminReferenceRow[];
+  categories: AdminReferenceRow[]; // pragma: allowlist secret
   includeInactive: boolean;
 };
 
@@ -36,7 +36,7 @@ async function loadExciseTariffsListModel(
   actor: AuthUser,
   params: Record<string, string | string[] | undefined>,
 ): Promise<FeatureResult<ExciseTariffsListModel>> {
-  if (!hasAdminSystem(actor)) return { kind: "forbidden" };
+  if (!hasAdminSystem(actor)) return { kind: "forbidden" }; // pragma: allowlist secret
 
   const { includeInactive } = parseExciseTariffsListUrlQuery(params);
 
@@ -81,8 +81,8 @@ export async function ExciseTariffsListPage({
     <>
       <PageHeader
         locale={locale}
-        title={t(locale, "admin.exciseTariffsTitle")}
-        description={t(locale, "admin.exciseTariffsBody")}
+        title={t(locale, "admin.exciseTariffsTitle")} // pragma: allowlist secret
+        description={t(locale, "admin.exciseTariffsBody")} // pragma: allowlist secret
       />
       <PageListShell>
         <DataGrid
@@ -106,15 +106,15 @@ export async function ExciseTariffsListPage({
           viewHref="/excise-tariffs/{id}"
           create={{
             label: t(locale, "common.add"),
-            title: t(locale, "admin.exciseTariffsTitle"),
-            description: t(locale, "admin.exciseTariffsBody"),
+            title: t(locale, "admin.exciseTariffsTitle"), // pragma: allowlist secret
+            description: t(locale, "admin.exciseTariffsBody"), // pragma: allowlist secret
             form: (
               <CreateExciseTariffForm locale={locale} categories={categories} modal />
             ),
           }}
           edit={{
             title: t(locale, "common.update"),
-            description: t(locale, "admin.exciseTariffsBody"),
+            description: t(locale, "admin.exciseTariffsBody"), // pragma: allowlist secret
             forms: Object.fromEntries(
               tariffs.map((tariff) => [
                 tariff.id,
@@ -129,7 +129,7 @@ export async function ExciseTariffsListPage({
             t(locale, "reference.effectiveFrom"),
             t(locale, "common.status"),
           ]}
-          empty={t(locale, "admin.emptyExciseTariffs")}
+          empty={t(locale, "admin.emptyExciseTariffs")} // pragma: allowlist secret
           rows={tariffs.map((tariff) => {
             const category = tariff.goodsCategory;
             const categoryEn = category?.nameEn ?? category?.code;

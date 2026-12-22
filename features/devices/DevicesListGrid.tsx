@@ -8,7 +8,7 @@ import {
   deviceMonitorPresenceFacetOptions,
   deviceMonitorTypeFacetOptions,
   type DevicesListUrlQuery,
-} from "@/features/devices/list-query";
+} from "@/features/devices/schemas";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { SectionFailure } from "@/components/ui/QueryState";

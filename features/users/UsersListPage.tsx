@@ -22,7 +22,7 @@ import { query, type FeatureResult } from "@/lib/query";
 import {
   parseUsersListUrlQuery,
   type UsersListUrlQuery,
-} from "@/features/users/users-list-query";
+} from "@/features/users/schemas";
 
 async function loadUsersListModel(
   actor: AuthUser,

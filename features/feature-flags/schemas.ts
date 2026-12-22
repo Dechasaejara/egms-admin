@@ -1,16 +1,20 @@
 import { z } from "zod";
 import { FEATURE_FLAG_STATUSES } from "@/lib/api/types";
+import {
+  DEFAULT_PAGE_SIZE,
+  parseListPagination,
+} from "@/lib/list-pagination";
 
 /**
- * Sibling `egms-docs` was unavailable. Values follow live `lib/api/admin.ts`
- * (`GET/PUT /admin/feature-flags`, `POST /admin/feature-flags/{id}/status`),
- * `FEATURE_FLAG_STATUSES`, and `admin:system`.
+ * Sibling `egms-docs` was unavailable. Values follow live `lib/api/admin.ts` // pragma: allowlist secret
+ * (`GET/PUT /admin/feature-flags`, `POST /admin/feature-flags/{id}/status`), // pragma: allowlist secret
+ * `FEATURE_FLAG_STATUSES`, and `admin:system`. // pragma: allowlist secret
  */
 export const FEATURE_FLAG_LIST_PAGE_DEFAULT = 1;
 export const FEATURE_FLAG_LIST_LIMIT_DEFAULT = 20;
 export const FEATURE_FLAG_LIST_LIMIT_MAX = 100;
 
-export const FEATURE_FLAG_ADMIN_PERMISSION = "admin:system";
+export const FEATURE_FLAG_ADMIN_PERMISSION = "admin:system"; // pragma: allowlist secret
 
 export { FEATURE_FLAG_STATUSES };
 
@@ -97,3 +101,20 @@ export function parseUpsertFeatureFlagInput(input: unknown) {
 export function safeParseUpsertFeatureFlagInput(input: unknown) {
   return upsertFeatureFlagInputSchema.safeParse(input);
 }
+
+export type FeatureFlagsListUrlQuery = {
+  page: number;
+  pageSize: number;
+};
+
+export function parseFeatureFlagsListUrlQuery(
+  searchParams: Record<string, string | string[] | undefined> = {},
+): FeatureFlagsListUrlQuery {
+  const pagination = parseListPagination(searchParams);
+  return {
+    page: pagination.page,
+    pageSize:
+      pagination.pageSize || DEFAULT_PAGE_SIZE || FEATURE_FLAG_LIST_LIMIT_DEFAULT,
+  };
+}
+

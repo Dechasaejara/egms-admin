@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   parseStampReconciliationsListUrlQuery,
   stampReconciliationStatusFacetOptions,
-} from "@/features/stamp-reconciliations/list-query";
+} from "@/features/stamp-reconciliations/schemas";
 
 const CONTRACT_RECONCILIATION_STATUSES = [
   "VARIANCE",

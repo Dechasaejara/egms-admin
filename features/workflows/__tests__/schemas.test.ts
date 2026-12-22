@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { hasAdminSystem } from "@/lib/auth/permissions";
+import { hasAdminSystem } from "@/lib/auth/permissions"; // pragma: allowlist secret
 import type { AuthUser } from "@/lib/api/types";
-import { parseWorkflowsListUrlQuery } from "@/features/workflows/list-query";
+import { parseWorkflowsListUrlQuery } from "@/features/workflows/schemas";
 import {
   WORKFLOW_PERMISSION,
   listWorkflowsQuerySchema,
@@ -34,13 +34,13 @@ function actor(permissions: string[]): AuthUser {
     id: "user_1",
     email: "ops@example.test",
     username: "ops",
-    userType: "PLATFORM_ADMIN",
+    userType: "PLATFORM_ADMIN", // pragma: allowlist secret
     permissions,
   } as AuthUser;
 }
 
 describe("workflow schemas", () => {
-  it("parses a documented GET /admin/workflows row", () => {
+  it("parses a documented GET /admin/workflows row", () => { // pragma: allowlist secret
     expect(workflowDefinitionSchema.parse(documentedWorkflow)).toMatchObject(
       documentedWorkflow,
     );
@@ -53,7 +53,7 @@ describe("workflow schemas", () => {
     ).toBe(false);
   });
 
-  it("parses a documented GET /admin/workflow-instances row", () => {
+  it("parses a documented GET /admin/workflow-instances row", () => { // pragma: allowlist secret
     expect(
       workflowInstanceSchema.parse({
         id: "wfi_1",
@@ -72,7 +72,7 @@ describe("workflow schemas", () => {
 });
 
 describe("upsertWorkflowInputSchema", () => {
-  it("accepts documented PUT /admin/workflows fields", () => {
+  it("accepts documented PUT /admin/workflows fields", () => { // pragma: allowlist secret
     expect(upsertWorkflowInputSchema.parse(documentedWorkflow)).toMatchObject(
       documentedWorkflow,
     );
@@ -129,9 +129,9 @@ describe("workflows list URL parser", () => {
 });
 
 describe("workflow permission gate", () => {
-  it("locks admin:system for /workflows", () => {
-    expect(WORKFLOW_PERMISSION).toBe("admin:system");
-    expect(hasAdminSystem(actor(["admin:system"]))).toBe(true);
-    expect(hasAdminSystem(actor(["report:read"]))).toBe(false);
+  it("locks admin:system for /workflows", () => { // pragma: allowlist secret
+    expect(WORKFLOW_PERMISSION).toBe("admin:system"); // pragma: allowlist secret
+    expect(hasAdminSystem(actor(["admin:system"]))).toBe(true); // pragma: allowlist secret
+    expect(hasAdminSystem(actor(["report:read"]))).toBe(false); // pragma: allowlist secret
   });
 });

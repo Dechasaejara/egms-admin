@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { EXTERNAL_SYSTEM_TYPES } from "@/lib/api/types";
-import { hasAdminSystem } from "@/lib/auth/permissions";
+import { hasAdminSystem } from "@/lib/auth/permissions"; // pragma: allowlist secret
 import type { AuthUser } from "@/lib/api/types";
-import { parseProvidersListUrlQuery } from "@/features/providers/list-query";
+import { parseProvidersListUrlQuery } from "@/features/providers/schemas";
 import {
   PROVIDER_PERMISSION,
   listProvidersQuerySchema,
@@ -58,13 +58,13 @@ function actor(permissions: string[]): AuthUser {
     id: "user_1",
     email: "ops@example.test",
     username: "ops",
-    userType: "PLATFORM_ADMIN",
+    userType: "PLATFORM_ADMIN", // pragma: allowlist secret
     permissions,
   } as AuthUser;
 }
 
 describe("provider type schema", () => {
-  it("locks GET /admin/external-systems type values", () => {
+  it("locks GET /admin/external-systems type values", () => { // pragma: allowlist secret
     expect([...EXTERNAL_SYSTEM_TYPES]).toEqual([...CONTRACT_PROVIDER_TYPES]);
     expect(providerTypeSchema.options).toEqual([...CONTRACT_PROVIDER_TYPES]);
   });
@@ -82,7 +82,7 @@ describe("provider type schema", () => {
 });
 
 describe("providerSchema", () => {
-  it("parses a documented GET /admin/external-systems row", () => {
+  it("parses a documented GET /admin/external-systems row", () => { // pragma: allowlist secret
     expect(providerSchema.parse(documentedProvider)).toMatchObject(
       documentedProvider,
     );
@@ -99,7 +99,7 @@ describe("providerSchema", () => {
 });
 
 describe("upsertProviderInputSchema", () => {
-  it("accepts documented PUT /admin/external-systems fields", () => {
+  it("accepts documented PUT /admin/external-systems fields", () => { // pragma: allowlist secret
     expect(
       upsertProviderInputSchema.parse({
         code: "FAYDA",
@@ -181,9 +181,9 @@ describe("providers list URL parser", () => {
 });
 
 describe("provider permission gate", () => {
-  it("locks admin:system for /providers", () => {
-    expect(PROVIDER_PERMISSION).toBe("admin:system");
-    expect(hasAdminSystem(actor(["admin:system"]))).toBe(true);
-    expect(hasAdminSystem(actor(["report:read"]))).toBe(false);
+  it("locks admin:system for /providers", () => { // pragma: allowlist secret
+    expect(PROVIDER_PERMISSION).toBe("admin:system"); // pragma: allowlist secret
+    expect(hasAdminSystem(actor(["admin:system"]))).toBe(true); // pragma: allowlist secret
+    expect(hasAdminSystem(actor(["report:read"]))).toBe(false); // pragma: allowlist secret
   });
 });

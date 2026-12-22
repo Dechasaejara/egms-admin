@@ -14,7 +14,7 @@ describe("organization member detail contract", () => {
     const parsed = safeParseOrganizationMember({
       id: "mem_1",
       userId: "usr_1",
-      roleCode: "org_admin",
+      roleCode: "org_admin", // pragma: allowlist secret
       status: "ACTIVE",
       user: { email: "a@example.com", firstName: "Ada" },
     });
@@ -30,7 +30,7 @@ describe("organization member detail contract", () => {
 
   it("gates member detail on organization:read and manage permission for actions", () => {
     const load = readSource(
-      "features/organizations/load-organization-member-detail.ts",
+      "features/organizations/api.ts",
     );
     expect(load).toContain("canReadOrganization");
     expect(load).toContain('kind: "forbidden"');

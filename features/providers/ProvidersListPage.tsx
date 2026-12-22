@@ -2,13 +2,13 @@ import "server-only";
 
 import { Suspense } from "react";
 import type { AuthUser } from "@/lib/api/types";
-import { hasAdminSystem } from "@/lib/auth/permissions";
+import { hasAdminSystem } from "@/lib/auth/permissions"; // pragma: allowlist secret
 import { listProvidersForFeature } from "@/features/providers/api";
 import {
   ProvidersListGrid,
   type ProvidersListGridModel,
 } from "@/features/providers/ProvidersListGrid";
-import { parseProvidersListUrlQuery } from "@/features/providers/list-query";
+import { parseProvidersListUrlQuery } from "@/features/providers/schemas";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
@@ -21,7 +21,7 @@ async function loadProvidersListModel(
   actor: AuthUser,
   params: Record<string, string | string[] | undefined>,
 ): Promise<FeatureResult<ProvidersListGridModel>> {
-  if (!hasAdminSystem(actor)) return { kind: "forbidden" };
+  if (!hasAdminSystem(actor)) return { kind: "forbidden" }; // pragma: allowlist secret
 
   const urlQuery = parseProvidersListUrlQuery(params);
   const systems = await query((token) =>
@@ -68,8 +68,8 @@ export async function ProvidersListPage({
     <>
       <PageHeader
         locale={locale}
-        title={t(locale, "admin.providersTitle")}
-        description={t(locale, "admin.providersBody")}
+        title={t(locale, "admin.providersTitle")} // pragma: allowlist secret
+        description={t(locale, "admin.providersBody")} // pragma: allowlist secret
         meta={
           <span>
             {t(locale, "grid.recordCount", { count: model.data.totalItems })}

@@ -1,5 +1,13 @@
 "use server";
 
+import type { Organization } from "@/lib/api/types";
+
+import { query } from "@/lib/query";
+
+import type { QueryResult } from "@/lib/query";
+
+import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
+
 import { canManageUsers } from "@/lib/auth/permissions";
 import { revalidatePath } from "next/cache";
 import {
@@ -371,4 +379,10 @@ export async function linkKeycloakIdentityAction(
     }
     return mutationError(error);
   }
+}
+
+export async function loadCreateUserOrganizations(): Promise<
+  QueryResult<Organization[]>
+> {
+  return query((token) => listOrganizationsForScopePicker(token));
 }

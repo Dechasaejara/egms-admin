@@ -4,7 +4,7 @@ import { canManageFieldOfficers } from "@/lib/auth/permissions";
 import {
   FIELD_OFFICER_LIST_STATUSES,
   type FieldOfficerListStatus,
-} from "@/features/field-officers/field-officers-list-query";
+} from "@/features/field-officers/schemas";
 
 import { revalidatePath } from "next/cache";
 import {

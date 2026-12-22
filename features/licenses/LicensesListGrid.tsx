@@ -4,12 +4,11 @@ import { useCallback, useMemo } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { IssuedLicense, LicenseApplication, Organization } from "@/lib/api/types";
-import { CreateLicenseApplicationFormModal } from "@/features/licenses/forms/CreateLicenseApplicationFormModal";
 import {
   issuedLicenseStatusFacetOptions,
   licenseApplicationStatusFacetOptions,
   type LicensesListUrlQuery,
-} from "@/features/licenses/licenses-list-query";
+} from "@/features/licenses/schemas";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid, type DataGridQuery } from "@/components/ui/DataGrid";
 import { ServerListToolbar } from "@/components/ui/ServerListToolbar";
@@ -19,6 +18,11 @@ import { licenseTypeLabel, t, type Locale } from "@/lib/i18n";
 import { linkedRecordCount } from "@/features/licenses/licenses-grid";
 import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
 import type { QueryResult } from "@/lib/query";
+
+import { useEffect, useState } from "react";
+import { CreateLicenseApplicationForm } from "@/features/licenses/forms/CreateLicenseApplicationForm";
+import { SectionFailure } from "@/components/ui/QueryState";
+import { loadCreateLicenseApplicationLookups, type CreateLicenseApplicationLookups } from "@/features/licenses/actions";
 
 export type LicensesListGridModel = {
   view: LicensesListUrlQuery["view"];
@@ -219,6 +223,49 @@ export function LicensesListGrid({
           <StatusBadge key={`${item.id}-s`} status={item.status} locale={locale} />,
         ];
       })}
+    />
+  );
+}
+
+export function CreateLicenseApplicationFormModal({
+  locale,
+}: {
+  locale: Locale;
+}) {
+  const [lookups, setLookups] = useState<QueryResult<CreateLicenseApplicationLookups> | null>(
+    null,
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadCreateLicenseApplicationLookups().then((result) => {
+      if (!cancelled) setLookups(result);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!lookups) {
+    return (
+      <p className="text-sm text-muted" role="status">
+        {t(locale, "common.loading")}
+      </p>
+    );
+  }
+
+  if (!lookups.ok) {
+    return <SectionFailure locale={locale} error={lookups.error} />;
+  }
+
+  return (
+    <CreateLicenseApplicationForm
+      locale={locale}
+      organizations={lookups.data.organizations}
+      licenseTypes={lookups.data.licenseTypes}
+      facilities={lookups.data.facilities}
+      products={lookups.data.products}
+      modal
     />
   );
 }

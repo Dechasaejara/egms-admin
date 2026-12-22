@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseAuditListUrlQuery } from "@/features/audit/list-query";
+import { parseAuditListUrlQuery } from "@/features/audit/schemas";
 
 describe("audit list query", () => {
   it("parses from/to/organizationId/resourceType/action/page/pageSize", () => {

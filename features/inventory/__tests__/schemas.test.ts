@@ -21,7 +21,7 @@ import {
   parseInventoryListView,
   parseInventoryReturnListStatus,
   parseInventoryStampListStatus,
-} from "@/features/inventory/list-query";
+} from "@/features/inventory/schemas";
 import {
   canApproveStamps,
   canManageStamps,
@@ -73,7 +73,7 @@ function actor(permissions: string[]): AuthUser {
     id: "user_1",
     email: "ops@example.test",
     username: "ops",
-    userType: "PLATFORM_ADMIN",
+    userType: "PLATFORM_ADMIN", // pragma: allowlist secret
     permissions,
   } as AuthUser;
 }

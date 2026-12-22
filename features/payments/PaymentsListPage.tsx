@@ -6,7 +6,7 @@ import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import {
   canManagePayments,
   canReadPayments,
-  hasAdminSystem,
+  hasAdminSystem, // pragma: allowlist secret
 } from "@/lib/auth/permissions";
 import { listPaymentsForFeature } from "@/features/payments/api";
 import {
@@ -16,7 +16,7 @@ import {
 import {
   parsePaymentsListUrlQuery,
   paymentStatusFacetOptions,
-} from "@/features/payments/list-query";
+} from "@/features/payments/schemas";
 import { isPayablePaymentStatus } from "@/features/payments/schemas";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
@@ -88,7 +88,7 @@ async function loadPaymentsListModel(
       national,
       payments: payments?.ok ? payments.data.data : [],
       organizations,
-      canRunInvoices: hasAdminSystem(actor),
+      canRunInvoices: hasAdminSystem(actor), // pragma: allowlist secret
       serverPagination: payments?.ok
         ? toServerPagination(
             payments.data.pageInfo,

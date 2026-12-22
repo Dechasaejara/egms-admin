@@ -1,4 +1,8 @@
 import { z } from "zod";
+import {
+  DEFAULT_PAGE_SIZE,
+  parseListPagination,
+} from "@/lib/list-pagination";
 
 /**
  * Sibling `egms-docs` was unavailable. Values follow `lib/api/distribution.ts`,
@@ -159,3 +163,43 @@ export function parseListDistributionPartnersQuery(input: unknown) {
 export function safeParseListDistributionPartnersQuery(input: unknown) {
   return listDistributionPartnersQuerySchema.safeParse(input);
 }
+
+export type DistributionListUrlQuery = {
+  organizationId?: string;
+  status?: DistributionPartnerStatusValue;
+  page: number;
+  pageSize: number;
+};
+
+const STATUS_SET = new Set<string>(DISTRIBUTION_PARTNER_STATUSES);
+
+function one(value: string | string[] | undefined): string | undefined {
+  if (Array.isArray(value)) return value[0];
+  return value;
+}
+
+export function parseDistributionPartnerListStatus(
+  value?: string | null,
+): DistributionPartnerStatusValue | undefined {
+  const status = value?.trim().toUpperCase();
+  if (!status) return undefined;
+  return STATUS_SET.has(status)
+    ? (status as DistributionPartnerStatusValue)
+    : undefined;
+}
+
+export function parseDistributionListUrlQuery(
+  searchParams: Record<string, string | string[] | undefined> = {},
+): DistributionListUrlQuery {
+  const pagination = parseListPagination(searchParams);
+  return {
+    organizationId: one(searchParams.organizationId)?.trim() || undefined,
+    status: parseDistributionPartnerListStatus(one(searchParams.status)),
+    page: pagination.page,
+    pageSize:
+      pagination.pageSize ||
+      DEFAULT_PAGE_SIZE ||
+      DISTRIBUTION_LIST_LIMIT_DEFAULT,
+  };
+}
+

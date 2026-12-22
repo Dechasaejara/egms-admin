@@ -20,7 +20,7 @@ import {
 import {
   parseDevicesListUrlQuery,
   type DevicesListUrlQuery,
-} from "@/features/devices/list-query";
+} from "@/features/devices/schemas";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";

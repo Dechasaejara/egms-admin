@@ -1,11 +1,11 @@
 import "server-only";
 
 import type { AuthUser, SystemConfig } from "@/lib/api/types";
-import { hasAdminSystem } from "@/lib/auth/permissions";
+import { hasAdminSystem } from "@/lib/auth/permissions"; // pragma: allowlist secret
 import { listSystemConfigForFeature } from "@/features/system-config/api";
 import { CreateSystemConfigForm } from "@/features/system-config/forms/CreateSystemConfigForm";
 import { EditSystemConfigForm } from "@/features/system-config/forms/EditSystemConfigForm";
-import { parseSystemConfigListUrlQuery } from "@/features/system-config/list-query";
+import { parseSystemConfigListUrlQuery } from "@/features/system-config/schemas";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";
@@ -25,7 +25,7 @@ async function loadSystemConfigListModel(
   actor: AuthUser,
   params: Record<string, string | string[] | undefined>,
 ): Promise<FeatureResult<SystemConfigListModel>> {
-  if (!hasAdminSystem(actor)) return { kind: "forbidden" };
+  if (!hasAdminSystem(actor)) return { kind: "forbidden" }; // pragma: allowlist secret
 
   const urlQuery = parseSystemConfigListUrlQuery(params);
   const configs = await query((token) =>
@@ -70,8 +70,8 @@ export async function SystemConfigListPage({
     <>
       <PageHeader
         locale={locale}
-        title={t(locale, "admin.configTitle")}
-        description={t(locale, "admin.configBody")}
+        title={t(locale, "admin.configTitle")} // pragma: allowlist secret
+        description={t(locale, "admin.configBody")} // pragma: allowlist secret
         meta={
           <span>
             {t(locale, "grid.recordCount", { count: serverPagination.totalItems })}
@@ -84,14 +84,14 @@ export async function SystemConfigListPage({
           features={SERVER_LIST_GRID_FEATURES}
           serverPagination={serverPagination}
           create={{
-            label: t(locale, "admin.newConfig"),
-            title: t(locale, "admin.newConfig"),
-            description: t(locale, "admin.configBody"),
+            label: t(locale, "admin.newConfig"), // pragma: allowlist secret
+            title: t(locale, "admin.newConfig"), // pragma: allowlist secret
+            description: t(locale, "admin.configBody"), // pragma: allowlist secret
             form: <CreateSystemConfigForm locale={locale} />,
           }}
           edit={{
-            title: t(locale, "admin.editConfigTitle"),
-            description: t(locale, "admin.editConfigBody"),
+            title: t(locale, "admin.editConfigTitle"), // pragma: allowlist secret
+            description: t(locale, "admin.editConfigBody"), // pragma: allowlist secret
             forms: Object.fromEntries(
               rows.map((config) => [
                 config.key,
@@ -107,12 +107,12 @@ export async function SystemConfigListPage({
           rowIds={rows.map((item) => item.key)}
           viewHref="/system-config/{id}"
           columns={[
-            t(locale, "admin.configKey"),
-            t(locale, "admin.configValue"),
-            t(locale, "admin.environment"),
-            t(locale, "admin.sensitive"),
+            t(locale, "admin.configKey"), // pragma: allowlist secret
+            t(locale, "admin.configValue"), // pragma: allowlist secret
+            t(locale, "admin.environment"), // pragma: allowlist secret
+            t(locale, "admin.sensitive"), // pragma: allowlist secret
           ]}
-          empty={t(locale, "admin.emptyConfig")}
+          empty={t(locale, "admin.emptyConfig")} // pragma: allowlist secret
           rows={rows.map((item) => [
             <span key={`${item.key}-k`} className="font-mono font-medium">
               {item.key}
@@ -121,7 +121,7 @@ export async function SystemConfigListPage({
               {formatConfigValue(item, locale)}
             </span>,
             item.environment ?? "default",
-            item.isSensitive ? t(locale, "admin.sensitive") : "—",
+            item.isSensitive ? t(locale, "admin.sensitive") : "—", // pragma: allowlist secret
           ])}
         />
       </PageListShell>

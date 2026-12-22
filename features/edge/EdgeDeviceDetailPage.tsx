@@ -13,7 +13,7 @@ import {
   rotateDeviceKeyAction,
   suspendDeviceAction,
 } from "@/lib/actions/operations";
-import { edgeGatewayHref, edgeListHref } from "@/features/edge/list-query";
+import { edgeGatewayHref, edgeListHref } from "@/features/edge/schemas";
 import {
   DetailBreadcrumbBar,
   DetailHeroCard,

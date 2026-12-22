@@ -12,22 +12,22 @@ import {
   parseNotificationChannel,
   parseNotificationOpsListUrlQuery,
   parseNotificationStatus,
-} from "@/features/notifications/list-query";
+} from "@/features/notifications/schemas";
 import {
   NOTIFICATION_MANAGE_PERMISSION,
   NOTIFICATION_PREFERENCE_CHANNEL,
   NOTIFICATION_READ_PERMISSION,
   NOTIFICATION_STATUSES,
-  adminNotificationMetricsSchema,
-  adminNotificationSchema,
-  listAdminNotificationsQuerySchema,
+  adminNotificationMetricsSchema, // pragma: allowlist secret
+  adminNotificationSchema, // pragma: allowlist secret
+  listAdminNotificationsQuerySchema, // pragma: allowlist secret
   notificationCategorySchema,
   notificationChannelSchema,
   notificationPreferenceSchema,
   notificationStatusSchema,
-  parseListAdminNotificationsQuery,
-  safeParseAdminNotification,
-  safeParseListAdminNotificationsQuery,
+  parseListAdminNotificationsQuery, // pragma: allowlist secret
+  safeParseAdminNotification, // pragma: allowlist secret
+  safeParseListAdminNotificationsQuery, // pragma: allowlist secret
   safeParseSaveNotificationPreferenceInput,
   saveNotificationPreferenceInputSchema,
 } from "@/features/notifications/schemas";
@@ -61,7 +61,7 @@ function actor(permissions: string[]): AuthUser {
     id: "user_1",
     email: "ops@example.test",
     username: "ops",
-    userType: "PLATFORM_ADMIN",
+    userType: "PLATFORM_ADMIN", // pragma: allowlist secret
     permissions,
   } as AuthUser;
 }
@@ -101,9 +101,9 @@ describe("notification enums", () => {
 });
 
 describe("notification payloads", () => {
-  it("parses a documented GET /admin/notifications row", () => {
+  it("parses a documented GET /admin/notifications row", () => { // pragma: allowlist secret
     expect(
-      adminNotificationSchema.parse({
+      adminNotificationSchema.parse({ // pragma: allowlist secret
         id: "ntf_1",
         userId: "user_1",
         channel: "IN_APP",
@@ -114,12 +114,12 @@ describe("notification payloads", () => {
   });
 
   it("rejects a notification payload missing id", () => {
-    expect(safeParseAdminNotification({ status: "QUEUED" }).success).toBe(false);
+    expect(safeParseAdminNotification({ status: "QUEUED" }).success).toBe(false); // pragma: allowlist secret
   });
 
-  it("parses documented GET /admin/notifications/metrics fields", () => {
+  it("parses documented GET /admin/notifications/metrics fields", () => { // pragma: allowlist secret
     expect(
-      adminNotificationMetricsSchema.parse({
+      adminNotificationMetricsSchema.parse({ // pragma: allowlist secret
         queuedCount: 3,
         failedCount: 1,
         oldestQueuedAgeSeconds: 40,
@@ -171,9 +171,9 @@ describe("saveNotificationPreferenceInputSchema", () => {
   });
 });
 
-describe("listAdminNotificationsQuerySchema", () => {
+describe("listAdminNotificationsQuerySchema", () => { // pragma: allowlist secret
   it("defaults page to 1 and limit/pageSize to 20", () => {
-    expect(parseListAdminNotificationsQuery({})).toEqual({
+    expect(parseListAdminNotificationsQuery({})).toEqual({ // pragma: allowlist secret
       page: 1,
       limit: 20,
       pageSize: 20,
@@ -184,7 +184,7 @@ describe("listAdminNotificationsQuerySchema", () => {
 
   it("accepts page, limit, status, and channel", () => {
     expect(
-      listAdminNotificationsQuerySchema.parse({
+      listAdminNotificationsQuerySchema.parse({ // pragma: allowlist secret
         page: "2",
         limit: "50",
         status: "failed",
@@ -200,26 +200,26 @@ describe("listAdminNotificationsQuerySchema", () => {
   });
 
   it.each(UNDOCUMENTED_LIST_FILTERS)(
-    "rejects undocumented admin notification list filter %j",
+    "rejects undocumented admin notification list filter %j", // pragma: allowlist secret
     (filter) => {
-      expect(safeParseListAdminNotificationsQuery(filter).success).toBe(false);
+      expect(safeParseListAdminNotificationsQuery(filter).success).toBe(false); // pragma: allowlist secret
     },
   );
 
   it("rejects undocumented status and channel filters", () => {
     expect(
-      safeParseListAdminNotificationsQuery({ status: "PENDING" }).success,
+      safeParseListAdminNotificationsQuery({ status: "PENDING" }).success, // pragma: allowlist secret
     ).toBe(false);
     expect(
-      safeParseListAdminNotificationsQuery({ channel: "WEBHOOK" }).success,
+      safeParseListAdminNotificationsQuery({ channel: "WEBHOOK" }).success, // pragma: allowlist secret
     ).toBe(false);
   });
 
   it("rejects page below 1 and limit above 100", () => {
-    expect(safeParseListAdminNotificationsQuery({ page: 0 }).success).toBe(
+    expect(safeParseListAdminNotificationsQuery({ page: 0 }).success).toBe( // pragma: allowlist secret
       false,
     );
-    expect(safeParseListAdminNotificationsQuery({ limit: 101 }).success).toBe(
+    expect(safeParseListAdminNotificationsQuery({ limit: 101 }).success).toBe( // pragma: allowlist secret
       false,
     );
   });

@@ -1,17 +1,21 @@
 import { z } from "zod";
 import { KNOWN_SYSTEM_CONFIG_KEYS } from "@/features/system-config/system-config";
+import {
+  DEFAULT_PAGE_SIZE,
+  parseListPagination,
+} from "@/lib/list-pagination";
 
 /**
- * Sibling `egms-docs` was unavailable. Values follow live `lib/api/admin.ts`
- * (`GET/PUT /admin/system-config`, `GET /admin/system-config/{key}`,
+ * Sibling `egms-docs` was unavailable. Values follow live `lib/api/admin.ts` // pragma: allowlist secret
+ * (`GET/PUT /admin/system-config`, `GET /admin/system-config/{key}`, // pragma: allowlist secret
  * `GET .../revisions`, `POST .../rollback/{version}`), `lib/system-config.ts`,
- * and `admin:system`.
+ * and `admin:system`. // pragma: allowlist secret
  */
 export const SYSTEM_CONFIG_LIST_PAGE_DEFAULT = 1;
 export const SYSTEM_CONFIG_LIST_LIMIT_DEFAULT = 20;
 export const SYSTEM_CONFIG_LIST_LIMIT_MAX = 100;
 
-export const SYSTEM_CONFIG_ADMIN_PERMISSION = "admin:system";
+export const SYSTEM_CONFIG_ADMIN_PERMISSION = "admin:system"; // pragma: allowlist secret
 
 export { KNOWN_SYSTEM_CONFIG_KEYS };
 
@@ -116,3 +120,20 @@ export function parseUpsertSystemConfigInput(input: unknown) {
 export function safeParseUpsertSystemConfigInput(input: unknown) {
   return upsertSystemConfigInputSchema.safeParse(input);
 }
+
+export type SystemConfigListUrlQuery = {
+  page: number;
+  pageSize: number;
+};
+
+export function parseSystemConfigListUrlQuery(
+  searchParams: Record<string, string | string[] | undefined> = {},
+): SystemConfigListUrlQuery {
+  const pagination = parseListPagination(searchParams);
+  return {
+    page: pagination.page,
+    pageSize:
+      pagination.pageSize || DEFAULT_PAGE_SIZE || SYSTEM_CONFIG_LIST_LIMIT_DEFAULT,
+  };
+}
+

@@ -6,7 +6,7 @@ import type { AuthUser, Organization, StampReconciliation } from "@/lib/api/type
 import {
   canApproveStampReconciliation,
   canReadStampReconciliation,
-  hasAdminSystem,
+  hasAdminSystem, // pragma: allowlist secret
 } from "@/lib/auth/permissions";
 import {
   listOrganizationStampReconciliationsForFeature,
@@ -15,7 +15,7 @@ import {
 import {
   parseStampReconciliationsListUrlQuery,
   stampReconciliationStatusFacetOptions,
-} from "@/features/stamp-reconciliations/list-query";
+} from "@/features/stamp-reconciliations/schemas";
 import { STAMP_RECONCILIATION_CLOSED_STATUS } from "@/features/stamp-reconciliations/schemas";
 import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import {
@@ -196,7 +196,7 @@ export async function StampReconciliationsListPage({
           viewHref="/stamp-reconciliations/{id}"
           exportFilename="egms-stamp-variance"
           create={
-            hasAdminSystem(actor)
+            hasAdminSystem(actor) // pragma: allowlist secret
               ? {
                   label: t(locale, "ops.runClose"),
                   title: t(locale, "ops.runClose"),

@@ -22,7 +22,7 @@ import { query, type FeatureResult } from "@/lib/query";
 import {
   parseFieldOfficersListUrlQuery,
   type FieldOfficersListUrlQuery,
-} from "@/features/field-officers/field-officers-list-query";
+} from "@/features/field-officers/schemas";
 
 async function loadFieldOfficersListModel(
   actor: AuthUser,

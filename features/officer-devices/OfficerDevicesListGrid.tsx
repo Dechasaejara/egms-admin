@@ -3,7 +3,7 @@ import { RegisterOfficerDeviceForm } from "@/features/officer-devices/forms/Regi
 import {
   officerDeviceTrustFacetOptions,
   type OfficerDevicesListUrlQuery,
-} from "@/features/officer-devices/list-query";
+} from "@/features/officer-devices/schemas";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { SectionFailure } from "@/components/ui/QueryState";
 import { ServerListToolbar } from "@/components/ui/ServerListToolbar";

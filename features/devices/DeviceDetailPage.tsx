@@ -2,10 +2,12 @@ import "server-only";
 
 import Link from "next/link";
 import { DeviceMonitorLiveRefresh } from "@/features/devices/components/DeviceMonitorLiveRefresh";
-import { DeviceMonitorOverviewPanel } from "@/features/devices/components/DeviceMonitorOverviewPanel";
-import { DeviceMonitorPrintingPanel } from "@/features/devices/components/DeviceMonitorPrintingPanel";
-import { DeviceMonitorProductionLinesPanel } from "@/features/devices/components/DeviceMonitorProductionLinesPanel";
-import { DeviceMonitorTelemetryPanel } from "@/features/devices/components/DeviceMonitorTelemetryPanel";
+import {
+  DeviceMonitorOverviewPanel,
+  DeviceMonitorPrintingPanel,
+  DeviceMonitorProductionLinesPanel,
+  DeviceMonitorTelemetryPanel,
+} from "@/features/devices/components/DeviceMonitorPanels";
 import {
   revokeDeviceAction,
   rotateDeviceKeyAction,
@@ -29,7 +31,7 @@ import type { AuthUser, DeviceMonitorListMeta, DeviceMonitorRow } from "@/lib/ap
 import {
   canReadDeviceMonitor,
   canRegisterFactoryDevice,
-  hasAdminSystem,
+  hasAdminSystem, // pragma: allowlist secret
 } from "@/lib/auth/permissions";
 import { formatDate, titleCase } from "@/lib/format";
 import {
@@ -85,7 +87,7 @@ export async function DeviceDetailPage({
 
   const row = model.data.row;
   const canManage = canRegisterFactoryDevice(actor);
-  const canSetPrintConfirmation = hasAdminSystem(actor);
+  const canSetPrintConfirmation = hasAdminSystem(actor); // pragma: allowlist secret
   const canManageLifecycle = canManageFactoryMonitorLifecycle(actor);
   const isPrinter = isMonitorPrinter(row);
   const canRunControls = isPrinter && canShowPrinterRunControls(actor, row);

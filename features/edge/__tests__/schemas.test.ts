@@ -4,7 +4,7 @@ import {
   edgeGatewayHref,
   edgeListHref,
   parseEdgeListUrlQuery,
-} from "@/features/edge/list-query";
+} from "@/features/edge/schemas";
 import {
   EDGE_DEVICE_TYPES,
   EDGE_LIST_TABS,
@@ -56,7 +56,7 @@ const UNDOCUMENTED_LIST_FILTERS = [
 ] as const;
 
 describe("edge device type schema", () => {
-  it("locks live POST /admin/edge-devices type values from the register form", () => {
+  it("locks live POST /admin/edge-devices type values from the register form", () => { // pragma: allowlist secret
     expect(edgeDeviceTypeSchema.options).toEqual([...CONTRACT_EDGE_DEVICE_TYPES]);
     expect(EDGE_DEVICE_TYPES).toEqual([...CONTRACT_EDGE_DEVICE_TYPES]);
   });
@@ -130,7 +130,7 @@ describe("edge mutation input schemas", () => {
     hardwareSerial: "SN-1",
   };
 
-  it("accepts documented POST /admin/edge-gateways fields", () => {
+  it("accepts documented POST /admin/edge-gateways fields", () => { // pragma: allowlist secret
     expect(provisionEdgeGatewayInputSchema.parse(provision)).toEqual(provision);
   });
 
@@ -150,7 +150,7 @@ describe("edge mutation input schemas", () => {
     type: "CAMERA" as const,
   };
 
-  it("accepts documented POST /admin/edge-devices fields", () => {
+  it("accepts documented POST /admin/edge-devices fields", () => { // pragma: allowlist secret
     expect(registerEdgeDeviceInputSchema.parse(register)).toEqual(register);
     expect(
       registerEdgeDeviceInputSchema.parse({

@@ -7,7 +7,7 @@ import {
 } from "@/lib/actions/production-runs";
 import type { AuthUser } from "@/lib/api/types";
 import { CompleteProductionRunForm } from "@/features/facilities/forms/CompleteProductionRunForm";
-import { loadFacilityProductionRunModel } from "@/features/facilities/load-facility-production-run";
+import { loadFacilityProductionRunModel } from "@/features/facilities/api";
 import { ProductionRunReconciliationPanel } from "@/features/production/components/ProductionRunReconciliationPanel";
 import {
   DetailBreadcrumbBar,

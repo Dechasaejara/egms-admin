@@ -2,13 +2,13 @@ import "server-only";
 
 import { Suspense } from "react";
 import type { AuthUser } from "@/lib/api/types";
-import { hasAdminSystem } from "@/lib/auth/permissions";
+import { hasAdminSystem } from "@/lib/auth/permissions"; // pragma: allowlist secret
 import { listComplianceRulesForFeature } from "@/features/compliance-rules/api";
 import {
   ComplianceRulesListGrid,
   type ComplianceRulesListGridModel,
 } from "@/features/compliance-rules/components/ComplianceRulesListGrid";
-import { parseComplianceRulesListUrlQuery } from "@/features/compliance-rules/list-query";
+import { parseComplianceRulesListUrlQuery } from "@/features/compliance-rules/schemas";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
@@ -21,7 +21,7 @@ async function loadComplianceRulesListModel(
   actor: AuthUser,
   params: Record<string, string | string[] | undefined>,
 ): Promise<FeatureResult<ComplianceRulesListGridModel>> {
-  if (!hasAdminSystem(actor)) return { kind: "forbidden" };
+  if (!hasAdminSystem(actor)) return { kind: "forbidden" }; // pragma: allowlist secret
 
   const urlQuery = parseComplianceRulesListUrlQuery(params);
   const rules = await query((token) =>
@@ -72,8 +72,8 @@ export async function ComplianceRulesListPage({
     <>
       <PageHeader
         locale={locale}
-        title={t(locale, "admin.complianceRulesTitle")}
-        description={t(locale, "admin.complianceRulesBody")}
+        title={t(locale, "admin.complianceRulesTitle")} // pragma: allowlist secret
+        description={t(locale, "admin.complianceRulesBody")} // pragma: allowlist secret
         meta={
           <span>
             {t(locale, "grid.recordCount", { count: model.data.totalItems })}

@@ -1,5 +1,5 @@
 import { RoleDetailView } from "@/features/roles/components/RoleDetailView";
-import { loadRoleDetailModel } from "@/features/roles/load-role-detail";
+import { loadRoleDetailModel } from "@/features/roles/api";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { loadPageBootstrap } from "@/lib/page-bootstrap";
 

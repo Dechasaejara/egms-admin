@@ -12,7 +12,7 @@ import { ProductEditButton } from "@/features/catalog/forms/ProductEditButton";
 import {
   canSubmitActiveVariants,
   loadProductDetailModel,
-} from "@/features/catalog/load-product-detail";
+} from "@/features/catalog/api";
 import type { AuthUser } from "@/lib/api/types";
 import {
   DetailBreadcrumbBar,

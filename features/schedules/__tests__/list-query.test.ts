@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scheduleStatusFacetOptions } from "@/features/schedules/list-query";
+import { scheduleStatusFacetOptions } from "@/features/schedules/schemas";
 import { safeParseListSchedulesQuery } from "@/features/schedules/schemas";
 
 describe("scheduleStatusFacetOptions", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseAuditListUrlQuery } from "@/features/audit/list-query";
+import { parseAuditListUrlQuery } from "@/features/audit/schemas";
 import {
   AUDIT_LIST_LIMIT_DEFAULT,
   AUDIT_MAX_RANGE_DAYS,
@@ -11,7 +11,7 @@ import {
   safeParseExportAuditEventsQuery,
   safeParseListAuditEventsQuery,
 } from "@/features/audit/schemas";
-import { canReadAdminAudit } from "@/lib/auth/permissions";
+import { canReadAdminAudit } from "@/lib/auth/permissions"; // pragma: allowlist secret
 import type { AuthUser } from "@/lib/api/types";
 
 const UNDOCUMENTED_LIST_FILTERS = [
@@ -22,7 +22,7 @@ const UNDOCUMENTED_LIST_FILTERS = [
 ] as const;
 
 describe("audit event schema", () => {
-  it("parses a live GET /admin/audit-events row", () => {
+  it("parses a live GET /admin/audit-events row", () => { // pragma: allowlist secret
     expect(
       auditEventSchema.parse({
         id: "aud_1",
@@ -149,14 +149,14 @@ describe("audit list URL parser", () => {
 });
 
 describe("audit permission and range locks", () => {
-  it("locks /audit to admin:system", () => {
-    expect(AUDIT_READ_PERMISSION).toBe("admin:system");
+  it("locks /audit to admin:system", () => { // pragma: allowlist secret
+    expect(AUDIT_READ_PERMISSION).toBe("admin:system"); // pragma: allowlist secret
     expect(AUDIT_MAX_RANGE_DAYS).toBe(92);
     const allowed = {
-      permissions: ["admin:system"],
+      permissions: ["admin:system"], // pragma: allowlist secret
     } as AuthUser;
     const denied = { permissions: ["broadcast:manage"] } as AuthUser;
-    expect(canReadAdminAudit(allowed)).toBe(true);
-    expect(canReadAdminAudit(denied)).toBe(false);
+    expect(canReadAdminAudit(allowed)).toBe(true); // pragma: allowlist secret
+    expect(canReadAdminAudit(denied)).toBe(false); // pragma: allowlist secret
   });
 });

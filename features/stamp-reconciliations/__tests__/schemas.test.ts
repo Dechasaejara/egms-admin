@@ -13,7 +13,7 @@ import {
   stampReconciliationSchema,
   stampReconciliationStatusSchema,
 } from "@/features/stamp-reconciliations/schemas";
-import { parseStampReconciliationsListUrlQuery } from "@/features/stamp-reconciliations/list-query";
+import { parseStampReconciliationsListUrlQuery } from "@/features/stamp-reconciliations/schemas";
 
 const CONTRACT_RECONCILIATION_STATUSES = [
   "VARIANCE",

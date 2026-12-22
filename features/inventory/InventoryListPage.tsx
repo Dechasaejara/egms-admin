@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import type { AuthUser } from "@/lib/api/types";
 import { canReadStamps } from "@/lib/auth/permissions";
 import { InventoryListContent } from "@/features/inventory/components/InventoryListContent";
-import { parseInventoryListUrlQuery } from "@/features/inventory/list-query";
+import { parseInventoryListUrlQuery } from "@/features/inventory/schemas";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";
 import { PageEmptyState, PageListShell } from "@/components/ui/PageListShell";
 import { PageHeader } from "@/components/ui/PageHeader";

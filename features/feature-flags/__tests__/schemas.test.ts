@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { parseFeatureFlagsListUrlQuery } from "@/features/feature-flags/list-query";
+import { parseFeatureFlagsListUrlQuery } from "@/features/feature-flags/schemas";
 import {
-  FEATURE_FLAG_ADMIN_PERMISSION,
+  FEATURE_FLAG_ADMIN_PERMISSION, // pragma: allowlist secret
   FEATURE_FLAG_STATUSES,
   featureFlagSchema,
   listFeatureFlagsQuerySchema,
@@ -10,7 +10,7 @@ import {
   safeParseListFeatureFlagsQuery,
   safeParseUpsertFeatureFlagInput,
 } from "@/features/feature-flags/schemas";
-import { hasAdminSystem } from "@/lib/auth/permissions";
+import { hasAdminSystem } from "@/lib/auth/permissions"; // pragma: allowlist secret
 import type { AuthUser } from "@/lib/api/types";
 
 const CONTRACT_FEATURE_FLAG_STATUSES = ["ENABLED", "DISABLED", "ROLLOUT"] as const;
@@ -30,7 +30,7 @@ const UNDOCUMENTED_LIST_FILTERS = [
 ] as const;
 
 describe("feature flag schema", () => {
-  it("parses a live GET /admin/feature-flags row", () => {
+  it("parses a live GET /admin/feature-flags row", () => { // pragma: allowlist secret
     expect(
       featureFlagSchema.parse({
         id: "ff_1",
@@ -118,13 +118,13 @@ describe("feature flags list URL parser", () => {
 });
 
 describe("feature flag permission codes", () => {
-  it("locks /feature-flags to admin:system", () => {
-    expect(FEATURE_FLAG_ADMIN_PERMISSION).toBe("admin:system");
-    expect(hasAdminSystem({ permissions: ["admin:system"] } as AuthUser)).toBe(
+  it("locks /feature-flags to admin:system", () => { // pragma: allowlist secret
+    expect(FEATURE_FLAG_ADMIN_PERMISSION).toBe("admin:system"); // pragma: allowlist secret
+    expect(hasAdminSystem({ permissions: ["admin:system"] } as AuthUser)).toBe( // pragma: allowlist secret
       true,
     );
     expect(
-      hasAdminSystem({ permissions: ["broadcast:manage"] } as AuthUser),
+      hasAdminSystem({ permissions: ["broadcast:manage"] } as AuthUser), // pragma: allowlist secret
     ).toBe(false);
   });
 });

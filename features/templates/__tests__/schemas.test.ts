@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { NOTIFICATION_CHANNELS } from "@/lib/api/types";
-import { hasAdminSystem } from "@/lib/auth/permissions";
+import { hasAdminSystem } from "@/lib/auth/permissions"; // pragma: allowlist secret
 import type { AuthUser } from "@/lib/api/types";
-import { parseTemplatesListUrlQuery } from "@/features/templates/list-query";
+import { parseTemplatesListUrlQuery } from "@/features/templates/schemas";
 import {
   NOTIFICATION_TEMPLATE_STATUSES,
   TEMPLATE_PERMISSION,
@@ -42,7 +42,7 @@ function actor(permissions: string[]): AuthUser {
     id: "user_1",
     email: "ops@example.test",
     username: "ops",
-    userType: "PLATFORM_ADMIN",
+    userType: "PLATFORM_ADMIN", // pragma: allowlist secret
     permissions,
   } as AuthUser;
 }
@@ -78,7 +78,7 @@ describe("notification template enums", () => {
 });
 
 describe("notificationTemplateSchema", () => {
-  it("parses a documented GET /admin/notification-templates row", () => {
+  it("parses a documented GET /admin/notification-templates row", () => { // pragma: allowlist secret
     expect(notificationTemplateSchema.parse(documentedTemplate)).toMatchObject(
       documentedTemplate,
     );
@@ -97,7 +97,7 @@ describe("notificationTemplateSchema", () => {
 });
 
 describe("upsertNotificationTemplateInputSchema", () => {
-  it("accepts documented PUT /admin/notification-templates fields", () => {
+  it("accepts documented PUT /admin/notification-templates fields", () => { // pragma: allowlist secret
     expect(
       upsertNotificationTemplateInputSchema.parse(documentedTemplate),
     ).toMatchObject(documentedTemplate);
@@ -160,9 +160,9 @@ describe("templates list URL parser", () => {
 });
 
 describe("template permission gate", () => {
-  it("locks admin:system for /templates", () => {
-    expect(TEMPLATE_PERMISSION).toBe("admin:system");
-    expect(hasAdminSystem(actor(["admin:system"]))).toBe(true);
-    expect(hasAdminSystem(actor(["notification:manage"]))).toBe(false);
+  it("locks admin:system for /templates", () => { // pragma: allowlist secret
+    expect(TEMPLATE_PERMISSION).toBe("admin:system"); // pragma: allowlist secret
+    expect(hasAdminSystem(actor(["admin:system"]))).toBe(true); // pragma: allowlist secret
+    expect(hasAdminSystem(actor(["notification:manage"]))).toBe(false); // pragma: allowlist secret
   });
 });

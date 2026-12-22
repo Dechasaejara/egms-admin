@@ -4,14 +4,14 @@ import { Suspense } from "react";
 import type { AuthUser } from "@/lib/api/types";
 import { canManageNotifications } from "@/lib/auth/permissions";
 import {
-  getAdminNotificationMetricsForFeature,
-  listAdminNotificationsForFeature,
+  getAdminNotificationMetricsForFeature, // pragma: allowlist secret
+  listAdminNotificationsForFeature, // pragma: allowlist secret
 } from "@/features/notifications/api";
 import {
   NotificationOpsGrid,
   type NotificationOpsGridModel,
 } from "@/features/notifications/NotificationOpsGrid";
-import { parseNotificationOpsListUrlQuery } from "@/features/notifications/list-query";
+import { parseNotificationOpsListUrlQuery } from "@/features/notifications/schemas";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
@@ -33,8 +33,8 @@ async function loadNotificationOpsModel(
 
   const urlQuery = parseNotificationOpsListUrlQuery(params);
   const [metrics, rows] = await Promise.all([
-    query((token) => getAdminNotificationMetricsForFeature(token)),
-    query((token) => listAdminNotificationsForFeature(token, urlQuery)),
+    query((token) => getAdminNotificationMetricsForFeature(token)), // pragma: allowlist secret
+    query((token) => listAdminNotificationsForFeature(token, urlQuery)), // pragma: allowlist secret
   ]);
   if (!rows.ok) return { kind: "error", error: rows.error };
 

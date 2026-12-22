@@ -3,14 +3,14 @@ import { EXTERNAL_SYSTEM_TYPES } from "@/lib/api/types";
 
 /**
  * Sibling `egms-docs` was unavailable. Values follow
- * `lib/api/admin.ts` (`listExternalSystems`, `upsertExternalSystem`,
+ * `lib/api/admin.ts` (`listExternalSystems`, `upsertExternalSystem`, // pragma: allowlist secret
  * `upsertExternalCredentials`), `lib/api/types.ts` (`ExternalSystem`,
- * `EXTERNAL_SYSTEM_TYPES`), and `lib/auth/permissions.ts` (`admin:system`).
+ * `EXTERNAL_SYSTEM_TYPES`), and `lib/auth/permissions.ts` (`admin:system`). // pragma: allowlist secret
  */
 export const PROVIDER_LIST_PAGE_DEFAULT = 1;
 export const PROVIDER_LIST_LIMIT_DEFAULT = 20;
 export const PROVIDER_LIST_LIMIT_MAX = 100;
-export const PROVIDER_PERMISSION = "admin:system";
+export const PROVIDER_PERMISSION = "admin:system"; // pragma: allowlist secret
 
 export const providerTypeSchema = z.enum(EXTERNAL_SYSTEM_TYPES);
 
@@ -114,3 +114,19 @@ export function safeParseUpsertProviderInput(input: unknown) {
 export function safeParseUpsertProviderCredentialInput(input: unknown) {
   return upsertProviderCredentialInputSchema.safeParse(input);
 }
+
+function one(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+export function parseProvidersListUrlQuery(
+  searchParams: Record<string, string | string[] | undefined> = {},
+): ListProvidersQuery {
+  const parsed = safeParseListProvidersQuery({
+    page: one(searchParams.page),
+    pageSize: one(searchParams.pageSize),
+    limit: one(searchParams.limit),
+  });
+  return parsed.success ? parsed.data : parseListProvidersQuery({});
+}
+

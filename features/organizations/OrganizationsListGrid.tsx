@@ -3,7 +3,6 @@
 import { useCallback, useMemo } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { Organization } from "@/lib/api/types";
-import { CreateOrganizationFormModal } from "@/features/organizations/forms/CreateOrganizationFormModal";
 import { EditOrganizationForm } from "@/features/organizations/forms/EditOrganizationForm";
 import { BilingualName } from "@/components/ui/Bilingual";
 import {
@@ -21,6 +20,12 @@ import {
   organizationTypeFacetOptions,
   type OrganizationsListUrlQuery,
 } from "@/features/organizations/organizations-list";
+
+import { useEffect, useState } from "react";
+import { CreateOrganizationForm } from "@/features/organizations/forms/CreateOrganizationForm";
+import { SectionFailure } from "@/components/ui/QueryState";
+import type { QueryResult } from "@/lib/query";
+import { loadCreateOrganizationLookups, type CreateOrganizationLookups } from "@/features/organizations/actions";
 
 export type OrganizationsListGridModel = {
   rows: Organization[];
@@ -166,6 +171,43 @@ export function OrganizationsListGrid({
           locale={locale}
         />,
       ])}
+    />
+  );
+}
+
+export function CreateOrganizationFormModal({ locale }: { locale: Locale }) {
+  const [lookups, setLookups] = useState<QueryResult<CreateOrganizationLookups> | null>(
+    null,
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadCreateOrganizationLookups().then((result) => {
+      if (!cancelled) setLookups(result);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!lookups) {
+    return (
+      <p className="text-sm text-muted" role="status">
+        {t(locale, "common.loading")}
+      </p>
+    );
+  }
+
+  if (!lookups.ok) {
+    return <SectionFailure locale={locale} error={lookups.error} />;
+  }
+
+  return (
+    <CreateOrganizationForm
+      locale={locale}
+      regions={lookups.data.regions}
+      organizationTypes={lookups.data.organizationTypes}
+      modal
     />
   );
 }

@@ -15,8 +15,8 @@ import {
   type UserRoleOption,
 } from "@/features/users/forms/AssignUserRoleForm";
 import { EditUserRoleForm } from "@/features/users/forms/EditUserRoleForm";
-import type { UserDetailModel } from "@/features/users/load-user-detail";
-import { accountProviderLabel } from "@/features/users/user-labels";
+import type { UserDetailModel } from "@/features/users/api";
+import { accountProviderLabel } from "@/features/users/schemas";
 import {
   DetailBreadcrumbBar,
   DetailHeroCard,
@@ -68,7 +68,7 @@ function UserRolesPanel({
   locale,
   userId,
   canManage,
-  admin,
+  admin, // pragma: allowlist secret
   catalog,
   roleRows,
   assignRoleOptions,
@@ -78,7 +78,7 @@ function UserRolesPanel({
   locale: Locale;
   userId: string;
   canManage: boolean;
-  admin: boolean;
+  admin: boolean; // pragma: allowlist secret
   catalog: UserDetailModel["catalog"];
   roleRows: AssignedRole[];
   assignRoleOptions: UserRoleOption[];
@@ -93,7 +93,7 @@ function UserRolesPanel({
       tabIcon="shield"
       recordsLabel={recordsLabel(locale, roleRows.length)}
     >
-      {admin && catalog && !catalog.ok ? (
+      {admin && catalog && !catalog.ok ? ( // pragma: allowlist secret
         <SectionFailure locale={locale} error={catalog.error} />
       ) : null}
       <DataGrid
@@ -251,7 +251,7 @@ export function UserDetailView({
     roleOptionsById,
     orgRows,
     canManage,
-    admin,
+    admin, // pragma: allowlist secret
   } = model;
 
   const provider = userAccountProvider(profile);
@@ -596,7 +596,7 @@ export function UserDetailView({
               locale={locale}
               userId={userId}
               canManage={canManage}
-              admin={admin}
+              admin={admin} // pragma: allowlist secret
               catalog={catalog}
               roleRows={roleRows}
               assignRoleOptions={assignRoleOptions}

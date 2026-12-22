@@ -1,23 +1,17 @@
 "use server";
 
+import { queryPublic } from "@/lib/query";
+
+import type { QueryResult } from "@/lib/query";
+
+import { requireAdminPortalSession } from "@/lib/dal"; // pragma: allowlist secret
+
+import { getRegions } from "@/lib/api/reference";
+
 import { canApproveOrganization, canCreateOrganization, canManageOrganizationMembers, canUpdateOrganization } from "@/lib/auth/permissions";
 
-import {
-  activateOrganizationMember,
-  approveOrganization,
-  closeOrganization,
-  createOrganization,
-  inviteOrganizationMember,
-  reactivateOrganization,
-  rejectOrganizationKyc,
-  removeOrganizationMember,
-  submitOrganization,
-  submitOrganizationKyc,
-  suspendOrganization,
-  updateOrganization,
-  verifyOrganizationKyc,
-} from "@/lib/api/organizations";
-import type { OrganizationType } from "@/lib/api/types";
+import { activateOrganizationMember, approveOrganization, closeOrganization, createOrganization, getOrganizationTypes, inviteOrganizationMember, reactivateOrganization, rejectOrganizationKyc, removeOrganizationMember, submitOrganization, submitOrganizationKyc, suspendOrganization, updateOrganization, verifyOrganizationKyc } from "@/lib/api/organizations";
+import type { GeoNode, OrganizationType } from "@/lib/api/types";
 import {
   runMutation,
   runRedirect,
@@ -251,3 +245,39 @@ export async function setOrganizationAction(formData: FormData) {
   await setSelectedOrganizationId(id || ALL_ORGS_VALUE);
 }
 
+export type CreateOrganizationLookups = {
+  regions: GeoNode[];
+  organizationTypes?: OrganizationType[];
+};
+
+export async function loadCreateOrganizationLookups(): Promise<
+  QueryResult<CreateOrganizationLookups>
+> {
+  const session = await requireAdminPortalSession(); // pragma: allowlist secret
+  if (!canCreateOrganization(session.user)) {
+    return {
+      ok: false,
+      error: {
+        message: "Forbidden",
+        code: "FORBIDDEN",
+        status: 403,
+      },
+    };
+  }
+
+  const [regions, organizationTypes] = await Promise.all([
+    queryPublic(() => getRegions()),
+    queryPublic(() => getOrganizationTypes()),
+  ]);
+  if (!regions.ok) return regions;
+
+  return {
+    ok: true,
+    data: {
+      regions: regions.data,
+      organizationTypes: organizationTypes.ok
+        ? organizationTypes.data
+        : undefined,
+    },
+  };
+}

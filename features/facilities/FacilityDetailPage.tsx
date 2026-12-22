@@ -1,6 +1,6 @@
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { FacilityDetailView } from "@/features/facilities/components/FacilityDetailView";
-import { loadFacilityDetailModel } from "@/features/facilities/load-facility-detail";
+import { loadFacilityDetailModel } from "@/features/facilities/api";
 import type { AuthUser } from "@/lib/api/types";
 import type { Locale } from "@/lib/i18n";
 
