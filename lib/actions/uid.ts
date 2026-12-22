@@ -34,7 +34,7 @@ import {
   type StampBatchIssueState,
 } from "@/lib/uid-batch";
 import { stampBatchPath, stampJobPath } from "@/lib/stamp-nav";
-import { revalidateStampHierarchy } from "@/lib/stamp-revalidate";
+import { revalidateStampHierarchy } from "@/features/stamps/lib/stamp-revalidate";
 import { getLocale } from "@/lib/i18n/server";
 import { rethrowIfNext } from "@/lib/query";
 import { revalidatePath } from "next/cache";

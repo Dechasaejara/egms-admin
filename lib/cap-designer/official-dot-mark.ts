@@ -1,4 +1,4 @@
-import { decodeDotGrid } from "@/lib/dotcode-grid";
+import { decodeDotGrid } from "@/features/stamps/lib/dotcode-grid";
 
 const GRID = 32;
 

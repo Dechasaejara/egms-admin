@@ -99,9 +99,11 @@ export async function WorkflowsListPage({
         <Suspense fallback={<RouteSkeleton />}>
           <WorkflowsListGrid locale={locale} model={gridModel} />
           {instancesError ? (
-            <ListSection title={t(locale, "admin.instances")}> // pragma: allowlist secret
-              <SectionFailure locale={locale} error={instancesError} />
-            </ListSection>
+            <>
+              <ListSection title={t(locale, "admin.instances")}> // pragma: allowlist secret
+                <SectionFailure locale={locale} error={instancesError} />
+              </ListSection>
+            </>
           ) : null}
         </Suspense>
       </PageListShell>

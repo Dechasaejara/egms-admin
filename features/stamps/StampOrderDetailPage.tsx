@@ -10,7 +10,7 @@ import { PageFailure } from "@/components/ui/QueryState";
 import { ForbiddenState } from "@/components/ui/QueryState";
 import { withAccessToken } from "@/lib/dal";
 import { queryRecord, type FeatureResult } from "@/lib/query";
-import { alternatePathForStampOrderId } from "@/lib/stamp-entity-resolve";
+import { alternatePathForStampOrderId } from "@/features/stamps/lib/stamp-entity-resolve";
 import type { StampOrder } from "@/lib/api/types";
 import type { Locale } from "@/lib/i18n";
 import type { ListPaginationParams } from "@/lib/list-pagination";

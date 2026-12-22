@@ -1,7 +1,7 @@
 import { UidPreviewForm } from "@/features/uid-policies/forms/UidPreviewForm";
 import { UidGeneratePanel } from "@/features/stamps/components/UidGeneratePanel";
-import { UidPolicyActions } from "@/features/uid-policies/components/UidPolicyActions";
-import { UidPolicySummary } from "@/features/uid-policies/components/UidPolicySummary";
+import { UidPolicyActions } from "@/features/uid-policies/components/UidPolicyPanels";
+import { UidPolicySummary } from "@/features/uid-policies/components/UidPolicyPanels";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { DetailLayout, DetailPanel } from "@/components/ui/DetailLayout";
 import { LifecycleAside } from "@/components/ui/LifecycleAside";

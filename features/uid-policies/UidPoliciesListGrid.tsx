@@ -9,7 +9,7 @@ import type {
   UidPolicy,
 } from "@/lib/api/types";
 import { UidPolicyForm } from "@/features/uid-policies/forms/UidPolicyForm";
-import { EditUidPolicyPanel } from "@/features/uid-policies/components/EditUidPolicyPanel";
+import { EditUidPolicyPanel } from "@/features/uid-policies/components/UidPolicyPanels";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid, type DataGridQuery } from "@/components/ui/DataGrid";
 import { ServerListToolbar } from "@/components/ui/ServerListToolbar";

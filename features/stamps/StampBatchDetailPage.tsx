@@ -7,7 +7,7 @@ import { StampBatchHub } from "@/features/stamps/components/StampOrderBatchDetai
 import { ForbiddenState } from "@/components/ui/QueryState";
 import { withAccessToken } from "@/lib/dal";
 import { getStampHierarchy } from "@/lib/stamp-hierarchy";
-import { alternatePathForStampBatchId } from "@/lib/stamp-entity-resolve";
+import { alternatePathForStampBatchId } from "@/features/stamps/lib/stamp-entity-resolve";
 import type { Locale } from "@/lib/i18n";
 
 export async function StampBatchDetailPage({

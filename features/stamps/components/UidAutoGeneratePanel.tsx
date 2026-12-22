@@ -5,7 +5,7 @@ import { DropdownField } from "@/components/ui/Dropdown";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageSection } from "@dechasaejara/react";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { loadBusinessStampOrderConfig } from "@/lib/stamp-issue-cap";
+import { loadBusinessStampOrderConfig } from "@/features/stamps/lib/stamp-issue-cap";
 import { t, type Locale } from "@/lib/i18n";
 import { query } from "@/lib/query";
 import { uidPolicyOptionLabel } from "@/lib/uid-policy";

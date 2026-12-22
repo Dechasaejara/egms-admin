@@ -34,7 +34,7 @@ import {
 } from "@/lib/api/stamps";
 import { runMutation, runRedirect, type ActionState } from "@/lib/actions/state";
 import { stampOrderPath } from "@/lib/stamp-nav";
-import { revalidateStampHierarchy } from "@/lib/stamp-revalidate";
+import { revalidateStampHierarchy } from "@/features/stamps/lib/stamp-revalidate";
 import {
   optionalTextField,
   requirePositiveNumber,

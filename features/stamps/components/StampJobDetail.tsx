@@ -4,7 +4,7 @@ import { getStampBatch } from "@/features/stamps/api";
 import { getUidPolicy } from "@/lib/api/uid";
 import type { AuthUser, UidBatch } from "@/lib/api/types";
 import { UidBatchRetryForm } from "@/features/stamps/components/UidBatchRetryForm";
-import { StampGenerationPoller } from "@/features/stamps/components/StampGenerationPoller";
+import { StampGenerationPoller } from "@/features/stamps/components/StampGenerationProgress";
 import { canCreateUid } from "@/lib/auth/permissions";
 import { uidBatchSigningActive } from "@/lib/uid-batch";
 import { GeneratedStampsGrid } from "@/features/stamps/components/GeneratedStampsGrid";

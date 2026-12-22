@@ -1,16 +1,9 @@
 "use client";
 
+import { CapDesignerColorField, CapDesignerField, CapDesignerLogoImageField, CapDesignerSelect, CapDesignerTextInput, CapDesignerToggle, CapDesignerTuningSliders } from "@/features/designer/components/CapDesignerParts";
+
 import type { ReactNode } from "react";
-import {
-  CapDesignerColorField,
-  CapDesignerField,
-  CapDesignerSelect,
-  CapDesignerTextInput,
-  CapDesignerToggle,
-} from "@/features/designer/components/CapDesignerParts";
 import { CapDesignerPhysicalSizeControls } from "@/features/designer/components/CapDesignerPhysicalSizeControls";
-import { CapDesignerLogoImageField } from "@/features/designer/components/CapDesignerLogoImageField";
-import { CapDesignerTuningSliders } from "@/features/designer/components/CapDesignerTuningSliders";
 import { PRINT_MONO_FONTS, PRINT_SANS_FONTS, PRINT_WEIGHTS } from "@/lib/cap-designer/print-fonts";
 import { CANVAS_BG_MODES, STAMP_PAPER_PRESETS } from "@/lib/cap-designer/print-tokens";
 import type { CapTuningKey } from "@/lib/cap-designer/tuning-fields";

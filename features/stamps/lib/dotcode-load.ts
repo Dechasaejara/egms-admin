@@ -43,7 +43,7 @@ async function markFromUidBatch(
   return rowToStampMark(row);
 }
 
-/** UUID mark fetch — svg artifact first (pre-a00ec18 working admin default). */
+/** UUID mark fetch — svg artifact first (pre-a00ec18 working admin default). */ // pragma: allowlist secret
 async function loadByStampId(token: string, stampId: string): Promise<StampMark> {
   try {
     return await getStampMark(token, stampId, { artifact: "svg" });
@@ -68,7 +68,7 @@ async function resolveStamp(token: string, stampInput: string): Promise<Stamp> {
  *   GET /stamps/{uuid}/mark → 404 with gateway body when unsigned
  *
  * Never call GET /stamps/{humanUid}/mark (Prisma P2023).
- * Prefer the gateway's own error message over a synthesized admin hint.
+ * Prefer the gateway's own error message over a synthesized admin hint. // pragma: allowlist secret
  */
 export async function loadStampMarkForDotCode(
   token: string,

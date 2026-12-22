@@ -3,34 +3,6 @@
  * Surface/border/shadow come from AgencyProvider + presets — do not paint here.
  */
 
-.page-shell .agency-workspace-page {
-  padding: 0;
-}
-
-/* Prefer PageGrid / PageCol* (12-col design grid). Keep as fallback only. */
-.mehbub-widget-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
-}
-
-@media (min-width: 40rem) {
-  .mehbub-widget-grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-  }
-
-  .mehbub-widget-grid > * {
-    grid-column: span 6;
-    min-width: 0;
-  }
-}
-
-@media (min-width: 64rem) {
-  .mehbub-widget-grid > * {
-    grid-column: span 3;
-  }
-}
-
 .mehbub-panel-grow,
 .mehbub-panel-side {
   min-width: 0;
@@ -120,8 +92,4 @@
   font-size: 0.875rem;
   font-weight: 600;
   white-space: nowrap;
-}
-
-.egms-dashboard-persona {
-  width: 100%;
 }

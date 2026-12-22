@@ -1,11 +1,11 @@
 "use client";
 
+import { CapDesignerNavPanel, applyLogoPasteFromClipboard } from "@/features/designer/components/CapDesignerParts";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadDesignerStampMarkForRecordAction } from "@/lib/actions/dotcode";
 import { CapDesignerCanvasPanel } from "@/features/designer/components/CapDesignerCanvasPanel";
 import { CapDesignerInspectorPanel } from "@/features/designer/components/CapDesignerControlsPanel";
-import { applyLogoPasteFromClipboard } from "@/features/designer/components/CapDesignerLogoImageField";
-import { CapDesignerNavPanel } from "@/features/designer/components/CapDesignerNavPanel";
 import { CapDesignerToolbar } from "@/features/designer/components/CapDesignerToolbar";
 import { useToast } from "@/components/ui/Toast";
 import type { ProductVariant, Stamp } from "@/lib/api/types";

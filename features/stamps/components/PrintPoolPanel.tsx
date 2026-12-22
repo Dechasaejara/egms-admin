@@ -11,7 +11,7 @@ import { DetailPanel } from "@/components/ui/DetailLayout";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import Link from "next/link";
 import { PrintPoolPullCountdown } from "@/features/operations/components/PrintPoolPullCountdown";
-import { PrintReconciliationLiveRefresh } from "@/features/stamps/components/PrintReconciliationLiveRefresh";
+import { PrintReconciliationLiveRefresh } from "@/features/operations/components/PrintPoolPullCountdown";
 import { SectionFailure } from "@/components/ui/QueryState";
 import { t, type Locale } from "@/lib/i18n";
 import { inventoryListHref } from "@/features/inventory/components/InventoryListTabNav";

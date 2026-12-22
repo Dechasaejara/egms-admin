@@ -1,8 +1,21 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useRef, useState, type ReactNode } from "react";
 import { Dropdown, type DropdownOption } from "@/components/ui/Dropdown";
 import { PageSection } from "@dechasaejara/react";
 import { SwitchField } from "@/components/ui/SwitchField";
-import type { Locale } from "@/lib/i18n";
+import { t, type Locale } from "@/lib/i18n";
+import type { ArtworkFormat, CapDesignState } from "@/lib/cap-designer/types";
+import {
+  CAP_TUNING_LIMITS,
+  capTuningLabelKey,
+  clampTuning,
+  type CapTuningKey,
+  type CapTuningGroup,
+} from "@/lib/cap-designer/tuning-fields";
+import { readLogoImageFile, readLogoImageFromClipboard } from "@/lib/cap-designer/logo-image";
+import { CAP_DESIGNER_LAYERS, type CapDesignerLayerId } from "@/lib/cap-designer/layers";
+import { Button } from "@/components/ui/Button";
 
 export function CapDesignerSection({
   step,
@@ -252,5 +265,201 @@ export function CapDesignerSegment<T extends string>({
         </button>
       ))}
     </div>
+  );
+}
+
+export function CapDesignerTuningSliders({
+  locale,
+  design,
+  onPatch,
+  group,
+  compact = true,
+}: {
+  locale: Locale;
+  design: CapDesignState;
+  onPatch: (key: CapTuningKey, value: number) => void;
+  group: CapTuningGroup;
+  compact?: boolean;
+}) {
+  return (
+    <div className="cap-designer-props">
+      {group.keys.map((key) => {
+        const limits = CAP_TUNING_LIMITS[key];
+        const id = `cap-tuning-${key}`;
+        return (
+          <div key={key} className="cap-designer-prop">
+            <label className="cap-designer-prop-label" htmlFor={id}>
+              {t(locale, capTuningLabelKey(key))}
+            </label>
+            <CapDesignerSlider
+              id={id}
+              compact={compact}
+              value={design[key]}
+              min={limits.min}
+              max={limits.max}
+              step={limits.step}
+              decimals={limits.decimals}
+              unit={limits.unit}
+              onChange={(value) => onPatch(key, clampTuning(key, value))}
+            />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export function CapDesignerLogoImageField({
+  locale,
+  hasImage,
+  onApply,
+  onClear,
+  onError,
+}: {
+  locale: Locale;
+  hasImage: boolean;
+  onApply: (dataUrl: string) => void;
+  onClear: () => void;
+  onError: () => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function ingest(file: File) {
+    setBusy(true);
+    try {
+      onApply(await readLogoImageFile(file));
+    } catch {
+      onError();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <CapDesignerField label={t(locale, "designer.logoImageTitle")}>
+      <p className="cap-designer-inspector-hint">{t(locale, "designer.logoImageHint")}</p>
+      <div className="cap-designer-logo-image-actions">
+        <Button
+          variant="secondary"
+          type="button"
+          disabled={busy}
+          onClick={() => inputRef.current?.click()}
+        >
+          {t(locale, "designer.logoImageUpload")}
+        </Button>
+        {hasImage ? (
+          <Button variant="ghost" type="button" disabled={busy} onClick={onClear}>
+            {t(locale, "designer.logoImageClear")}
+          </Button>
+        ) : null}
+      </div>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/svg+xml"
+        className="sr-only"
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = "";
+          if (file) void ingest(file);
+        }}
+      />
+    </CapDesignerField>
+  );
+}
+
+export async function applyLogoPasteFromClipboard(
+  data: DataTransfer,
+  onApply: (dataUrl: string) => void,
+  onError: () => void,
+) {
+  try {
+    const url = await readLogoImageFromClipboard(data);
+    if (url) onApply(url);
+  } catch {
+    onError();
+  }
+}
+
+export function CapDesignerNavPanel({
+  locale,
+  design,
+  selectedLayer,
+  onSelect,
+  onToggleVisibility,
+  onFormatChange,
+}: {
+  locale: Locale;
+  design: CapDesignState;
+  selectedLayer: CapDesignerLayerId;
+  onSelect: (id: CapDesignerLayerId) => void;
+  onToggleVisibility: (key: keyof CapDesignState, value: boolean) => void;
+  onFormatChange: (format: ArtworkFormat) => void;
+}) {
+  const isCap = design.format === "cap";
+
+  return (
+    <aside className="cap-designer-panel cap-designer-panel-nav" aria-label={t(locale, "designer.panelLayers")}>
+      <div className="cap-designer-format-tabs" role="tablist" aria-label={t(locale, "designer.format.cap")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={isCap}
+          className={isCap ? "is-active" : undefined}
+          onClick={() => onFormatChange("cap")}
+        >
+          {t(locale, "designer.format.cap")}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={!isCap}
+          className={!isCap ? "is-active" : undefined}
+          onClick={() => onFormatChange("sticker")}
+        >
+          {t(locale, "designer.format.sticker")}
+        </button>
+      </div>
+      <header className="cap-designer-panel-head">
+        <h2>{t(locale, "designer.panelLayers")}</h2>
+      </header>
+      <ul className="cap-designer-layer-list">
+        {CAP_DESIGNER_LAYERS.map((layer) => {
+          const selected = selectedLayer === layer.id;
+          const visibilityKey = layer.visibilityKey;
+          const hidden = visibilityKey ? !design[visibilityKey] : false;
+          return (
+            <li key={layer.id}>
+              <div
+                className={`cap-designer-layer-item ${selected ? "is-selected" : ""}`.trim()}
+                aria-current={selected ? "true" : undefined}
+              >
+                <button
+                  type="button"
+                  className="cap-designer-layer-select"
+                  onClick={() => onSelect(layer.id)}
+                >
+                  <span className="cap-designer-layer-name">{t(locale, layer.labelKey)}</span>
+                </button>
+                {visibilityKey ? (
+                  <button
+                    type="button"
+                    className={`cap-designer-layer-eye ${hidden ? "is-off" : ""}`.trim()}
+                    aria-label={t(locale, hidden ? "designer.layerShow" : "designer.layerHide")}
+                    onClick={() => onToggleVisibility(visibilityKey, hidden)}
+                  >
+                    {hidden ? "◌" : "◉"}
+                  </button>
+                ) : null}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <footer className="cap-designer-nav-foot">
+        <span>{t(locale, "designer.isoNote")}</span>
+      </footer>
+    </aside>
   );
 }
