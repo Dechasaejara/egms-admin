@@ -5170,260 +5170,161 @@ a.detail-tab[aria-selected="true"] {
   }
 }
 
-/* Minimal login — theme-aware atmosphere + contrasting content card */
+/* Stitch photographic login — full-bleed backdrop, lower-center SSO card */
+.login-shell--stitch,
 .login-shell--minimal {
-  --login-fg: var(--agency-color-text-primary, var(--foreground));
-  --login-fg-muted: var(--agency-color-text-muted, var(--foreground-muted));
-  --login-fg-soft: color-mix(
-    in srgb,
-    var(--agency-color-text-primary, var(--foreground)) 88%,
-    var(--agency-color-bg-surface, var(--background-canvas))
-  );
-  --login-chrome-bg: color-mix(
-    in srgb,
-    var(--agency-color-bg-surface, var(--background-canvas)) 82%,
-    transparent
-  );
-  --login-chrome-border: var(--agency-color-border-default, var(--border));
-  --login-chrome-hover-bg: color-mix(
-    in srgb,
-    var(--agency-color-action-primary, var(--primary)) 10%,
-    var(--agency-color-bg-surface, var(--background-canvas))
-  );
-  --login-chrome-hover-border: color-mix(
-    in srgb,
-    var(--agency-color-action-primary, var(--primary)) 36%,
-    transparent
-  );
-  --login-chrome-hover-fg: var(--agency-color-action-primary, var(--primary-dark));
-  --login-orb-border: color-mix(
-    in srgb,
-    var(--agency-color-action-primary, var(--primary)) 24%,
-    transparent
-  );
-  --login-orb-glow: color-mix(
-    in srgb,
-    var(--agency-color-action-primary, var(--primary)) 16%,
-    transparent
-  );
-  --login-card-border: color-mix(
-    in srgb,
-    var(--agency-color-border-default, var(--border)) 88%,
-    transparent
-  );
-  --login-card-bg: var(--agency-color-bg-surface, var(--surface, #ffffff));
-  --login-card-shadow:
-    0 0 0 1px color-mix(in srgb, white 70%, transparent) inset,
-    0 18px 40px color-mix(in srgb, var(--agency-color-text-primary, #12324a) 14%, transparent),
-    0 4px 12px color-mix(in srgb, var(--agency-color-action-primary, var(--primary)) 10%, transparent);
-  --login-input-bg: var(--control-bg);
-  --login-input-border: var(--agency-color-border-default, var(--border));
-  --login-input-fg: var(--agency-color-text-primary, var(--foreground));
-  --login-divider: color-mix(
-    in srgb,
-    var(--agency-color-border-default, var(--border)) 85%,
-    transparent
-  );
-  --login-shell-bg:
-    radial-gradient(
-      ellipse 70% 50% at 50% 110%,
-      color-mix(in srgb, var(--agency-color-action-primary, var(--primary)) 22%, transparent),
-      transparent 55%
-    ),
-    radial-gradient(
-      ellipse 55% 40% at 12% 18%,
-      color-mix(in srgb, var(--agency-color-action-primary, var(--primary)) 14%, transparent),
-      transparent 50%
-    ),
-    var(--agency-color-bg-background, var(--background, #f3f8fc));
-  --login-wave-bg:
-    radial-gradient(
-      ellipse 80% 70% at 50% 100%,
-      color-mix(in srgb, var(--agency-color-action-primary, var(--primary)) 20%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse 50% 40% at 20% 80%,
-      color-mix(in srgb, var(--agency-color-action-accent, var(--accent)) 14%, transparent),
-      transparent 65%
-    );
-  --login-btn-shadow: 0 10px 28px
-    color-mix(in srgb, var(--agency-color-action-primary, var(--primary)) 28%, transparent);
+  --login-fg: var(--stitch-login-on-surface);
+  --login-fg-muted: var(--stitch-login-on-surface-variant);
+  --login-fg-soft: var(--stitch-login-on-surface-variant);
+  --login-chrome-bg: color-mix(in srgb, var(--stitch-login-surface-container-low) 90%, transparent);
+  --login-chrome-border: var(--stitch-login-outline-variant);
+  --login-chrome-hover-bg: var(--stitch-login-surface-container);
+  --login-chrome-hover-border: var(--stitch-logo-blue);
+  --login-chrome-hover-fg: var(--stitch-login-on-surface);
+  --login-card-border: var(--stitch-login-outline-variant);
+  --login-card-bg: color-mix(in srgb, var(--stitch-login-surface-container-low) 95%, transparent);
+  --login-card-shadow: var(--stitch-shadow-2xl);
+  --login-card-tagline: var(--stitch-login-on-surface-variant);
+  --login-input-bg: color-mix(in srgb, var(--stitch-login-surface) 70%, transparent);
+  --login-input-border: var(--stitch-login-outline-variant);
+  --login-input-fg: var(--stitch-login-on-surface);
+  --login-divider: color-mix(in srgb, var(--stitch-login-outline-variant) 90%, transparent);
+  --login-btn-bg: var(--stitch-logo-blue);
+  --login-btn-bg-hover: var(--stitch-logo-blue-hover);
+  --login-btn-bg-active: var(--stitch-logo-blue-active);
+  --login-btn-fg: var(--stitch-on-logo-blue);
+  --login-btn-shadow: var(--stitch-shadow-sm);
 
+  position: relative;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  overflow: hidden;
   color: var(--login-fg);
-  background: var(--login-shell-bg);
+  background: var(--stitch-login-surface);
+  font-family: var(--stitch-font-body);
   transition:
-    background var(--motion) var(--ease),
-    color var(--motion) var(--ease);
+    background var(--stitch-motion-state-change),
+    color var(--stitch-motion-state-change);
 }
 
+html[data-theme="light"] .login-shell--stitch,
+html[data-theme="light"] .login-shell--minimal {
+  --login-card-bg: color-mix(in srgb, var(--stitch-surface-container-lowest) 95%, transparent);
+  --login-card-border: var(--stitch-outline-variant);
+  --login-card-tagline: var(--stitch-on-surface-variant);
+  --login-input-bg: color-mix(in srgb, var(--stitch-surface-container-lowest) 88%, transparent);
+  --login-input-border: var(--stitch-outline-variant);
+  --login-input-fg: var(--stitch-on-surface);
+  --login-divider: color-mix(in srgb, var(--stitch-outline-variant) 90%, transparent);
+}
+
+html[data-theme="dark"] .login-shell--stitch,
 html[data-theme="dark"] .login-shell--minimal {
-  --login-fg: var(--agency-color-text-primary, #e8f2fa);
-  --login-fg-muted: var(--agency-color-text-muted, #8fa8bd);
-  --login-fg-soft: color-mix(
-    in srgb,
-    var(--agency-color-text-primary, #e8f2fa) 86%,
-    var(--agency-color-bg-surface, #0f2133)
-  );
-  --login-chrome-bg: color-mix(
-    in srgb,
-    var(--agency-color-bg-surface, #0f2133) 78%,
-    transparent
-  );
-  --login-chrome-border: var(--agency-color-border-default, #243b52);
-  --login-chrome-hover-bg: color-mix(
-    in srgb,
-    var(--agency-color-action-primary, #4ba3e6) 16%,
-    var(--agency-color-bg-surface, #0f2133)
-  );
-  --login-chrome-hover-border: color-mix(
-    in srgb,
-    var(--agency-color-action-primary, #4ba3e6) 45%,
-    transparent
-  );
-  --login-chrome-hover-fg: color-mix(
-    in srgb,
-    var(--agency-color-action-primary, #4ba3e6) 70%,
-    white
-  );
-  --login-orb-border: color-mix(
-    in srgb,
-    var(--agency-color-action-primary, #4ba3e6) 30%,
-    transparent
-  );
-  --login-orb-glow: color-mix(
-    in srgb,
-    var(--agency-color-action-primary, #4ba3e6) 18%,
-    transparent
-  );
-  --login-card-border: color-mix(
-    in srgb,
-    var(--agency-color-border-default, #243b52) 100%,
-    transparent
-  );
-  --login-card-bg: var(--agency-color-bg-surface, #0f2133);
-  --login-card-shadow:
-    0 0 0 1px color-mix(in srgb, white 6%, transparent) inset,
-    0 22px 56px color-mix(in srgb, black 48%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--agency-color-action-primary, #4ba3e6) 12%, transparent);
-  --login-input-bg: var(--control-bg);
-  --login-input-border: var(--agency-color-border-default, #243b52);
-  --login-input-fg: var(--agency-color-text-primary, #e8f2fa);
-  --login-divider: color-mix(
-    in srgb,
-    var(--agency-color-border-default, #243b52) 90%,
-    transparent
-  );
-  --login-shell-bg:
-    radial-gradient(
-      ellipse 70% 50% at 50% 110%,
-      color-mix(in srgb, var(--agency-color-action-primary, #4ba3e6) 26%, transparent),
-      transparent 55%
-    ),
-    radial-gradient(
-      ellipse 55% 40% at 12% 18%,
-      color-mix(in srgb, var(--agency-color-action-primary, #4ba3e6) 12%, transparent),
-      transparent 50%
-    ),
-    var(--agency-color-bg-background, #07131f);
-  --login-wave-bg:
-    radial-gradient(
-      ellipse 80% 70% at 50% 100%,
-      color-mix(in srgb, var(--agency-color-action-primary, #4ba3e6) 28%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse 50% 40% at 20% 80%,
-      color-mix(in srgb, var(--agency-color-action-accent, #ffc933) 12%, transparent),
-      transparent 65%
-    );
-  --login-btn-shadow: 0 10px 28px
-    color-mix(in srgb, var(--agency-color-action-primary, #4ba3e6) 32%, transparent);
+  --login-card-bg: color-mix(in srgb, var(--stitch-login-surface-container-low) 95%, transparent);
+  --login-card-border: var(--stitch-login-outline-variant);
+  --login-card-tagline: var(--stitch-login-on-surface-variant);
+  --login-input-bg: color-mix(in srgb, var(--stitch-login-surface) 70%, transparent);
+  --login-input-border: var(--stitch-login-outline-variant);
+  --login-input-fg: var(--stitch-login-on-surface);
+  --login-divider: color-mix(in srgb, var(--stitch-login-outline-variant) 90%, transparent);
 }
 
-.login-atmosphere {
+.login-backdrop {
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  z-index: 0;
   pointer-events: none;
 }
 
-.login-atmosphere-orb {
+.login-backdrop-image {
+  object-fit: cover;
+  object-position: center;
+  user-select: none;
+}
+
+.login-scrim {
   position: absolute;
-  border-radius: 50%;
-  border: 1px solid var(--login-orb-border);
-  box-shadow:
-    0 0 40px var(--login-orb-glow),
-    inset 0 0 40px var(--login-orb-glow);
-  transition:
-    border-color var(--motion) var(--ease),
-    box-shadow var(--motion) var(--ease);
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--stitch-login-surface) 75%, transparent),
+    transparent,
+    color-mix(in srgb, var(--stitch-login-surface) 85%, transparent)
+  );
 }
 
-.login-atmosphere-orb--a {
-  width: min(58vw, 34rem);
-  height: min(58vw, 34rem);
-  top: 42%;
-  left: 50%;
-  translate: -50% -42%;
-}
-
-.login-atmosphere-orb--b {
-  width: min(78vw, 46rem);
-  height: min(78vw, 46rem);
-  top: 42%;
-  left: 50%;
-  translate: -50% -42%;
-  border-color: color-mix(in srgb, var(--login-orb-border) 55%, transparent);
-}
-
-.login-atmosphere-wave {
-  position: absolute;
-  inset: auto -10% -18% -10%;
-  height: 48%;
-  background: var(--login-wave-bg);
-  filter: blur(2px);
-  opacity: 0.9;
-  transition: background var(--motion) var(--ease), opacity var(--motion) var(--ease);
-}
-
-.login-topbar {
+.login-shell--stitch .login-topbar,
+.login-shell--minimal .login-topbar {
   position: relative;
-  z-index: 2;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.5rem;
   width: 100%;
-  padding: 1rem clamp(1rem, 3vw, 1.75rem);
+  padding: 0.875rem 1rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--stitch-login-outline-variant) 40%, transparent);
+  background: color-mix(in srgb, var(--stitch-login-surface) 55%, transparent);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 
-.login-topbar-actions {
+@media (min-width: 40rem) {
+  .login-shell--stitch .login-topbar,
+  .login-shell--minimal .login-topbar {
+    gap: 1rem;
+    padding-inline: 2rem;
+  }
+}
+
+.login-shell--stitch .login-topbar-actions,
+.login-shell--minimal .login-topbar-actions {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.375rem;
   flex-shrink: 0;
 }
 
-.login-theme-toggle.agency-button {
-  width: 2.25rem;
-  height: 2.25rem;
+@media (min-width: 40rem) {
+  .login-shell--stitch .login-topbar-actions,
+  .login-shell--minimal .login-topbar-actions {
+    gap: 0.625rem;
+  }
+}
+
+.login-shell--stitch .login-theme-toggle.agency-button,
+.login-shell--minimal .login-theme-toggle.agency-button {
+  width: 2rem;
+  height: 2rem;
   border: 1px solid var(--login-chrome-border);
-  border-radius: 0.65rem;
+  border-radius: var(--stitch-radius-lg);
   background: var(--login-chrome-bg);
   color: var(--login-fg);
   box-shadow: none;
   transition:
-    background var(--motion) var(--ease),
-    border-color var(--motion) var(--ease),
-    color var(--motion) var(--ease);
+    background var(--stitch-motion-state-change),
+    border-color var(--stitch-motion-state-change),
+    color var(--stitch-motion-state-change);
 }
 
-.login-theme-toggle.agency-button:hover,
-.login-theme-toggle.agency-button:focus-visible {
+@media (min-width: 40rem) {
+  .login-shell--stitch .login-theme-toggle.agency-button,
+  .login-shell--minimal .login-theme-toggle.agency-button {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+
+.login-shell--stitch .login-theme-toggle.agency-button:hover,
+.login-shell--stitch .login-theme-toggle.agency-button:focus-visible,
+.login-shell--minimal .login-theme-toggle.agency-button:hover,
+.login-shell--minimal .login-theme-toggle.agency-button:focus-visible {
   border-color: var(--login-chrome-hover-border);
   background: var(--login-chrome-hover-bg);
   color: var(--login-chrome-hover-fg);
@@ -5434,31 +5335,44 @@ html[data-theme="dark"] .login-shell--minimal {
   height: 1.05rem;
 }
 
-.login-topbar-brand {
+.login-shell--stitch .login-topbar-brand,
+.login-shell--minimal .login-topbar-brand {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.625rem;
   min-width: 0;
-  font-size: 0.8125rem;
-  font-weight: 650;
-  letter-spacing: 0.01em;
   color: var(--login-fg);
 }
 
 .login-topbar-product {
   white-space: nowrap;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--stitch-login-on-surface);
 }
 
 .login-topbar-sep {
-  color: var(--login-fg-muted);
+  display: none;
+  color: var(--stitch-login-outline);
 }
 
 .login-topbar-ministry {
+  display: none;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--login-fg-soft);
-  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 400;
+  color: var(--stitch-login-on-surface-variant);
+}
+
+@media (min-width: 40rem) {
+  .login-topbar-sep,
+  .login-topbar-ministry {
+    display: inline;
+  }
 }
 
 .login-topbar-actions .ui-fit-select {
@@ -5473,28 +5387,59 @@ html[data-theme="dark"] .login-shell--minimal {
   min-width: 0;
 }
 
+.login-shell--stitch :is(.login-language-select, .login-design-style-select)
+  .agency-select-trigger,
 .login-shell--minimal :is(.login-language-select, .login-design-style-select)
   .agency-select-trigger {
-  min-height: 2.25rem;
-  height: 2.25rem;
-  padding-inline: 0.7rem 0.55rem;
-  border-radius: 0.65rem;
+  min-height: 2rem;
+  height: 2rem;
+  padding-inline: 0.625rem 0.5rem;
+  border-radius: var(--stitch-radius-lg);
   border-color: var(--login-chrome-border);
   background: var(--login-chrome-bg);
   color: var(--login-fg);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
   box-shadow: none;
   transition:
-    background var(--motion) var(--ease),
-    border-color var(--motion) var(--ease),
-    color var(--motion) var(--ease);
+    background var(--stitch-motion-state-change),
+    border-color var(--stitch-motion-state-change),
+    color var(--stitch-motion-state-change);
 }
 
+@media (min-width: 40rem) {
+  .login-shell--stitch :is(.login-language-select, .login-design-style-select)
+    .agency-select-trigger,
+  .login-shell--minimal :is(.login-language-select, .login-design-style-select)
+    .agency-select-trigger {
+    min-height: 2.25rem;
+    height: 2.25rem;
+    padding-inline: 0.75rem 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+}
+
+.login-shell--stitch :is(.login-language-select, .login-design-style-select)
+  .agency-select-trigger:hover,
 .login-shell--minimal :is(.login-language-select, .login-design-style-select)
   .agency-select-trigger:hover {
   border-color: var(--login-chrome-hover-border);
   background: var(--login-chrome-hover-bg);
 }
 
+.login-shell--stitch :is(.login-language-select, .login-design-style-select)
+  .agency-select-trigger:focus-visible,
+.login-shell--minimal :is(.login-language-select, .login-design-style-select)
+  .agency-select-trigger:focus-visible {
+  border-color: var(--stitch-logo-blue);
+  outline: 2px solid var(--stitch-logo-blue);
+  outline-offset: 0;
+}
+
+.login-shell--stitch :is(.login-language-select, .login-design-style-select)
+  .agency-select-popover,
 .login-shell--minimal :is(.login-language-select, .login-design-style-select)
   .agency-select-popover {
   border-color: var(--login-card-border);
@@ -5503,140 +5448,160 @@ html[data-theme="dark"] .login-shell--minimal {
   box-shadow: var(--login-card-shadow);
 }
 
-.login-stage {
+.login-shell--stitch .login-stage,
+.login-shell--minimal .login-stage {
   position: relative;
-  z-index: 1;
+  z-index: 10;
   display: flex;
   flex: 1;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 1rem 1rem 2.5rem;
+  justify-content: flex-end;
+  padding: 3rem 1rem 2rem;
 }
 
-.login-glass-card {
+@media (min-width: 40rem) {
+  .login-shell--stitch .login-stage,
+  .login-shell--minimal .login-stage {
+    padding-inline: 1.5rem;
+  }
+}
+
+.login-sso-card {
+  display: flex;
   width: 100%;
-  max-width: 26.5rem;
-  overflow: hidden;
-  border-radius: 1.25rem;
+  max-width: 24rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--stitch-radius-2xl);
   border: 1px solid var(--login-card-border);
   background: var(--login-card-bg);
   color: var(--login-fg);
+  text-align: center;
   box-shadow: var(--login-card-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   transition:
-    background var(--motion) var(--ease),
-    border-color var(--motion) var(--ease),
-    box-shadow var(--motion) var(--ease),
-    color var(--motion) var(--ease);
+    background var(--stitch-motion-state-change),
+    border-color var(--stitch-motion-state-change),
+    box-shadow var(--stitch-motion-state-change),
+    color var(--stitch-motion-state-change);
 }
 
-.agency-root[data-design-style="glassmorphism"] .login-glass-card {
-  background: color-mix(in srgb, var(--login-card-bg) 88%, transparent);
-  backdrop-filter: blur(18px) saturate(1.25);
-  -webkit-backdrop-filter: blur(18px) saturate(1.25);
-}
-
-.login-glass-card-body {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 1.35rem;
-  padding: 2rem 1.75rem 1.25rem;
-  text-align: center;
-}
-
-.login-glass-brand {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.login-glass-logo {
-  width: auto;
-  max-width: 5.5rem;
-  max-height: 5.5rem;
-  filter: drop-shadow(0 8px 18px color-mix(in srgb, var(--primary-dark) 18%, transparent));
-}
-
-.login-glass-eyebrow {
-  margin: 0.35rem 0 0;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--login-fg-soft);
-}
-
-.login-glass-title {
+.login-sso-tagline {
   margin: 0;
-  max-width: 16rem;
-  font-size: clamp(1.35rem, 3.2vw, 1.65rem);
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.25;
-  color: var(--login-fg);
-}
-
-.login-glass-values {
-  margin: 0.25rem 0 0;
   font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--login-fg-muted);
+  line-height: 1.125rem;
+  font-weight: 400;
+  letter-spacing: 0.00625em;
+  color: var(--login-card-tagline);
 }
 
-.login-glass-footer {
-  padding: 0 1.5rem 1.25rem;
+.login-footer {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  padding: 0.75rem 1.5rem;
+  background: color-mix(in srgb, var(--stitch-login-surface) 95%, transparent);
   text-align: center;
-  font-size: 0.6875rem;
-  color: var(--login-fg-muted);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  font-weight: 400;
+  color: var(--stitch-login-on-surface-variant);
 }
 
+.login-change-password-title {
+  margin: 0;
+  width: 100%;
+  font-size: 1.125rem;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--login-input-fg);
+  text-align: center;
+}
+
+.login-arrow-forward-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+}
+
+.login-shell--stitch .login-signin-panel,
 .login-shell--minimal .login-signin-panel {
+  width: 100%;
   padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
 }
 
+.login-shell--stitch .login-auth-stack,
 .login-shell--minimal .login-auth-stack {
   display: flex;
+  width: 100%;
   flex-direction: column;
   gap: 0.85rem;
 }
 
+.login-shell--stitch .login-oidc,
+.login-shell--minimal .login-oidc {
+  width: 100%;
+}
+
+.login-shell--stitch .login-oidc-signin.agency-button,
 .login-shell--minimal .login-oidc-signin.agency-button {
-  min-height: 2.85rem;
+  min-height: 3.25rem;
+  padding-block: 0.875rem;
+  padding-inline: 1.5rem;
+  border-radius: var(--stitch-radius-lg);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
   box-shadow: var(--login-btn-shadow);
+  transition:
+    background var(--stitch-motion-state-change),
+    color var(--stitch-motion-state-change);
 }
 
+.login-shell--stitch .login-oidc-signin.agency-button--primary,
 .login-shell--minimal .login-oidc-signin.agency-button--primary {
-  color: var(
-    --agency-color-action-on-primary,
-    var(--agency-color-on-primary, var(--on-primary, #fff))
-  );
-  background: var(--agency-color-action-primary, var(--agency-color-primary, var(--primary)));
+  color: var(--login-btn-fg);
+  background: var(--login-btn-bg);
 }
 
+.login-shell--stitch .login-oidc-signin.agency-button--primary:not(:disabled):hover,
 .login-shell--minimal .login-oidc-signin.agency-button--primary:not(:disabled):hover {
-  color: var(
-    --agency-color-action-on-primary,
-    var(--agency-color-on-primary, var(--on-primary, #fff))
-  );
+  color: var(--login-btn-fg);
+  background: var(--login-btn-bg-hover);
 }
 
+.login-shell--stitch .login-oidc-signin.agency-button--primary:not(:disabled):active,
+.login-shell--minimal .login-oidc-signin.agency-button--primary:not(:disabled):active {
+  background: var(--login-btn-bg-active);
+}
+
+.login-shell--stitch .login-alerts,
 .login-shell--minimal .login-alerts {
+  width: 100%;
   text-align: start;
 }
 
+.login-shell--stitch .login-form,
+.login-shell--stitch .login-field,
+.login-shell--stitch .login-auth-divider,
+.login-shell--stitch .login-auth-local-hint,
 .login-shell--minimal .login-form,
 .login-shell--minimal .login-field,
 .login-shell--minimal .login-auth-divider,
 .login-shell--minimal .login-auth-local-hint {
+  width: 100%;
   text-align: start;
-  color: var(--login-fg-soft);
+  color: var(--login-input-fg);
 }
 
+.login-shell--stitch .login-auth-divider,
 .login-shell--minimal .login-auth-divider {
   display: flex;
   align-items: center;
@@ -5646,6 +5611,8 @@ html[data-theme="dark"] .login-shell--minimal {
   color: var(--login-fg-muted);
 }
 
+.login-shell--stitch .login-auth-divider::before,
+.login-shell--stitch .login-auth-divider::after,
 .login-shell--minimal .login-auth-divider::before,
 .login-shell--minimal .login-auth-divider::after {
   content: "";
@@ -5654,6 +5621,7 @@ html[data-theme="dark"] .login-shell--minimal {
   background: var(--login-divider);
 }
 
+.login-shell--stitch .login-auth-local-hint,
 .login-shell--minimal .login-auth-local-hint {
   margin: 0;
   font-size: 0.75rem;
@@ -5661,11 +5629,16 @@ html[data-theme="dark"] .login-shell--minimal {
   color: var(--login-fg-muted);
 }
 
+.login-shell--stitch .agency-field-label,
+.login-shell--stitch .login-form .label,
 .login-shell--minimal .agency-field-label,
 .login-shell--minimal .login-form .label {
-  color: var(--login-fg-soft);
+  color: var(--login-input-fg);
 }
 
+.login-shell--stitch .agency-input,
+.login-shell--stitch .login-input,
+.login-shell--stitch .login-password-input,
 .login-shell--minimal .agency-input,
 .login-shell--minimal .login-input,
 .login-shell--minimal .login-password-input {
@@ -5674,37 +5647,34 @@ html[data-theme="dark"] .login-shell--minimal {
   color: var(--login-input-fg);
 }
 
+.login-shell--stitch .login-security-notice,
 .login-shell--minimal .login-security-notice {
   color: var(--login-fg-muted);
 }
 
+.login-shell--stitch .login-signin-title,
 .login-shell--minimal .login-signin-title {
-  color: var(--login-fg);
+  color: var(--login-input-fg);
 }
 
+.login-shell--stitch .login-signin-lead,
 .login-shell--minimal .login-signin-lead {
   color: var(--login-fg-soft);
 }
 
-@media (max-width: 40rem) {
-  .login-topbar-ministry {
-    display: none;
-  }
-
-  .login-topbar-sep {
-    display: none;
-  }
-
-  .login-topbar-actions {
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
-
-  .login-design-style-select-root,
-  .login-design-style-select {
-    min-width: 7.25rem;
-  }
+.login-shell--stitch .login-submit.agency-button,
+.login-shell--minimal .login-submit.agency-button {
+  border-radius: var(--stitch-radius-lg);
+  color: var(--login-btn-fg);
+  background: var(--login-btn-bg);
+  box-shadow: var(--login-btn-shadow);
 }
+
+.login-shell--stitch .login-submit.agency-button:not(:disabled):hover,
+.login-shell--minimal .login-submit.agency-button:not(:disabled):hover {
+  background: var(--login-btn-bg-hover);
+}
+
 
 .login-visual {
   display: none;

@@ -710,6 +710,9 @@ export const en = {
     title: "Sign in",
     tagline: "Transparent • Compliant • Trusted",
     ministryEyebrow: "Ministry of Revenues",
+    republic: "Federal Democratic Republic of Ethiopia",
+    ssoCardLabel: "Single Sign-On",
+    copyright: "© Ministry of Revenues | All Rights Reserved",
     welcome: "Welcome back!",
     welcomeLead:
       "Super administrator access to national policy, operators, and platform configuration.",
@@ -733,7 +736,7 @@ export const en = {
     accountInactive:
       "This account is not active in EGMS, or it is not linked to your identity provider user. Ask an administrator to activate the user or run keycloak-link.",
     sessionEnded: "Your EGMS session ended. Sign in again.",
-    oidcSignIn: "Sign in",
+    oidcSignIn: "Sign in with SSO",
     oidcRedirecting: "Redirecting…",
     oidcRedirectFailed: "Could not start sign-in. Try again.",
     oidcFetchBlocked:

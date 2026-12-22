@@ -7,7 +7,7 @@ import { clearOidcSignedOut } from "@/lib/auth/signed-out";
 import { getOidcIssuerForBrowser } from "@/lib/auth/oidc-config";
 import { safeRedirectPath } from "@/lib/auth/access-token";
 import { Button } from "@dechasaejara/react";
-import { LoginKeyIcon } from "@/features/auth/components/LoginIcons";
+import { LoginArrowForwardIcon } from "@/features/auth/components/LoginIcons";
 import { LoginSignInTypewriter } from "@/features/auth/components/LoginSignInTypewriter";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -70,7 +70,7 @@ export function OidcLoginButton({
         size="lg"
         fullWidth
         className="login-oidc-signin"
-        leadingIcon={<LoginKeyIcon />}
+        trailingIcon={busy ? undefined : <LoginArrowForwardIcon />}
         onClick={() => void onSignIn()}
         disabled={busy}
         loading={busy}

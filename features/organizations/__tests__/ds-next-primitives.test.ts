@@ -44,5 +44,8 @@ describe("MoR stitch tokens", () => {
     expect(css).toContain('"Sora"');
     expect(css).toContain('"DM Sans"');
     expect(css).toContain("--stitch-radius-2xl: 16px");
+    expect(css).toContain("--stitch-on-logo-blue: #ffffff");
+    expect(css).toContain("--stitch-login-surface: #051322");
+    expect(css).toContain("--stitch-shadow-2xl:");
   });
 });

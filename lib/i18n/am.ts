@@ -704,14 +704,17 @@ export const am: Messages = {
   },
   login: {
     title: "ግባ",
-    tagline: "— Better Revenue | Stronger Economy",
-    ministryEyebrow: "Ministry of Revenues",
+    tagline: "ግልጽ • ተገዢ • ታማኝ",
+    ministryEyebrow: "የገቢዎች ሚኒስቴር",
+    republic: "የኢትዮጵያ ፌዴራላዊ ዲሞክራሲያዊ ሪፐብሊክ",
+    ssoCardLabel: "ነጠላ መግቢያ (SSO)",
+    copyright: "© የገቢዎች ሚኒስቴር | ሁሉም መብቶች የተጠበቁ ናቸው።",
     welcome: "Welcome back!",
     welcomeLead:
       "የብሔራዊ ፖሊሲ፣ ኦፕሬተሮች እና የመድረኳ ማዋቀሪያ — ለሱፐር አስተዳዳሪ መዳረሻ።",
     signInTitle: "በማንነት አቅራቢዎ ይቀጥሉ",
     signedOut: "በተሳካ ሁኔታ ወጥተዋል።",
-    visualFooter: "Transparent • Compliant • Trusted",
+    visualFooter: "ግልጽ • ተገዢ • ታማኝ",
     body: "የኢትዮጵያ የእቃ ምልክት ስርዓት የአስተዳደር መሥሪያ ቤት።",
     panelTitle: "ብሔራዊ የእቃ ምልክት አስተዳደር",
     panelBody:
@@ -729,7 +732,7 @@ export const am: Messages = {
     accountInactive:
       "ይህ መለያ በ EGMS ንቁ አይደለም፣ ወይም ከማንነት አቅራቢ ተጠቃሚ ጋር አልተገናኘም። አስተዳዳሪ መለያውን እንዲያንቁ ወይም keycloak-link እንዲያሄዱ ይጠይቁ።",
     sessionEnded: "የ EGMS ክፍለ ጊዜዎ አልቋል። እንደገና ይግቡ።",
-    oidcSignIn: "ይግቡ",
+    oidcSignIn: "በSSO ይግቡ",
     oidcRedirecting: "በመሄድ…",
     oidcRedirectFailed: "መግቢያ ሊጀመር አልተሳካም። እንደገና ይሞክሩ።",
     oidcFetchBlocked:

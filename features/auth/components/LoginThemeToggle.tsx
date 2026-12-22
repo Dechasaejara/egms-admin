@@ -24,7 +24,7 @@ export function LoginThemeToggle({ locale }: { locale: Locale }) {
         aria-pressed={isDark}
         leadingIcon={
           <NavIcon
-            name={isDark ? "sun" : "moon"}
+            name={isDark ? "moon" : "sun"}
             className="login-theme-toggle-icon"
           />
         }

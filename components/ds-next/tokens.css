@@ -2,6 +2,7 @@
   --stitch-logo-blue: #0374bb;
   --stitch-logo-blue-hover: #005b94;
   --stitch-logo-blue-active: #004a7a;
+  --stitch-on-logo-blue: #ffffff;
   --stitch-logo-grey: #e8eff8;
   --stitch-logo-gold: #f8b117;
   --stitch-on-logo-gold: #281900;
@@ -82,6 +83,16 @@
   --stitch-shadow-md: 0 4px 12px color-mix(in srgb, var(--stitch-ink) 10%, transparent);
   --stitch-shadow-lg: 0 12px 28px color-mix(in srgb, var(--stitch-ink) 14%, transparent);
   --stitch-shadow-xl: 0 20px 40px color-mix(in srgb, var(--stitch-ink) 18%, transparent);
+  --stitch-shadow-2xl: 0 25px 50px -12px color-mix(in srgb, black 25%, transparent);
+
+  /* Fixed dark chrome for photographic login (header/footer/scrim stay dark in light mode) */
+  --stitch-login-surface: #051322;
+  --stitch-login-surface-container-low: #091a2e;
+  --stitch-login-surface-container: #0d223a;
+  --stitch-login-on-surface: #d6e7ff;
+  --stitch-login-on-surface-variant: #9fb8d6;
+  --stitch-login-outline: #7b95b3;
+  --stitch-login-outline-variant: #1e3754;
 }
 
 html[data-theme="dark"],
