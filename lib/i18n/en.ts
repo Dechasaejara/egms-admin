@@ -2256,6 +2256,12 @@ export const en = {
     caseWorkflow: "Case workflow",
     assign: "Assign officer",
     resolve: "Resolve case",
+    rulesTitle: "Compliance rules",
+    rulesBody:
+      "Rule definitions for verification scan anomalies, licensing, stamps, and general compliance automation.",
+    ruleCategory: "Category",
+    ruleExpression: "Rule expression",
+    ruleEnabled: "Enabled",
   },
   account: {
     menu: "Account",

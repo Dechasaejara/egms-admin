@@ -81,7 +81,15 @@ describe("Batch 2 Supply Chain detail Stitch upgrade", () => {
     expect(source).toContain("StampLifecyclePanel");
     expect(source).toContain("StampPulledNotice");
     expect(source).toContain("DetailTabTableCard");
+    expect(source).toContain("DetailLifecyclePanel");
   });
+
+  it("StampLifecyclePanel renders actions without LifecycleAside chrome", () => {
+    const source = read("features/stamps/components/StampLifecyclePanel.tsx");
+    expect(source).not.toContain("LifecycleAside");
+    expect(source).toContain("StampTransitionBulkForm");
+  });
+
 
   it("keeps payment and reconciliation mutation actions", () => {
     const payment = read("features/payments/PaymentDetailPage.tsx");

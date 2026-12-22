@@ -1,7 +1,7 @@
 import { reassignOfficerDeviceAction } from "@/lib/actions/officer-devices";
 import { DropdownField } from "@/components/ui/Dropdown";
 import { ConfirmForm } from "@/components/ui/ConfirmForm";
-import { LifecycleAside, LifecycleNextStep } from "@/components/ui/LifecycleAside";
+import { LifecycleNextStep } from "@/components/ui/LifecycleAside";
 import { SubmitButton } from "@/components/ui/MutationForm";
 import { SectionFailure } from "@/components/ui/QueryState";
 import { displayName } from "@/lib/auth/permissions";
@@ -27,14 +27,16 @@ export function OfficerDeviceReassignAside({
     officers.ok ? officers.data.filter((officer) => officer.id !== officerId) : [];
 
   return (
-    <LifecycleAside
-      locale={locale}
-      title={t(locale, "officerDevices.reassign")}
-      description={t(
-        locale,
-        revoked ? "officerDevices.reassignBodyRevoked" : "officerDevices.reassignBody",
-      )}
-    >
+    <div className="grid gap-3 border-t border-[var(--border-subtle)] pt-4">
+      <div className="min-w-0">
+        <h3 className="ds-detail-lifecycle-step-title">{t(locale, "officerDevices.reassign")}</h3>
+        <p className="ds-detail-lifecycle-desc">
+          {t(
+            locale,
+            revoked ? "officerDevices.reassignBodyRevoked" : "officerDevices.reassignBody",
+          )}
+        </p>
+      </div>
       {!officers.ok ? <SectionFailure locale={locale} error={officers.error} /> : null}
       <LifecycleNextStep>
         <ConfirmForm
@@ -59,6 +61,6 @@ export function OfficerDeviceReassignAside({
           </SubmitButton>
         </ConfirmForm>
       </LifecycleNextStep>
-    </LifecycleAside>
+    </div>
   );
 }

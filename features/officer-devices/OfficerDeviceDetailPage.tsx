@@ -17,15 +17,19 @@ import { OfficerIssueEnrollmentSection } from "@/features/officer-devices/compon
 import { OfficerResetEnrollmentSection } from "@/features/officer-devices/components/OfficerResetEnrollmentSection";
 import { NavIcon } from "@/components/layout/NavIcon";
 import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+  DetailSummaryStrip,
+} from "@/components/ds-next";
+import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
-  DetailMeta,
   DetailPanel,
-  DetailSummary,
 } from "@/components/ui/DetailLayout";
-import { LifecycleAside } from "@/components/ui/LifecycleAside";
-import { HeaderFact, PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import {
@@ -118,126 +122,194 @@ export async function OfficerDeviceDetailPage({
   const canReset =
     canReassignOfficerDevice(actor) && trust === "TRUSTED" && hasEnrollmentIds;
   const canReassign = canReassignOfficerDevice(actor);
+  const title = row.displayName ?? row.deviceCode ?? deviceId.slice(0, 8);
+  const entityCode = row.deviceCode ?? deviceId.slice(0, 8);
+  const trusted = trust === "TRUSTED";
 
   return (
     <>
-      <PageHeader
-        locale={locale}
-        title={row.displayName ?? row.deviceCode ?? deviceId.slice(0, 8)}
-        description={t(locale, "officerDevices.detailBody")}
-        status={row.trustStatus}
-        icon="line"
-        breadcrumbLabels={{ [deviceId]: row.deviceCode ?? deviceId.slice(0, 8) }}
-        action={{
-          href: "/officer-devices",
-          label: t(locale, "officerDevices.backToList"),
-        }}
-        meta={
-          <>
-            <HeaderFact label={t(locale, "officerDevices.deviceId")}>
-              <span className="font-mono">{resolvedDeviceId}</span>
-            </HeaderFact>
-            <HeaderFact label={t(locale, "officerDevices.registrationCode")}>
-              <span className="font-mono">{row.deviceCode ?? "—"}</span>
-            </HeaderFact>
-            {officerId ? (
-              <HeaderFact label={t(locale, "officerDevices.fieldOfficer")}>
-                <Link href={`/users/${officerId}`} className="ui-link">
-                  {officerLabel}
-                </Link>
-              </HeaderFact>
-            ) : null}
-            <HeaderFact label={t(locale, "officerDevices.trustStatus")}>
-              <StatusBadge status={row.trustStatus} locale={locale} />
-            </HeaderFact>
-          </>
-        }
+      <DetailBreadcrumbBar
+        backHref="/officer-devices"
+        parentLabel={t(locale, "nav.officerReaders")}
+        currentLabel={title}
+        entityCode={entityCode}
+        ariaLabel={t(locale, "common.breadcrumb")}
       />
+
+      <DetailHeroCard
+        locale={locale}
+        icon="line"
+        ariaLabel={t(locale, "common.entitySummary")}
+        title={title}
+        subtitle={t(locale, "officerDevices.detailBody")}
+        verified={trusted}
+        verifiedLabel={t(locale, "common.verified")}
+        status={row.trustStatus}
+        meta={[
+          {
+            id: "device",
+            label: t(locale, "officerDevices.deviceId"),
+            value: resolvedDeviceId,
+            icon: "line",
+            mono: true,
+          },
+          {
+            id: "code",
+            label: t(locale, "officerDevices.registrationCode"),
+            value: row.deviceCode ?? undefined,
+            icon: "record",
+            mono: true,
+          },
+          {
+            id: "officer",
+            label: t(locale, "officerDevices.fieldOfficer"),
+            value: officerId ? (
+              <Link href={`/users/${officerId}`} className="ui-link">
+                {officerLabel}
+              </Link>
+            ) : undefined,
+            icon: "users",
+          },
+          {
+            id: "assignment",
+            label: t(locale, "officerDevices.assignmentId"),
+            value: assignmentId ? shortId(assignmentId) : undefined,
+            icon: "audit",
+            mono: true,
+          },
+        ]}
+      />
+
+      <DetailSummaryStrip
+        ariaLabel={t(locale, "common.keyMetrics")}
+        metrics={[
+          {
+            id: "trust",
+            label: t(locale, "officerDevices.trustStatus"),
+            value: row.trustStatus ?? "—",
+            tone: trusted ? "gold" : "blue",
+            icon: "shield",
+            tabId: "officer-device-overview",
+          },
+          {
+            id: "officer",
+            label: t(locale, "officerDevices.fieldOfficer"),
+            value: officerId ? officerLabel : "—",
+            tone: "teal",
+            icon: "users",
+          },
+          {
+            id: "serial",
+            label: t(locale, "officerDevices.manufacturerSerial"),
+            value: row.manufacturerSerial?.trim() ? row.manufacturerSerial : "—",
+            tone: "primary",
+            icon: "uid",
+          },
+          {
+            id: "cert",
+            label: t(locale, "officerDevices.validUntil"),
+            value: row.certificate?.validUntil
+              ? formatDate(row.certificate.validUntil, locale)
+              : "—",
+            tone: "blue",
+            icon: "calendar",
+          },
+        ]}
+      />
+
       <DetailLayout
         main={
           <>
             <DetailPanel
+              id="officer-device-overview"
               title={t(locale, "detail.profile")}
-              description={`${t(locale, "officerDevices.profileDesc")} ${t(locale, "officerDevices.deviceIdHint")}`}
+              tabLabel={t(locale, "detail.overview")}
               tabIcon="overview"
-              icon={<NavIcon name="overview" />}
             >
-              <DetailSummary>
-                <DetailMeta
-                  label={t(locale, "officerDevices.trustStatus")}
-                  value={<StatusBadge status={row.trustStatus} locale={locale} />}
-                />
-                <DetailMeta
-                  label={t(locale, "officerDevices.fieldOfficer")}
-                  value={
-                    officerId ? (
-                      <Link href={`/users/${officerId}`} className="ui-link">
-                        {officerLabel}
-                      </Link>
-                    ) : (
-                      "—"
-                    )
-                  }
-                />
-                <DetailMeta
-                  label={t(locale, "officerDevices.deviceId")}
-                  value={
-                    <span className="font-mono break-all">{resolvedDeviceId}</span>
-                  }
-                />
-                <DetailMeta
-                  label={t(locale, "officerDevices.registrationCode")}
-                  value={<span className="font-mono">{row.deviceCode ?? "—"}</span>}
-                />
-                <DetailMeta
-                  label={t(locale, "officerDevices.assignmentId")}
-                  value={<span className="font-mono">{shortId(assignmentId)}</span>}
-                />
-              </DetailSummary>
-              <DetailFieldGrid>
-                <DetailField
-                  icon="line"
-                  label={t(locale, "officerDevices.deviceId")}
-                  value={resolvedDeviceId}
-                  mono
-                />
-                <DetailField
-                  icon="record"
-                  label={t(locale, "officerDevices.registrationCode")}
-                  value={row.deviceCode ?? "—"}
-                  mono
-                />
-                <DetailField
-                  icon="ref"
-                  label={t(locale, "officerDevices.displayName")}
-                  value={row.displayName}
-                />
-                <DetailField
-                  icon="uid"
-                  label={t(locale, "officerDevices.manufacturerSerial")}
-                  value={row.manufacturerSerial ?? "—"}
-                  mono
-                />
-                <DetailField
-                  icon="users"
-                  label={t(locale, "officerDevices.fieldOfficer")}
-                  value={
-                    officerId ? (
-                      <Link href={`/users/${officerId}`} className="ui-link">
-                        {officerLabel}
-                      </Link>
-                    ) : (
-                      "—"
-                    )
-                  }
-                />
-                <DetailField
-                  icon="audit"
-                  label={t(locale, "officerDevices.assignmentId")}
-                  value={assignmentId ?? "—"}
-                  mono
-                />
-              </DetailFieldGrid>
+              <DetailOverviewSplit
+                overview={
+                  <DetailOverviewCard
+                    title={t(locale, "detail.profile")}
+                    description={t(locale, "officerDevices.profileDesc")}
+                    icon="line"
+                  >
+                    <DetailFieldGrid>
+                      <DetailField
+                        icon="line"
+                        label={t(locale, "officerDevices.deviceId")}
+                        value={resolvedDeviceId}
+                        mono
+                      />
+                      <DetailField
+                        icon="record"
+                        label={t(locale, "officerDevices.registrationCode")}
+                        value={row.deviceCode ?? "—"}
+                        mono
+                      />
+                      <DetailField
+                        icon="ref"
+                        label={t(locale, "officerDevices.displayName")}
+                        value={row.displayName}
+                      />
+                      <DetailField
+                        icon="uid"
+                        label={t(locale, "officerDevices.manufacturerSerial")}
+                        value={row.manufacturerSerial ?? "—"}
+                        mono
+                      />
+                      <DetailField
+                        icon="users"
+                        label={t(locale, "officerDevices.fieldOfficer")}
+                        value={
+                          officerId ? (
+                            <Link href={`/users/${officerId}`} className="ui-link">
+                              {officerLabel}
+                            </Link>
+                          ) : (
+                            "—"
+                          )
+                        }
+                      />
+                      <DetailField
+                        icon="audit"
+                        label={t(locale, "officerDevices.assignmentId")}
+                        value={assignmentId ?? "—"}
+                        mono
+                      />
+                      <DetailField
+                        icon="shield"
+                        label={t(locale, "officerDevices.trustStatus")}
+                        value={<StatusBadge status={row.trustStatus} locale={locale} />}
+                      />
+                    </DetailFieldGrid>
+                  </DetailOverviewCard>
+                }
+                lifecycle={
+                  <DetailLifecyclePanel
+                    locale={locale}
+                    title={t(locale, "officerDevices.lifecycleTitle")}
+                    description={t(locale, "officerDevices.enrollMobileOnly")}
+                    status={row.trustStatus}
+                    statusMessage={
+                      <>
+                        {t(locale, "common.statusCurrently")}{" "}
+                        <strong>{row.trustStatus ?? "—"}</strong>
+                      </>
+                    }
+                  >
+                    <OfficerDeviceTrustRail locale={locale} trustStatus={trust} />
+                    {canReassign && officers ? (
+                      <OfficerDeviceReassignAside
+                        locale={locale}
+                        deviceId={resolvedDeviceId}
+                        officers={officers}
+                        officerId={officerId}
+                        trustStatus={trust}
+                      />
+                    ) : null}
+                  </DetailLifecyclePanel>
+                }
+              />
             </DetailPanel>
 
             <DetailPanel
@@ -312,27 +384,6 @@ export async function OfficerDeviceDetailPage({
                 </DetailFieldGrid>
                 <pre className="officer-device-pem">{row.certificate.publicKeyPem}</pre>
               </DetailPanel>
-            ) : null}
-          </>
-        }
-        aside={
-          <>
-            <LifecycleAside
-              locale={locale}
-              title={t(locale, "officerDevices.lifecycleTitle")}
-              description={t(locale, "officerDevices.enrollMobileOnly")}
-              icon={<NavIcon name="line" />}
-            >
-              <OfficerDeviceTrustRail locale={locale} trustStatus={trust} />
-            </LifecycleAside>
-            {canReassign && officers ? (
-              <OfficerDeviceReassignAside
-                locale={locale}
-                deviceId={resolvedDeviceId}
-                officers={officers}
-                officerId={officerId}
-                trustStatus={trust}
-              />
             ) : null}
           </>
         }

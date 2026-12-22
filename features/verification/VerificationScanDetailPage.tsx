@@ -1,18 +1,22 @@
 import "server-only";
 
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { AuthUser } from "@/lib/api/types";
 import { getVerificationAnalyticsForFeature } from "@/features/verification/api";
 import { parseVerificationScanDetailQuery } from "@/features/verification/schemas";
 import { ScanLocationsMap } from "@/features/verification/components/ScanLocationsMap";
 import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailOverviewCard,
+  DetailSummaryStrip,
+} from "@/components/ds-next";
+import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { canReadVerificationAnalytics } from "@/lib/auth/permissions";
 import { formatDateTime } from "@/lib/format";
@@ -74,74 +78,159 @@ export async function VerificationScanDetailPage({
   }
 
   const { days, data, point } = model.data;
-  const listHref = `/verification/analytics?days=${days}`;
+  const backHref = `/verification/analytics?days=${days}`;
   const title =
     point.identifier ??
     point.id.slice(0, 12) ??
     t(locale, "verification.scanDetail");
+  const entityCode = point.id.slice(0, 8);
+  const scannedAtLabel = point.scannedAt
+    ? formatDateTime(point.scannedAt, locale)
+    : undefined;
 
   return (
     <>
-      <PageHeader
+      <DetailBreadcrumbBar
+        backHref={backHref}
+        parentLabel={t(locale, "nav.scanAnalytics")}
+        currentLabel={title}
+        entityCode={entityCode}
+        ariaLabel={t(locale, "common.breadcrumb")}
+      />
+
+      <DetailHeroCard
         locale={locale}
+        icon="pin"
+        ariaLabel={t(locale, "common.entitySummary")}
         title={title}
-        description={t(locale, "verification.scanDetailDescription")}
-        meta={
-          <Link href={listHref} className="page-crumb-link">
-            {t(locale, "verification.backToAnalytics")}
-          </Link>
-        }
+        subtitle={t(locale, "verification.scanDetailDescription")}
+        meta={[
+          {
+            id: "scanned",
+            label: t(locale, "verification.scannedAt"),
+            value: scannedAtLabel,
+            icon: "calendar",
+          },
+          {
+            id: "channel",
+            label: t(locale, "verification.channel"),
+            value: point.channel,
+            icon: "facility",
+          },
+          {
+            id: "result",
+            label: t(locale, "verification.result"),
+            value: point.result,
+            icon: "check",
+          },
+          {
+            id: "device",
+            label: t(locale, "verification.deviceId"),
+            value: point.deviceId,
+            icon: "record",
+            mono: true,
+          },
+        ]}
+      />
+
+      <DetailSummaryStrip
+        ariaLabel={t(locale, "common.keyMetrics")}
+        metrics={[
+          {
+            id: "result",
+            label: t(locale, "verification.result"),
+            value: point.result ?? "—",
+            tone: "primary",
+            icon: "check",
+            tabId: "scan-overview",
+          },
+          {
+            id: "channel",
+            label: t(locale, "verification.channel"),
+            value: point.channel ?? "—",
+            tone: "blue",
+            icon: "facility",
+            tabId: "scan-overview",
+          },
+          {
+            id: "window",
+            label: t(locale, "verification.days"),
+            value: String(days),
+            tone: "gold",
+            icon: "calendar",
+            tabId: "scan-overview",
+          },
+        ]}
       />
 
       <DetailLayout
         main={
           <>
-            <DetailPanel title={t(locale, "detail.profile")}>
-              <DetailFieldGrid>
-                <DetailField
-                  label={t(locale, "verification.scannedAt")}
-                  value={
-                    point.scannedAt
-                      ? formatDateTime(point.scannedAt, locale)
-                      : undefined
-                  }
-                />
-                <DetailField
-                  label={t(locale, "verification.channel")}
-                  value={point.channel}
-                />
-                <DetailField
-                  label={t(locale, "verification.result")}
-                  value={point.result}
-                />
-                <DetailField
-                  label={t(locale, "verification.identifier")}
-                  value={point.identifier}
-                  mono
-                />
-                <DetailField
-                  label={t(locale, "verification.deviceId")}
-                  value={point.deviceId}
-                  mono
-                />
-                <DetailField
-                  label={t(locale, "ops.latitude")}
-                  value={
-                    point.latitude != null ? String(point.latitude) : undefined
-                  }
-                  mono
-                />
-                <DetailField
-                  label={t(locale, "ops.longitude")}
-                  value={
-                    point.longitude != null ? String(point.longitude) : undefined
-                  }
-                  mono
-                />
-              </DetailFieldGrid>
+            <DetailPanel
+              id="scan-overview"
+              title={t(locale, "detail.overview")}
+              tabLabel={t(locale, "detail.overview")}
+              tabIcon="overview"
+            >
+              <DetailOverviewCard
+                title={t(locale, "verification.scanDetail")}
+                description={t(locale, "verification.scanDetailDescription")}
+                icon="pin"
+              >
+                <DetailFieldGrid>
+                  <DetailField
+                    icon="calendar"
+                    label={t(locale, "verification.scannedAt")}
+                    value={scannedAtLabel}
+                  />
+                  <DetailField
+                    icon="facility"
+                    label={t(locale, "verification.channel")}
+                    value={point.channel}
+                  />
+                  <DetailField
+                    icon="check"
+                    label={t(locale, "verification.result")}
+                    value={point.result}
+                  />
+                  <DetailField
+                    icon="stamp"
+                    label={t(locale, "verification.identifier")}
+                    value={point.identifier}
+                    mono
+                  />
+                  <DetailField
+                    icon="record"
+                    label={t(locale, "verification.deviceId")}
+                    value={point.deviceId}
+                    mono
+                  />
+                  <DetailField
+                    icon="pin"
+                    label={t(locale, "ops.latitude")}
+                    value={
+                      point.latitude != null ? String(point.latitude) : undefined
+                    }
+                    mono
+                  />
+                  <DetailField
+                    icon="pin"
+                    label={t(locale, "ops.longitude")}
+                    value={
+                      point.longitude != null ? String(point.longitude) : undefined
+                    }
+                    mono
+                  />
+                </DetailFieldGrid>
+              </DetailOverviewCard>
             </DetailPanel>
 
-            <DetailPanel title={t(locale, "verification.scanMap")}>
+            <DetailPanel
+              id="scan-map"
+              title={t(locale, "verification.scanMap")}
+              tabLabel={t(locale, "verification.scanMap")}
+              tabIcon="pin"
+            >
               <ScanLocationsMap
                 locale={locale}
                 points={data.recentPoints}

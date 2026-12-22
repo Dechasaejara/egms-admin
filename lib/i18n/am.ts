@@ -2235,6 +2235,12 @@ export const am: Messages = {
     caseWorkflow: "የጉዳይ ስራ ፍሰት",
     assign: "መኮንን መድብ",
     resolve: "ጉዳይ ፍታ",
+    rulesTitle: "የተገዢነት ደንቦች",
+    rulesBody:
+      "ለማረጋገጫ ስካን ልዩነቶች፣ ፈቃዶች፣ ማህተሞች እና አጠቃላይ የተገዢነት አውቶሜሽን የደንብ ፍቺዎች።",
+    ruleCategory: "ምድብ",
+    ruleExpression: "የደንብ አገላለጽ",
+    ruleEnabled: "ነቅቷል",
   },
   account: {
     menu: "መለያ",

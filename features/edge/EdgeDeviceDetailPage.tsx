@@ -15,16 +15,21 @@ import {
 } from "@/lib/actions/operations";
 import { edgeGatewayHref, edgeListHref } from "@/features/edge/list-query";
 import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+} from "@/components/ds-next";
+import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { LifecycleAside } from "@/components/ui/LifecycleAside";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
-import { formatDate } from "@/lib/format";
+import { formatDate, titleCase } from "@/lib/format";
 import { edgeDeviceActions } from "@/lib/workflow";
 import { t, type Locale } from "@/lib/i18n";
 import { resolveOrganizationScope } from "@/lib/organization-scope.server";
@@ -84,113 +89,189 @@ export async function EdgeDeviceDetailPage({
     organizationId: orgScope || undefined,
     tab: "devices",
   });
+  const entityCode = row.deviceCode ?? deviceId.slice(0, 8);
+  const title = row.deviceCode ?? deviceId.slice(0, 8);
 
   return (
     <>
-      <PageHeader
-        locale={locale}
-        title={row.deviceCode ?? deviceId.slice(0, 8)}
-        status={row.status}
-        description={t(locale, "ops.edgeBody")}
-        breadcrumbLabels={{ [deviceId]: row.deviceCode ?? deviceId.slice(0, 8) }}
+      <DetailBreadcrumbBar
+        backHref={listHref}
+        parentLabel={t(locale, "nav.edgeGateways")}
+        currentLabel={title}
+        entityCode={entityCode}
+        ariaLabel={t(locale, "common.breadcrumb")}
       />
+
+      <DetailHeroCard
+        locale={locale}
+        icon="inventory"
+        ariaLabel={t(locale, "common.entitySummary")}
+        title={title}
+        subtitle={t(locale, "ops.edgeRegisterDeviceHint")}
+        status={row.status}
+        meta={[
+          {
+            id: "code",
+            label: t(locale, "ops.deviceCode"),
+            value: row.deviceCode,
+            icon: "uid",
+            mono: true,
+          },
+          {
+            id: "type",
+            label: t(locale, "ops.deviceType"),
+            value: row.type ? titleCase(row.type) : undefined,
+            icon: "line",
+          },
+          {
+            id: "facility",
+            label: t(locale, "common.facility"),
+            value: row.facilityId ? (
+              <Link href={`/facilities/${row.facilityId}`} className="ui-link font-mono">
+                {row.facilityId}
+              </Link>
+            ) : (
+              "—"
+            ),
+            icon: "facility",
+            mono: Boolean(row.facilityId),
+          },
+          {
+            id: "last-seen",
+            label: t(locale, "ops.lastSeen"),
+            value: formatDate(row.lastSeenAt, locale),
+            icon: "calendar",
+          },
+        ]}
+      />
+
       <DetailLayout
         main={
-          <DetailPanel title={t(locale, "detail.profile")}>
-            <DetailFieldGrid>
-              <DetailField
-                label={t(locale, "ops.deviceCode")}
-                value={row.deviceCode}
-                mono
-              />
-              <DetailField label={t(locale, "ops.deviceType")} value={row.type} />
-              <DetailField
-                label={t(locale, "common.facility")}
-                value={
-                  row.facilityId ? (
-                    <Link
-                      href={`/facilities/${row.facilityId}`}
-                      className="page-crumb-link font-mono"
-                    >
-                      {row.facilityId}
-                    </Link>
-                  ) : (
-                    "—"
-                  )
-                }
-              />
-              <DetailField
-                label={t(locale, "ops.gatewayCode")}
-                value={
-                  row.edgeGatewayId ? (
-                    <Link
-                      href={edgeGatewayHref(row.edgeGatewayId, orgScope || undefined)}
-                      className="page-crumb-link font-mono"
-                    >
-                      {row.edgeGatewayId}
-                    </Link>
-                  ) : (
-                    "—"
-                  )
-                }
-              />
-              <DetailField
-                label={t(locale, "ops.productionLineId")}
-                value={row.productionLineId ?? "—"}
-                mono={Boolean(row.productionLineId)}
-              />
-              <DetailField
-                label={t(locale, "ops.lastSeen")}
-                value={formatDate(row.lastSeenAt, locale)}
-              />
-            </DetailFieldGrid>
-            <p className="mt-4 text-sm">
-              <Link href={listHref} className="ui-link">
-                {t(locale, "ops.edgeBackToFleet")}
-              </Link>
-            </p>
-          </DetailPanel>
-        }
-        aside={
-          <LifecycleAside locale={locale} title={t(locale, "common.actions")}>
-            {canManage ? (
-              <>
-                <p className="mb-3 text-sm text-ink-soft">
-                  {t(locale, "ops.edgeKeyRotateHint")}
-                </p>
-                <MutationForm
-                  action={rotateDeviceKeyAction.bind(null, row.id, "edge")}
-                  locale={locale}
+          <DetailPanel
+            id="edge-device-overview"
+            title={t(locale, "detail.overview")}
+            tabLabel={t(locale, "detail.overview")}
+            tabIcon="overview"
+          >
+            <DetailOverviewSplit
+              overview={
+                <DetailOverviewCard
+                  title={t(locale, "detail.overview")}
+                  description={t(locale, "ops.edgeRegisterDeviceHint")}
+                  icon="inventory"
                 >
-                  <SubmitButton locale={locale} variant="secondary">
-                    {t(locale, "ops.rotateKey")}
-                  </SubmitButton>
-                </MutationForm>
-                {deviceActions.suspend ? (
-                  <MutationForm
-                    action={suspendDeviceAction.bind(null, row.id, "edge")}
-                    locale={locale}
-                  >
-                    <SubmitButton locale={locale} variant="secondary">
-                      {t(locale, "ops.suspend")}
-                    </SubmitButton>
-                  </MutationForm>
-                ) : null}
-                {deviceActions.revoke ? (
-                  <MutationForm
-                    action={revokeDeviceAction.bind(null, row.id, "edge")}
-                    locale={locale}
-                  >
-                    <SubmitButton locale={locale} variant="danger">
-                      {t(locale, "ops.revoke")}
-                    </SubmitButton>
-                  </MutationForm>
-                ) : null}
-              </>
-            ) : (
-              <p className="text-sm text-ink-soft">{t(locale, "ops.taxReadOnly")}</p>
-            )}
-          </LifecycleAside>
+                  <DetailFieldGrid>
+                    <DetailField
+                      icon="uid"
+                      label={t(locale, "ops.deviceCode")}
+                      value={row.deviceCode}
+                      mono
+                    />
+                    <DetailField
+                      icon="line"
+                      label={t(locale, "ops.deviceType")}
+                      value={row.type ? titleCase(row.type) : "—"}
+                    />
+                    <DetailField
+                      icon="facility"
+                      label={t(locale, "common.facility")}
+                      value={
+                        row.facilityId ? (
+                          <Link
+                            href={`/facilities/${row.facilityId}`}
+                            className="ui-link font-mono"
+                          >
+                            {row.facilityId}
+                          </Link>
+                        ) : (
+                          "—"
+                        )
+                      }
+                    />
+                    <DetailField
+                      icon="shield"
+                      label={t(locale, "ops.gatewayCode")}
+                      value={
+                        row.edgeGatewayId ? (
+                          <Link
+                            href={edgeGatewayHref(row.edgeGatewayId, orgScope || undefined)}
+                            className="ui-link font-mono"
+                          >
+                            {row.edgeGatewayId}
+                          </Link>
+                        ) : (
+                          "—"
+                        )
+                      }
+                    />
+                    <DetailField
+                      icon="line"
+                      label={t(locale, "ops.productionLineId")}
+                      value={row.productionLineId ?? "—"}
+                      mono={Boolean(row.productionLineId)}
+                    />
+                    <DetailField
+                      icon="calendar"
+                      label={t(locale, "ops.lastSeen")}
+                      value={formatDate(row.lastSeenAt, locale)}
+                    />
+                  </DetailFieldGrid>
+                </DetailOverviewCard>
+              }
+              lifecycle={
+                <DetailLifecyclePanel
+                  locale={locale}
+                  title={t(locale, "common.actions")}
+                  description={t(locale, "common.lifecycleHint")}
+                  status={row.status}
+                  statusMessage={
+                    <>
+                      {t(locale, "common.statusCurrently")}{" "}
+                      <strong>{titleCase(row.status ?? "")}</strong>
+                    </>
+                  }
+                >
+                  {canManage ? (
+                    <>
+                      <p className="mb-3 text-sm text-ink-soft">
+                        {t(locale, "ops.edgeKeyRotateHint")}
+                      </p>
+                      <MutationForm
+                        action={rotateDeviceKeyAction.bind(null, row.id, "edge")}
+                        locale={locale}
+                      >
+                        <SubmitButton locale={locale} variant="secondary">
+                          {t(locale, "ops.rotateKey")}
+                        </SubmitButton>
+                      </MutationForm>
+                      {deviceActions.suspend ? (
+                        <MutationForm
+                          action={suspendDeviceAction.bind(null, row.id, "edge")}
+                          locale={locale}
+                        >
+                          <SubmitButton locale={locale} variant="secondary">
+                            {t(locale, "ops.suspend")}
+                          </SubmitButton>
+                        </MutationForm>
+                      ) : null}
+                      {deviceActions.revoke ? (
+                        <MutationForm
+                          action={revokeDeviceAction.bind(null, row.id, "edge")}
+                          locale={locale}
+                        >
+                          <SubmitButton locale={locale} variant="danger">
+                            {t(locale, "ops.revoke")}
+                          </SubmitButton>
+                        </MutationForm>
+                      ) : null}
+                    </>
+                  ) : (
+                    <p className="text-sm text-ink-soft">{t(locale, "ops.taxReadOnly")}</p>
+                  )}
+                </DetailLifecyclePanel>
+              }
+            />
+          </DetailPanel>
         }
       />
     </>
