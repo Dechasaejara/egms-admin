@@ -348,7 +348,7 @@ html[data-theme="dark"] .agency-root[data-design-style] .agency-nav-item-child.a
 .agency-root[data-design-style] .agency-sidebar-foot {
   display: block;
   margin-top: auto;
-  padding: 0.75rem;
+  padding: 0.75rem 0.75rem 1rem;
   border-top: 1px solid var(--stitch-outline-variant);
 }
 
@@ -357,10 +357,11 @@ html[data-theme="dark"] .agency-root[data-design-style] .agency-nav-item-child.a
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  padding: 0.75rem;
+  padding: 0.85rem 0.9rem;
   border-radius: var(--stitch-radius-lg);
   background: var(--stitch-surface-container-low);
   border: 1px solid color-mix(in srgb, var(--stitch-outline-variant) 60%, transparent);
+  box-shadow: none;
 }
 
 .agency-root[data-design-style] .sidebar-foot-art {
@@ -458,18 +459,21 @@ html[data-theme="dark"] .agency-root[data-design-style] .agency-topbar {
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--stitch-on-surface-variant);
+  white-space: nowrap;
 }
 
-@media (min-width: 48rem) {
+@media (min-width: 56rem) {
   .agency-root[data-design-style] .egms-header-theme-label {
     display: inline;
   }
 
   .agency-root[data-design-style] .egms-header-theme-toggle {
-    width: auto;
+    width: auto !important;
     min-width: 2.25rem;
-    padding-inline: 0.625rem;
-    gap: 0.25rem;
+    max-width: none;
+    padding-inline: 0.7rem;
+    gap: 0.35rem;
+    flex-shrink: 0;
   }
 }
 
@@ -549,6 +553,8 @@ html[data-theme="dark"] .egms-overview-chip {
 .egms-overview-kpi-grid {
   display: grid;
   gap: 1rem;
+  align-items: stretch;
+  width: 100%;
 }
 
 @media (min-width: 80rem) {
@@ -558,21 +564,23 @@ html[data-theme="dark"] .egms-overview-chip {
 
   .egms-overview-hero {
     grid-column: span 5;
+    display: flex;
+    min-width: 0;
   }
 
   .egms-overview-mini-kpis {
-    grid-column: span 3;
-  }
-
-  .egms-overview-trend {
-    grid-column: span 4;
+    grid-column: span 7;
   }
 }
 
 .egms-overview-hero-card {
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 1rem;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
   padding: 1.25rem;
   border: 0;
   border-radius: var(--stitch-radius-lg);
@@ -583,6 +591,11 @@ html[data-theme="dark"] .egms-overview-chip {
   );
   color: var(--stitch-on-logo-blue);
   box-shadow: var(--stitch-shadow-sm);
+}
+
+.egms-overview-hero-inner {
+  flex: 1;
+  min-height: 0;
 }
 
 .egms-overview-hero-card a {
@@ -605,6 +618,12 @@ html[data-theme="dark"] .egms-overview-chip {
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.03em;
+}
+
+.egms-overview-hero-footer {
+  margin-top: auto;
+  display: grid;
+  gap: 0.75rem;
 }
 
 .egms-overview-hero-actions {
@@ -650,8 +669,18 @@ html[data-theme="dark"] .egms-overview-chip {
 @media (min-width: 80rem) {
   .egms-overview-mini-kpis--span {
     display: grid;
-    grid-column: span 3;
+    grid-column: span 7;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    width: 100%;
+    min-width: 0;
+    align-content: stretch;
+  }
+
+  .egms-overview-mini-wrap,
+  .egms-overview-mini-link,
+  .egms-overview-mini-kpi {
+    height: 100%;
   }
 }
 
@@ -747,6 +776,15 @@ html[data-theme="dark"] .egms-overview-panel {
 .egms-overview-lower-grid {
   display: grid;
   gap: 1rem;
+  width: 100%;
+}
+
+.egms-overview-registry-totals {
+  width: 100%;
+}
+
+.egms-overview-registry-totals .agency-kpi-widget-grid {
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
 }
 
 @media (min-width: 64rem) {
@@ -758,6 +796,7 @@ html[data-theme="dark"] .egms-overview-panel {
     grid-column: span 8;
     display: grid;
     gap: 1rem;
+    min-width: 0;
   }
 
   .egms-overview-lower-side {
@@ -765,6 +804,11 @@ html[data-theme="dark"] .egms-overview-panel {
     display: grid;
     gap: 1rem;
     align-content: start;
+    min-width: 0;
+  }
+
+  .egms-overview-lower-grid--solo .egms-overview-lower-main {
+    grid-column: 1 / -1;
   }
 }
 
@@ -848,28 +892,38 @@ html[data-theme="dark"] .egms-overview-panel {
 }
 
 .egms-overview-animate {
-  animation: egmsOverviewFadeUp 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: egmsOverviewFadeUp 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: var(--stagger, 0ms);
+  will-change: opacity, transform;
 }
 
 .egms-overview-row-animate,
 .egms-overview-bar-animate {
-  animation: egmsOverviewFadeUp 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: egmsOverviewFadeUp 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: var(--stagger, 0ms);
+  will-change: opacity, transform;
 }
 
 .egms-overview-chart-enter {
-  animation: egmsOverviewChartIn 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: egmsOverviewChartIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .egms-overview-ops-progress {
   transform-origin: left center;
 }
 
+.egms-overview-ops-progress .agency-progress-fill,
+.egms-overview-ops-progress [data-progress-fill],
+.egms-overview-ops-progress .agency-progress-indicator-fill {
+  transform-origin: left center;
+  animation: egmsOverviewBarGrow 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--stagger, 0ms);
+}
+
 @keyframes egmsOverviewFadeUp {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -886,11 +940,23 @@ html[data-theme="dark"] .egms-overview-panel {
   }
 }
 
+@keyframes egmsOverviewBarGrow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .egms-overview-animate,
   .egms-overview-row-animate,
   .egms-overview-bar-animate,
-  .egms-overview-chart-enter {
+  .egms-overview-chart-enter,
+  .egms-overview-ops-progress .agency-progress-fill,
+  .egms-overview-ops-progress [data-progress-fill],
+  .egms-overview-ops-progress .agency-progress-indicator-fill {
     animation: none !important;
   }
 }

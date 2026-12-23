@@ -92,16 +92,21 @@ type RouteHint = {
 };
 
 const ROUTES: RouteHint[] = [
-  { test: /stamp.?order|order/i, href: "/stamps/orders", icon: "stamp" },
-  { test: /stamp|inventory|uid|exception|return/i, href: "/inventory", icon: "inventory" },
+  { test: /stamp.?order/i, href: "/stamps/orders", icon: "stamp" },
+  { test: /uid.?polic/i, href: "/uid-policies", icon: "uid" },
+  { test: /organi[sz]ation|\borgs?\b/i, href: "/organizations", icon: "org" },
+  { test: /facilit/i, href: "/facilities", icon: "facility" },
+  { test: /product|catalog/i, href: "/catalog", icon: "product" },
+  { test: /license/i, href: "/licenses", icon: "license" },
+  { test: /stamp|inventory|exception|return/i, href: "/inventory", icon: "inventory" },
+  { test: /session/i, href: "/users", icon: "users" },
   { test: /user|member|account/i, href: "/users", icon: "users" },
   { test: /verif|scan|suspicious/i, href: "/audit", icon: "audit" },
   { test: /audit|event/i, href: "/audit", icon: "audit" },
   { test: /job|schedule/i, href: "/jobs", icon: "report" },
   { test: /role|permission/i, href: "/roles", icon: "users" },
-  { test: /audit/i, href: "/audit", icon: "audit" },
   { test: /flag/i, href: "/feature-flags", icon: "uid" },
-  { test: /config/i, href: "/system-config", icon: "audit" },
+  { test: /config/i, href: "/system-config", icon: "settings" },
   { test: /provider|external/i, href: "/providers", icon: "ref" },
   { test: /workflow/i, href: "/workflows", icon: "line" },
   { test: /template|notif/i, href: "/templates", icon: "ref" },
@@ -162,8 +167,9 @@ function looksLikeStatusMap(items: { name: string; value: number }[]) {
   return statusLike / items.length >= 0.5;
 }
 
-function routeFor(key: string): Pick<DashboardMetric, "href" | "icon"> {
-  const match = ROUTES.find((route) => route.test.test(key));
+function routeFor(key: string, path = ""): Pick<DashboardMetric, "href" | "icon"> {
+  const haystack = `${path} ${key}`.trim();
+  const match = ROUTES.find((route) => route.test.test(haystack));
   return { href: match?.href, icon: match?.icon ?? "overview" };
 }
 
@@ -219,7 +225,7 @@ export function normalizeAdminDashboard(payload: AdminDashboard): DashboardModel
     const id = path || key;
     if (seenMetrics.has(id)) return;
     seenMetrics.add(id);
-    const route = routeFor(key);
+    const route = routeFor(key, path);
     metrics.push({
       id,
       key,
@@ -337,15 +343,20 @@ export function normalizeAdminDashboard(payload: AdminDashboard): DashboardModel
   };
 }
 
+export function humanizeDashboardKey(key: string) {
+  return key
+    .replace(/ByStatus$/i, "")
+    .replace(/(Counts?|Totals?|Summary|Breakdown|Metrics?)$/i, "")
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+    .replace(/\bby(?=(outcome|status|type|category|domain)\b)/gi, "by ")
+    .replace(/[._-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function dashboardFieldLabel(key: string) {
-  return titleCase(
-    key
-      .replace(/ByStatus$/i, "")
-      .replace(/(Counts?|Totals?|Summary|Breakdown|Metrics?)$/i, "")
-      .replace(/([a-z])([A-Z])/g, "$1 $2")
-      .replace(/[._-]+/g, " ")
-      .trim() || key,
-  );
+  return titleCase(humanizeDashboardKey(key) || key);
 }
 
 export function mergeGatewayHealth(

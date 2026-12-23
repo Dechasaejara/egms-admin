@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Locale } from "@/lib/i18n";
 
-const DEFAULT_DURATION_MS = 520;
+const DEFAULT_DURATION_MS = 500;
 
 export function easeOutCubic(t: number) {
   const clamped = Math.min(1, Math.max(0, t));

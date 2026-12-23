@@ -17,6 +17,7 @@ import {
   CardTitle,
 } from "@dechasaejara/react";
 import type { AnalyticsTrend } from "@/lib/api/types";
+import { evenlySpacedTicks } from "@/features/overview/chart-ticks";
 import { formatQty } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -34,6 +35,10 @@ export function DashboardHeroTrendChart({
 }) {
   const data = trend.points.map((point) => ({ date: point.date, value: point.value }));
   const hasData = data.some((row) => row.value > 0);
+  const xTicks = evenlySpacedTicks(
+    data.map((row) => row.date),
+    data.length > 14 ? 7 : 6,
+  );
   const [animate, setAnimate] = useState(false);
 
   useEffect(() => {
@@ -81,6 +86,9 @@ export function DashboardHeroTrendChart({
               />
               <XAxis
                 dataKey="date"
+                ticks={xTicks}
+                interval={0}
+                minTickGap={28}
                 tick={{
                   fill: "var(--foreground-muted, var(--agency-color-muted))",
                   fontSize: 11,

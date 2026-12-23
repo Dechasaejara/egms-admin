@@ -22,7 +22,7 @@ export function OverviewStampOperations({
   operations: OverviewStampOperation[];
   total: number;
 }) {
-  if (operations.length === 0) return null;
+  if (operations.length === 0 || total <= 0) return null;
 
   return (
     <Card

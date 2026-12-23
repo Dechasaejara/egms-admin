@@ -171,7 +171,7 @@ function RemainingMetrics({
     <Card
       variant="outlined"
       padding="md"
-      className="egms-overview-animate"
+      className="egms-overview-animate egms-overview-registry-totals"
       style={{ ["--stagger" as string]: "420ms" }}
     >
       <CardHeader>
@@ -179,15 +179,34 @@ function RemainingMetrics({
         <CardDescription>{t(locale, "overview.totalsDescription")}</CardDescription>
       </CardHeader>
       <KpiWidgetGrid>
-        {metrics.map((metric) => (
-          <KpiWidget
-            key={metric.id}
-            label={dashboardMetricTitle(locale, metric)}
-            value={<AnimatedCounter value={metric.value} locale={locale} />}
-            icon={<NavIcon name={metric.icon} />}
-            tone={metric.queue ? "warning" : "primary"}
-          />
-        ))}
+        {metrics.map((metric, index) => {
+          const body = (
+            <KpiWidget
+              label={dashboardMetricTitle(locale, metric)}
+              value={<AnimatedCounter value={metric.value} locale={locale} />}
+              icon={<NavIcon name={metric.icon} />}
+              tone={metric.queue ? "warning" : "primary"}
+            />
+          );
+          return metric.href ? (
+            <Link
+              key={metric.id}
+              href={metric.href}
+              className="egms-overview-mini-link egms-overview-animate"
+              style={{ ["--stagger" as string]: `${440 + index * 40}ms` }}
+            >
+              {body}
+            </Link>
+          ) : (
+            <div
+              key={metric.id}
+              className="egms-overview-animate"
+              style={{ ["--stagger" as string]: `${440 + index * 40}ms` }}
+            >
+              {body}
+            </div>
+          );
+        })}
       </KpiWidgetGrid>
     </Card>
   );
@@ -211,14 +230,27 @@ export function OverviewLowerSummary({
 
   if (!hasContent) return null;
 
+  const hasLowerSplit =
+    layout.showRegistry ||
+    layout.showSystemStatus ||
+    layout.extras.activeSessions !== undefined ||
+    layout.extras.auditEvents !== undefined;
+
   return (
     <Stack gap="lg" className="egms-overview-lower">
-      <div className="egms-overview-lower-grid">
+      <RemainingMetrics locale={locale} metrics={layout.remainingMetrics} />
+      {hasLowerSplit ? (
+      <div
+        className={
+          layout.showRegistry || layout.showSystemStatus
+            ? "egms-overview-lower-grid"
+            : "egms-overview-lower-grid egms-overview-lower-grid--solo"
+        }
+      >
         <div className="egms-overview-lower-main">
           {layout.showRegistry ? (
             <OverviewRegistryCard locale={locale} extras={layout.extras} />
           ) : null}
-          <RemainingMetrics locale={locale} metrics={layout.remainingMetrics} />
         </div>
         <div className="egms-overview-lower-side">
           {layout.showSystemStatus ? (
@@ -236,6 +268,7 @@ export function OverviewLowerSummary({
           <OverviewActivityCard locale={locale} extras={layout.extras} />
         </div>
       </div>
+      ) : null}
       {hasCharts ? (
         <Card
           variant="outlined"

@@ -16,7 +16,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { statusLabel, t, type Locale } from "@/lib/i18n";
+import { t, type Locale } from "@/lib/i18n";
+import { dashboardOutcomeLabel } from "@/lib/dashboard-labels";
 import { DashboardSection } from "@/features/overview/DashboardSection";
 import { Card, Surface } from "@/components/ui/Card";
 import { GridCol, PageGrid } from "@/components/ui/LayoutGrid";
@@ -85,7 +86,7 @@ function BreakdownList({ locale, items }: { locale: Locale; items: ChartItem[] }
             className="dashboard-swatch"
             style={{ background: CHART_COLORS[index % CHART_COLORS.length] }}
           />
-          <span>{statusLabel(locale, item.name)}</span>
+          <span>{dashboardOutcomeLabel(locale, item.name)}</span>
           <span className="font-mono">{item.value}</span>
         </li>
       ))}
@@ -96,7 +97,7 @@ function BreakdownList({ locale, items }: { locale: Locale; items: ChartItem[] }
 function labeledItems(locale: Locale, items: ChartItem[]) {
   return items.map((item) => ({
     ...item,
-    label: statusLabel(locale, item.name),
+    label: dashboardOutcomeLabel(locale, item.name),
   }));
 }
 

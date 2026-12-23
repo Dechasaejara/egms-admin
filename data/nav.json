@@ -136,7 +136,7 @@
     {
       "id": "factory",
       "labelKey": "nav.factory",
-      "icon": "line",
+      "icon": "facility",
       "fieldOfficerExcluded": true,
       "children": [
         {
@@ -354,7 +354,7 @@
     {
       "id": "system",
       "labelKey": "nav.system",
-      "icon": "line",
+      "icon": "settings",
       "adminOnly": true,
       "children": [
         {

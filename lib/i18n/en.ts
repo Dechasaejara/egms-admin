@@ -911,6 +911,7 @@ export const en = {
       stampOrdersByStatus: "Stamp orders by status",
       stampOrdersByStatusDesc: "Stamp orders grouped by workflow status.",
     },
+    byOutcome: "By outcome",
     byStatus: "By status",
     queues: "Review queues",
     breakdown: "Status mix",

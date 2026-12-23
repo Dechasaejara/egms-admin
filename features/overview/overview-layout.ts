@@ -59,9 +59,22 @@ function sumRecordCounts(value: unknown): number {
   return total;
 }
 
+function metricMatches(metric: DashboardMetric, pattern: RegExp) {
+  return pattern.test(metric.key) || pattern.test(metric.id);
+}
+
 function metricTotal(metrics: DashboardMetric[], pattern: RegExp) {
   return metrics
-    .filter((metric) => pattern.test(metric.key) || pattern.test(metric.id))
+    .filter((metric) => metricMatches(metric, pattern))
+    .reduce((sum, metric) => sum + Math.max(0, metric.value), 0);
+}
+
+function metricTotalByHref(
+  metrics: DashboardMetric[],
+  hrefTest: (href: string) => boolean,
+) {
+  return metrics
+    .filter((metric) => Boolean(metric.href) && hrefTest(metric.href!))
     .reduce((sum, metric) => sum + Math.max(0, metric.value), 0);
 }
 
@@ -76,17 +89,23 @@ export function stampOperationsFromDashboard(
   );
   const inventory =
     inventoryFromRows ||
-    metricTotal(metrics, /stamp.?inventory/i) ||
+    metricTotal(metrics, /stamp.?inventory|(^|[.\/_-])inventory([.\/_-]|$)|^stamps$/i) ||
+    metricTotalByHref(
+      metrics,
+      (href) => href.startsWith("/inventory") && !href.includes("view=returns"),
+    ) ||
     sumRecordCounts(payload.stampInventory);
 
   const orders =
     metricTotal(metrics, /stamp.?order/i) ||
+    metricTotalByHref(metrics, (href) => href.includes("/stamps/orders")) ||
     asFiniteNumber(payload.stampOrders) ||
     sumRecordCounts(payload.stampOrders) ||
     0;
 
   const returns =
     metricTotal(metrics, /stamp.?return|inventory.?exception/i) ||
+    metricTotalByHref(metrics, (href) => href.includes("view=returns")) ||
     asFiniteNumber(payload.stampReturns) ||
     sumRecordCounts(payload.stampReturns) ||
     0;
@@ -120,6 +139,20 @@ export function stampOperationsFromDomainTotals(
   }));
 }
 
+export function stampOperationsTotal(operations: OverviewStampOperation[]) {
+  return operations.reduce((sum, row) => sum + row.count, 0);
+}
+
+/** Prefer live ops; if a candidate is empty while fallback has counts, keep fallback. */
+export function preferLiveStampOperations(
+  preferred: OverviewStampOperation[],
+  fallback: OverviewStampOperation[],
+) {
+  if (stampOperationsTotal(preferred) > 0) return preferred;
+  if (stampOperationsTotal(fallback) > 0) return fallback;
+  return preferred;
+}
+
 export function buildOverviewLayout({
   model,
   extras,
@@ -136,17 +169,12 @@ export function buildOverviewLayout({
   const hero = ordered[0];
   const miniMetrics = ordered.slice(1, 5);
   const remainingMetrics = ordered.slice(5);
-  const stampOperationsTotal = stampOperations.reduce(
-    (sum, row) => sum + row.count,
-    0,
-  );
-
   return {
     hero,
     miniMetrics,
     remainingMetrics,
     stampOperations,
-    stampOperationsTotal,
+    stampOperationsTotal: stampOperationsTotal(stampOperations),
     series: model.series,
     healthStatus: model.healthStatus,
     healthItems: model.healthItems,

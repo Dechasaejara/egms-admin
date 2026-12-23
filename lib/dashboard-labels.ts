@@ -39,6 +39,7 @@ const DOMAIN_LABEL: Record<string, string> = {
   auditlast24hours: "overview.audit24h",
   audit: "overview.audit24h",
   bystatus: "overview.byStatus",
+  byoutcome: "overview.byOutcome",
   failedbatches: "overview.failedBatches",
   products: "overview.products",
   facilities: "overview.facilities",
@@ -127,7 +128,15 @@ function leafLabel(locale: Locale, leaf: string) {
   if (mapped) return mapped;
   const labeled = statusLabel(locale, leaf);
   if (labeled !== leaf) return labeled;
-  return titleCase(leaf.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[._-]+/g, " "));
+  return titleCase(
+    leaf
+      .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+      .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+      .replace(/\bby(?=(outcome|status|type|category|domain)\b)/gi, "by ")
+      .replace(/[._-]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim(),
+  );
 }
 
 /** Strip envelope segments so titles follow backend entity keys (users, organizations, …). */
@@ -169,8 +178,12 @@ export function dashboardMetricTitle(
   const parts = normalized.split(".").filter(Boolean);
 
   if (parts.length >= 2) {
+    const tail = parts.slice(1);
+    if (tail.length === 1 && /^(total|count|value|summary)$/i.test(tail[0])) {
+      return dashboardDomainLabel(locale, parts[0]);
+    }
     const domain = dashboardDomainLabel(locale, parts[0]);
-    return `${domain} · ${parts.slice(1).map((part) => leafLabel(locale, part)).join(" · ")}`;
+    return `${domain} · ${tail.map((part) => leafLabel(locale, part)).join(" · ")}`;
   }
 
   const compact = compactKey(normalized || path);
@@ -269,5 +282,5 @@ export function dashboardSeriesHeroPriority(series: Pick<DashboardSeries, "id" |
 export function dashboardOutcomeLabel(locale: Locale, key: string) {
   const labeled = statusLabel(locale, key);
   if (labeled !== key) return labeled;
-  return titleCase(key.replace(/[._-]+/g, " "));
+  return leafLabel(locale, key);
 }

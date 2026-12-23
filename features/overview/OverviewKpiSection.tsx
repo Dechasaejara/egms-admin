@@ -31,21 +31,25 @@ function HeroKpiCard({
       <p className="egms-overview-hero-value">
         <AnimatedCounter value={metric.value} locale={locale} />
       </p>
-      {metric.href ? (
-        <div className="egms-overview-hero-actions">
-          <Button
-            asChild
-            size="sm"
-            variant="secondary"
-            className="egms-overview-hero-action-btn"
-          >
-            <Link href={metric.href}>
-              <NavIcon name={metric.icon} />
-              <span>{t(locale, "overview.viewAll")}</span>
-            </Link>
-          </Button>
-        </div>
-      ) : null}
+      <div className="egms-overview-hero-footer">
+        {metric.href ? (
+          <div className="egms-overview-hero-actions">
+            <Button
+              asChild
+              size="sm"
+              variant="secondary"
+              className="egms-overview-hero-action-btn"
+            >
+              <Link href={metric.href}>
+                <NavIcon name={metric.icon} />
+                <span>{t(locale, "overview.viewAll")}</span>
+              </Link>
+            </Button>
+          </div>
+        ) : (
+          <p className="egms-overview-hero-label">{t(locale, "overview.kpiLiveBadge")}</p>
+        )}
+      </div>
     </Stack>
   );
 
