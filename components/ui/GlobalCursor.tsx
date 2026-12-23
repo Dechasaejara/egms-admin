@@ -58,6 +58,30 @@ export function GlobalCursor() {
   }, []);
 
   useEffect(() => {
+    const el = rootRef.current;
+    if (!enabled || !el) return;
+
+    if (typeof el.showPopover !== "function") {
+      el.removeAttribute("popover");
+      return;
+    }
+
+    try {
+      if (!el.matches(":popover-open")) el.showPopover();
+    } catch {
+      el.removeAttribute("popover");
+    }
+
+    return () => {
+      try {
+        if (el.matches(":popover-open")) el.hidePopover();
+      } catch {
+        /* ignore */
+      }
+    };
+  }, [enabled, portalHost]);
+
+  useEffect(() => {
     if (!enabled) return;
 
     document.documentElement.classList.add("egms-cursor-on");
@@ -167,7 +191,7 @@ export function GlobalCursor() {
   if (!enabled || !portalHost) return null;
 
   return createPortal(
-    <div ref={rootRef} className="egms-cursor" aria-hidden>
+    <div ref={rootRef} className="egms-cursor" popover="manual" aria-hidden>
       <div ref={trailRef} className="egms-cursor-trail">
         {Array.from({ length: 8 }, (_, i) => (
           <span key={i} className="egms-cursor-spark" />

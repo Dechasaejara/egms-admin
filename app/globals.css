@@ -182,9 +182,10 @@
   --header-control-size: 2.25rem;
   --dropdown-panel-max-height: min(70vh, 32rem);
 
-  /* App “top” layer — reusable dropdowns must paint above stacked cards/toolbars (overflow still clips; portal fixes that). */
+  /* App “top” layer — reusable dropdowns must paint above stacked cards/toolbars (overflow still clips; portal fixes that).
+     LightningCSS rewrites large integers in custom properties (2147483647 → 2147480000). Keep overlay
+     z-index values that must beat portaled Select menus as plain `z-index` literals, not tokens. */
   --z-dropdown: 2147483647;
-  /* Above portaled dropdowns; native dialog top-layer still wins — cursor hides while dialog[open]. */
   --z-cursor: 2147483647;
   --z-header-popover: 45;
   --z-overlay: 50;
@@ -10712,9 +10713,30 @@ html.egms-cursor-on.egms-cursor-modal-open .egms-cursor {
 .egms-cursor {
   position: fixed;
   inset: 0;
-  z-index: var(--z-cursor);
+  /* Literal beats LightningCSS token truncation and .agency-select-popover--portal (2147483646). */
+  z-index: 2147483647;
   pointer-events: none;
   overflow: hidden;
+}
+
+/* Top-layer fallback so portaled menus, sticky/isolation shells, and backdrop-filter
+   stacking contexts cannot paint over the cursor. UA popover chrome is reset. */
+.egms-cursor[popover] {
+  inset: 0;
+  margin: 0;
+  border: none;
+  padding: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  color: inherit;
+  background: transparent;
+  overflow: hidden;
+}
+
+.egms-cursor[popover]:popover-open {
+  display: block;
 }
 
 .egms-cursor-dot,
