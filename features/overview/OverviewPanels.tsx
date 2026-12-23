@@ -4,6 +4,7 @@ import { DashboardHeroTrendChart } from "@/features/overview/DashboardHeroTrendC
 import { loadOverviewHeroTrend } from "@/features/overview/overview-analytics";
 import {
   buildOverviewLayout,
+  preferLiveStampOperations,
   stampOperationsFromDashboard,
   stampOperationsFromDomainTotals,
 } from "@/features/overview/overview-layout";
@@ -79,9 +80,12 @@ async function AdminOverviewDashboard({ // pragma: allowlist secret
         organizationId,
         domain: "inventory",
       });
-      stampOperations = stampOperationsFromDomainTotals(
-        stampModel.domainTotals,
-        organizationId,
+      stampOperations = preferLiveStampOperations(
+        stampOperationsFromDomainTotals(
+          stampModel.domainTotals,
+          organizationId,
+        ),
+        stampOperations,
       );
     } catch {
       /* keep national dashboard-derived stamp ops */

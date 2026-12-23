@@ -904,6 +904,7 @@ export const am: Messages = {
       stampOrdersByStatus: "የESTAMP ትዕዛዞች በሁኔታ",
       stampOrdersByStatusDesc: "የESTAMP ትዕዛዞች በሥራ ፍሰት ሁኔታ።",
     },
+    byOutcome: "በውጤት",
     byStatus: "በሁኔታ",
     queues: "የግምገማ ወረፋዎች",
     breakdown: "የሁኔታ ክፍፍል",

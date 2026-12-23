@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildOverviewLayout,
+  preferLiveStampOperations,
   stampOperationsFromDashboard,
   stampOperationsFromDomainTotals,
 } from "@/features/overview/overview-layout";
@@ -128,5 +129,50 @@ describe("buildOverviewLayout", () => {
     expect(layout.showSystemStatus).toBe(true);
     expect(layout.stampOperationsTotal).toBe(2);
     expect(layout.series).toHaveLength(1);
+  });
+});
+
+describe("preferLiveStampOperations", () => {
+  it("keeps dashboard-derived counts when org-scoped totals are zero", () => {
+    const fallback = stampOperationsFromDashboard(
+      { stampInventory: { ISSUED: 100 }, stampOrders: 20, stampReturns: 5 },
+      [],
+      "all",
+    );
+    const preferred = stampOperationsFromDomainTotals(
+      { inventory: 0, orders: 0, returns: 0 },
+      "org-1",
+    );
+    const merged = preferLiveStampOperations(preferred, fallback);
+    expect(merged.map((row) => row.count)).toEqual([100, 20, 5]);
+  });
+});
+
+describe("stampOperationsFromDashboard nested inventory", () => {
+  it("sums byStatus nested inventory maps", () => {
+    const ops = stampOperationsFromDashboard(
+      { stampInventory: { byStatus: { ISSUED: 40, AFFIXED: 10 } } },
+      [],
+      "all",
+    );
+    expect(ops[0]?.count).toBe(50);
+  });
+
+  it("uses metric href fallbacks for stamp orders", () => {
+    const ops = stampOperationsFromDashboard(
+      {},
+      [
+        {
+          id: "orders.total",
+          key: "total",
+          value: 1906,
+          icon: "stamp",
+          queue: false,
+          href: "/stamps/orders",
+        },
+      ],
+      "all",
+    );
+    expect(ops[1]?.count).toBe(1906);
   });
 });
