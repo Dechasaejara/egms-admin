@@ -1,5 +1,7 @@
 import "server-only";
 
+import Link from "next/link";
+
 import type { AuthUser, UidPolicy } from "@/lib/api/types";
 import { UidPolicyWizard } from "@/features/uid-policies/components/UidPolicyWizard";
 import { canApproveUid, canCreateUid, canReadUid } from "@/lib/auth/permissions";
@@ -11,7 +13,7 @@ import {
   DetailBreadcrumbBar,
   DetailHeroCard,
   DetailSummaryStrip,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { formatDate } from "@/lib/format";
@@ -81,6 +83,7 @@ export async function UidPolicyDetailPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/uid-policies"
         parentLabel={t(locale, "uid.title")}
         currentLabel={title}

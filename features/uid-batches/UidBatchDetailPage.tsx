@@ -20,7 +20,7 @@ import {
   DetailOverviewSplit,
   DetailSummaryStrip,
   DetailTabTableCard,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import { ButtonLink } from "@/components/ui/Button";
 import { DataGrid } from "@/components/ui/DataGrid";
 import {
@@ -127,6 +127,7 @@ export async function UidBatchDetailPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/uid-batches"
         parentLabel={t(locale, "nav.uidBatches")}
         currentLabel={t(locale, "uid.generationJob")}

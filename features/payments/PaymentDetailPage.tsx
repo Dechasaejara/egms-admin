@@ -1,5 +1,7 @@
 import "server-only";
 
+import Link from "next/link";
+
 import { notFound } from "next/navigation";
 import {
   findAdminPaymentForFeature,
@@ -17,7 +19,7 @@ import {
   DetailOverviewSplit,
   DetailSummaryStrip,
   DetailTabTableCard,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import { DataGrid } from "@/components/ui/DataGrid";
 import {
   DetailField,
@@ -101,6 +103,7 @@ export async function PaymentDetailPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/payments"
         parentLabel={t(locale, "nav.payments")}
         currentLabel={periodLabel}

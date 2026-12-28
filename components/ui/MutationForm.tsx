@@ -1,6 +1,11 @@
 "use client";
 
 import {
+  ActionFeedback,
+  MutationReveal,
+  FormErrors,
+} from "@dechasaejara/react";
+import {
   useActionState,
   useEffect,
   useLayoutEffect,
@@ -13,8 +18,7 @@ import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
 import type { ActionState } from "@/lib/actions/state";
 import { useFormModal } from "@/components/ui/CreateModal";
-import { ActionFeedback } from "@/components/ui/ActionFeedback";
-import { MutationReveal } from "@/components/ui/MutationReveal";
+
 import {
   Button,
   ButtonLink,
@@ -23,12 +27,17 @@ import {
   type ButtonTone,
   type ButtonVariant,
 } from "@/components/ui/Button";
-import { FormErrors } from "@dechasaejara/react";
+
 import {
   runClientFormValidation,
   type ClientFormValidatorKey,
 } from "@/lib/validation/client-forms";
 import { useWritesFrozen } from "@/components/platform/PlatformMode";
+import {
+  actionFeedbackError,
+  actionFeedbackSuccess,
+} from "@/components/ui/useActionToast";
+import { formatDate } from "@/lib/format";
 import { t, type Locale, type MessageKey } from "@/lib/i18n";
 
 export function MutationForm({
@@ -119,10 +128,15 @@ export function MutationForm({
       <ActionFeedback
         locale={locale}
         pending={pending}
-        state={state}
-        successMessage={
-          successMessage ?? (successKey ? t(locale, successKey) : undefined)
-        }
+        state={{
+          ok: state.ok,
+          error: actionFeedbackError(locale, state),
+        }}
+        successMessage={actionFeedbackSuccess(
+          locale,
+          state,
+          successMessage ?? (successKey ? t(locale, successKey) : undefined),
+        )}
         pendingMessage={pendingMessage}
       />
       {state.reveal ? (
@@ -130,9 +144,16 @@ export function MutationForm({
           locale={locale}
           value={state.reveal}
           expiresAt={state.revealExpiresAt}
-          hintKey={
+          expiresLabel={
+            state.revealExpiresAt
+              ? t(locale, "users.temporaryPasswordExpires", {
+                  when: formatDate(state.revealExpiresAt, locale),
+                })
+              : undefined
+          }
+          hint={
             state.revealKind === "temporaryPassword"
-              ? "users.temporaryPasswordHint"
+              ? t(locale, "users.temporaryPasswordHint")
               : undefined
           }
         />

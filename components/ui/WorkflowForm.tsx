@@ -3,8 +3,12 @@
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ActionState } from "@/lib/actions/state";
-import { ActionFeedback } from "@/components/ui/ActionFeedback";
+import { ActionFeedback } from "@dechasaejara/react";
 import { Button, type ButtonAppearance, type ButtonVariant } from "@/components/ui/Button";
+import {
+  actionFeedbackError,
+  actionFeedbackSuccess,
+} from "@/components/ui/useActionToast";
 import { t, type Locale } from "@/lib/i18n";
 
 export function WorkflowForm({
@@ -81,10 +85,15 @@ export function WorkflowForm({
       <ActionFeedback
         locale={locale}
         pending={pending}
-        state={state}
-        successMessage={
-          successMessage ?? t(locale, "toast.actionCompleted", { action: label })
-        }
+        state={{
+          ok: state.ok,
+          error: actionFeedbackError(locale, state),
+        }}
+        successMessage={actionFeedbackSuccess(
+          locale,
+          state,
+          successMessage ?? t(locale, "toast.actionCompleted", { action: label }),
+        )}
         pendingMessage={pendingMessage}
       />
     </form>

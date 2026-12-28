@@ -1,12 +1,15 @@
 "use client";
 
+import {
+  DateField,
+  EntityCheckboxList,
+} from "@dechasaejara/react";
 import { useMemo, useState } from "react";
 import { Field } from "@/components/ui/Bilingual";
 import { TextArea, TextField } from "@/components/ui/TextField";
 import type { ActionState } from "@/lib/actions/state";
 import { DropdownField } from "@/components/ui/Dropdown";
-import { DateField } from "@/components/ui/DateField";
-import { EntityCheckboxList } from "@/components/ui/EntityCheckboxList";
+
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { SwitchField } from "@/components/ui/SwitchField";
 import type { Broadcast, BroadcastOptions, Organization, ScheduleWindow } from "@/lib/api/types";
@@ -265,6 +268,7 @@ export function BroadcastForm({
             locale={locale}
             name="organizationIds"
             label={t(locale, "platform.organizationIds")}
+            emptyLabel={t(locale, "licenses.noLinkedOptions")}
             selected={broadcast?.organizationIds}
             options={organizations.map((org) => ({
               value: org.id,

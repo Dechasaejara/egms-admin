@@ -1,10 +1,20 @@
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import {
-  DETAIL_TAB_EVENT,
-  selectDetailTab,
-} from "@/components/ds-next/select-detail-tab";
+import { pathToFileURL } from "node:url";
+
+const tabModule = await import(
+  pathToFileURL(
+    resolve(
+      __dirname,
+      "../../../node_modules/@dechasaejara/react/dist/esm/admin-ui/select-detail-tab.js", // pragma: allowlist secret
+    ),
+  ).href
+);
+const { DETAIL_TAB_EVENT, selectDetailTab } = tabModule as {
+  DETAIL_TAB_EVENT: string;
+  selectDetailTab: (tabId: string) => void;
+};
 
 describe("selectDetailTab", () => {
   it("exposes the shared tab-select event name", () => {

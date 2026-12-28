@@ -7,7 +7,7 @@ import {
   MODAL_FORM_GRID_CLASS,
 } from "@/components/ui/FormGrid";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
-import { lifecycleFormClass } from "@/components/ui/LifecycleAside";
+import { lifecycleFormClass } from "@dechasaejara/react";
 import { t, type Locale } from "@/lib/i18n";
 
 export function ReclassifyPrinterForm({

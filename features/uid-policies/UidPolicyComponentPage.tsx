@@ -10,7 +10,7 @@ import {
   DetailBreadcrumbBar,
   DetailHeroCard,
   DetailOverviewCard,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import { BilingualName } from "@/components/ui/Bilingual";
 import {
   DetailField,
@@ -94,6 +94,7 @@ export async function UidPolicyComponentPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref={`/uid-policies/${policyId}`}
         parentLabel={policyTitle}
         currentLabel={currentLabel}

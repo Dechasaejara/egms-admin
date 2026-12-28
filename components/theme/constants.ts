@@ -46,5 +46,10 @@ export const DESIGN_STYLE_LABEL_KEYS: Record<DesignStyle, string> = {
   glassmorphism: "common.theme.shellStyles.glassmorphism",
   neumorphism: "common.theme.shellStyles.neumorphism",
   neobrutalism: "common.theme.shellStyles.neobrutalism",
+  clay: "common.theme.shellStyles.clay",
   bento: "common.theme.shellStyles.bento",
+  editorial: "common.theme.shellStyles.editorial",
+  dense: "common.theme.shellStyles.dense",
+  y2k: "common.theme.shellStyles.y2k",
+  aurora: "common.theme.shellStyles.aurora",
 };

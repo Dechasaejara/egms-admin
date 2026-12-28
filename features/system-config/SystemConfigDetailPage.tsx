@@ -1,5 +1,7 @@
 import "server-only";
 
+import Link from "next/link";
+
 import { notFound } from "next/navigation";
 import type { AuthUser, ConfigRevision, SystemConfig } from "@/lib/api/types";
 import { hasAdminSystem } from "@/lib/auth/permissions";
@@ -14,7 +16,7 @@ import {
   DetailHeroCard,
   DetailOverviewCard,
   DetailSummaryStrip,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import { DataGrid } from "@/components/ui/DataGrid";
 import {
   DetailField,
@@ -102,6 +104,7 @@ export async function SystemConfigDetailPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/system-config"
         parentLabel={t(locale, "nav.systemConfig")}
         currentLabel={key}

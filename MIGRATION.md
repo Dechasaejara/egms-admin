@@ -144,7 +144,7 @@ Skill: `egms-admin-foundation` (upgrade + foundation alignment, not greenfield s
 - [x] Single-domain `lib/api/*` merged into `features/<domain>/api.ts` (shared transport + multi-consumer clients remain under `lib/api/`: `client`, `types`, envelope/error helpers, `organizations`, `facilities`, `products`, `stamps`, `uid`, `admin`, `platform`, `reference`, …)
 - [x] Single-domain root `lib/` helpers moved into owning features (stamp/uid cross-cutting helpers stay in `lib/` for now)
 - [ ] Thin or remove Crown / bridge CSS (dedicated DS cleanup slice) — files still live via `app/globals.css`; unused selector prune deferred to DS slice
-- **Intentionally kept under `components/`:** `ds-next/`, `ui/`, `layout/`, `theme/`, `auth/`, `WebVitals.tsx`, `platform/PlatformMode.tsx`, `forms/GeoCascade.tsx`, `forms/ChangePasswordForm.tsx`
+- **Intentionally kept under `components/`:** `ds-next/tokens.css`, `ui/`, `layout/`, `theme/`, `auth/`, `WebVitals.tsx`, `platform/PlatformMode.tsx`, `forms/GeoCascade.tsx`, `forms/ChangePasswordForm.tsx`
 
 ---
 

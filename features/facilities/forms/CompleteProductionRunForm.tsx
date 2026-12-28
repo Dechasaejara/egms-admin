@@ -1,6 +1,6 @@
 import { completeProductionRunAction } from "@/lib/actions/production-runs";
 import { Field } from "@/components/ui/Bilingual";
-import { lifecycleFormClass } from "@/components/ui/LifecycleAside";
+import { lifecycleFormClass } from "@dechasaejara/react";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { t, type Locale } from "@/lib/i18n";
 

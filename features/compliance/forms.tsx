@@ -1,7 +1,7 @@
 import { assignComplianceCaseAction, resolveComplianceCaseAction, updateSuspiciousReportAction } from "@/features/compliance/actions";
 import { SUSPICIOUS_REPORT_STATUSES } from "@/features/compliance/schemas";
 import { DropdownField } from "@/components/ui/Dropdown";
-import { lifecycleFormClass } from "@/components/ui/LifecycleAside";
+import { lifecycleFormClass } from "@dechasaejara/react";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { TextArea, TextField } from "@/components/ui/TextField";
 import { t, type Locale } from "@/lib/i18n";

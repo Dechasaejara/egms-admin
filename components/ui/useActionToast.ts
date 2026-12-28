@@ -26,6 +26,32 @@ function uidErrorHelp(locale: Locale, state: ActionState): string | undefined {
   }
 }
 
+export function actionFeedbackError(
+  locale: Locale,
+  state: ActionState,
+): string | undefined {
+  const error = actionError(locale, state);
+  if (!error) return undefined;
+  let details = actionErrorDetails(locale, state);
+  const help = uidErrorHelp(locale, state);
+  if (help && !details.includes(help)) {
+    details = [...details, help];
+  }
+  if (details.length > 1) {
+    return `${error} (${t(locale, "validation.issueCount", { count: details.length })})`;
+  }
+  if (details.length === 1) return `${error}: ${details[0]}`;
+  return error;
+}
+
+export function actionFeedbackSuccess(
+  locale: Locale,
+  state: ActionState,
+  successMessage?: string,
+): string | undefined {
+  return actionSuccess(locale, state) ?? successMessage;
+}
+
 export function useActionToast({
   locale,
   pending,
@@ -42,22 +68,9 @@ export function useActionToast({
 
   useEffect(() => {
     if (wasPending.current && !pending) {
-      const error = actionError(locale, state);
-      let details = actionErrorDetails(locale, state);
-      const help = uidErrorHelp(locale, state);
-      if (help && !details.includes(help)) {
-        details = [...details, help];
-      }
-      const success = actionSuccess(locale, state) ?? successMessage;
-      if (error) {
-        const toastMessage =
-          details.length > 1
-            ? `${error} (${t(locale, "validation.issueCount", { count: details.length })})`
-            : details.length === 1
-              ? `${error}: ${details[0]}`
-              : error;
-        show(toastMessage, "error");
-      }
+      const error = actionFeedbackError(locale, state);
+      const success = actionFeedbackSuccess(locale, state, successMessage);
+      if (error) show(error, "error");
       else if (state.ok && success) show(success, "ok");
     }
     wasPending.current = pending;

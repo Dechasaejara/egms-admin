@@ -3,8 +3,12 @@
 import { useActionState } from "react";
 import { retryUidBatchAction } from "@/lib/actions/uid";
 import type { ActionState } from "@/lib/actions/state";
-import { ActionFeedback } from "@/components/ui/ActionFeedback";
+import { ActionFeedback } from "@dechasaejara/react";
 import { SubmitButton } from "@/components/ui/MutationForm";
+import {
+  actionFeedbackError,
+  actionFeedbackSuccess,
+} from "@/components/ui/useActionToast";
 import { t, type Locale } from "@/lib/i18n";
 
 export function UidBatchRetryForm({
@@ -23,7 +27,15 @@ export function UidBatchRetryForm({
       <SubmitButton locale={locale} layout="full" variant="secondary" disabled={pending}>
         {t(locale, "uid.retryGeneration")}
       </SubmitButton>
-      <ActionFeedback locale={locale} pending={pending} state={state} />
+      <ActionFeedback
+        locale={locale}
+        pending={pending}
+        state={{
+          ok: state.ok,
+          error: actionFeedbackError(locale, state),
+        }}
+        successMessage={actionFeedbackSuccess(locale, state)}
+      />
     </form>
   );
 }

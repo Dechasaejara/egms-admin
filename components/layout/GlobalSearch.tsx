@@ -1,14 +1,18 @@
 "use client";
 
+import {
+  Button,
+  Input,
+  LoadingIndicator,
+} from "@dechasaejara/react";
 import Link from "next/link";
-import { Button, Input } from "@dechasaejara/react";
+
 import { useEffect, useId, useRef, useState } from "react";
 import { GridIcon } from "@/components/ui/data-grid/icons";
 import { unifiedSearchAction } from "@/lib/actions/search";
 import type { SearchHit } from "@/lib/api/types";
 import { t, queryFailureMessage, type Locale } from "@/lib/i18n";
 import { groupSearchHits, searchResultHref, searchResultTitle } from "@/lib/search";
-import { LoadingIndicator } from "@dechasaejara/react";
 
 const MIN_QUERY = 2;
 const DEBOUNCE_MS = 350;

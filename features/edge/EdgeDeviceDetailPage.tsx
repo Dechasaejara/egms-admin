@@ -20,7 +20,7 @@ import {
   DetailLifecyclePanel,
   DetailOverviewCard,
   DetailOverviewSplit,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import {
   DetailField,
   DetailFieldGrid,
@@ -95,6 +95,7 @@ export async function EdgeDeviceDetailPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref={listHref}
         parentLabel={t(locale, "nav.edgeGateways")}
         currentLabel={title}

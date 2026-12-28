@@ -1,5 +1,7 @@
 import "server-only";
 
+import Link from "next/link";
+
 import { notFound } from "next/navigation";
 import type { AuthUser, ConfigRevision, SystemConfig } from "@/lib/api/types";
 import { hasAdminSystem } from "@/lib/auth/permissions";
@@ -14,7 +16,7 @@ import {
   DetailLifecyclePanel,
   DetailOverviewCard,
   DetailOverviewSplit,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import { Button } from "@/components/ui/Button";
 import { ConfirmForm } from "@/components/ui/ConfirmForm";
 import {
@@ -102,6 +104,7 @@ export async function SystemConfigRevisionPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref={`/system-config/${encodedKey}`}
         parentLabel={key}
         currentLabel={currentLabel}

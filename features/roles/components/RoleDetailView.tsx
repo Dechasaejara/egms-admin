@@ -1,6 +1,4 @@
-import { deleteRoleAction } from "@/lib/actions/admin";
-import type { AdminPermission, AdminRole } from "@/lib/api/types";
-import { EditRoleForm } from "@/features/roles/forms/EditRoleForm";
+import Link from "next/link";
 import {
   DetailBreadcrumbBar,
   DetailHeroCard,
@@ -9,7 +7,12 @@ import {
   DetailOverviewSplit,
   DetailSummaryStrip,
   DetailTabTableCard,
-} from "@/components/ds-next";
+  lifecycleFormClass,
+} from "@dechasaejara/react";
+import { deleteRoleAction } from "@/lib/actions/admin"; // pragma: allowlist secret
+import type { AdminPermission, AdminRole } from "@/lib/api/types"; // pragma: allowlist secret
+import { EditRoleForm } from "@/features/roles/forms/EditRoleForm";
+
 import { DataGrid } from "@/components/ui/DataGrid";
 import {
   DetailField,
@@ -17,7 +20,7 @@ import {
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { lifecycleFormClass } from "@/components/ui/LifecycleAside";
+
 import { ConfirmForm } from "@/components/ui/ConfirmForm";
 import { Button } from "@/components/ui/Button";
 import { SectionFailure } from "@/components/ui/QueryState";
@@ -46,6 +49,7 @@ export function RoleDetailView({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/roles"
         parentLabel={t(locale, "nav.roles")}
         currentLabel={role.name}

@@ -6,7 +6,7 @@ import type { Facility, LicenseType, Organization, Product } from "@/lib/api/typ
 import { geoLabel } from "@/components/ui/Bilingual";
 import { Surface } from "@/components/ui/Card";
 import { DropdownField } from "@/components/ui/Dropdown";
-import { EntityCheckboxList } from "@/components/ui/EntityCheckboxList";
+import { EntityCheckboxList } from "@dechasaejara/react";
 import {
   FormGrid,
   FormGridItem,
@@ -133,6 +133,7 @@ export function CreateLicenseApplicationForm({
                   locale={locale}
                   name="facilityIds"
                   label={t(locale, "licenses.linkedFacilitiesOptional")}
+                  emptyLabel={t(locale, "licenses.noLinkedOptions")}
                   options={orgFacilities.map((facility) => ({
                     value: facility.id,
                     label: geoLabel(facility, locale),
@@ -147,6 +148,7 @@ export function CreateLicenseApplicationForm({
                     ? t(locale, "licenses.linkedProductsRequired")
                     : t(locale, "licenses.linkedProductsOptional")
                 }
+                emptyLabel={t(locale, "licenses.noLinkedOptions")}
                 options={orgProducts.map((product) => ({
                   value: product.id,
                   label: geoLabel(product, locale),

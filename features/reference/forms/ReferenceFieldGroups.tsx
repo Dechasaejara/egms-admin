@@ -1,6 +1,6 @@
 import type { AdminReferenceRow } from "@/lib/api/types";
 import { BilingualField, Field, geoLabel } from "@/components/ui/Bilingual";
-import { DateField } from "@/components/ui/DateField";
+import { DateField } from "@dechasaejara/react";
 import { DropdownField } from "@/components/ui/Dropdown";
 import { FormGridItem, FormGridRow } from "@/components/ui/FormGrid";
 import { SwitchField } from "@/components/ui/SwitchField";

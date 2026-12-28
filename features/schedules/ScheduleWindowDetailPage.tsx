@@ -1,5 +1,7 @@
 import "server-only";
 
+import Link from "next/link";
+
 import type { AuthUser } from "@/lib/api/types";
 import {
   cancelCipWindowAction,
@@ -20,7 +22,7 @@ import {
   DetailOverviewCard,
   DetailOverviewSplit,
   DetailSummaryStrip,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import {
   DetailField,
   DetailFieldGrid,
@@ -104,6 +106,7 @@ export async function ScheduleWindowDetailPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/schedules"
         parentLabel={t(locale, "nav.schedules")}
         currentLabel={heroTitle}
