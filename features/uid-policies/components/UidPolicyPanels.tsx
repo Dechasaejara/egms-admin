@@ -7,7 +7,7 @@ import {
 } from "@/lib/actions/uid";
 import { UidPreviewForm } from "@/features/uid-policies/forms/UidPreviewForm";
 import { BilingualName } from "@/components/ui/Bilingual";
-import { LifecycleAside, lifecycleFormClass } from "@/components/ui/LifecycleAside";
+import { LifecycleAside, lifecycleFormClass } from "@dechasaejara/react";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import type { UidPolicy } from "@/lib/api/types";

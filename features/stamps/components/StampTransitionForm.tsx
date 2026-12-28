@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { transitionStampsAction } from "@/lib/actions/stamps";
-import { lifecycleFormClass } from "@/components/ui/LifecycleAside";
+import { lifecycleFormClass } from "@dechasaejara/react";
 import { Field } from "@/components/ui/Bilingual";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { t, type Locale } from "@/lib/i18n";

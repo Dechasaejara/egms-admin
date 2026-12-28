@@ -12,7 +12,7 @@ import {
   DetailOverviewCard,
   DetailOverviewSplit,
   DetailSummaryStrip,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import {
   DetailField,
   DetailFieldGrid,
@@ -71,6 +71,7 @@ export async function CaseDetailPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/compliance/cases"
         parentLabel={t(locale, "nav.cases")}
         currentLabel={title}

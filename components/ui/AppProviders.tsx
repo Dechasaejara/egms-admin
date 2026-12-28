@@ -1,16 +1,18 @@
 "use client";
 
-import type { ReactNode } from "react";
 import {
   AgencyIntlProvider,
   AgencyProvider,
   amMessages,
   enMessages,
+  GlobalCursor,
 } from "@dechasaejara/react";
+import type { ReactNode } from "react";
+
 import { EgmsTheme } from "@dechasaejara/brand-egms";
 import { ConnectionMonitor } from "@/components/layout/ConnectionMonitor";
 import { ThemeProvider, useTheme } from "@/components/theme/ThemeContext";
-import { GlobalCursor } from "@/components/ui/GlobalCursor";
+
 import { ToastProvider } from "@/components/ui/Toast";
 import type { Locale } from "@/lib/i18n";
 import type { DesignStyle } from "@/lib/design-style";

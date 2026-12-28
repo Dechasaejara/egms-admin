@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { FitSelect } from "@/components/ui/FitSelect";
+import { FitSelect } from "@dechasaejara/react";
 import { DESIGN_STYLE_LABEL_KEYS, DESIGN_STYLES } from "@/components/theme/constants";
 import { useTheme } from "@/components/theme/ThemeContext";
 import { isDesignStyle } from "@/lib/design-style";

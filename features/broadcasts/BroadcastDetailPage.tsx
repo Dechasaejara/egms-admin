@@ -1,5 +1,7 @@
 import "server-only";
 
+import Link from "next/link";
+
 import { notFound } from "next/navigation";
 import type { AuthUser, Broadcast, BroadcastOptions, Organization } from "@/lib/api/types";
 import { canManageBroadcasts } from "@/lib/auth/permissions";
@@ -23,7 +25,7 @@ import {
   DetailOverviewCard,
   DetailOverviewSplit,
   DetailSummaryStrip,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import {
   DetailField,
   DetailFieldGrid,
@@ -91,6 +93,7 @@ export async function BroadcastDetailPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/broadcasts"
         parentLabel={t(locale, "nav.broadcasts")}
         currentLabel={row.title}

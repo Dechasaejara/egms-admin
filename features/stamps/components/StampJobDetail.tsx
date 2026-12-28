@@ -1,3 +1,13 @@
+import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+  DetailSummaryStrip,
+  DetailTabTableCard,
+  LifecycleNextStep,
+} from "@dechasaejara/react";
 import Link from "next/link";
 import { listUidBatchMarks } from "@/lib/api/dotcode";
 import { getStampBatch } from "@/features/stamps/api";
@@ -13,22 +23,14 @@ import { DataGrid } from "@/components/ui/DataGrid";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";
 import { stampOrderItemTitle } from "@/features/stamps/components/StampOrderGrids";
 import { StampHierarchyRail } from "@/features/stamps/components/StampHierarchyRail";
-import {
-  DetailBreadcrumbBar,
-  DetailHeroCard,
-  DetailLifecyclePanel,
-  DetailOverviewCard,
-  DetailOverviewSplit,
-  DetailSummaryStrip,
-  DetailTabTableCard,
-} from "@/components/ds-next";
+
 import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { LifecycleNextStep } from "@/components/ui/LifecycleAside";
+
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { formatDate, formatQty, titleCase } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
@@ -106,6 +108,7 @@ export async function StampJobDetail({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref={
           batch.stampBatchId ? stampBatchPath(batch.stampBatchId) : stampBatchesListPath()
         }

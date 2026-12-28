@@ -1,5 +1,7 @@
 import "server-only";
 
+import Link from "next/link";
+
 import type { AuthUser, ComplianceRule } from "@/lib/api/types";
 import { hasAdminSystem } from "@/lib/auth/permissions";
 import { getComplianceRuleForFeature } from "@/features/compliance-rules/api";
@@ -10,7 +12,7 @@ import {
   DetailHeroCard,
   DetailOverviewCard,
   DetailSummaryStrip,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import {
   DetailField,
   DetailFieldGrid,
@@ -58,6 +60,7 @@ export async function ComplianceRuleDetailPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/compliance-rules"
         parentLabel={t(locale, "nav.complianceRules")}
         currentLabel={title}

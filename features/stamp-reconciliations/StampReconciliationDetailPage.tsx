@@ -1,5 +1,7 @@
 import "server-only";
 
+import Link from "next/link";
+
 import { notFound } from "next/navigation";
 import type { AuthUser, StampReconciliation } from "@/lib/api/types";
 import {
@@ -19,7 +21,7 @@ import {
   DetailOverviewCard,
   DetailOverviewSplit,
   DetailSummaryStrip,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import { Field } from "@/components/ui/Bilingual";
 import {
   DetailField,
@@ -96,6 +98,7 @@ export async function StampReconciliationDetailPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/stamp-reconciliations"
         parentLabel={t(locale, "nav.stampVariance")}
         currentLabel={title}

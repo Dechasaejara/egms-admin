@@ -6,7 +6,7 @@ import { loadActiveProductionLines } from "@/lib/actions/production-lines";
 import { loadProductVariants } from "@/features/catalog/actions";
 import type { Facility, Organization, Product, ProductVariant, ProductionLine, ReferenceItem } from "@/lib/api/types";
 import { Field, geoLabel } from "@/components/ui/Bilingual";
-import { DateField } from "@/components/ui/DateField";
+import { DateField } from "@dechasaejara/react";
 import { DropdownField } from "@/components/ui/Dropdown";
 import {
   FormGrid,

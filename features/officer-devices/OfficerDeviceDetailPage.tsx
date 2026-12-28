@@ -23,7 +23,7 @@ import {
   DetailOverviewCard,
   DetailOverviewSplit,
   DetailSummaryStrip,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import {
   DetailField,
   DetailFieldGrid,
@@ -129,6 +129,7 @@ export async function OfficerDeviceDetailPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/officer-devices"
         parentLabel={t(locale, "nav.officerReaders")}
         currentLabel={title}

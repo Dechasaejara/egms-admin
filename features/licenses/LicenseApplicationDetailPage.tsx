@@ -31,7 +31,7 @@ import {
   DetailOverviewSplit,
   DetailSummaryStrip,
   DetailTabTableCard,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import { BilingualName } from "@/components/ui/Bilingual";
 import {
   DetailField,
@@ -133,6 +133,7 @@ export async function LicenseApplicationDetailPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/licenses"
         parentLabel={t(locale, "nav.licenses")}
         currentLabel={typeLabel}

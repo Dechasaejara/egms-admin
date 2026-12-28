@@ -1,5 +1,7 @@
 import "server-only";
 
+import Link from "next/link";
+
 import { notFound } from "next/navigation";
 import type { AuthUser, FeatureFlag } from "@/lib/api/types";
 import { hasAdminSystem } from "@/lib/auth/permissions";
@@ -9,7 +11,7 @@ import {
   DetailHeroCard,
   DetailOverviewCard,
   DetailSummaryStrip,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import {
   DetailField,
   DetailFieldGrid,
@@ -61,6 +63,7 @@ export async function FeatureFlagDetailPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/feature-flags"
         parentLabel={t(locale, "nav.featureFlags")}
         currentLabel={flag.key}

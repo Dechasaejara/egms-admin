@@ -1,5 +1,7 @@
 import "server-only";
 
+import Link from "next/link";
+
 import type { AuthUser, ExciseTariff } from "@/lib/api/types";
 import { hasAdminSystem } from "@/lib/auth/permissions";
 import { getExciseTariffForFeature } from "@/features/excise-tariffs/api";
@@ -9,7 +11,7 @@ import {
   DetailHeroCard,
   DetailOverviewCard,
   DetailSummaryStrip,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import { BilingualName } from "@/components/ui/Bilingual";
 import {
   DetailField,
@@ -62,6 +64,7 @@ export async function ExciseTariffDetailPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/excise-tariffs"
         parentLabel={t(locale, "nav.exciseTariffs")}
         currentLabel={title}

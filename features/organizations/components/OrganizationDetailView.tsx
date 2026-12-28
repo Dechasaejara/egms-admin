@@ -1,5 +1,15 @@
+import {
+  PrimaryActions,
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+  DetailSummaryStrip,
+  DetailTabTableCard,
+} from "@dechasaejara/react";
 import Link from "next/link";
-import { PrimaryActions } from "@dechasaejara/react";
+
 import {
   approveOrgAction,
   closeOrgAction,
@@ -15,15 +25,7 @@ import { canManageOrganizationMembers } from "@/lib/auth/permissions";
 import { InviteMemberForm } from "@/features/organizations/forms/InviteMemberForm";
 import { OrgEditButton } from "@/features/organizations/forms/OrgEditButton";
 import type { OrganizationDetailModel } from "@/features/organizations/api";
-import {
-  DetailBreadcrumbBar,
-  DetailHeroCard,
-  DetailLifecyclePanel,
-  DetailOverviewCard,
-  DetailOverviewSplit,
-  DetailSummaryStrip,
-  DetailTabTableCard,
-} from "@/components/ds-next";
+
 import { BilingualName } from "@/components/ui/Bilingual";
 import { ButtonLink } from "@/components/ui/Button";
 import { DataGrid } from "@/components/ui/DataGrid";
@@ -206,6 +208,7 @@ export function OrganizationDetailView({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/organizations"
         parentLabel={t(locale, "orgs.title")}
         currentLabel={title}

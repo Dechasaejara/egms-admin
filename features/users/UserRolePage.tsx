@@ -1,3 +1,11 @@
+import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+  lifecycleFormClass,
+} from "@dechasaejara/react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { removeRoleAction } from "@/features/users/actions";
@@ -5,20 +13,14 @@ import { listAdminRoles } from "@/lib/api/admin";
 import type { AuthUser } from "@/lib/api/types";
 import { getUser } from "@/features/users/api";
 import { displayName, hasAdminSystem } from "@/lib/auth/permissions";
-import {
-  DetailBreadcrumbBar,
-  DetailHeroCard,
-  DetailLifecyclePanel,
-  DetailOverviewCard,
-  DetailOverviewSplit,
-} from "@/components/ds-next";
+
 import {
   DetailField,
   DetailFieldGrid,
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { lifecycleFormClass } from "@/components/ui/LifecycleAside";
+
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { PageFailure } from "@/components/ui/QueryState";
 import { t, type Locale } from "@/lib/i18n";
@@ -59,6 +61,7 @@ export async function UserRolePage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref={`/users/${id}`}
         parentLabel={userName}
         currentLabel={role.name}

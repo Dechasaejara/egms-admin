@@ -15,7 +15,7 @@ import {
   DetailOverviewSplit,
   DetailSummaryStrip,
   DetailTabTableCard,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import {
@@ -76,6 +76,7 @@ export function FacilityDetailView({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/facilities"
         parentLabel={t(locale, "facilities.title")}
         currentLabel={title}

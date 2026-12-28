@@ -5,7 +5,7 @@ import { loadActiveProductionLines } from "@/lib/actions/production-lines";
 import type { ActionState } from "@/lib/actions/state";
 import type { Facility, ProductionLine } from "@/lib/api/types";
 import { Field } from "@/components/ui/Bilingual";
-import { DateField } from "@/components/ui/DateField";
+import { DateField } from "@dechasaejara/react";
 import { DropdownField } from "@/components/ui/Dropdown";
 import { ScheduleRecurrenceFields } from "@/features/schedules/forms/ScheduleRecurrenceFields";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";

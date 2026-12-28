@@ -3,7 +3,7 @@
 import { useMemo, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { cx } from "@dechasaejara/utils";
-import { FitSelect } from "@/components/ui/FitSelect";
+import { FitSelect } from "@dechasaejara/react";
 import {
   HeaderChromeButton,
   HeaderChromeMenu,

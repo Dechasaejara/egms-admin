@@ -7,7 +7,7 @@ import {
   DetailHeroCard,
   DetailOverviewCard,
   DetailOverviewSplit,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import {
   DetailField,
   DetailFieldGrid,
@@ -52,6 +52,7 @@ export async function UserSessionPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref={`/users/${id}`}
         parentLabel={userName}
         currentLabel={sessionTitle}

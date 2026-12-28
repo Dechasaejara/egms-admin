@@ -1,7 +1,7 @@
 "use client";
 
 import { Field } from "@/components/ui/Bilingual";
-import { DateField } from "@/components/ui/DateField";
+import { DateField } from "@dechasaejara/react";
 import { DropdownField } from "@/components/ui/Dropdown";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { TextField } from "@/components/ui/TextField";

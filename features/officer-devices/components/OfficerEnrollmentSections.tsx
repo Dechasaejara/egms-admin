@@ -4,8 +4,12 @@ import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ActionState } from "@/lib/actions/state";
 import { Field } from "@/components/ui/Bilingual";
-import { ActionFeedback } from "@/components/ui/ActionFeedback";
+import { ActionFeedback } from "@dechasaejara/react";
 import { SubmitButton } from "@/components/ui/MutationForm";
+import {
+  actionFeedbackError,
+  actionFeedbackSuccess,
+} from "@/components/ui/useActionToast";
 import { OfficerEnrollmentPayloadPanel } from "@/features/officer-devices/components/OfficerEnrollmentPayloadPanel";
 import {
   buildDefaultOfficerEnrollmentPayload,
@@ -112,7 +116,15 @@ function IssueEnrollmentForm({
         </div>
       </fieldset>
       <div className="page-form-grid-span-2">
-        <ActionFeedback locale={locale} pending={pending} state={state} />
+        <ActionFeedback
+          locale={locale}
+          pending={pending}
+          state={{
+            ok: state.ok,
+            error: actionFeedbackError(locale, state),
+          }}
+          successMessage={actionFeedbackSuccess(locale, state)}
+        />
       </div>
     </form>
   );
@@ -231,7 +243,15 @@ function ResetEnrollmentForm({
         </div>
       </fieldset>
       <div className="page-form-grid-span-2">
-        <ActionFeedback locale={locale} pending={pending} state={state} />
+        <ActionFeedback
+          locale={locale}
+          pending={pending}
+          state={{
+            ok: state.ok,
+            error: actionFeedbackError(locale, state),
+          }}
+          successMessage={actionFeedbackSuccess(locale, state)}
+        />
       </div>
     </form>
   );

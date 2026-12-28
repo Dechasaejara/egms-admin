@@ -1,7 +1,7 @@
 import { reassignOfficerDeviceAction } from "@/features/officer-devices/actions";
 import { DropdownField } from "@/components/ui/Dropdown";
 import { ConfirmForm } from "@/components/ui/ConfirmForm";
-import { LifecycleNextStep } from "@/components/ui/LifecycleAside";
+import { LifecycleNextStep } from "@dechasaejara/react";
 import { SubmitButton } from "@/components/ui/MutationForm";
 import { SectionFailure } from "@/components/ui/QueryState";
 import { StatusBadge } from "@/components/ui/StatusBadge";

@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/Button";
-import { DateField } from "@/components/ui/DateField";
+import { DateField } from "@dechasaejara/react";
 import { TextField } from "@/components/ui/TextField";
 import { t, type Locale } from "@/lib/i18n";
 import type { AuditDateRange } from "@/features/audit/audit-query";

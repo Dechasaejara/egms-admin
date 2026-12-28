@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { DETAIL_TAB_EVENT } from "@/components/ds-next/select-detail-tab";
+import { DETAIL_TAB_EVENT } from "@dechasaejara/react";
 import { TabRail } from "@/components/ui/TabRail";
 import { t, type Locale } from "@/lib/i18n";
 

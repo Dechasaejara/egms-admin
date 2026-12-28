@@ -4,7 +4,7 @@ import { UidPolicyActions } from "@/features/uid-policies/components/UidPolicyPa
 import { UidPolicySummary } from "@/features/uid-policies/components/UidPolicyPanels";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { DetailLayout, DetailPanel } from "@/components/ui/DetailLayout";
-import { LifecycleAside } from "@/components/ui/LifecycleAside";
+import { LifecycleAside } from "@dechasaejara/react";
 import type { UidPolicy } from "@/lib/api/types";
 import { t, type Locale } from "@/lib/i18n";
 import { NESTED_GRID_FEATURES } from "@/lib/nested-grid";

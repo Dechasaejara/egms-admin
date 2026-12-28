@@ -1,5 +1,7 @@
 import "server-only";
 
+import Link from "next/link";
+
 import { notFound } from "next/navigation";
 import { getTraceEntityForFeature } from "@/features/shipments/api";
 import { PackEntityForms } from "@/features/shipments/components/ShipmentForms";
@@ -11,7 +13,7 @@ import {
   DetailLifecyclePanel,
   DetailOverviewCard,
   DetailOverviewSplit,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import {
   DetailField,
   DetailFieldGrid,
@@ -80,6 +82,7 @@ export async function TraceEntityDetailPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/shipments"
         parentLabel={t(locale, "nav.shipments")}
         currentLabel={title}

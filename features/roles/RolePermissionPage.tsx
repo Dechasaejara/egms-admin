@@ -8,7 +8,7 @@ import {
   DetailHeroCard,
   DetailOverviewCard,
   DetailOverviewSplit,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import {
   DetailField,
   DetailFieldGrid,
@@ -56,6 +56,7 @@ export async function RolePermissionPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref={`/roles/${id}`}
         parentLabel={role.data.name}
         currentLabel={permission.name}

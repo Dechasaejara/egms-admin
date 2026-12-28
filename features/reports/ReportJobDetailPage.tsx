@@ -1,5 +1,7 @@
 import "server-only";
 
+import Link from "next/link";
+
 import type { AuthUser } from "@/lib/api/types";
 import { canReadReports } from "@/lib/auth/permissions";
 import { getReportJobForFeature } from "@/features/reports/api";
@@ -11,7 +13,7 @@ import {
   DetailOverviewCard,
   DetailOverviewSplit,
   DetailSummaryStrip,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import {
   DetailField,
   DetailFieldGrid,
@@ -59,6 +61,7 @@ export async function ReportJobDetailPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/reports"
         parentLabel={t(locale, "reports.title")}
         currentLabel={t(locale, "reports.jobTitle")}

@@ -28,7 +28,7 @@ import {
   DetailOverviewSplit,
   DetailSummaryStrip,
   DetailTabTableCard,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import { BilingualName } from "@/components/ui/Bilingual";
 import {
   DetailField,
@@ -130,6 +130,7 @@ export async function InventoryDetailPage({
   return (
     <div className="inventory-record">
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/inventory"
         parentLabel={t(locale, "inventory.title")}
         currentLabel={uidTitle}
