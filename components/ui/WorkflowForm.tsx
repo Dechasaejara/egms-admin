@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ActionState } from "@/lib/actions/state";
-import { ActionFeedback } from "@dechasaejara/react";
+import { ActionFeedback, FormErrors } from "@dechasaejara/react";
 import { Button, type ButtonAppearance, type ButtonVariant } from "@/components/ui/Button";
 import {
   actionFeedbackError,
@@ -82,18 +82,27 @@ export function WorkflowForm({
           {awaitingConfirm ? t(locale, "common.confirm") : label}
         </Button>
       </fieldset>
+      {actionFeedbackError(locale, state) ? (
+        <FormErrors
+          title={t(locale, "validation.formErrors")}
+          messages={[actionFeedbackError(locale, state)!]}
+        />
+      ) : null}
       <ActionFeedback
         locale={locale}
         pending={pending}
         state={{
           ok: state.ok,
-          error: actionFeedbackError(locale, state),
         }}
-        successMessage={actionFeedbackSuccess(
-          locale,
-          state,
-          successMessage ?? t(locale, "toast.actionCompleted", { action: label }),
-        )}
+        successMessage={
+          state.ok
+            ? actionFeedbackSuccess(
+                locale,
+                state,
+                successMessage ?? t(locale, "toast.actionCompleted", { action: label }),
+              )
+            : undefined
+        }
         pendingMessage={pendingMessage}
       />
     </form>

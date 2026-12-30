@@ -2,6 +2,7 @@
 
 import {
   ActionFeedback,
+  FormErrors,
   MutationReveal,
 } from "@dechasaejara/react";
 import { useActionState, useState, type ReactNode } from "react";
@@ -66,14 +67,23 @@ export function ConfirmForm({
           </>
         ) : null}
       </fieldset>
+      {actionFeedbackError(locale, state) ? (
+        <FormErrors
+          title={t(locale, "validation.formErrors")}
+          messages={[actionFeedbackError(locale, state)!]}
+        />
+      ) : null}
       <ActionFeedback
         locale={locale}
         pending={pending}
         state={{
           ok: state.ok,
-          error: actionFeedbackError(locale, state),
         }}
-        successMessage={actionFeedbackSuccess(locale, state, successMessage)}
+        successMessage={
+          state.ok
+            ? actionFeedbackSuccess(locale, state, successMessage)
+            : undefined
+        }
       />
       {state.reveal ? (
         <MutationReveal

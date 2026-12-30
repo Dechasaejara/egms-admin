@@ -25,6 +25,7 @@ import type {
 import { listLicenseApplications, listLicenses } from "@/features/licenses/api";
 import { listProducts } from "@/lib/api/products";
 import { collectIssuableBatches, collectStampBatches } from "@/lib/uid-policy";
+import { mapPool } from "@/lib/map-pool";
 import {
   batchesFromStampOrder,
   enrichStampBatchForMatching,
@@ -62,15 +63,13 @@ async function loadStampBatchesForOrders(token: string, orders: StampOrder[]) {
   const ready = orders.filter((order) => batchesFromOrder(order).length > 0);
   const pending = orders.filter((order) => batchesFromOrder(order).length === 0);
   if (!pending.length) return ready;
-  const detailed = await Promise.all(
-    pending.map(async (order) => {
-      try {
-        return await getStampOrder(token, order.id);
-      } catch {
-        return order;
-      }
-    }),
-  );
+  const detailed = await mapPool(pending, 3, async (order) => {
+    try {
+      return await getStampOrder(token, order.id);
+    } catch {
+      return order;
+    }
+  });
   return [...ready, ...detailed];
 }
 

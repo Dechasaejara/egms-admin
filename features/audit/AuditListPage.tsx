@@ -4,7 +4,8 @@ import type { AuthUser } from "@/lib/api/types";
 import { canReadAdminAudit } from "@/lib/auth/permissions"; // pragma: allowlist secret
 import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import { listAuditEventsForFeature } from "@/features/audit/api";
-import { AuditExportForm, AuditRangeToolbar } from "@/features/audit/components/AuditRangeToolbar";
+import { AuditRangeToolbar } from "@/features/audit/components/AuditRangeToolbar";
+import { AuditExportForm } from "@/features/audit/components/AuditExportForm";
 import { parseAuditListUrlQuery } from "@/features/audit/schemas";
 import { DataGrid } from "@/components/ui/DataGrid";
 import { OrganizationScopeFilter } from "@/components/ui/OrganizationScopeFilter";

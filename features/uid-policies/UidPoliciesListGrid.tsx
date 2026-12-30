@@ -2,13 +2,8 @@
 
 import { useCallback, useMemo } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import type {
-  Organization,
-  Product,
-  ReferenceItem,
-  UidPolicy,
-} from "@/lib/api/types";
-import { UidPolicyForm } from "@/features/uid-policies/forms/UidPolicyForm";
+import type { UidPolicy } from "@/lib/api/types";
+import { UidPolicyCreateFormModal } from "@/features/uid-policies/forms/UidPolicyCreateFormModal";
 import { EditUidPolicyPanel } from "@/features/uid-policies/components/UidPolicyPanels";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid, type DataGridQuery } from "@/components/ui/DataGrid";
@@ -21,7 +16,6 @@ import {
 import type { UidPolicyFormValues } from "@/features/uid-policies/forms/UidPolicyForm";
 import { t, type Locale } from "@/lib/i18n";
 import { SERVER_LIST_GRID_FEATURES } from "@/lib/nested-grid";
-import type { QueryResult } from "@/lib/query";
 
 export type UidPoliciesListGridModel = {
   rows: UidPolicy[];
@@ -30,9 +24,6 @@ export type UidPoliciesListGridModel = {
   allowApprove: boolean;
   listQuery: UidPoliciesListUrlQuery;
   createValues: UidPolicyFormValues;
-  markingTypes: QueryResult<ReferenceItem[]>;
-  organizations: QueryResult<Organization[]>;
-  products: QueryResult<Product[]>;
 };
 
 function writeUidPoliciesListUrl(
@@ -76,9 +67,6 @@ export function UidPoliciesListGrid({
     allowApprove,
     listQuery,
     createValues,
-    markingTypes,
-    organizations,
-    products,
   } = model;
   const byId = useMemo(
     () => new Map(rows.map((policy) => [policy.id, policy])),
@@ -133,16 +121,7 @@ export function UidPoliciesListGrid({
               label: t(locale, "uid.newPolicy"),
               title: t(locale, "uid.createTitle"),
               description: t(locale, "uid.createBody"),
-              form: (
-                <UidPolicyForm
-                  locale={locale}
-                  values={createValues}
-                  markingTypes={markingTypes}
-                  organizations={organizations}
-                  products={products}
-                  modal
-                />
-              ),
+              form: <UidPolicyCreateFormModal locale={locale} values={createValues} />,
             }
           : undefined
       }

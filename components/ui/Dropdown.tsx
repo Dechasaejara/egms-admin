@@ -81,7 +81,7 @@ export function DropdownField({
   label: string;
 } & Parameters<typeof Dropdown>[0]) {
   return (
-    <Field label={label}>
+    <Field label={label} required={props.required} optional={!props.required}>
       <Dropdown {...props} />
     </Field>
   );

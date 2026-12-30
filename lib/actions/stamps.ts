@@ -116,7 +116,7 @@ export async function createStampOrderAction(
     ],
   };
   if (formData.get("_modal") === "1") {
-    return runMutation("/stamps", (token) => createStampOrder(token, payload), {
+    return runMutation(["/stamps", "/stamps/orders"], (token) => createStampOrder(token, payload), {
       okKey: "toast.stampOrderCreated",
       authorize: canOrderStamps,
 

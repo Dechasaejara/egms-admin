@@ -15,7 +15,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { PageListShell } from "@/components/ui/PageListShell";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { t, type Locale } from "@/lib/i18n";
-import { listAllProducts } from "@/lib/platform-lists";
+import { listProducts } from "@/lib/api/products";
 import { resolveOrganizationScope } from "@/lib/organization-scope.server";
 import { query, type FeatureResult, type QueryResult } from "@/lib/query";
 import {
@@ -45,7 +45,9 @@ async function loadUidPolicyNewModel(
       query((token) => listActiveUidPoliciesForFeature(token)),
       query((token) => getMarkingTypes(token)),
       query((token) => listOrganizationsForScopePicker(token)),
-      query((token) => listAllProducts(token)),
+      organizationId
+        ? query((token) => listProducts(token, organizationId, { status: "ACTIVE" }))
+        : Promise.resolve({ ok: true as const, data: [] as Product[] }),
     ]);
 
   if (!markingTypes.ok) return { kind: "error", error: markingTypes.error };

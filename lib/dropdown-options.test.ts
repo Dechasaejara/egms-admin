@@ -79,7 +79,7 @@ describe("Dropdown shared wrappers do not reintroduce visible searchText", () =>
     expect(source).toContain("toSelectOptions(options)");
     expect(source).not.toMatch(/description:\s*option\.searchText/);
     expect(source).toContain("DropdownField");
-    expect(source).toContain("<Field label={label}>");
+    expect(source).toContain("<Field label={label} required={props.required} optional={!props.required}>");
   });
 
   it("ServerGridFacetSelect does not wrap Dropdown in Field or map searchText to description", () => {

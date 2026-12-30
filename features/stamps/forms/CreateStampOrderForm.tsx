@@ -110,9 +110,11 @@ export function CreateStampOrderForm({
   const selectedLine = visibleLines.find((line) => line.id === productionLineId);
   const lineProductIds = linkedProductIds(selectedLine);
   const selectableProducts = useMemo(() => {
-    if (locationKind !== "facility" || lineProductIds.length === 0) return orgProducts;
+    if (locationKind !== "facility") return orgProducts;
+    if (!productionLineId) return [];
+    if (lineProductIds.length === 0) return [];
     return orgProducts.filter((product) => lineProductIds.includes(product.id));
-  }, [locationKind, lineProductIds, orgProducts]);
+  }, [locationKind, productionLineId, lineProductIds, orgProducts]);
   const selectedProduct = selectableProducts.find((product) => product.id === productId);
   const variants = activeVariants(
     productId
@@ -154,6 +156,9 @@ export function CreateStampOrderForm({
       validateKey="stampOrder"
     >
       {modal ? <input type="hidden" name="_modal" value="1" /> : null}
+      {productionLineId ? (
+        <input type="hidden" name="lineProductIds" value={lineProductIds.join(",")} />
+      ) : null}
       <FormGrid className={formGridClass(modal)}>
         <FormGridItem span={6}>
           <DropdownField
@@ -320,7 +325,7 @@ export function CreateStampOrderForm({
           />
         </FormGridItem>
         <FormGridItem span={6}>
-          <Field label={t(locale, "common.requestedDelivery")}>
+          <Field label={t(locale, "common.requestedDelivery")} optional>
             <DateField locale={locale} name="requestedDeliveryDate" />
           </Field>
         </FormGridItem>
@@ -330,6 +335,7 @@ export function CreateStampOrderForm({
             name="notes"
             rows={3}
             className="min-h-24"
+            optional
           />
         </FormGridRow>
         <FormGridRow className={modal ? "flex justify-end" : undefined}>

@@ -1,8 +1,14 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { UidPolicyFormatSection } from "@/features/uid-policies/forms/UidPolicyFormatSection";
-import { BilingualField, Field, geoLabel } from "@/components/ui/Bilingual";import { DropdownField } from "@/components/ui/Dropdown";
+import { BilingualField, Field, geoLabel } from "@/components/ui/Bilingual";
+import { DropdownField } from "@/components/ui/Dropdown";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
+import { RequiredFieldsHint } from "@/components/ui/RequiredFieldsHint";
 import type { Organization, Product, ReferenceItem, UidComponent } from "@/lib/api/types";
 import { createUidPolicyAction } from "@/lib/actions/uid";
+import { loadUidPolicyFormProducts } from "@/features/uid-policies/actions";
 import type { QueryResult } from "@/lib/query";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -36,6 +42,25 @@ export function UidPolicyForm({
   products: QueryResult<Product[]>;
   modal?: boolean;
 }) {
+  const [organizationId, setOrganizationId] = useState(values.organizationId);
+  const [productRows, setProductRows] = useState<Product[]>(
+    products.ok ? products.data : [],
+  );
+
+  useEffect(() => {
+    if (!organizationId) {
+      setProductRows([]);
+      return;
+    }
+    let cancelled = false;
+    void loadUidPolicyFormProducts(organizationId).then((next) => {
+      if (!cancelled) setProductRows(next);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [organizationId]);
+
   return (
     <MutationForm
       action={createUidPolicyAction}
@@ -44,13 +69,14 @@ export function UidPolicyForm({
       validateKey="uidPolicy"
     >
       {modal ? <input type="hidden" name="_modal" value="1" /> : null}
+      <RequiredFieldsHint locale={locale} message={t(locale, "uid.requiredHint")} />
       <p className={`page-form-group-label ${modal ? "" : "page-form-grid-span-2"}`}>
         {t(locale, "uid.formBasics")}
       </p>
-      <Field label={t(locale, "common.code")}>
+      <Field label={t(locale, "common.code")} required>
         <input className="field font-mono" name="code" required defaultValue={values.code} />
       </Field>
-      <Field label={t(locale, "common.priority")}>
+      <Field label={t(locale, "common.priority")} optional>
         <input className="field" name="priority" type="number" defaultValue={values.priority} />
       </Field>
       <div className={modal ? "col-span-full" : "page-form-grid-span-2"}>
@@ -71,7 +97,8 @@ export function UidPolicyForm({
         label={t(locale, "common.organization")}
         locale={locale}
         name="organizationId"
-        defaultValue={values.organizationId}
+        value={organizationId}
+        onValueChange={setOrganizationId}
         placeholder={t(locale, "common.all")}
         options={
           organizations.ok
@@ -91,14 +118,10 @@ export function UidPolicyForm({
         name="productId"
         defaultValue={values.productId}
         placeholder={t(locale, "common.all")}
-        options={
-          products.ok
-            ? products.data.map((product) => ({
-                value: product.id,
-                label: geoLabel(product, locale),
-              }))
-            : []
-        }
+        options={productRows.map((product) => ({
+          value: product.id,
+          label: geoLabel(product, locale),
+        }))}
       />
       <DropdownField
         label={t(locale, "common.markingType")}
@@ -125,7 +148,8 @@ export function UidPolicyForm({
         components={values.components}
       />
 
-      <SubmitButton locale={locale} className={modal ? "" : "page-form-grid-span-2 w-full sm:w-fit"}>        {t(locale, "uid.create")}
+      <SubmitButton locale={locale} className={modal ? "" : "page-form-grid-span-2 w-full sm:w-fit"}>
+        {t(locale, "uid.create")}
       </SubmitButton>
     </MutationForm>
   );

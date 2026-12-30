@@ -122,6 +122,15 @@ export function MutationForm({
           messages={clientErrors}
         />
       ) : null}
+      {actionFeedbackError(locale, state) ? (
+        <FormErrors
+          title={t(locale, "validation.formErrors")}
+          messages={[
+            actionFeedbackError(locale, state)!,
+            ...(state.errorDetails ?? []),
+          ].filter((message, index, all) => all.indexOf(message) === index)}
+        />
+      ) : null}
       <fieldset disabled={pending || frozen} className="contents">
         {children}
       </fieldset>
@@ -130,13 +139,16 @@ export function MutationForm({
         pending={pending}
         state={{
           ok: state.ok,
-          error: actionFeedbackError(locale, state),
         }}
-        successMessage={actionFeedbackSuccess(
-          locale,
-          state,
-          successMessage ?? (successKey ? t(locale, successKey) : undefined),
-        )}
+        successMessage={
+          state.ok
+            ? actionFeedbackSuccess(
+                locale,
+                state,
+                successMessage ?? (successKey ? t(locale, successKey) : undefined),
+              )
+            : undefined
+        }
         pendingMessage={pendingMessage}
       />
       {state.reveal ? (

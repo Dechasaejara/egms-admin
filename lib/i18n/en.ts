@@ -490,6 +490,8 @@ export const en = {
   },
   validation: {
     fixErrors: "Fix the errors below and try again.",
+    formErrors: "Fix the errors below and try again.",
+    requiredLegend: "Required fields are marked with *.",
     issueCount: "{count} issues",
     fieldRequired: "{field} is required.",
     requiredCode: "Code is required.",
@@ -1032,6 +1034,7 @@ export const en = {
     onboardTitle: "Register an organization",
     onboardBody:
       "Create the first organization record, then submit it for KYC and approval.",
+    requiredHint: "Required fields are marked with *. Optional fields are labeled optional.",
     create: "Create organization",
     editTitle: "Edit organization",
     editBody: "Update legal names, trade names, and contact details.",
@@ -1641,6 +1644,11 @@ export const en = {
     statusCurrently: "The product is currently",
     manufacturerReference: "Manufacturer reference",
     exciseRate: "Excise rate",
+    productionLines: "Production lines",
+    productionLinesRequired:
+      "Select at least one active production line this product will run on.",
+    productionLinesEmpty: "No active production lines for this organization.",
+    selectOrganizationFirst: "Select an organization to load production lines.",
   },
   categories: {
     title: "Goods categories",
@@ -1793,6 +1801,7 @@ export const en = {
     productionLine: "Production line",
     selectProductionLine: "Select production line",
     productionLineRequired: "Select an active production line at this facility.",
+    productNotOnLine: "Product is not registered on this production line.",
     productVariant: "Product variant",
     selectVariant: "Select variant",
     variantRequired: "This product has active variants. Select one.",
@@ -1995,6 +2004,7 @@ export const en = {
     createTitle: "New UID policy",
     createBody:
       "Build ordered components. An active matching policy is required before UID generation.",
+    requiredHint: "Required fields are marked with *. Optional fields are labeled optional.",
     editTitle: "Manage UID policy",
     editBody:
       "Review the policy definition and run workflow steps. Field values cannot be changed after creation.",
@@ -3204,6 +3214,7 @@ export const en = {
     auditTo: "To",
     auditExportHint:
       "Export uses the applied list range (max 92 days, up to 5,000 rows). Adjust dates above, then export.",
+    auditExportFailed: "Audit export failed. Stay on this page and try again.",
     cleanupUploads: "Fail expired uploads",
     cleanupDone: "Expired pending uploads were marked failed.",
     signingMarks: "Signing marks. Print stays off until the job is generated.",

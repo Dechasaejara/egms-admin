@@ -57,26 +57,3 @@ export function AuditRangeToolbar({
     </form>
   );
 }
-
-export function AuditExportForm({
-  locale,
-  range,
-  organizationId,
-}: {
-  locale: Locale;
-  range: AuditDateRange;
-  organizationId?: string;
-}) {
-  return (
-    <form action="/api/audit-export" className="mb-2 flex flex-wrap items-end gap-3">
-      {organizationId ? (
-        <input type="hidden" name="organizationId" value={organizationId} />
-      ) : null}
-      <input type="hidden" name="from" value={range.from} />
-      <input type="hidden" name="to" value={range.to} />
-      <Button type="submit" variant="ghost">
-        {t(locale, "ops.auditExport")}
-      </Button>
-    </form>
-  );
-}

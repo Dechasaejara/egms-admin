@@ -22,9 +22,11 @@ import { SectionFailure } from "@/components/ui/QueryState";
 export function GeoCascade({
   regions,
   locale,
+  required = true,
 }: {
   regions: GeoNode[];
   locale: Locale;
+  required?: boolean;
 }) {
   const [regionId, setRegionId] = useState("");
   const [zoneId, setZoneId] = useState("");
@@ -137,6 +139,7 @@ export function GeoCascade({
           onChange={setRegionId}
           nodes={regions}
           disabled={false}
+          required={required}
         />
       </FormGridItem>
       <FormGridItem span={6}>
@@ -149,6 +152,7 @@ export function GeoCascade({
           onChange={setZoneId}
           nodes={zones}
           disabled={!regionId || pending}
+          required={required}
         />
       </FormGridItem>
       <FormGridItem span={6}>
@@ -161,6 +165,7 @@ export function GeoCascade({
           onChange={setWoredaId}
           nodes={woredas}
           disabled={!zoneId || pending}
+          required={required}
         />
       </FormGridItem>
       <FormGridItem span={6}>
@@ -173,6 +178,7 @@ export function GeoCascade({
           onChange={setKebeleId}
           nodes={kebeles}
           disabled={!woredaId || pending}
+          required={required}
         />
       </FormGridItem>
     </FormGrid>
@@ -188,6 +194,7 @@ function Select({
   onChange,
   nodes,
   disabled = false,
+  required = false,
 }: {
   locale: Locale;
   name: string;
@@ -197,13 +204,14 @@ function Select({
   onChange: (value: string) => void;
   nodes: GeoNode[];
   disabled?: boolean;
+  required?: boolean;
 }) {
   return (
     <DropdownField
       locale={locale}
       name={name}
       label={label}
-      required
+      required={required}
       disabled={disabled}
       value={value}
       onValueChange={onChange}

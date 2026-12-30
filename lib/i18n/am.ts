@@ -486,6 +486,8 @@ export const am: Messages = {
   },
   validation: {
     fixErrors: "ከዚህ በታች ያሉትን ስህተቶች ያስተካክሉና እንደገና ይሞክሩ።",
+    formErrors: "ከዚህ በታች ያሉትን ስህተቶች ያስተካክሉና እንደገና ይሞክሩ።",
+    requiredLegend: "አስፈላጊ መስኮች በ * ምልክት ተደርገዋል።",
     issueCount: "{count} ጉዳዮች",
     fieldRequired: "{field} ያስፈልጋል።",
     requiredCode: "ኮድ ያስፈልጋል።",
@@ -1021,6 +1023,7 @@ export const am: Messages = {
     kyc: "ኬዋይሲ",
     onboardTitle: "ድርጅት መዝግብ",
     onboardBody: "የመጀመሪያውን ድርጅት ይፍጠሩ፣ ከዚያ ለኬዋይሲ እና ማጽደቅ ያቅርቡ።",
+    requiredHint: "አስፈላጊ መስኮች በ * ምልክት ተደርገዋል። አማራጭ መስኮች አማራጭ ተብለው ተሰይመዋል።",
     create: "ድርጅት ፍጠር",
     editTitle: "ድርጅት አርትዕ",
     editBody: "የሕጋዊ ስሞች፣ የንግድ ስሞች እና የመገኛ መረጃዎችን አዘምን።",
@@ -1630,6 +1633,10 @@ export const am: Messages = {
     statusCurrently: "ምርቱ በአሁኑ ጊዜ",
     manufacturerReference: "የሰሪ ማጣቀሻ",
     exciseRate: "የኤክሳይዝ ተመን",
+    productionLines: "የምርት መስመሮች",
+    productionLinesRequired: "ይህ ምርት የሚሰራበትን ቢያንስ አንድ ንቁ የምርት መስመር ይምረጡ።",
+    productionLinesEmpty: "ለዚህ ድርጅት ንቁ የምርት መስመር የለም።",
+    selectOrganizationFirst: "የምርት መስመሮችን ለመጫን ድርጅት ይምረጡ።",
   },
   categories: {
     title: "የእቃ ምድቦች",
@@ -1782,6 +1789,7 @@ export const am: Messages = {
     productionLine: "የምርት መስመር",
     selectProductionLine: "የምርት መስመር ይምረጡ",
     productionLineRequired: "በዚህ ተቋም ንቁ የምርት መስመር ይምረጡ።",
+    productNotOnLine: "ምርቱ በዚህ የምርት መስመር ላይ አልተመዘገበም።",
     productVariant: "የምርት ልዩነት",
     selectVariant: "ልዩነት ይምረጡ",
     variantRequired: "ይህ ምርት ንቁ ልዩነቶች አሉት። አንዱን ይምረጡ።",
@@ -1979,6 +1987,7 @@ export const am: Messages = {
     empty: "የዩአይዲ ደንብ የለም።",
     createTitle: "አዲስ የዩአይዲ ደንብ",
     createBody: "ቅደም ተከተል ያላቸውን ክፍሎች ይገንቡ። ዩአይዲ ከመፍጠር በፊት ንቁ የሚዛመድ ደንብ ያስፈልጋል።",
+    requiredHint: "አስፈላጊ መስኮች በ * ምልክት ተደርገዋል። አማራጭ መስኮች አማራጭ ተብለው ተሰይመዋል።",
     editTitle: "UID ደንብ አስተዳድር",
     editBody:
       "የደንብ መግለጫን ይመልከቱ እና የስራ ፍሰት እርምጃዎችን ያከናውኑ። ከተፈጠረ በኋላ መስኮች ሊቀየሩ አይችሉም።",
@@ -3159,6 +3168,7 @@ export const am: Messages = {
     auditTo: "እስከ",
     auditExportHint:
       "ላክ የተተገበረውን የዝርዝር ክልል ይጠቀማል (ከፍተኛ 92 ቀን፣ እስከ 5,000 ረድፎች)። ቀናትን ከላይ ያስተካክሉ፣ ከዚያ ላክ።",
+    auditExportFailed: "የኦዲት ላክ አልተሳካም። በዚህ ገጽ ይቆዩና እንደገና ይሞክሩ።",
     cleanupUploads: "ጊዜያቸው ያለፈ ሰቀላዎችን አጥፋ",
     cleanupDone: "ጊዜያቸው ያለፈ በመጠባበቅ ላይ ያሉ ሰቀላዎች እንዳልተሳኩ ተምልክተዋል።",
     signingMarks: "ምልክቶች እየተፈረሙ ነው። ስራው እስኪፈጠር ድረስ ህትመት ጠፍቷል።",

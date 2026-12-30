@@ -1,23 +1,14 @@
 import "server-only";
 
 import { Suspense } from "react";
-import type {
-  AuthUser,
-  Organization,
-  Product,
-  ReferenceItem,
-} from "@/lib/api/types";
-import { getMarkingTypes } from "@/lib/api/reference";
+import type { AuthUser, Organization } from "@/lib/api/types";
 import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
 import {
   canApproveUid,
   canCreateUid,
   canReadUid,
 } from "@/lib/auth/permissions";
-import {
-  listActiveUidPoliciesForFeature,
-  listUidPoliciesForFeature,
-} from "@/features/uid-policies/api";
+import { listUidPoliciesForFeature } from "@/features/uid-policies/api";
 import {
   parseUidPoliciesListUrlQuery,
   type UidPoliciesListUrlQuery,
@@ -37,18 +28,12 @@ import {
 import { RouteSkeleton } from "@/components/ui/RouteSkeleton";
 import { t, type Locale } from "@/lib/i18n";
 import { toServerPagination } from "@/lib/list-pagination";
-import { listAllProducts } from "@/lib/platform-lists";
 import {
   organizationScopeParam,
   resolveOrganizationScope,
 } from "@/lib/organization-scope.server";
 import { query, type FeatureResult, type QueryResult } from "@/lib/query";
-import {
-  defaultUidPolicyValues,
-  pickUidPolicy,
-  sortUidPolicies,
-  uidPoliciesForScope,
-} from "@/lib/uid-policy";
+import { defaultUidPolicyValues, sortUidPolicies } from "@/lib/uid-policy";
 
 type UidPoliciesListPageModel = UidPoliciesListGridModel & {
   organizationParam: string;
@@ -77,18 +62,9 @@ async function loadUidPoliciesListModel(
   const organizationsPromise = query((token) =>
     listOrganizationsForScopePicker(token),
   );
-  const createLookupsPromise = allowCreate
-    ? Promise.all([
-        query((token) => listActiveUidPoliciesForFeature(token)),
-        query((token) => getMarkingTypes(token)),
-        query((token) => listAllProducts(token)),
-      ])
-    : null;
-
-  const [policiesPage, organizations, createLookups] = await Promise.all([
+  const [policiesPage, organizations] = await Promise.all([
     policiesPromise,
     organizationsPromise,
-    createLookupsPromise,
   ]);
 
   if (!policiesPage.ok) return { kind: "error", error: policiesPage.error };
@@ -99,21 +75,6 @@ async function loadUidPoliciesListModel(
     urlQuery.page,
   );
   const rows = sortUidPolicies(policiesPage.data.data);
-  const activePolicies = createLookups?.[0];
-  const markingTypes: QueryResult<ReferenceItem[]> = createLookups?.[1] ?? {
-    ok: true,
-    data: [],
-  };
-  const products: QueryResult<Product[]> = createLookups?.[2] ?? {
-    ok: true,
-    data: [],
-  };
-  const live = pickUidPolicy(
-    uidPoliciesForScope(
-      activePolicies?.ok ? activePolicies.data : [],
-      organizationId,
-    ),
-  );
 
   return {
     kind: "ok",
@@ -125,10 +86,7 @@ async function loadUidPoliciesListModel(
       organizationParam,
       scopedOrganizationId: organizationId,
       organizationsResult: organizations,
-      organizations,
-      markingTypes,
-      products,
-      createValues: defaultUidPolicyValues(live),
+      createValues: defaultUidPolicyValues(),
       listQuery: {
         ...urlQuery,
         organizationId,
