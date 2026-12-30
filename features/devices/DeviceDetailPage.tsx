@@ -22,7 +22,7 @@ import {
   DetailHeroCard,
   DetailLifecyclePanel,
   DetailOverviewSplit,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import { DetailLayout, DetailPanel } from "@/components/ui/DetailLayout";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -109,6 +109,7 @@ export async function DeviceDetailPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/devices"
         parentLabel={t(locale, "ops.devicesTitle")}
         currentLabel={title}

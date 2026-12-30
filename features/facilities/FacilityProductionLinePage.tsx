@@ -18,7 +18,7 @@ import {
   DetailOverviewCard,
   DetailOverviewSplit,
   DetailTabTableCard,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import {
@@ -73,6 +73,7 @@ export async function FacilityProductionLinePage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref={`/facilities/${facilityId}`}
         parentLabel={facilityTitle}
         currentLabel={item.name}

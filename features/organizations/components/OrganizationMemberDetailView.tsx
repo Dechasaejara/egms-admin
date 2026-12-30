@@ -1,16 +1,18 @@
-import Link from "next/link";
-import {
-  activateMemberAction,
-  removeMemberAction,
-} from "@/features/organizations/actions";
-import type { OrganizationMemberDetailModel } from "@/features/organizations/api";
 import {
   DetailBreadcrumbBar,
   DetailHeroCard,
   DetailLifecyclePanel,
   DetailOverviewCard,
   DetailOverviewSplit,
-} from "@/components/ds-next";
+  lifecycleFormClass,
+} from "@dechasaejara/react";
+import Link from "next/link";
+import {
+  activateMemberAction,
+  removeMemberAction,
+} from "@/features/organizations/actions";
+import type { OrganizationMemberDetailModel } from "@/features/organizations/api";
+
 import { BilingualName } from "@/components/ui/Bilingual";
 import { Button } from "@/components/ui/Button";
 import { ConfirmForm } from "@/components/ui/ConfirmForm";
@@ -20,7 +22,7 @@ import {
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { lifecycleFormClass } from "@/components/ui/LifecycleAside";
+
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { localizedLabel, titleCase } from "@/lib/format";
@@ -55,6 +57,7 @@ export function OrganizationMemberDetailView({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref={`/organizations/${organizationId}`}
         parentLabel={orgTitle}
         currentLabel={displayName}

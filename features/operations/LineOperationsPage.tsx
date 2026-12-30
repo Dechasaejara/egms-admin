@@ -34,7 +34,7 @@ import {
   DetailOverviewCard,
   DetailOverviewSplit,
   DetailSummaryStrip,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import {
   DetailField,
   DetailFieldGrid,
@@ -135,6 +135,7 @@ export async function LineOperationsPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/operations"
         parentLabel={t(locale, "nav.lineOperations")}
         currentLabel={lineTitle}

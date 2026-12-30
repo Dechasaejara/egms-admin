@@ -1,10 +1,19 @@
 "use client";
 
+import {
+  ActionFeedback,
+  FormErrors,
+  MutationReveal,
+} from "@dechasaejara/react";
 import { useActionState, useState, type ReactNode } from "react";
 import type { ActionState } from "@/lib/actions/state";
-import { ActionFeedback } from "@/components/ui/ActionFeedback";
+
 import { Button } from "@/components/ui/Button";
-import { MutationReveal } from "@/components/ui/MutationReveal";
+import {
+  actionFeedbackError,
+  actionFeedbackSuccess,
+} from "@/components/ui/useActionToast";
+import { formatDate } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 
 export function ConfirmForm({
@@ -58,13 +67,37 @@ export function ConfirmForm({
           </>
         ) : null}
       </fieldset>
-      <ActionFeedback locale={locale} pending={pending} state={state} successMessage={successMessage} />
+      {actionFeedbackError(locale, state) ? (
+        <FormErrors
+          title={t(locale, "validation.formErrors")}
+          messages={[actionFeedbackError(locale, state)!]}
+        />
+      ) : null}
+      <ActionFeedback
+        locale={locale}
+        pending={pending}
+        state={{
+          ok: state.ok,
+        }}
+        successMessage={
+          state.ok
+            ? actionFeedbackSuccess(locale, state, successMessage)
+            : undefined
+        }
+      />
       {state.reveal ? (
         <MutationReveal
           locale={locale}
           value={state.reveal}
           expiresAt={state.revealExpiresAt}
-          hintKey="users.temporaryPasswordHint"
+          expiresLabel={
+            state.revealExpiresAt
+              ? t(locale, "users.temporaryPasswordExpires", {
+                  when: formatDate(state.revealExpiresAt, locale),
+                })
+              : undefined
+          }
+          hint={t(locale, "users.temporaryPasswordHint")}
         />
       ) : null}
     </form>

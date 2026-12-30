@@ -23,6 +23,7 @@ import { SwitchField } from "@/components/ui/SwitchField";
 import { TextArea, TextField } from "@/components/ui/TextField";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import { titleCase } from "@/lib/format";
+import { RequiredFieldsHint } from "@/components/ui/RequiredFieldsHint";
 import { t, type Locale } from "@/lib/i18n";
 import { RECORD_STATUSES } from "@/lib/api/types";
 
@@ -132,8 +133,13 @@ export function CreateInspectionTemplateForm({
   modal?: boolean;
 }) {
   return (
-    <MutationForm action={createInspectionTemplateAction} locale={locale}>
+    <MutationForm
+      action={createInspectionTemplateAction}
+      locale={locale}
+      validateKey="inspectionTemplate"
+    >
       {modal ? <input type="hidden" name="_modal" value="1" /> : null}
+      <RequiredFieldsHint locale={locale} />
       <FormGrid className={formGridClass(modal)}>
         <TemplateFields locale={locale} />
         <FormGridRow className="flex justify-end">

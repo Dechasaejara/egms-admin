@@ -36,8 +36,14 @@ export async function GET(request: Request) {
     });
   } catch (error) {
     if (error instanceof ApiError) {
-      return NextResponse.json({ error: error.message }, { status: error.status });
+      return NextResponse.json(
+        {
+          error: error.message || "Audit export failed.",
+          correlationId: error.correlationId,
+        },
+        { status: error.status },
+      );
     }
-    throw error;
+    return NextResponse.json({ error: "Audit export failed." }, { status: 500 });
   }
 }

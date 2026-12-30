@@ -63,6 +63,11 @@ describe("organization list status contract", () => {
 });
 
 describe("parseOrganizationsListUrlQuery", () => {
+  it("includes APPLICATION so a newly registered organization is not filtered out", () => {
+    expect(parseOrganizationListStatus("APPLICATION")).toBe("APPLICATION");
+    expect(parseOrganizationsListUrlQuery({}).status).toBeUndefined();
+  });
+
   it("reads search, documented status, and pagination from the URL", () => {
     expect(
       parseOrganizationsListUrlQuery({

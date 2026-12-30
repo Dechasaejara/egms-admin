@@ -14,7 +14,7 @@ import {
   DetailOverviewCard,
   DetailOverviewSplit,
   DetailSummaryStrip,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import {
   DetailField,
   DetailFieldGrid,
@@ -66,6 +66,7 @@ export async function AlertDetailPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/compliance/alerts"
         parentLabel={t(locale, "nav.alerts")}
         currentLabel={title}

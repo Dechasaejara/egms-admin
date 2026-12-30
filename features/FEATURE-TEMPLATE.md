@@ -6,7 +6,7 @@
 
 **Visual gold (Wave 1 / Stitch):** [`organizations/`](./organizations/). Users remains list/detail/mutation grammar.
 
-Reuse first: check `@dechasaejara/react` first; reuse existing components and only add truly missing primitives to `components/ds-next/`.
+Reuse first: import shared primitives from `@dechasaejara/react`. `components/ds-next/` now holds Stitch tokens only.
 
 ## Grammar
 

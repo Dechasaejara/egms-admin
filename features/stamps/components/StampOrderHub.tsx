@@ -1,3 +1,13 @@
+import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+  DetailSummaryStrip,
+  DetailTabTableCard,
+  LifecycleNextStep,
+} from "@dechasaejara/react";
 import Link from "next/link";
 import {
   approveStampOrderAction,
@@ -17,15 +27,7 @@ import { UidAutoGeneratePanel } from "@/features/stamps/components/UidAutoGenera
 import { UidBatchCard } from "@/features/stamps/components/UidBatchGenerateForm";
 import { listUidPolicies } from "@/lib/api/uid";
 import { StampHierarchyRail } from "@/features/stamps/components/StampHierarchyRail";
-import {
-  DetailBreadcrumbBar,
-  DetailHeroCard,
-  DetailLifecyclePanel,
-  DetailOverviewCard,
-  DetailOverviewSplit,
-  DetailSummaryStrip,
-  DetailTabTableCard,
-} from "@/components/ds-next";
+
 import { BilingualName } from "@/components/ui/Bilingual";
 import { ButtonLink } from "@/components/ui/Button";
 import {
@@ -34,7 +36,7 @@ import {
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { LifecycleNextStep } from "@/components/ui/LifecycleAside";
+
 import { SectionFailure } from "@/components/ui/QueryState";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
 import {
@@ -125,6 +127,7 @@ export async function StampOrderHub({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref={stampOrdersListPath()}
         parentLabel={t(locale, "stamps.title")}
         currentLabel={entityCode}

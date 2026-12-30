@@ -1,3 +1,14 @@
+import Link from "next/link";
+import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+  DetailSummaryStrip,
+  DetailTabTableCard,
+  lifecycleFormClass,
+} from "@dechasaejara/react";
 import { Suspense } from "react";
 import {
   activateUserAction,
@@ -17,15 +28,7 @@ import {
 import { EditUserRoleForm } from "@/features/users/forms/EditUserRoleForm";
 import type { UserDetailModel } from "@/features/users/api";
 import { accountProviderLabel } from "@/features/users/schemas";
-import {
-  DetailBreadcrumbBar,
-  DetailHeroCard,
-  DetailLifecyclePanel,
-  DetailOverviewCard,
-  DetailOverviewSplit,
-  DetailSummaryStrip,
-  DetailTabTableCard,
-} from "@/components/ds-next";
+
 import { OfficerReaderSection } from "@/features/officer-devices/components/OfficerReaderSection";
 import { DataGrid } from "@/components/ui/DataGrid";
 import {
@@ -34,7 +37,7 @@ import {
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { lifecycleFormClass } from "@/components/ui/LifecycleAside";
+
 import { ConfirmForm } from "@/components/ui/ConfirmForm";
 import { Button } from "@/components/ui/Button";
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
@@ -270,6 +273,7 @@ export function UserDetailView({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/users"
         parentLabel={t(locale, "users.title")}
         currentLabel={name}

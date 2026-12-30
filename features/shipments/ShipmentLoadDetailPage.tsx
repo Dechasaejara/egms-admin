@@ -1,5 +1,7 @@
 import "server-only";
 
+import Link from "next/link";
+
 import { notFound } from "next/navigation";
 import { getShipmentForFeature } from "@/features/shipments/api";
 import { ShipmentLoadForms } from "@/features/shipments/components/ShipmentForms";
@@ -11,7 +13,7 @@ import {
   DetailLifecyclePanel,
   DetailOverviewCard,
   DetailOverviewSplit,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import {
   DetailField,
   DetailFieldGrid,
@@ -84,6 +86,7 @@ export async function ShipmentLoadDetailPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/shipments"
         parentLabel={t(locale, "nav.shipments")}
         currentLabel={title}

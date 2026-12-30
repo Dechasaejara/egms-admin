@@ -21,7 +21,7 @@ import {
   DetailHeroCard,
   DetailOverviewCard,
   DetailSummaryStrip,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import { BilingualName, geoLabel } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import {
@@ -137,6 +137,7 @@ export async function ReferenceDetailPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref={`/reference/${slug}`}
         parentLabel={t(locale, config.labelKey)}
         currentLabel={title}

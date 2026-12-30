@@ -1,7 +1,7 @@
 import { updateReferenceAction } from "@/lib/actions/admin";
 import type { AdminReferenceRow } from "@/lib/api/types";
 import { BilingualField, Field } from "@/components/ui/Bilingual";
-import { DateField } from "@/components/ui/DateField";
+import { DateField } from "@dechasaejara/react";
 import { DropdownField } from "@/components/ui/Dropdown";
 import {
   FormGrid,

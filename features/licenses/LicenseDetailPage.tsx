@@ -1,5 +1,15 @@
 import "server-only";
 
+import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+  DetailSummaryStrip,
+  lifecycleFormClass,
+} from "@dechasaejara/react";
+
 import Link from "next/link";
 import {
   renewLicenseAction,
@@ -14,14 +24,7 @@ import {
   canReadLicense,
 } from "@/lib/auth/permissions";
 import { getLicenseForFeature } from "@/features/licenses/api";
-import {
-  DetailBreadcrumbBar,
-  DetailHeroCard,
-  DetailLifecyclePanel,
-  DetailOverviewCard,
-  DetailOverviewSplit,
-  DetailSummaryStrip,
-} from "@/components/ds-next";
+
 import { BilingualName } from "@/components/ui/Bilingual";
 import {
   DetailField,
@@ -29,7 +32,7 @@ import {
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { lifecycleFormClass } from "@/components/ui/LifecycleAside";
+
 import { MutationForm, SubmitButton } from "@/components/ui/MutationForm";
 import { ForbiddenState, PageFailure } from "@/components/ui/QueryState";
 import { WorkflowForm } from "@/components/ui/WorkflowForm";
@@ -108,6 +111,7 @@ export async function LicenseDetailPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/licenses"
         parentLabel={t(locale, "nav.licenses")}
         currentLabel={typeLabel}

@@ -15,7 +15,7 @@ import {
   DetailLifecyclePanel,
   DetailOverviewCard,
   DetailOverviewSplit,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import { BilingualName } from "@/components/ui/Bilingual";
 import {
   DetailField,
@@ -71,6 +71,7 @@ export async function FacilityProductionRunPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref={`/facilities/${facilityId}/production-lines/${lineId}`}
         parentLabel={productionLine.name}
         currentLabel={runTitle}

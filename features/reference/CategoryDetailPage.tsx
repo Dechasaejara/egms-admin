@@ -1,5 +1,7 @@
 import "server-only";
 
+import Link from "next/link";
+
 import type { AdminReferenceRow, AuthUser } from "@/lib/api/types";
 import { hasAdminSystem } from "@/lib/auth/permissions";
 import {
@@ -12,7 +14,7 @@ import {
   DetailLifecyclePanel,
   DetailOverviewCard,
   DetailOverviewSplit,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import { BilingualName, geoLabel } from "@/components/ui/Bilingual";
 import {
   DetailField,
@@ -78,6 +80,7 @@ export async function CategoryDetailPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/categories"
         parentLabel={t(locale, "nav.categories")}
         currentLabel={title}

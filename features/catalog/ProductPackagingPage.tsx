@@ -7,7 +7,7 @@ import {
   DetailHeroCard,
   DetailOverviewCard,
   DetailOverviewSplit,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import { BilingualName } from "@/components/ui/Bilingual";
 import {
   DetailField,
@@ -53,6 +53,7 @@ export async function ProductPackagingPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref={`/catalog/${productId}`}
         parentLabel={productTitle}
         currentLabel={packagingTitle}

@@ -1,5 +1,7 @@
 import "server-only";
 
+import Link from "next/link";
+
 import { notFound } from "next/navigation";
 import type { AuthUser } from "@/lib/api/types";
 import { getVerificationAnalyticsForFeature } from "@/features/verification/api";
@@ -10,7 +12,7 @@ import {
   DetailHeroCard,
   DetailOverviewCard,
   DetailSummaryStrip,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import {
   DetailField,
   DetailFieldGrid,
@@ -91,6 +93,7 @@ export async function VerificationScanDetailPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref={backHref}
         parentLabel={t(locale, "nav.scanAnalytics")}
         currentLabel={title}

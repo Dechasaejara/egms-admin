@@ -52,7 +52,7 @@ export function UidPolicyFormatSection({
         {t(locale, "uid.formFormat")}
       </p>
       <div className={spanClass}>
-        <Field label={t(locale, "common.template")}>
+        <Field label={t(locale, "common.template")} required>
           <input
             className="field font-mono"
             name="template"
@@ -66,14 +66,14 @@ export function UidPolicyFormatSection({
           </p>
         </Field>
       </div>
-      <Field label={t(locale, "common.validationRegex")}>
+      <Field label={t(locale, "common.validationRegex")} optional>
         <input
           className="field font-mono"
           name="validationRegex"
           defaultValue={validationRegex}
         />
       </Field>
-      <Field label={t(locale, "common.minLength")}>
+      <Field label={t(locale, "common.minLength")} optional>
         <input
           className="field"
           name="minLength"
@@ -82,7 +82,7 @@ export function UidPolicyFormatSection({
           defaultValue={minLength ?? ""}
         />
       </Field>
-      <Field label={t(locale, "common.maxLength")}>
+      <Field label={t(locale, "common.maxLength")} optional>
         <input
           className="field"
           name="maxLength"

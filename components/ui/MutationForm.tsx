@@ -1,6 +1,11 @@
 "use client";
 
 import {
+  ActionFeedback,
+  MutationReveal,
+  FormErrors,
+} from "@dechasaejara/react";
+import {
   useActionState,
   useEffect,
   useLayoutEffect,
@@ -13,8 +18,7 @@ import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
 import type { ActionState } from "@/lib/actions/state";
 import { useFormModal } from "@/components/ui/CreateModal";
-import { ActionFeedback } from "@/components/ui/ActionFeedback";
-import { MutationReveal } from "@/components/ui/MutationReveal";
+
 import {
   Button,
   ButtonLink,
@@ -23,12 +27,17 @@ import {
   type ButtonTone,
   type ButtonVariant,
 } from "@/components/ui/Button";
-import { FormErrors } from "@dechasaejara/react";
+
 import {
   runClientFormValidation,
   type ClientFormValidatorKey,
 } from "@/lib/validation/client-forms";
 import { useWritesFrozen } from "@/components/platform/PlatformMode";
+import {
+  actionFeedbackError,
+  actionFeedbackSuccess,
+} from "@/components/ui/useActionToast";
+import { formatDate } from "@/lib/format";
 import { t, type Locale, type MessageKey } from "@/lib/i18n";
 
 export function MutationForm({
@@ -113,15 +122,32 @@ export function MutationForm({
           messages={clientErrors}
         />
       ) : null}
+      {actionFeedbackError(locale, state) ? (
+        <FormErrors
+          title={t(locale, "validation.formErrors")}
+          messages={[
+            actionFeedbackError(locale, state)!,
+            ...(state.errorDetails ?? []),
+          ].filter((message, index, all) => all.indexOf(message) === index)}
+        />
+      ) : null}
       <fieldset disabled={pending || frozen} className="contents">
         {children}
       </fieldset>
       <ActionFeedback
         locale={locale}
         pending={pending}
-        state={state}
+        state={{
+          ok: state.ok,
+        }}
         successMessage={
-          successMessage ?? (successKey ? t(locale, successKey) : undefined)
+          state.ok
+            ? actionFeedbackSuccess(
+                locale,
+                state,
+                successMessage ?? (successKey ? t(locale, successKey) : undefined),
+              )
+            : undefined
         }
         pendingMessage={pendingMessage}
       />
@@ -130,9 +156,16 @@ export function MutationForm({
           locale={locale}
           value={state.reveal}
           expiresAt={state.revealExpiresAt}
-          hintKey={
+          expiresLabel={
+            state.revealExpiresAt
+              ? t(locale, "users.temporaryPasswordExpires", {
+                  when: formatDate(state.revealExpiresAt, locale),
+                })
+              : undefined
+          }
+          hint={
             state.revealKind === "temporaryPassword"
-              ? "users.temporaryPasswordHint"
+              ? t(locale, "users.temporaryPasswordHint")
               : undefined
           }
         />

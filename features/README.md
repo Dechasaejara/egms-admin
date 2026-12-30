@@ -7,7 +7,7 @@ Guide for shipping one EGMS Admin domain the same way every time. Copy this shap
 
 ## Reuse first
 
-Check `@dechasaejara/react` first; reuse existing components and only add truly missing primitives to `components/ds-next/`.
+Check `@dechasaejara/react` first and import shared primitives from that package.
 
 Reuse these before writing local UI:
 
@@ -24,9 +24,8 @@ Prefer `@dechasaejara/react` or existing `@/components/ui/*` wrappers that alrea
 
 ## `components/ds-next/` boundary
 
-- Zero EGMS domain logic (no org/user/license rules, no `/auth/me` checks, no gateway calls).
-- Tokens CSS bridge only, unless a **genuine** DS gap exists.
-- A real gap: add the smallest missing primitive here (or bump the package when the human publishes). Never park domain views under `components/ds-next/`.
+- Tokens CSS bridge only (`tokens.css` for `--stitch-*`).
+- Detail-page primitives live in `@dechasaejara/react`. Never park domain views under `components/ds-next/`.
 
 ## Domain blueprint
 
@@ -56,7 +55,7 @@ Sibling [`egms-docs`](../../egms-docs) is truth. Match endpoints, query params, 
 
 - [ ] Contract tests **PASS** (documented filters/enums/fields; undocumented values rejected)
 - [ ] Reuse DS — no duplicate primitives
-- [ ] `components/ds-next/` only for genuine gaps (no domain logic)
+- [ ] Shared primitives imported from `@dechasaejara/react` (no local duplicates)
 - [ ] i18n EN + AM for new copy
 - [ ] Light + dark
 - [ ] Mobile DataGrid cards

@@ -1,5 +1,7 @@
 import "server-only";
 
+import Link from "next/link";
+
 import { notFound } from "next/navigation";
 import { setPartnerStatusAction } from "@/features/distribution/actions";
 import { getDistributionPartnerForFeature } from "@/features/distribution/api";
@@ -17,7 +19,7 @@ import {
   DetailLifecyclePanel,
   DetailOverviewCard,
   DetailOverviewSplit,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import { BilingualName } from "@/components/ui/Bilingual";
 import {
   DetailField,
@@ -103,6 +105,7 @@ export async function DistributionDetailPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/distribution"
         parentLabel={t(locale, "nav.distribution")}
         currentLabel={title}

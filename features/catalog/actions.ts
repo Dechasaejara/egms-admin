@@ -7,6 +7,10 @@ import type { QueryResult } from "@/lib/query";
 import { getGoodsCategories, getUnitsOfMeasure } from "@/lib/api/reference";
 
 import { listOrganizationsForScopePicker } from "@/lib/api/organizations";
+import { listFacilities } from "@/lib/api/facilities";
+import { listProductionLines } from "@/lib/api/production-lines";
+import { mapPool } from "@/lib/map-pool";
+import type { ProductionLine } from "@/lib/api/types";
 
 import { canApproveProduct, canCreateProduct, canUpdateProduct } from "@/lib/auth/permissions";
 
@@ -103,8 +107,16 @@ export async function createProductAction(
     descriptionEn: optionalTextField(formData, "descriptionEn"),
     descriptionAm: optionalTextField(formData, "descriptionAm"),
     manufacturerReference: optionalTextField(formData, "manufacturerReference"),
+    productionLineIds: formData
+      .getAll("productionLineIds")
+      .map((value) => String(value).trim())
+      .filter(Boolean),
   };
   const organizationId = textField(formData, "organizationId");
+  const organizationType = textField(formData, "organizationType");
+  if (organizationType === "MANUFACTURER" && !input.productionLineIds.length) {
+    return { errorKey: "catalog.productionLinesRequired" };
+  }
   if (formData.get("_modal") === "1") {
     return runMutation(
       "/catalog",
@@ -303,4 +315,27 @@ export async function loadCreateProductLookups(): Promise<
       units: units.data,
     },
   };
+}
+
+export async function loadOrganizationProductionLines(
+  organizationId: string,
+): Promise<ProductionLine[]> {
+  if (!organizationId) return [];
+  const session = await requireAdminPortalSession(); // pragma: allowlist secret
+  if (!canCreateProduct(session.user) && !canUpdateProduct(session.user)) {
+    return [];
+  }
+  try {
+    return await withAccessToken(async (token) => {
+      const facilities = await listFacilities(token, organizationId, {
+        status: "ACTIVE",
+      });
+      const groups = await mapPool(facilities.slice(0, 20), 3, (facility) =>
+        listProductionLines(token, facility.id, { status: "ACTIVE" }),
+      );
+      return groups.flat();
+    });
+  } catch {
+    return [];
+  }
 }

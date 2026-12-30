@@ -21,21 +21,30 @@ function asText(node: ReactNode): string | undefined {
 
 type TextFieldProps = FieldChrome & Omit<ComponentPropsWithoutRef<"input">, "size">;
 
+function requiredLabel(label: string | undefined, required?: boolean) {
+  if (!label) return undefined;
+  return required ? `${label} *` : label;
+}
+
 export function TextField({
   label,
   hint,
   error,
   success = false,
   className,
+  optional,
   ...props
-}: TextFieldProps) {
+}: TextFieldProps & { optional?: boolean }) {
+  const textLabel = asText(label) ?? (label ? String(label) : undefined);
+  const isRequired = Boolean(props.required);
   return (
     <Input
-      label={asText(label) ?? (label ? String(label) : undefined)}
+      label={requiredLabel(textLabel, isRequired)}
       hint={asText(hint)}
       error={asText(error)}
       className={className}
       data-success={success && !error ? "true" : undefined}
+      optional={optional ?? Boolean(textLabel && !isRequired)}
       {...props}
     />
   );
@@ -49,15 +58,19 @@ export function TextArea({
   error,
   success = false,
   className,
+  optional,
   ...props
-}: TextAreaProps) {
+}: TextAreaProps & { optional?: boolean }) {
+  const textLabel = asText(label) ?? (label ? String(label) : undefined);
+  const isRequired = Boolean(props.required);
   return (
     <AgencyTextArea
-      label={asText(label) ?? (label ? String(label) : undefined)}
+      label={requiredLabel(textLabel, isRequired)}
       hint={asText(hint)}
       error={asText(error)}
       className={className}
       data-success={success && !error ? "true" : undefined}
+      optional={optional ?? Boolean(textLabel && !isRequired)}
       {...props}
     />
   );

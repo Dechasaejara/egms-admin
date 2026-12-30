@@ -2,7 +2,7 @@
 
 import { useMemo, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { FitSelect } from "@/components/ui/FitSelect";
+import { FitSelect } from "@dechasaejara/react";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { writeLocaleCookie } from "@/lib/i18n/client";
 import { t } from "@/lib/i18n";

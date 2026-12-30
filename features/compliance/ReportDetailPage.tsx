@@ -1,5 +1,7 @@
 import "server-only";
 
+import Link from "next/link";
+
 import type { AuthUser, SuspiciousReport } from "@/lib/api/types";
 import { getSuspiciousReportForFeature } from "@/features/compliance/api";
 import { UpdateSuspiciousReportForm } from "@/features/compliance/forms";
@@ -8,7 +10,7 @@ import {
   DetailHeroCard,
   DetailOverviewCard,
   DetailSummaryStrip,
-} from "@/components/ds-next";
+} from "@dechasaejara/react";
 import {
   DetailField,
   DetailFieldGrid,
@@ -57,6 +59,7 @@ export async function ReportDetailPage({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref="/compliance/reports"
         parentLabel={t(locale, "nav.suspiciousReports")}
         currentLabel={title}

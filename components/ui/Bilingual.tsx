@@ -27,6 +27,7 @@ export function Field({
   hint,
   error,
   required,
+  optional,
 }: {
   label: string;
   children: ReactNode;
@@ -34,9 +35,17 @@ export function Field({
   hint?: ReactNode;
   error?: ReactNode;
   required?: boolean;
+  optional?: boolean;
 }) {
   return (
-    <FieldGroup label={label} htmlFor={htmlFor} hint={hint} error={error} required={required}>
+    <FieldGroup
+      label={label}
+      htmlFor={htmlFor}
+      hint={hint}
+      error={error}
+      required={required}
+      optional={optional ?? !required}
+    >
       {children}
     </FieldGroup>
   );

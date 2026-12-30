@@ -115,7 +115,7 @@ export function validateProductForm(
   form: HTMLFormElement,
   locale: Locale,
 ): ClientValidationResult {
-  return requireFormFields(form, [
+  const required = requireFormFields(form, [
     {
       name: "organizationId",
       message: t(locale, "common.selectOrganization"),
@@ -135,6 +135,28 @@ export function validateProductForm(
     {
       name: "primaryUnitId",
       message: t(locale, "common.selectUnit"),
+    },
+  ]);
+  const manufacturer = formFieldValue(form, "organizationType") === "MANUFACTURER";
+  const lineIds = new FormData(form).getAll("productionLineIds").map(String).filter(Boolean);
+  const lines =
+    manufacturer && lineIds.length === 0
+      ? clientValidation([t(locale, "catalog.productionLinesRequired")])
+      : { ok: true as const };
+  return mergeResults(required, lines);
+}
+
+export function validateInspectionTemplateForm(
+  form: HTMLFormElement,
+  locale: Locale,
+): ClientValidationResult {
+  return requireFormFields(form, [
+    { name: "code", message: fieldRequired(locale, t(locale, "common.code")) },
+    { name: "nameEn", message: fieldRequired(locale, t(locale, "common.nameEn")) },
+    { name: "nameAm", message: fieldRequired(locale, t(locale, "common.nameAm")) },
+    {
+      name: "inspectionType",
+      message: fieldRequired(locale, t(locale, "common.type")),
     },
   ]);
 }
@@ -225,7 +247,18 @@ export function validateStampOrderForm(
     "requestedQty",
     t(locale, "common.quantity"),
   );
-  return mergeResults(required, quantity);
+  const lineProductIds = formFieldValue(form, "lineProductIds")
+    .split(",")
+    .map((id) => id.trim())
+    .filter(Boolean);
+  const productId = formFieldValue(form, "productId");
+  const lineMismatch =
+    form.querySelector('[name="productionLineId"]') &&
+    productId &&
+    (lineProductIds.length === 0 || !lineProductIds.includes(productId))
+      ? clientValidation([t(locale, "stamps.productNotOnLine")])
+      : { ok: true as const };
+  return mergeResults(required, quantity, lineMismatch);
 }
 
 export function validateLicenseApplicationForm(
@@ -390,6 +423,7 @@ export const clientFormValidators = {
   organization: validateOrganizationForm,
   facility: validateFacilityForm,
   product: validateProductForm,
+  inspectionTemplate: validateInspectionTemplateForm,
   user: validateUserForm,
   stampOrder: validateStampOrderForm,
   licenseApplication: validateLicenseApplicationForm,

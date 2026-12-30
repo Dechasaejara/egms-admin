@@ -1,3 +1,13 @@
+import {
+  DetailBreadcrumbBar,
+  DetailHeroCard,
+  DetailLifecyclePanel,
+  DetailOverviewCard,
+  DetailOverviewSplit,
+  DetailSummaryStrip,
+  DetailTabTableCard,
+  LifecycleNextStep,
+} from "@dechasaejara/react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getStampBatchGeneration } from "@/features/stamps/api";
@@ -7,15 +17,7 @@ import { stampOrderItemTitle } from "@/features/stamps/components/StampOrderGrid
 import { StampHierarchyRail } from "@/features/stamps/components/StampHierarchyRail";
 import { PrintPoolPanel } from "@/features/stamps/components/PrintPoolPanel";
 import { UidBatchGenerateForm } from "@/features/stamps/components/UidBatchGenerateForm";
-import {
-  DetailBreadcrumbBar,
-  DetailHeroCard,
-  DetailLifecyclePanel,
-  DetailOverviewCard,
-  DetailOverviewSplit,
-  DetailSummaryStrip,
-  DetailTabTableCard,
-} from "@/components/ds-next";
+
 import { BilingualName } from "@/components/ui/Bilingual";
 import { DataGrid } from "@/components/ui/DataGrid";
 import {
@@ -24,7 +26,7 @@ import {
   DetailLayout,
   DetailPanel,
 } from "@/components/ui/DetailLayout";
-import { LifecycleNextStep } from "@/components/ui/LifecycleAside";
+
 import {
   StampGenerationChunkProgress,
   StampGenerationPoller,
@@ -121,6 +123,7 @@ export async function StampBatchHub({
   return (
     <>
       <DetailBreadcrumbBar
+        LinkComponent={Link}
         backHref={stampOrdersListPath()}
         parentLabel={t(locale, "stamps.title")}
         currentLabel={entityCode}

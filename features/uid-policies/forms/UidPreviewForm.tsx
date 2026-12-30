@@ -3,7 +3,11 @@
 import { useActionState } from "react";
 import { previewUidAction } from "@/lib/actions/uid";
 import { ActionButton } from "@/components/ui/Button";
-import { ActionFeedback } from "@/components/ui/ActionFeedback";
+import { ActionFeedback } from "@dechasaejara/react";
+import {
+  actionFeedbackError,
+  actionFeedbackSuccess,
+} from "@/components/ui/useActionToast";
 import { t, type Locale } from "@/lib/i18n";
 
 function previewValues(preview: unknown): string[] {
@@ -73,8 +77,15 @@ export function UidPreviewForm({
         <ActionFeedback
           locale={locale}
           pending={pending}
-          state={state}
-          successMessage={state.ok ? t(locale, "uid.previewReady") : undefined}
+          state={{
+            ok: state.ok,
+            error: actionFeedbackError(locale, state),
+          }}
+          successMessage={actionFeedbackSuccess(
+            locale,
+            state,
+            state.ok ? t(locale, "uid.previewReady") : undefined,
+          )}
           pendingMessage={t(locale, "common.previewing")}
         />
       </div>
